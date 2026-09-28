@@ -112,12 +112,16 @@ private suspend fun autoFitZoom(webView: WebView) {
     // fit both width AND height -- kunin yung mas maliit para walang lalagpas sa screen
     val targetScale = minOf(scaleW, scaleH, 1.0f).coerceAtLeast(0.1f)
 
-    @Suppress("DEPRECATION")
-    val currentScale = webView.scale.takeIf { it > 0f } ?: 1f
-    val factor = targetScale / currentScale
-    if (factor in 0.01f..50f && kotlin.math.abs(factor - 1f) > 0.02f) {
-        @Suppress("DEPRECATION")
-        webView.zoomBy(factor)
+    val js = """
+        (function(){
+          document.body.style.zoom = '$targetScale';
+          document.body.style.display = 'flex';
+          document.body.style.justifyContent = 'center';
+          document.body.style.minHeight = '100vh';
+        })();
+    """.trimIndent()
+    suspendCancellableCoroutine<Unit> { cont ->
+        webView.evaluateJavascript(js) { if (cont.isActive) cont.resume(Unit) { } }
     }
 }
 
@@ -440,8 +444,6 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                                     autoFitZoom(view)
                                     delay(400)
                                     autoFitZoom(view)
-                                    delay(150)
-                                    centerPage(view)
                                 }
                             }
                         }
