@@ -112,7 +112,7 @@ private suspend fun autoFitZoom(webView: WebView) {
     // fit both width AND height -- kunin yung mas maliit para walang lalagpas sa screen
     val targetScale = minOf(scaleW, scaleH, 1.0f).coerceAtLeast(0.1f)
 
-    val js = """
+    val zoomJs = """
         (function(){
           document.body.style.zoom = '$targetScale';
           document.body.style.display = 'flex';
@@ -121,7 +121,7 @@ private suspend fun autoFitZoom(webView: WebView) {
         })();
     """.trimIndent()
     suspendCancellableCoroutine<Unit> { cont ->
-        webView.evaluateJavascript(js) { if (cont.isActive) cont.resume(Unit) { } }
+        webView.evaluateJavascript(zoomJs) { if (cont.isActive) cont.resume(Unit) { } }
     }
 }
 
