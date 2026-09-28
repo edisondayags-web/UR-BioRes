@@ -134,7 +134,7 @@ private suspend fun fitTextOneLine(webView: WebView): Unit =
               for (var i=0; i<els.length; i++){
                 var el = els[i];
                 var tag = el.tagName;
-                if (tag==='SCRIPT'||tag==='STYLE') continue;
+                if (tag==='SCRIPT'||tag==='STYLE'||tag==='LI') continue;
                 if (el.children.length > 0) continue;
                 if (!el.textContent || !el.textContent.trim()) continue;
                 if (el.hasAttribute('data-fit')) {
