@@ -166,6 +166,18 @@ private suspend fun fitTextOneLine(webView: WebView): Unit =
         }
     }
 
+private suspend fun centerShiftPx(webView: WebView): Float {
+    val w = suspendCancellableCoroutine<Float> { cont ->
+        webView.evaluateJavascript("document.body.scrollWidth.toString()") { r ->
+            val v = r?.replace("\"", "")?.toFloatOrNull() ?: 0f
+            if (cont.isActive) cont.resume(v) { }
+        }
+    }
+    @Suppress("DEPRECATION")
+    val sc = webView.scale.takeIf { it > 0f } ?: 1f
+    return ((webView.width - w * sc) / 2f).coerceAtLeast(0f)
+}
+
 private suspend fun shrinkOverflowingText(webView: WebView): Unit =
     suspendCancellableCoroutine { cont ->
         // Generic fix: kahit anong text element (pangalan, title, atbp) na lumalampas
@@ -351,11 +363,13 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
     var isProcessing by remember { mutableStateOf(false) }
     var isDownloading by remember { mutableStateOf(false) }
     var topShift by remember { mutableStateOf(0f) }
+    var leftShift by remember { mutableStateOf(0f) }
 
     // Igitna ang page (light templates lang) para pantay ang itim sa taas at baba
     fun recenter(view: WebView) {
         // Centering disabled — lahat top-aligned na kagaya ni Template 02
         topShift = 0f
+        leftShift = 0f
     }
 
     // Auto-save ng edits tuwing ilang segundo habang bukas ang screen -- para
@@ -414,7 +428,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
 
     Column(modifier = Modifier.fillMaxSize().background(Color(0xFF0A1931))) {
         AndroidView(
-            modifier = Modifier.weight(1f).fillMaxWidth().graphicsLayer { translationY = topShift },
+            modifier = Modifier.weight(1f).fillMaxWidth().graphicsLayer { translationY = topShift; translationX = leftShift },
             factory = { ctx ->
                 WebView(ctx).apply {
                     webViewClient = object : WebViewClient() {
@@ -427,6 +441,8 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                                     autoFitZoom(view)
                                     delay(400)
                                     autoFitZoom(view)
+                                    delay(150)
+                                    leftShift = centerShiftPx(view)
                                 }
                             }
                         }
