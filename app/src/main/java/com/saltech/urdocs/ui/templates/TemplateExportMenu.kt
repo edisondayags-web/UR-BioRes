@@ -100,9 +100,7 @@ fun TemplateExportMenu(
                     }
                 } else {
                     scope.launch {
-                        startTemplateCheckout(context, resumeName) { err ->
-                            android.widget.Toast.makeText(context, err, android.widget.Toast.LENGTH_SHORT).show()
-                        }
+                        android.widget.Toast.makeText(context, "Pro unlock via GCash: coming soon", android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
             })
