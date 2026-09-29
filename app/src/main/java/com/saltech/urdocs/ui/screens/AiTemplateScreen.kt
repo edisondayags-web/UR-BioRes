@@ -88,6 +88,13 @@ private suspend fun getFullHtml(webView: WebView): String =
 
 private suspend fun autoFitZoom(webView: WebView) {
     if (webView.width <= 0 || webView.height <= 0) return
+    // Fixed-width viewport meta (hal. width=794): na-fit na ng WebView natively, huwag nang mag-CSS zoom
+    val fixedViewport = suspendCancellableCoroutine<Boolean> { cont ->
+        webView.evaluateJavascript("""(function(){var m=document.querySelector('meta[name=viewport]');return (m&&/width=\d+/.test(m.content))?'1':'0';})()""") { r ->
+            if (cont.isActive) cont.resume(r?.contains("1") == true) { }
+        }
+    }
+    if (fixedViewport) return
     val js = "JSON.stringify({w: document.body.scrollWidth, h: document.body.scrollHeight})"
     val dims = suspendCancellableCoroutine<Pair<Float, Float>> { cont ->
         webView.evaluateJavascript(js) { result ->
