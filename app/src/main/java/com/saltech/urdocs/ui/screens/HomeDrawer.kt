@@ -102,18 +102,19 @@ fun HomeDrawerContent(
             Spacer(Modifier.height(6.dp))
 
             // ---- Menu (fixed, hindi scroll) ----
-            DrawerItem(Icons.Outlined.Edit, "Drafts", "(save if no payment)") { onNavigate("drafts") }
-            DrawerItem(Icons.Outlined.Settings, "Settings") { onNavigate("settings") }
+            DrawerItem(Icons.Outlined.Edit, "Drafts", "(save if no payment)", large = true) { onNavigate("drafts") }
+            DrawerItem(Icons.Outlined.Settings, "Settings", large = true) { onNavigate("settings") }
             DrawerItem(Icons.Outlined.Description, "RESUME") { onNavigate("resume") }
             DrawerItem(Icons.Outlined.Badge, "BIODATA") { onNavigate("biodata") }
             DrawerItem(Icons.Outlined.Mail, "LETTERS") { onNavigate("letters") }
             DrawerItem(Icons.Outlined.Mic, "INTERVIEW") { onNavigate("interview") }
             DrawerItem(Icons.Outlined.Search, "JOB RESEARCHER") { onNavigate("job_researcher") }
+            DrawerItem(Icons.Outlined.Language, "GOVT WEBSITES") { onNavigate("govt_forms") }
 
             Spacer(Modifier.height(6.dp))
 
             // ---- YOUR CHATS (auto-shrink, max 4 rows, scroll sa loob lang) ----
-            Column(Modifier.weight(1f, fill = false)) {
+            Column(Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, top = 6.dp, bottom = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -132,7 +133,7 @@ fun HomeDrawerContent(
                     Text("Wala pang chats", color = DDim.copy(alpha = 0.6f), fontSize = 12.sp,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                 } else {
-                    LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = ROW * 4)) {
+                    LazyColumn(Modifier.weight(1f)) {
                         items(chats, key = { it.id }) { chat ->
                             Row(
                                 modifier = Modifier.fillMaxWidth().height(ROW)
@@ -149,32 +150,17 @@ fun HomeDrawerContent(
                 }
             }
 
-            // ---- RECENTS (auto-shrink, max 4 rows, scroll sa loob lang) ----
-            Column(Modifier.weight(1f, fill = false)) {
-                Text(
-                    "RECENTS", color = DBlue, fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold, letterSpacing = 3.sp,
-                    modifier = Modifier.padding(start = 20.dp, top = 10.dp, bottom = 2.dp)
-                )
-                if (recents.isEmpty()) {
-                    Text("Wala pang recents", color = DDim.copy(alpha = 0.6f), fontSize = 12.sp,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
-                } else {
-                    LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = ROW * 4)) {
-                        items(recents) { name ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth().height(ROW)
-                                    .clickable { onNavigate("drafts") }
-                                    .padding(horizontal = 20.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Outlined.Description, null, tint = DDim, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(14.dp))
-                                Text(name, color = DDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                    }
-                }
+            // ---- Log in / Log out (maliit na text) ----
+            Row(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .clickable { if (loggedIn) onLogout() else onNavigate("login") }
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.AutoMirrored.Outlined.Logout, null, tint = DDim, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(if (loggedIn) "Log Out" else "Log in", color = DDim, fontSize = 11.sp)
             }
 
             // ---- Upgrade (fixed, may umiikot na scan line) ----
@@ -191,59 +177,24 @@ fun HomeDrawerContent(
                 }
             }
 
-            // ---- Log out (lalabas lang kung may email login) ----
-            run {
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .clickable { if (loggedIn) onLogout() else onNavigate("login") }
-                        .padding(horizontal = 16.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        Modifier.size(24.dp).border(1.dp, DBlue, RoundedCornerShape(6.dp)),
-                        contentAlignment = Alignment.Center
-                    ) { Icon(Icons.AutoMirrored.Outlined.Logout, null, tint = DBlue, modifier = Modifier.size(14.dp)) }
-                    Spacer(Modifier.width(10.dp))
-                    Text(if (loggedIn) "Log out" else "Log in", color = DText, fontSize = 13.sp)
-                }
-            }
-            Box(
-                Modifier.fillMaxWidth().height(1.dp)
-                    .background(Brush.horizontalGradient(listOf(Color.Transparent, DBlue.copy(alpha = 0.5f), Color.Transparent)))
-            )
+            // ---- Footer: Terms / Privacy / Restore, version, developer ----
             Column(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Code, null, tint = DBlue, modifier = Modifier.size(22.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Box(Modifier.width(1.dp).height(24.dp).background(DBlue.copy(alpha = 0.5f)))
-                    Spacer(Modifier.width(8.dp))
-                    Column {
-                        Text("DEVELOPER:", color = DDim, fontSize = 7.sp, letterSpacing = 2.sp)
-                        Text("EDISON SUCLATAN DAYAGUIT", color = DBlue, fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                    }
-                }
-                Spacer(Modifier.height(6.dp))
-                Text("© 2026 EDISON SUCLATAN DAYAGUIT", color = DDim.copy(alpha = 0.85f), fontSize = 7.sp, letterSpacing = 0.5.sp)
-                Text("ALL RIGHTS RESERVED", color = DDim.copy(alpha = 0.85f), fontSize = 7.sp, letterSpacing = 0.5.sp)
-                Spacer(Modifier.height(6.dp))
-                Box(
-                    Modifier.border(1.dp, DBlue, RoundedCornerShape(50))
-                        .padding(horizontal = 12.dp, vertical = 2.dp)
-                ) {
-                    Text("Version ${BuildConfig.VERSION_NAME}", color = DBlue, fontSize = 8.sp)
-                }
+                Text("Terms  \u2022  Privacy  \u2022  Restore Purchase",
+                    color = DBlue, fontSize = 10.sp, letterSpacing = 1.sp)
+                Spacer(Modifier.height(4.dp))
+                Text("v${BuildConfig.VERSION_NAME}", color = DBlue.copy(alpha = 0.8f), fontSize = 9.sp, letterSpacing = 1.sp)
+                Spacer(Modifier.height(2.dp))
+                Text("Developer: Edison Suclatan Dayaguit", color = DDim, fontSize = 8.sp, letterSpacing = 1.sp)
             }
         }
     }
 }
 
 @Composable
-private fun DrawerItem(icon: ImageVector, title: String, subtitle: String? = null, onClick: () -> Unit) {
+private fun DrawerItem(icon: ImageVector, title: String, subtitle: String? = null, large: Boolean = false, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -251,11 +202,11 @@ private fun DrawerItem(icon: ImageVector, title: String, subtitle: String? = nul
             .padding(horizontal = 20.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = DBlue, modifier = Modifier.size(22.dp))
+        Icon(icon, null, tint = DBlue, modifier = Modifier.size(if (large) 26.dp else 22.dp))
         Spacer(Modifier.width(14.dp))
         Column {
-            Text(title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            if (subtitle != null) Text(subtitle, color = DBlue, fontSize = 10.sp)
+            Text(title, color = Color.White, fontSize = if (large) 17.sp else 14.sp, fontWeight = FontWeight.Medium)
+            if (subtitle != null) Text(subtitle, color = DBlue, fontSize = if (large) 12.sp else 10.sp)
         }
     }
 }
