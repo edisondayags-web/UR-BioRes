@@ -341,7 +341,7 @@ private suspend fun captureFullWebView(webView: WebView, density: Float): Bitmap
 
     // restore
     webView.evaluateJavascript("document.body.style.zoom = '1';", null)
-    webView.setBackgroundColor(android.graphics.Color.parseColor("#0A1931"))
+    webView.setBackgroundColor(android.graphics.Color.TRANSPARENT)
     webView.setLayerType(originalLayerType, null)
     webView.measure(
         View.MeasureSpec.makeMeasureSpec(webView.width, View.MeasureSpec.EXACTLY),
@@ -429,7 +429,9 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(Color(0xFF0A1931))) {
+    Box(Modifier.fillMaxSize()) {
+    PremiumWaveBackground(Modifier.fillMaxSize())
+    Column(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             modifier = Modifier.weight(1f).fillMaxWidth().graphicsLayer { translationY = topShift },
             factory = { ctx ->
@@ -457,7 +459,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                     settings.setSupportZoom(true)
                     settings.builtInZoomControls = true
                     settings.displayZoomControls = false
-                    setBackgroundColor(android.graphics.Color.parseColor("#0A1931"))
+                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
                     val draft = loadDraftHtml(ctx, htmlFileName)
                     if (draft != null) {
                         loadDataWithBaseURL(
@@ -516,5 +518,6 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                 Text(if (isDownloading) "\u23F3 Saving..." else "\u2B07 Download")
             }
         }
+    }
     }
 }
