@@ -88,9 +88,9 @@ fun HomeDrawerContent(
                 }
                 Spacer(Modifier.width(14.dp))
                 Column {
-                    Text("Profile", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("꧁ Profile ꧂", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(
-                        if (email.isNullOrBlank()) "Guest" else email,
+                        if (email.isNullOrBlank()) "꧁ Guest ꧂" else email,
                         color = DBlue, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -102,8 +102,8 @@ fun HomeDrawerContent(
             Spacer(Modifier.height(6.dp))
 
             // ---- Menu (fixed, hindi scroll) ----
-            DrawerItem(Icons.Outlined.Edit, "Drafts", "(save if no payment)", large = true) { onNavigate("drafts") }
-            DrawerItem(Icons.Outlined.Settings, "Settings", large = true) { onNavigate("settings") }
+            DrawerItem(Icons.Outlined.Edit, "DRAFTS", "(save if no payment)", large = true) { onNavigate("drafts") }
+            DrawerItem(Icons.Outlined.Settings, "SETTINGS", large = true) { onNavigate("settings") }
             DrawerItem(Icons.Outlined.Description, "RESUME") { onNavigate("resume") }
             DrawerItem(Icons.Outlined.Badge, "BIODATA") { onNavigate("biodata") }
             DrawerItem(Icons.Outlined.Mail, "LETTERS") { onNavigate("letters") }
