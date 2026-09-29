@@ -502,6 +502,8 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                                 val full = captureFullWebView(wv, pageScale)
                                 val fitted = shrinkToA4(full)
                                 saveBitmapToGallery(context, fitted, htmlFileName.removeSuffix(".html"))
+                                fitTextOneLine(wv)
+                                autoFitZoom(wv)
                             } finally {
                                 isDownloading = false
                             }
