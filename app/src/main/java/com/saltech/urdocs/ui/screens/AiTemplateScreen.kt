@@ -434,6 +434,9 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                         override fun onPageFinished(view: WebView?, url: String?) {
                             if (view != null) {
                                 view.evaluateJavascript("""(function(){var p=document.querySelector('.page');if(p){var c=getComputedStyle(p).backgroundColor;if(c==='rgba(0, 0, 0, 0)'||c==='transparent'){p.style.setProperty('background','#fff','important');}}})();""", null)
+                                if (htmlFileName == "resume_light_01.html" || htmlFileName.startsWith("ai_template_more_")) {
+                                    view.evaluateJavascript("""(function(){var s=document.createElement('style');s.innerHTML='html,body{background:transparent!important}';document.head.appendChild(s);})();""", null)
+                                }
                                 recenter(view)
                                 scope.launch {
                                     delay(250)
