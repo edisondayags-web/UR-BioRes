@@ -439,6 +439,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                     webViewClient = object : WebViewClient() {
                         override fun onPageFinished(view: WebView?, url: String?) {
                             if (view != null) {
+                                view.evaluateJavascript("""(function(){var p=document.querySelector('.page');if(p){var c=getComputedStyle(p).backgroundColor;if(c==='rgba(0, 0, 0, 0)'||c==='transparent'){p.style.setProperty('background','#fff','important');}}})();""", null)
                                 recenter(view)
                                 scope.launch {
                                     delay(250)
