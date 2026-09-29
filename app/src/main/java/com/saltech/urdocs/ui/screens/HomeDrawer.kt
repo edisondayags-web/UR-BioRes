@@ -102,7 +102,7 @@ fun HomeDrawerContent(
             Spacer(Modifier.height(6.dp))
 
             // ---- Menu (fixed, hindi scroll) ----
-            DrawerItem(Icons.Outlined.Edit, "DRAFTS", "(save if no payment)", large = true) { onNavigate("drafts") }
+            DrawerItem(Icons.Outlined.Edit, "DRAFTS", "(꧁ comming soon ꧂)", large = true) { onNavigate("drafts") }
             DrawerItem(Icons.Outlined.Settings, "SETTINGS", large = true) { onNavigate("settings") }
             DrawerItem(Icons.Outlined.Description, "RESUME") { onNavigate("resume") }
             DrawerItem(Icons.Outlined.Badge, "BIODATA") { onNavigate("biodata") }
