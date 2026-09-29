@@ -182,12 +182,12 @@ fun HomeDrawerContent(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Terms  \u2022  Privacy  \u2022  Restore Purchase",
-                    color = DBlue, fontSize = 10.sp, letterSpacing = 1.sp)
+                Text("Terms  \u00B7  Privacy  \u00B7  Restore Purchase",
+                    color = DBlue, fontSize = 10.sp, letterSpacing = 2.sp)
                 Spacer(Modifier.height(4.dp))
                 Text("v${BuildConfig.VERSION_NAME}", color = DBlue.copy(alpha = 0.8f), fontSize = 9.sp, letterSpacing = 1.sp)
                 Spacer(Modifier.height(2.dp))
-                Text("Developer: Edison Suclatan Dayaguit", color = DDim, fontSize = 8.sp, letterSpacing = 1.sp)
+                Text("DEVELOPER: EDISON SUCLATAN DAYAGUIT", color = DDim, fontSize = 8.sp, letterSpacing = 1.5.sp)
             }
         }
     }
