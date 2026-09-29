@@ -384,5 +384,27 @@
 })();
 </script>
 
+<!-- P4-FIT -->
+<script>
+(function(){
+  function fit(){
+    var side=document.querySelector('.sidebar'), main=document.querySelector('.main-content');
+    if(!side||!main) return;
+    var heads=main.querySelectorAll('.sec-header');
+    if(!heads.length) return;
+    var bottom=0;
+    main.querySelectorAll('*').forEach(function(el){
+      if(getComputedStyle(el).position==='absolute') return;
+      var r=el.getBoundingClientRect();
+      if(r.height>0 && r.bottom>bottom) bottom=r.bottom;
+    });
+    var deficit=side.getBoundingClientRect().bottom-bottom-6;
+    if(deficit<8) return;
+    var extra=Math.min(Math.floor(deficit/heads.length),60);
+    heads.forEach(function(h){ h.style.marginTop=((parseFloat(getComputedStyle(h).marginTop)||0)+extra)+'px'; });
+  }
+  window.addEventListener('load',fit);
+})();
+</script>
 </body>
 </html>
