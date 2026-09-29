@@ -403,7 +403,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                         val base64 = Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP)
                         val js = """
                             (function(){
-                              var el = document.querySelector('.avatar-circle, .photo-box, .photo-circle');
+                              var el = document.querySelector('.avatar-circle, .photo-box, .photo-circle') || document.querySelector('.photo-slot, .photo-sq, .photo, .ph-placeholder');
                               if(el){
                                 el.innerHTML = '';
                                 el.style.backgroundImage = 'url(data:image/png;base64,$base64)';
