@@ -378,19 +378,6 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
     // Auto-save ng edits tuwing ilang segundo habang bukas ang screen -- para
     // hindi mawala ang mga na-type na content kapag na-recreate ang WebView
     // (bumalik sa screen, nag-rotate, na-kill ng system sa background, atbp.)
-    LaunchedEffect(htmlFileName) {
-        while (true) {
-            delay(4000)
-            val wv = webViewRef
-            if (wv != null) {
-                val html = getFullHtml(wv)
-                if (html.isNotBlank()) {
-                    saveDraftHtml(context, htmlFileName, html)
-                }
-            }
-        }
-    }
-
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
@@ -461,18 +448,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                     settings.builtInZoomControls = true
                     settings.displayZoomControls = false
                     setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                    val draft = loadDraftHtml(ctx, htmlFileName)
-                    if (draft != null) {
-                        loadDataWithBaseURL(
-                            "file:///android_asset/templates/$htmlFileName",
-                            draft,
-                            "text/html",
-                            "UTF-8",
-                            null
-                        )
-                    } else {
-                        loadUrl("file:///android_asset/templates/$htmlFileName")
-                    }
+                    loadUrl("file:///android_asset/templates/$htmlFileName")
                     webViewRef = this
                 }
             }
@@ -498,8 +474,6 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                         isDownloading = true
                         scope.launch {
                             try {
-                                val htmlNow = getFullHtml(wv)
-                                if (htmlNow.isNotBlank()) saveDraftHtml(context, htmlFileName, htmlNow)
                                 @Suppress("DEPRECATION")
                                 val pageScale = wv.scale.takeIf { it > 0f } ?: context.resources.displayMetrics.density
                                 val full = captureFullWebView(wv, pageScale)
