@@ -90,7 +90,7 @@ fun HomeDrawerContent(
                 Column {
                     Text("꧁ Profile ꧂", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(
-                        if (email.isNullOrBlank()) "꧁ Guest ꧂" else email,
+                        if (email.isNullOrBlank()) "Guest" else email,
                         color = DBlue, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -102,7 +102,7 @@ fun HomeDrawerContent(
             Spacer(Modifier.height(6.dp))
 
             // ---- Menu (fixed, hindi scroll) ----
-            DrawerItem(Icons.Outlined.Edit, "DRAFTS", "(꧁ comming soon ꧂)", large = true) { onNavigate("drafts") }
+            DrawerItem(Icons.Outlined.Edit, "DRAFTS", "(꧁ coming soon ꧂)", large = true) { onNavigate("drafts") }
             DrawerItem(Icons.Outlined.Settings, "SETTINGS", large = true) { onNavigate("settings") }
             DrawerItem(Icons.Outlined.Description, "RESUME") { onNavigate("resume") }
             DrawerItem(Icons.Outlined.Badge, "BIODATA") { onNavigate("biodata") }
@@ -130,7 +130,7 @@ fun HomeDrawerContent(
                     )
                 }
                 if (chats.isEmpty()) {
-                    Text("Wala pang chats", color = DDim.copy(alpha = 0.6f), fontSize = 12.sp,
+                    Text("No chat yet luv", color = DDim.copy(alpha = 0.6f), fontSize = 12.sp,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                 } else {
                     LazyColumn(Modifier.weight(1f)) {
@@ -187,7 +187,7 @@ fun HomeDrawerContent(
                 Spacer(Modifier.height(4.dp))
                 Text("v${BuildConfig.VERSION_NAME}", color = DBlue.copy(alpha = 0.8f), fontSize = 9.sp, letterSpacing = 1.sp)
                 Spacer(Modifier.height(2.dp))
-                Text("DEVELOPER: EDISON SUCLATAN DAYAGUIT", color = DDim, fontSize = 8.sp, letterSpacing = 1.5.sp)
+                Text("꧁ DEVELOPER: EDISON SUCLATAN DAYAGUIT ꧂", color = DDim, fontSize = 8.sp, letterSpacing = 1.5.sp)
             }
         }
     }
