@@ -99,7 +99,7 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("꧁ 𝐇𝐄𝐋𝐋𝐎 𝐋𝐔𝐕 ꧂", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            Text("꧁𝐇𝐄𝐋𝐋𝐎 𝐋𝐔𝐕꧂", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Text(
                 "LOG IN KALANG LUV🩵",
