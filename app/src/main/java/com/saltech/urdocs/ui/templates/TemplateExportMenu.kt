@@ -108,19 +108,21 @@ fun TemplateExportMenu(
             })
             DropdownMenuItem(text = { Text("Send To") }, onClick = {
                 expanded = false
-                scope.launch {
-                    val bmp = captureBitmap()
-                    val uri = saveBitmapToCache(context, bmp, resumeName)
-                    shareImageUri(context, uri)
-                }
+                if (isTemplateUnlocked(context, resumeName)) {
+                    scope.launch {
+                        val bmp = captureBitmap()
+                        val uri = saveBitmapToCache(context, bmp, resumeName)
+                        shareImageUri(context, uri)
+                    }
+                } else showUpgrade.value = true
             })
             DropdownMenuItem(text = { Text("Convert to QR Code") }, onClick = {
                 expanded = false
-                showQr = true
+                if (isTemplateUnlocked(context, resumeName)) showQr = true else showUpgrade.value = true
             })
             DropdownMenuItem(text = { Text("Convert to Barcode") }, onClick = {
                 expanded = false
-                showBarcode = true
+                if (isTemplateUnlocked(context, resumeName)) showBarcode = true else showUpgrade.value = true
             })
             DropdownMenuItem(text = { Text("Home") }, onClick = {
                 expanded = false
