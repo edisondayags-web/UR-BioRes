@@ -358,17 +358,7 @@ fun LeaveLetterScreen(onBack: () -> Unit = {}) {
                             saveLeaveLetterToGallery(context, bitmap)
                         }
                     }
-                    if (activity != null && interstitialAd != null) {
-                        interstitialAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
-                            override fun onAdDismissedFullScreenContent() {
-                                interstitialAd = null
-                                proceedDownload()
-                            }
-                        }
-                        interstitialAd?.show(activity)
-                    } else {
-                        proceedDownload()
-                    }
+                    if (ProGate.allow(context)) { proceedDownload() }
                 },
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),

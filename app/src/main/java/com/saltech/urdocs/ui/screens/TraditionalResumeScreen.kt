@@ -480,7 +480,7 @@ fun TraditionalResumeScreen(
                             val canvas = android.graphics.Canvas(bitmap)
                             canvas.drawColor(android.graphics.Color.WHITE)
                             canvas.drawPicture(picture)
-                            saveBitmapToGalleryTraditional(context, bitmap)
+                            if (ProGate.allow(context)) saveBitmapToGalleryTraditional(context, bitmap)
                         }
                     }
                     val activity = context as? android.app.Activity

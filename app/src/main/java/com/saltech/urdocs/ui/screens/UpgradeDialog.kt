@@ -113,3 +113,12 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
     )
 }
+
+object ProGate {
+    val show = androidx.compose.runtime.mutableStateOf(false)
+    fun allow(c: android.content.Context): Boolean {
+        if (ProStore.isPro(c)) return true
+        show.value = true
+        return false
+    }
+}
