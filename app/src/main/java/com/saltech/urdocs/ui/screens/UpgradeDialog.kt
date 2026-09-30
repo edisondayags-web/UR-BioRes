@@ -99,7 +99,7 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                             ProStore.save(ctx, code.trim().uppercase().replace(" ", ""))
                             done = true
                         } else error = true
-                    }, modifier = Modifier.fillMaxWidth()) { Text("Unlock") }
+                    }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF4C8DFF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text("Unlock") }
                 }
             }
         },
