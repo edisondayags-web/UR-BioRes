@@ -63,13 +63,13 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable(Screen.ResumeTraditional.route) {
-                        TraditionalResumeScreen(
+                        com.saltech.urdocs.ui.screens.WithPinchHint { TraditionalResumeScreen(
                             processedSelfie = resumeSelfie,
                             onBack = { navController.popBackStack() }
-                        )
+                        ) }
                     }
                     composable(Screen.ResumeChronological.route) {
-                        ChronologicalResumeScreen()
+                        com.saltech.urdocs.ui.screens.WithPinchHint { ChronologicalResumeScreen() }
                     }
                     composable(Screen.ResumeChronologicalPicker.route) {
                         ChronologicalTemplatePickerScreen(
@@ -84,10 +84,10 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable(Screen.ResumeChronological2.route) {
-                        ChronologicalResumeScreen2()
+                        com.saltech.urdocs.ui.screens.WithPinchHint { ChronologicalResumeScreen2() }
                     }
                     composable(Screen.ResumeChronological3.route) {
-                        ChronologicalResumeScreen3()
+                        com.saltech.urdocs.ui.screens.WithPinchHint { ChronologicalResumeScreen3() }
                     }
                     composable(Screen.ResumeMoreTemplates.route) {
                         ResumeTemplateGalleryScreen(
@@ -136,10 +136,10 @@ class MainActivity : ComponentActivity() {
                         arguments = listOf(navArgument("templateName") { type = NavType.StringType })
                     ) { backStackEntry ->
                         val templateName = backStackEntry.arguments?.getString("templateName") ?: ""
-                        ResumeTemplateFormScreen(
+                        com.saltech.urdocs.ui.screens.WithPinchHint { ResumeTemplateFormScreen(
                             templateName = templateName,
                             onBack = { navController.popBackStack() }
-                        )
+                        ) }
                     }
                     composable(Screen.BioData.route) {
                         BiodataChoiceScreen(
@@ -154,26 +154,26 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable(Screen.BioDataStandard.route) {
-                        BioDataPhFormScreen(
+                        com.saltech.urdocs.ui.screens.WithPinchHint { BioDataPhFormScreen(
                             processedSelfie = biodataSelfie
-                        )
+                        ) }
                     }
                     composable(Screen.BioDataPhForm.route) {
-                        BioDataPhFormScreen(
+                        com.saltech.urdocs.ui.screens.WithPinchHint { BioDataPhFormScreen(
                             processedSelfie = biodataSelfie
-                        )
+                        ) }
                     }
                     composable(Screen.BioDataBlack.route) {
-                        BioDataV2Screen(
+                        com.saltech.urdocs.ui.screens.WithPinchHint { BioDataV2Screen(
                             isBlack = true,
                             processedSelfie = biodataSelfie
-                        )
+                        ) }
                     }
                     composable(Screen.BioDataBlue.route) {
-                        BioDataV2Screen(
+                        com.saltech.urdocs.ui.screens.WithPinchHint { BioDataV2Screen(
                             isBlack = false,
                             processedSelfie = biodataSelfie
-                        )
+                        ) }
                     }
                     composable(Screen.BioDataMoreTemplates.route) {
                         BioDataMoreTemplatesScreen(

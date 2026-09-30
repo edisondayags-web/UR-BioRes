@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.net.Uri
 import android.util.Base64
+import android.view.MotionEvent
 import android.view.View
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -375,6 +376,8 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
     var isProcessing by remember { mutableStateOf(false) }
     var isDownloading by remember { mutableStateOf(false) }
     var topShift by remember { mutableStateOf(0f) }
+    var showHint by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { delay(5000); showHint = false }
 
     // Igitna ang page (light templates lang) para pantay ang itim sa taas at baba
     fun recenter(view: WebView) {
@@ -451,6 +454,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                             if (view != null) recenter(view)
                         }
                     }
+                    setOnTouchListener { _, ev -> if (ev.action == MotionEvent.ACTION_DOWN) showHint = false; false }
                     settings.javaScriptEnabled = true
                     settings.useWideViewPort = true
                     settings.loadWithOverviewMode = true
@@ -504,5 +508,6 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
             }
         }
     }
+    if (showHint) { PinchZoomHint(Modifier.align(Alignment.Center)) }
     }
 }
