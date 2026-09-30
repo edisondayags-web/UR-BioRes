@@ -88,7 +88,7 @@ fun HomeDrawerContent(
                 }
                 Spacer(Modifier.width(14.dp))
                 Column {
-                    Text("꧁ Profile ꧂", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("𝐏𝐑𝐎𝐅𝐈𝐋𝐄 ✦", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(
                         if (email.isNullOrBlank()) "✦ Guest ✦" else email,
                         color = DBlue, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
