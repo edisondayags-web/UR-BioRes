@@ -82,6 +82,8 @@ fun TemplateExportMenu(
     }
 
     Box(modifier) {
+        val showUpgrade = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        if (showUpgrade.value) com.saltech.urdocs.ui.screens.UpgradeDialog { showUpgrade.value = false }
         Box(
             modifier = Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.Black.copy(alpha = 0.55f)),
             contentAlignment = androidx.compose.ui.Alignment.Center
@@ -100,7 +102,7 @@ fun TemplateExportMenu(
                     }
                 } else {
                     scope.launch {
-                        android.widget.Toast.makeText(context, "Pro unlock via GCash: coming soon", android.widget.Toast.LENGTH_SHORT).show()
+                        showUpgrade.value = true
                     }
                 }
             })

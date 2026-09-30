@@ -377,6 +377,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
     var isDownloading by remember { mutableStateOf(false) }
     var topShift by remember { mutableStateOf(0f) }
     var showHint by remember { mutableStateOf(true) }
+    var showUpgrade by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(5000); showHint = false }
 
     // Igitna ang page (light templates lang) para pantay ang itim sa taas at baba
@@ -484,7 +485,9 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
             Button(
                 onClick = {
                     val wv = webViewRef
-                    if (wv != null && wv.width > 0 && !isDownloading) {
+                    if (!ProStore.isPro(context)) {
+                        showUpgrade = true
+                    } else if (wv != null && wv.width > 0 && !isDownloading) {
                         isDownloading = true
                         scope.launch {
                             try {
@@ -509,5 +512,6 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
         }
     }
     if (showHint) { PinchZoomHint(Modifier.align(Alignment.Center)) }
+    if (showUpgrade) UpgradeDialog { showUpgrade = false }
     }
 }

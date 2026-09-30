@@ -3,6 +3,7 @@ package com.saltech.urdocs.ui.templates
 import android.content.Context
 
 fun isTemplateUnlocked(context: Context, templateName: String): Boolean {
+    if (com.saltech.urdocs.ui.screens.ProStore.isPro(context)) return true
     val prefs = context.getSharedPreferences("purchases", Context.MODE_PRIVATE)
     return prefs.getBoolean("unlocked_" + templateName, false)
 }
