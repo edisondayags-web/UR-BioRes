@@ -18,8 +18,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saltech.urdocs.UnlockVerifier
 
-private const val GCASH_NUMBER = "0919-728-0383"
-private const val GCASH_NAME = "E****** S****** D******"
+private const val GCASH_NUMBER = "Pag na download muna is "
+private const val GCASH_NAME = "proceed kana sa no.2 "
 private const val FB_PAGE_URL = "https://m.me/YOUR_PAGE"
 private const val GCASH_PKG = "com.globe.gcash.android"
 
@@ -63,7 +63,7 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                     Text("Ayiieee na unlock na nya template, iyong iyo na talaga lahat ng templates nato!")
                 } else {
                     Text("49 pesos lang luv sayo na lahat ang templates nato ng isang bayaran lang.", fontSize = 13.sp)
-                    Text("1. Mag-send ng \u20B149 sa GCash:", fontSize = 13.sp)
+                    Text("1. Download mo lang QR code \u20B149 sa GCash:", fontSize = 13.sp)
                     Text(GCASH_NUMBER + "  (" + GCASH_NAME + ")", fontWeight = FontWeight.Bold)
                     OutlinedButton(onClick = {
                         val bmp = android.graphics.BitmapFactory.decodeResource(ctx.resources, com.saltech.urdocs.R.drawable.gcash_qr)
@@ -72,7 +72,7 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                             Toast.makeText(ctx, "QR saved sa Gallery. GCash > QR > Upload QR", Toast.LENGTH_LONG).show()
                         }
                     }, modifier = Modifier.fillMaxWidth()) { Text("Download QR") }
-                    Text("2. ito ang code mo luv na need ipasa para ma unlock na:", fontSize = 13.sp)
+                    Text("2. ito ang code mo luv na need ipasa para ma revert into real code: dito mo ipasa https://www.facebook.com/profile.php?id=61594343492430 na may kasamang reference number from gcash mo", fontSize = 13.sp)
                     Text(order, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                     OutlinedButton(onClick = {
                         copy(GCASH_NUMBER)
@@ -82,16 +82,16 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         try { ctx.startActivity(i) } catch (e: Exception) {}
                     }, modifier = Modifier.fillMaxWidth()) { Text("Open GCash") }
-                    Text("3. send mo lang ang code sa FB page luv para mabigyan ka ng code at yun e-paste mo para ma unlock:", fontSize = 13.sp)
+                    Text("3. So now tap mo tong code sa baba at isend dito https://www.facebook.com/profile.php?id=61594343492430 Dapat may kasamang SS sa reference no. mo para patunay na nakabayad kana?:", fontSize = 13.sp)
                     OutlinedButton(onClick = {
                         copy(order)
                         Toast.makeText(ctx, "Order Code copied. I-paste sa message.", Toast.LENGTH_LONG).show()
                         val i = Intent(Intent.ACTION_VIEW, Uri.parse(FB_PAGE_URL))
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         try { ctx.startActivity(i) } catch (e: Exception) {}
-                    }, modifier = Modifier.fillMaxWidth()) { Text("I'll Pay") }
-                    Text("Automatically ma replayan ka kaagad luv basta message mo lang Fb page namin .", fontSize = 11.sp)
-                    Text("4. dito mo e-paste ang code luv para ma unlock mo na:", fontSize = 13.sp)
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Copy Code") }
+                    Text("so now may nakita kang box na unlock code diba so dyan mo ipaste yung code na binigay sayo galing sa FB PAGE .", fontSize = 11.sp)
+                    Text("4. sige paste mo lang:", fontSize = 13.sp)
                     OutlinedTextField(
                         value = code,
                         onValueChange = { code = it; error = false },
@@ -100,7 +100,7 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                         label = { Text("Unlock Code") },
                         modifier = Modifier.fillMaxWidth()
                     )
-                    if (error) Text("wag ka mag imbento ng code luv.", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                    if (error) Text("Hmmmm parang nag imbento ka ng code luv.", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                     Button(onClick = {
                         if (UnlockVerifier.verify(ctx, code)) {
                             ProStore.save(ctx, code.trim().uppercase().replace(" ", ""))
