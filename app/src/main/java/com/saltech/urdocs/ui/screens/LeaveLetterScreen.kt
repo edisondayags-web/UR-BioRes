@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import com.saltech.urdocs.util.SecureScreen
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.rememberScrollState
@@ -74,6 +75,7 @@ private const val DEFAULT_LEAVE_BODY_TEXT =
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun LeaveLetterScreen(onBack: () -> Unit = {}) {
+    SecureScreen()
     val paperWidthDp = 850.dp
     val paperHeightDp = 1250.dp
     val context = LocalContext.current

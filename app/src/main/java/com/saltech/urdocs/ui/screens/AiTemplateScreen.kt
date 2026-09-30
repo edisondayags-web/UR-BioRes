@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.saltech.urdocs.ml.BackgroundHelper
 import com.saltech.urdocs.ml.FaceCropHelper
+import com.saltech.urdocs.util.SecureScreen
 import com.saltech.urdocs.ui.templates.saveBitmapToGallery
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -370,6 +371,7 @@ private fun shrinkToA4(source: Bitmap): Bitmap {
 
 @Composable
 fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
+    SecureScreen()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var webViewRef by remember { mutableStateOf<WebView?>(null) }

@@ -124,7 +124,7 @@ data class ChronologicalResumeFields3(
 
 @Composable
 fun ChronologicalResumeScreen3() {
-    //SecureScreen()
+    SecureScreen()
     val paperWidthDp = 850.dp
     val paperHeightDp = 1500.dp
 

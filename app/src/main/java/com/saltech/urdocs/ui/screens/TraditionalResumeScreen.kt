@@ -95,7 +95,7 @@ fun TraditionalResumeScreen(
     processedSelfie: Bitmap? = null,
     onBack: () -> Unit = {}
 ) {
-    //SecureScreen()
+    SecureScreen()
     val paperWidthDp = 850.dp
     val paperHeightDp = 1250.dp
     val clipboardManager = LocalClipboardManager.current

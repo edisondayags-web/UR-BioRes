@@ -98,7 +98,7 @@ data class BioDataFields(
 fun BioDataScreen(
     processedSelfie: android.graphics.Bitmap? = null
 ) {
-    //SecureScreen()
+    SecureScreen()
     val paperWidthDp = 850.dp
     val paperHeightDp = 1250.dp
 
