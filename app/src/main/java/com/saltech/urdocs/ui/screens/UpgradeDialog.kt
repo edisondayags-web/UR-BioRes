@@ -65,6 +65,13 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                     Text("49 pesos lang luv sayo na lahat ang templates nato ng isang bayaran lang.", fontSize = 13.sp)
                     Text("1. Mag-send ng \u20B149 sa GCash:", fontSize = 13.sp)
                     Text(GCASH_NUMBER + "  (" + GCASH_NAME + ")", fontWeight = FontWeight.Bold)
+                    OutlinedButton(onClick = {
+                        val bmp = android.graphics.BitmapFactory.decodeResource(ctx.resources, com.saltech.urdocs.R.drawable.gcash_qr)
+                        if (bmp != null) {
+                            com.saltech.urdocs.ui.templates.saveBitmapToGallery(ctx, bmp, "UR-GCash-QR")
+                            Toast.makeText(ctx, "QR saved sa Gallery. GCash > QR > Upload QR", Toast.LENGTH_LONG).show()
+                        }
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Download QR") }
                     Text("2. ito ang code mo luv na need ipasa para ma unlock na:", fontSize = 13.sp)
                     Text(order, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                     OutlinedButton(onClick = {
