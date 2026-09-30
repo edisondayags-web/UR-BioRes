@@ -20,7 +20,7 @@ import com.saltech.urdocs.UnlockVerifier
 
 private const val GCASH_NUMBER = "Pag na download muna is "
 private const val GCASH_NAME = "proceed kana sa no.2 "
-private const val FB_PAGE_URL = "https://m.me/YOUR_PAGE"
+private const val FB_PAGE_URL = "https://www.facebook.com/profile.php?id=61594343492430"
 private const val GCASH_PKG = "com.globe.gcash.android"
 
 object ProStore {
@@ -62,9 +62,8 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                 if (done) {
                     Text("Ayiieee na unlock na nya template, iyong iyo na talaga lahat ng templates nato!")
                 } else {
-                    Text("49 pesos lang luv sayo na lahat ang templates nato ng isang bayaran lang.", fontSize = 13.sp)
-                    Text("1. Download mo lang QR code \u20B149 sa GCash:", fontSize = 13.sp)
-                    Text(GCASH_NUMBER + "  (" + GCASH_NAME + ")", fontWeight = FontWeight.Bold)
+                    Text("Lahat ng templates, isang bayad lang.", fontSize = 13.sp)
+                    Text("1. Bayaran ang \u20B149 sa GCash:", fontSize = 13.sp)
                     OutlinedButton(onClick = {
                         val bmp = android.graphics.BitmapFactory.decodeResource(ctx.resources, com.saltech.urdocs.R.drawable.gcash_qr)
                         if (bmp != null) {
@@ -72,7 +71,7 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                             Toast.makeText(ctx, "QR saved sa Gallery. GCash > QR > Upload QR", Toast.LENGTH_LONG).show()
                         }
                     }, modifier = Modifier.fillMaxWidth()) { Text("Download QR") }
-                    Text("2. ito ang code mo luv na need ipasa para ma revert into real code: dito mo ipasa https://www.facebook.com/profile.php?id=61594343492430 na may kasamang reference number from gcash mo", fontSize = 13.sp)
+                    Text("2. Ito ang code mo:", fontSize = 13.sp)
                     Text(order, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                     OutlinedButton(onClick = {
                         copy(GCASH_NUMBER)
@@ -82,7 +81,7 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         try { ctx.startActivity(i) } catch (e: Exception) {}
                     }, modifier = Modifier.fillMaxWidth()) { Text("Open GCash") }
-                    Text("3. So now tap mo tong code sa baba at isend dito https://www.facebook.com/profile.php?id=61594343492430 Dapat may kasamang SS sa reference no. mo para patunay na nakabayad kana?:", fontSize = 13.sp)
+                    Text("3. Tap ang Copy Code, tapos send sa FB Page namin kasama ang screenshot ng GCash receipt:", fontSize = 13.sp)
                     OutlinedButton(onClick = {
                         copy(order)
                         Toast.makeText(ctx, "Order Code copied. I-paste sa message.", Toast.LENGTH_LONG).show()
@@ -90,8 +89,8 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         try { ctx.startActivity(i) } catch (e: Exception) {}
                     }, modifier = Modifier.fillMaxWidth()) { Text("Copy Code") }
-                    Text("so now may nakita kang box na unlock code diba so dyan mo ipaste yung code na binigay sayo galing sa FB PAGE .", fontSize = 11.sp)
-                    Text("4. sige paste mo lang:", fontSize = 13.sp)
+                    Text("Ibibigay namin ang Unlock Code.", fontSize = 11.sp)
+                    Text("4. I-paste dito ang Unlock Code, tapos tap Unlock:", fontSize = 13.sp)
                     OutlinedTextField(
                         value = code,
                         onValueChange = { code = it; error = false },
