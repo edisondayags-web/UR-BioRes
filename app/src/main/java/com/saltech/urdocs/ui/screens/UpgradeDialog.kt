@@ -56,8 +56,8 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                 if (done) {
                     Text("Na-unlock na lahat ng templates. Enjoy!")
                 } else {
-                    Text("Lahat ng templates, isang bayad lang.", fontSize = 13.sp)
-                    Text("1. Send \u20B149 sa GCash:", fontSize = 13.sp)
+                    Text("Lahat ng templates like resume, biodata, letter is isang bayad lang at iyong iyo na lahat forever.", fontSize = 13.sp)
+                    Text("1. Tap mo lang yang naka box na copy number :", fontSize = 13.sp)
                     Text(GCASH_NUMBER_SHOW, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                     Text(GCASH_NAME, fontSize = 13.sp)
                     OutlinedButton(onClick = {
@@ -68,17 +68,17 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         try { ctx.startActivity(i) } catch (e: Exception) {}
                     }, modifier = Modifier.fillMaxWidth()) { Text("Copy Number & Open GCash") }
-                    Text("2. Ito ang code mo:", fontSize = 13.sp)
+                    Text("2. Ito code mo na isend mo sa FB page namin:", fontSize = 13.sp)
                     Text(order, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                    Text("Tap ang button, tapos i-paste sa message at isama ang screenshot ng GCash receipt.", fontSize = 12.sp)
+                    Text("Tap mo lang yang Copy code at ma proceed kana sa page namin? echat mo ang code samin para ma convert namin into real code", fontSize = 12.sp)
                     OutlinedButton(onClick = {
                         copy(order)
-                        Toast.makeText(ctx, "Code copied. I-paste sa message.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(ctx, "Code copied. I-paste sa FB page namin.", Toast.LENGTH_LONG).show()
                         val i = Intent(Intent.ACTION_VIEW, Uri.parse(FB_PAGE_URL))
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         try { ctx.startActivity(i) } catch (e: Exception) {}
                     }, modifier = Modifier.fillMaxWidth()) { Text("Copy Code & Open FB Page") }
-                    Text("3. I-paste dito ang Unlock Code na ibibigay namin:", fontSize = 13.sp)
+                    Text("3. I-paste mo lang dito yung code na nakuha mo sa Fb page namin para ma unlock na:", fontSize = 13.sp)
                     OutlinedTextField(
                         value = code,
                         onValueChange = { code = it; error = false },
@@ -87,7 +87,7 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                         label = { Text("Unlock Code") },
                         modifier = Modifier.fillMaxWidth()
                     )
-                    if (error) Text("Mali ang code luv. Subukan ulit.", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                    if (error) Text("Ooppsss Mali luv? .", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                     Button(onClick = {
                         if (UnlockVerifier.verify(ctx, code)) {
                             ProStore.save(ctx, code.trim().uppercase().replace(" ", ""))
