@@ -143,11 +143,23 @@ fun HomeScreen(
         messages = messages + ChatMessage(clean, true, imageUri = img?.toString())
         attached = null
         inputText = ""
-        if (clean.isBlank()) return
+        if (clean.isBlank()) {
+            scope.launch {
+                isTyping = true
+                kotlinx.coroutines.delay(700)
+                isTyping = false
+                messages = messages + ChatMessage("Sorry luv under maintenance pa Ako\uD83E\uDE75", false)
+            }
+            return
+        }
         history = history + ("user" to clean)
         scope.launch {
             isTyping = true
-            val reply = try {
+            val aiMaintenance = true // ibalik sa false kapag may budget na sa AI
+            val reply = if (aiMaintenance) {
+                kotlinx.coroutines.delay(700)
+                "Sorry luv under maintenance pa Ako\uD83E\uDE75"
+            } else try {
                 repository.chat(history, LetterType.CUSTOM)
             } catch (e: Exception) {
                 "Nagka-error luv, subukan ulit."
