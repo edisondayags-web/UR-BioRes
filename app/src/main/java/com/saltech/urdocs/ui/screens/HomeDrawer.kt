@@ -1,5 +1,11 @@
 package com.saltech.urdocs.ui.screens
 
+import kotlinx.coroutines.delay
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -104,14 +110,14 @@ fun HomeDrawerContent(
             Spacer(Modifier.height(6.dp))
 
             // ---- Menu (fixed, hindi scroll) ----
-            DrawerItem(Icons.Outlined.Edit, "DRAFTS", "(꧁ coming soon ꧂)", large = true) { onNavigate("drafts") }
-            DrawerItem(Icons.Outlined.Settings, "SETTINGS", large = true) { onNavigate("settings") }
-            DrawerItem(Icons.Outlined.Description, "RESUME") { onNavigate("resume") }
-            DrawerItem(Icons.Outlined.Badge, "BIODATA") { onNavigate("biodata") }
-            DrawerItem(Icons.Outlined.Mail, "LETTERS") { onNavigate("letters") }
-            DrawerItem(Icons.Outlined.Mic, "INTERVIEW") { onNavigate("interview") }
-            DrawerItem(Icons.Outlined.Search, "JOB RESEARCHER") { onNavigate("job_researcher") }
-            DrawerItem(Icons.Outlined.Language, "GOVT WEBSITES") { onNavigate("govt_forms") }
+            DrawerItem(Icons.Outlined.Edit, "DRAFTS", "(꧁ coming soon ꧂)", large = true, index = 0, isOpen = isOpen) { onNavigate("drafts") }
+            DrawerItem(Icons.Outlined.Settings, "SETTINGS", large = true, index = 1, isOpen = isOpen) { onNavigate("settings") }
+            DrawerItem(Icons.Outlined.Description, "RESUME", index = 2, isOpen = isOpen) { onNavigate("resume") }
+            DrawerItem(Icons.Outlined.Badge, "BIODATA", index = 3, isOpen = isOpen) { onNavigate("biodata") }
+            DrawerItem(Icons.Outlined.Mail, "LETTERS", index = 4, isOpen = isOpen) { onNavigate("letters") }
+            DrawerItem(Icons.Outlined.Mic, "INTERVIEW", index = 5, isOpen = isOpen) { onNavigate("interview") }
+            DrawerItem(Icons.Outlined.Search, "JOB RESEARCHER", index = 6, isOpen = isOpen) { onNavigate("job_researcher") }
+            DrawerItem(Icons.Outlined.Language, "GOVT WEBSITES", index = 7, isOpen = isOpen) { onNavigate("govt_forms") }
 
             Spacer(Modifier.height(6.dp))
 
@@ -196,9 +202,25 @@ fun HomeDrawerContent(
 }
 
 @Composable
-private fun DrawerItem(icon: ImageVector, title: String, subtitle: String? = null, large: Boolean = false, onClick: () -> Unit) {
+private fun DrawerItem(icon: ImageVector, title: String, subtitle: String? = null, large: Boolean = false, index: Int = 0, isOpen: Boolean = true, onClick: () -> Unit) {
+    val p = remember { Animatable(0f) }
+    LaunchedEffect(isOpen) {
+        if (isOpen) {
+            if (p.value > 0f) p.snapTo(0f)
+            delay(40L + index * 40L)
+            p.animateTo(1f, tween(280, easing = FastOutSlowInEasing))
+        } else {
+            delay(450L)
+            p.snapTo(0f)
+        }
+    }
     Row(
         modifier = Modifier
+            .graphicsLayer {
+                val v = p.value
+                alpha = 0.3f + 0.7f * v
+                translationX = -14.dp.toPx() * (1f - v)
+            }
             .fillMaxWidth()
             .clickable { onClick() }
             .padding(horizontal = 20.dp, vertical = 5.dp),

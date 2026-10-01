@@ -1,5 +1,14 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -188,7 +197,7 @@ fun HomeScreen(
         drawerContent = {
             HomeDrawerContent(
                 email = email,
-                isOpen = drawerState.currentValue == DrawerValue.Open,
+                isOpen = drawerState.targetValue == DrawerValue.Open,
                 loggedIn = loggedIn,
                 chats = chats.map { DrawerChat(it.id, it.title) },
                 recents = recents,
@@ -207,7 +216,23 @@ fun HomeScreen(
             )
         }
     ) {
-        Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        val drawerP by animateFloatAsState(
+            targetValue = if (drawerState.targetValue == DrawerValue.Open) 1f else 0f,
+            animationSpec = tween(300, easing = FastOutSlowInEasing),
+            label = "drawerParallax"
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    translationX = size.width * 0.08f * drawerP
+                    scaleX = 1f - 0.06f * drawerP
+                    scaleY = 1f - 0.06f * drawerP
+                    shape = RoundedCornerShape((16f * drawerP).dp)
+                    clip = drawerP > 0f
+                }
+                .background(Color.Black)
+        ) {
             PremiumWaveBackground()
 
             if (messages.isEmpty() && !isTyping) {
@@ -241,14 +266,21 @@ fun HomeScreen(
                 }
             }
 
+            val hbSource = remember { MutableInteractionSource() }
+
+            val hbPressed by hbSource.collectIsPressedAsState()
+
+            val hbScale by animateFloatAsState(if (hbPressed) 0.85f else 1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium), label = "hbScale")
+
             // Hamburger
             Box(
                 modifier = Modifier
                     .statusBarsPadding()
                     .padding(start = 6.dp, top = 0.dp)
                     .size(48.dp)
+                    .graphicsLayer { scaleX = hbScale; scaleY = hbScale }
                     .clip(CircleShape)
-                    .clickable { scope.launch { drawerState.open() } },
+                    .clickable(interactionSource = hbSource, indication = LocalIndication.current) { scope.launch { drawerState.open() } },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.Default.Menu, contentDescription = "Menu", tint = HcBlue, modifier = Modifier.size(28.dp))
