@@ -218,7 +218,7 @@ fun HomeScreen(
     ) {
         val drawerP by animateFloatAsState(
             targetValue = if (drawerState.targetValue == DrawerValue.Open) 1f else 0f,
-            animationSpec = tween(300, easing = FastOutSlowInEasing),
+            animationSpec = tween(600, easing = FastOutSlowInEasing),
             label = "drawerParallax"
         )
         Box(

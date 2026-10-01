@@ -215,8 +215,8 @@ private fun rememberEnter(isOpen: Boolean, order: Int): EnterAnim {
     LaunchedEffect(isOpen) {
         if (isOpen) {
             if (p.value > 0f) p.snapTo(0f)
-            delay(150L + order * 55L)
-            p.animateTo(1f, tween(300, easing = FastOutSlowInEasing))
+            delay(250L + order * 120L)
+            p.animateTo(1f, tween(550, easing = FastOutSlowInEasing))
         } else {
             delay(450L)
             p.snapTo(0f)
@@ -231,8 +231,8 @@ private fun rememberTrace(isOpen: Boolean): EnterAnim {
     LaunchedEffect(isOpen) {
         if (isOpen) {
             if (t.value > 0f) t.snapTo(0f)
-            delay(150L)
-            t.animateTo(1f, tween(800, easing = FastOutSlowInEasing))
+            delay(250L)
+            t.animateTo(1f, tween(1700, easing = FastOutSlowInEasing))
         } else {
             delay(450L)
             t.snapTo(0f)
