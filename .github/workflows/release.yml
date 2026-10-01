@@ -44,6 +44,11 @@ jobs:
             exit 1
           fi
           echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+      - name: Ensure Gradle Wrapper
+        run: |
+          if [ ! -f ./gradlew ]; then
+            gradle wrapper --gradle-version 8.7
+          fi
       - name: Grant execute permission
         run: chmod +x ./gradlew
       - name: Build release APK
