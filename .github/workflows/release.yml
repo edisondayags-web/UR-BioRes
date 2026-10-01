@@ -65,6 +65,7 @@ jobs:
         with:
           tag_name: release-${{ github.run_number }}
           name: "Release ${{ github.run_number }}"
+          make_latest: true
           files: |
             app/build/outputs/apk/release/*.apk
         env:
