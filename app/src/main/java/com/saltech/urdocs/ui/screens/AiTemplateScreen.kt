@@ -558,7 +558,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                 androidx.compose.material3.Button(onClick = {
                     showPhotoTip = false
                     photoPickerLauncher.launch("image/*")
-                }, colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF4C8DFF), contentColor = androidx.compose.ui.graphics.Color.White)) { androidx.compose.material3.Text("DONE") }
+                }, colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF4C8DFF), contentColor = androidx.compose.ui.graphics.Color.White)) { androidx.compose.material3.Text("Ok na to") }
             }
         )
     }
