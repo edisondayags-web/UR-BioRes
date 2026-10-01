@@ -1,5 +1,7 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.drawWithContent
 import kotlinx.coroutines.delay
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.remember
@@ -65,8 +67,9 @@ fun HomeDrawerContent(
     onLogout: () -> Unit
 ) {
     val shape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+    val trace = rememberTrace(isOpen)
     ModalDrawerSheet(
-        modifier = Modifier.width(300.dp).border(1.dp, DBlue.copy(alpha = 0.45f), shape),
+        modifier = Modifier.width(300.dp).traceBorder(trace),
         drawerShape = shape,
         drawerContainerColor = DBg,
         drawerTonalElevation = 0.dp
@@ -76,10 +79,13 @@ fun HomeDrawerContent(
                 .fillMaxSize()
                 .background(Brush.verticalGradient(listOf(DBg, Color(0xFF07122B))))
         ) {
+            val enterProfile = rememberEnter(isOpen, 0)
+            val enterCard = rememberEnter(isOpen, 9)
             // ---- Profile (fixed) ----
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .enter(enterProfile)
                     .clickable { onNavigate("my_profile") }
                     .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -104,7 +110,7 @@ fun HomeDrawerContent(
                 }
             }
             Box(
-                Modifier.fillMaxWidth().height(1.dp)
+                Modifier.enter(enterProfile).fillMaxWidth().height(1.dp)
                     .background(Brush.horizontalGradient(listOf(Color.Transparent, DBlue, Color.Transparent)))
             )
             Spacer(Modifier.height(6.dp))
@@ -172,7 +178,7 @@ fun HomeDrawerContent(
             }
 
             // ---- Upgrade (fixed, may umiikot na scan line) ----
-            ScanBorderCard(isOpen = isOpen, onClick = onUpgrade) {
+            ScanBorderCard(isOpen = isOpen, enter = enterCard, onClick = onUpgrade) {
                 Box(
                     Modifier.size(36.dp).border(1.5.dp, DBlue, RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center
@@ -201,42 +207,108 @@ fun HomeDrawerContent(
     }
 }
 
+private typealias EnterAnim = Animatable<Float, androidx.compose.animation.core.AnimationVector1D>
+
 @Composable
-private fun DrawerItem(icon: ImageVector, title: String, subtitle: String? = null, large: Boolean = false, index: Int = 0, isOpen: Boolean = true, onClick: () -> Unit) {
+private fun rememberEnter(isOpen: Boolean, order: Int): EnterAnim {
     val p = remember { Animatable(0f) }
     LaunchedEffect(isOpen) {
         if (isOpen) {
             if (p.value > 0f) p.snapTo(0f)
-            delay(40L + index * 40L)
-            p.animateTo(1f, tween(280, easing = FastOutSlowInEasing))
+            delay(150L + order * 55L)
+            p.animateTo(1f, tween(300, easing = FastOutSlowInEasing))
         } else {
             delay(450L)
             p.snapTo(0f)
         }
     }
-    Row(
+    return p
+}
+
+@Composable
+private fun rememberTrace(isOpen: Boolean): EnterAnim {
+    val t = remember { Animatable(0f) }
+    LaunchedEffect(isOpen) {
+        if (isOpen) {
+            if (t.value > 0f) t.snapTo(0f)
+            delay(150L)
+            t.animateTo(1f, tween(800, easing = FastOutSlowInEasing))
+        } else {
+            delay(450L)
+            t.snapTo(0f)
+        }
+    }
+    return t
+}
+
+private fun Modifier.enter(p: EnterAnim): Modifier = this.graphicsLayer {
+    val v = p.value
+    alpha = v
+    translationX = -18.dp.toPx() * (1f - v)
+    scaleX = 0.94f + 0.06f * v
+    scaleY = 0.94f + 0.06f * v
+}
+
+private fun Modifier.traceBorder(trace: EnterAnim): Modifier = this.drawWithContent {
+    drawContent()
+    val sw = 1.2.dp.toPx()
+    val r = 24.dp.toPx()
+    val e = sw / 2f
+    val w = size.width
+    val h = size.height
+    val path = androidx.compose.ui.graphics.Path().apply {
+        moveTo(0f, e)
+        lineTo(w - r - e, e)
+        arcTo(androidx.compose.ui.geometry.Rect(w - 2f * r - e, e, w - e, e + 2f * r), -90f, 90f, false)
+        lineTo(w - e, h - r - e)
+        arcTo(androidx.compose.ui.geometry.Rect(w - 2f * r - e, h - 2f * r - e, w - e, h - e), 0f, 90f, false)
+        lineTo(0f, h - e)
+    }
+    val tv = trace.value
+    val color = DBlue.copy(alpha = 0.6f)
+    if (tv >= 0.999f) {
+        drawPath(path, color = color, style = Stroke(width = sw))
+    } else if (tv > 0f) {
+        val pm = androidx.compose.ui.graphics.PathMeasure()
+        pm.setPath(path, false)
+        val seg = androidx.compose.ui.graphics.Path()
+        pm.getSegment(0f, pm.length * tv, seg, true)
+        drawPath(seg, color = color, style = Stroke(width = sw))
+    }
+}
+
+@Composable
+private fun DrawerItem(icon: ImageVector, title: String, subtitle: String? = null, large: Boolean = false, index: Int = 0, isOpen: Boolean = true, onClick: () -> Unit) {
+    val p = rememberEnter(isOpen, index + 1)
+    val pill = RoundedCornerShape(10.dp)
+    Box(
         modifier = Modifier
-            .graphicsLayer {
-                val v = p.value
-                alpha = 0.3f + 0.7f * v
-                translationX = -14.dp.toPx() * (1f - v)
-            }
+            .enter(p)
             .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(horizontal = 20.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 12.dp, vertical = 2.dp)
     ) {
-        Icon(icon, null, tint = DBlue, modifier = Modifier.size(if (large) 26.dp else 22.dp))
-        Spacer(Modifier.width(14.dp))
-        Column {
-            Text(title, color = Color.White, fontSize = if (large) 17.sp else 14.sp, fontWeight = FontWeight.Medium)
-            if (subtitle != null) Text(subtitle, color = DBlue, fontSize = if (large) 12.sp else 10.sp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(pill)
+                .background(DBlue.copy(alpha = 0.10f))
+                .border(0.5.dp, DBlue.copy(alpha = 0.4f), pill)
+                .clickable { onClick() }
+                .padding(horizontal = 12.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, null, tint = DBlue, modifier = Modifier.size(if (large) 26.dp else 22.dp))
+            Spacer(Modifier.width(14.dp))
+            Column {
+                Text(title, color = Color.White, fontSize = if (large) 17.sp else 14.sp, fontWeight = FontWeight.Medium)
+                if (subtitle != null) Text(subtitle, color = DBlue, fontSize = if (large) 12.sp else 10.sp)
+            }
         }
     }
 }
 
 @Composable
-private fun ScanBorderCard(isOpen: Boolean, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+private fun ScanBorderCard(isOpen: Boolean, enter: EnterAnim? = null, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     val angle: androidx.compose.runtime.State<Float> = if (isOpen) {
         rememberInfiniteTransition(label = "scan").animateFloat(
             initialValue = 0f,
@@ -251,6 +323,7 @@ private fun ScanBorderCard(isOpen: Boolean, onClick: () -> Unit, content: @Compo
     val inner = RoundedCornerShape(12.5.dp)
     Box(
         modifier = Modifier
+            .then(if (enter != null) Modifier.enter(enter) else Modifier)
             .padding(horizontal = 14.dp, vertical = 8.dp)
             .fillMaxWidth()
             .clip(outer)
