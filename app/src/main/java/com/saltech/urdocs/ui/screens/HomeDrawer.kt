@@ -80,7 +80,10 @@ fun HomeDrawerContent(
                 .background(Brush.verticalGradient(listOf(DBg, Color(0xFF07122B))))
         ) {
             val enterProfile = rememberEnter(isOpen, 0)
-            val enterCard = rememberEnter(isOpen, 9)
+            val enterChats = rememberEnter(isOpen, 9)
+            val enterLogin = rememberEnter(isOpen, 10)
+            val enterCard = rememberEnter(isOpen, 11)
+            val enterFooter = rememberEnter(isOpen, 12)
             // ---- Profile (fixed) ----
             Row(
                 modifier = Modifier
@@ -128,7 +131,7 @@ fun HomeDrawerContent(
             Spacer(Modifier.height(6.dp))
 
             // ---- YOUR CHATS (auto-shrink, max 4 rows, scroll sa loob lang) ----
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).enter(enterChats)) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, top = 6.dp, bottom = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -168,6 +171,7 @@ fun HomeDrawerContent(
             Row(
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
+                    .enter(enterLogin)
                     .clickable { if (loggedIn) onLogout() else onNavigate("login") }
                     .padding(horizontal = 16.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -193,7 +197,7 @@ fun HomeDrawerContent(
 
             // ---- Footer: Terms / Privacy / Restore, version, developer ----
             Column(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp),
+                modifier = Modifier.fillMaxWidth().enter(enterFooter).padding(top = 8.dp, bottom = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text("Terms  \u00B7  Privacy  \u00B7  Restore Purchase",
