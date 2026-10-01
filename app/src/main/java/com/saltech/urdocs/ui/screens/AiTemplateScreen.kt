@@ -525,11 +525,11 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
                 ) {
                     androidx.compose.material3.Text(
-                        "Gusto mo bang ayusin natin ang picture mo luv or tama na yang napili mo?",
+                        "Gusto mo bang ayusin natin muna yang Image na e-upload mo palang or ok nayan?",
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                     )
                     androidx.compose.material3.Text(
-                        "tap mo lang GO tapos upload mo image and wag mo na e-clear ang message and download mo at balik ka dito.",
+                        "Tap kalang dyan kung ano gusto mo kung ok naba or ayusin like change BG at clean face.",
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall
                     )
                 }
@@ -552,7 +552,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                             context.startActivity(i)
                         } catch (e2: Exception) {}
                     }
-                }) { androidx.compose.material3.Text("GO") }
+                }) { androidx.compose.material3.Text("Ge? try natin") }
             },
             confirmButton = {
                 androidx.compose.material3.Button(onClick = {
