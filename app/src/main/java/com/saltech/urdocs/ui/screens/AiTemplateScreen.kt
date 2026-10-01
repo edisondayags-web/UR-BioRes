@@ -380,6 +380,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
     var topShift by remember { mutableStateOf(0f) }
     var showHint by remember { mutableStateOf(true) }
     var showUpgrade by remember { mutableStateOf(false) }
+    var showPhotoTip by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(5000); showHint = false }
 
     // Igitna ang page (light templates lang) para pantay ang itim sa taas at baba
@@ -478,7 +479,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
         ) {
             Button(
-                onClick = { photoPickerLauncher.launch("image/*") },
+                onClick = { showPhotoTip = true },
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1AB5A3))
             ) {
@@ -515,5 +516,51 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
     }
     if (showHint) { PinchZoomHint(Modifier.align(Alignment.Center)) }
     if (showUpgrade) UpgradeDialog { showUpgrade = false }
+
+    if (showPhotoTip) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showPhotoTip = false },
+            text = {
+                androidx.compose.foundation.layout.Column(
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                ) {
+                    androidx.compose.material3.Text(
+                        "Gusto mo bang ayusin natin ang picture mo luv or tama na yang napili mo?",
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    )
+                    androidx.compose.material3.Text(
+                        "Send mo lang ang picture luv, tapos i-save mo ang resulta at i-upload dito.",
+                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall
+                    )
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.OutlinedButton(onClick = {
+                    showPhotoTip = false
+                    val prompt = "Enhance this photo for a professional resume 2x2 ID: make the face clear and sharp, replace the background with plain white, keep my face and features exactly the same, no beauty filters."
+                    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("prompt", prompt))
+                    val url = "https://chatgpt.com/?q=" + android.net.Uri.encode(prompt)
+                    try {
+                        val tab = androidx.browser.customtabs.CustomTabsIntent.Builder().build()
+                        tab.intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        tab.launchUrl(context, android.net.Uri.parse(url))
+                    } catch (e: Exception) {
+                        try {
+                            val i = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(i)
+                        } catch (e2: Exception) {}
+                    }
+                }) { androidx.compose.material3.Text("GO") }
+            },
+            confirmButton = {
+                androidx.compose.material3.Button(onClick = {
+                    showPhotoTip = false
+                    photoPickerLauncher.launch("image/*")
+                }) { androidx.compose.material3.Text("DONE") }
+            }
+        )
+    }
     }
 }
