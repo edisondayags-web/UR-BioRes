@@ -9,6 +9,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.rotate
 import com.saltech.urdocs.BuildConfig
 import androidx.compose.foundation.border
@@ -49,6 +51,7 @@ fun HomeDrawerContent(
     loggedIn: Boolean,
     chats: List<DrawerChat>,
     recents: List<String>,
+    isOpen: Boolean = true,
     onNavigate: (String) -> Unit,
     onNewChat: () -> Unit,
     onOpenChat: (Long) -> Unit,
@@ -78,7 +81,6 @@ fun HomeDrawerContent(
                 Box(
                     modifier = Modifier
                         .size(50.dp)
-                        .shadow(14.dp, CircleShape, ambientColor = DBlue, spotColor = DBlue)
                         .clip(CircleShape)
                         .background(DBg)
                         .border(2.dp, DBlue, CircleShape),
@@ -164,7 +166,7 @@ fun HomeDrawerContent(
             }
 
             // ---- Upgrade (fixed, may umiikot na scan line) ----
-            ScanBorderCard(onClick = onUpgrade) {
+            ScanBorderCard(isOpen = isOpen, onClick = onUpgrade) {
                 Box(
                     Modifier.size(36.dp).border(1.5.dp, DBlue, RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center
@@ -212,37 +214,41 @@ private fun DrawerItem(icon: ImageVector, title: String, subtitle: String? = nul
 }
 
 @Composable
-private fun ScanBorderCard(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
-    val transition = rememberInfiniteTransition(label = "scan")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(3000, easing = LinearEasing), RepeatMode.Restart),
-        label = "scanAngle"
-    )
+private fun ScanBorderCard(isOpen: Boolean, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+    val angle: androidx.compose.runtime.State<Float> = if (isOpen) {
+        rememberInfiniteTransition(label = "scan").animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing), RepeatMode.Restart),
+            label = "scanAngle"
+        )
+    } else {
+        androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0f) }
+    }
     val outer = RoundedCornerShape(14.dp)
     val inner = RoundedCornerShape(12.5.dp)
     Box(
         modifier = Modifier
             .padding(horizontal = 14.dp, vertical = 8.dp)
             .fillMaxWidth()
-            .shadow(10.dp, outer, ambientColor = DBlue, spotColor = DBlue)
             .clip(outer)
-            .drawBehind {
+            .drawWithCache {
+                val c = Offset(size.width / 2f, size.height / 2f)
                 val radius = kotlin.math.hypot(size.width, size.height) / 2f
-                rotate(angle, pivot = center) {
-                    drawCircle(
-                        brush = Brush.sweepGradient(
-                            0f to Color(0xFF1B3A7A),
-                            0.55f to Color(0xFF1B3A7A),
-                            0.85f to DBlue,
-                            0.95f to Color.White,
-                            1f to Color(0xFF1B3A7A),
-                            center = center
-                        ),
-                        radius = radius,
-                        center = center
-                    )
+                val base = Color(0xFF12306B)
+                val brush = Brush.sweepGradient(
+                    0f to base,
+                    0.45f to base,
+                    0.75f to DBlue.copy(alpha = 0.55f),
+                    0.93f to DBlue,
+                    0.985f to Color(0xFFBFD9FF),
+                    1f to base,
+                    center = c
+                )
+                onDrawBehind {
+                    rotate(angle.value, pivot = c) {
+                        drawCircle(brush = brush, radius = radius, center = c)
+                    }
                 }
             }
             .padding(1.5.dp)

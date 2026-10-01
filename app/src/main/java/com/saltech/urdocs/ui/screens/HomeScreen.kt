@@ -188,6 +188,7 @@ fun HomeScreen(
         drawerContent = {
             HomeDrawerContent(
                 email = email,
+                isOpen = drawerState.currentValue == DrawerValue.Open,
                 loggedIn = loggedIn,
                 chats = chats.map { DrawerChat(it.id, it.title) },
                 recents = recents,
