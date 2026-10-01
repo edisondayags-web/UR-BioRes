@@ -529,7 +529,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                     )
                     androidx.compose.material3.Text(
-                        "Send mo lang ang picture luv, tapos i-save mo ang resulta at i-upload dito.",
+                        "tap mo lang GO tapos upload mo image and wag mo na e-clear ang message and download mo at balik ka dito.",
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall
                     )
                 }
@@ -558,7 +558,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                 androidx.compose.material3.Button(onClick = {
                     showPhotoTip = false
                     photoPickerLauncher.launch("image/*")
-                }) { androidx.compose.material3.Text("DONE") }
+                }, colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF4C8DFF), contentColor = androidx.compose.ui.graphics.Color.White)) { androidx.compose.material3.Text("DONE") }
             }
         )
     }
