@@ -119,7 +119,8 @@ fun HomeDrawerContent(
             Spacer(Modifier.height(6.dp))
 
             // ---- Menu (fixed, hindi scroll) ----
-            DrawerItem(Icons.Outlined.Edit, "DRAFTS", "(꧁ coming soon ꧂)", large = true, index = 0, isOpen = isOpen) { onNavigate("drafts") }
+            val draftsCtx = androidx.compose.ui.platform.LocalContext.current
+            DrawerItem(Icons.Outlined.Edit, "DRAFTS", "(꧁ coming soon ꧂)", large = true, index = 0, isOpen = isOpen) { android.widget.Toast.makeText(draftsCtx, "Coming soon pa luv", android.widget.Toast.LENGTH_SHORT).show() }
             DrawerItem(Icons.Outlined.Settings, "SETTINGS", large = true, index = 1, isOpen = isOpen) { onNavigate("settings") }
             DrawerItem(Icons.Outlined.Description, "RESUME", index = 2, isOpen = isOpen) { onNavigate("resume") }
             DrawerItem(Icons.Outlined.Badge, "BIODATA", index = 3, isOpen = isOpen) { onNavigate("biodata") }
@@ -205,7 +206,7 @@ fun HomeDrawerContent(
                 Spacer(Modifier.height(4.dp))
                 Text("v${BuildConfig.VERSION_NAME}", color = DBlue.copy(alpha = 0.8f), fontSize = 9.sp, letterSpacing = 1.sp)
                 Spacer(Modifier.height(2.dp))
-                Text("꧁ DEVELOPER: EDISON SUCLATAN DAYAGUIT ꧂", color = DDim, fontSize = 8.sp, letterSpacing = 1.5.sp)
+                Text("꧁ DEVELOPER: EDISON SUCLATAN DAYAGUIT ꧂", color = DDim, fontSize = 6.sp, letterSpacing = 1.sp)
             }
         }
     }
