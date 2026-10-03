@@ -22,6 +22,7 @@ private const val FB_PAGE_URL = "https://www.facebook.com/profile.php?id=6159434
 
 object ProStore {
     private const val P = "ur_pro"
+    private const val T = "ur_tpl"
     fun isPro(c: Context): Boolean {
         val saved = c.getSharedPreferences(P, Context.MODE_PRIVATE).getString("code", "") ?: ""
         return saved.isNotEmpty() && UnlockVerifier.verify(c, saved)
@@ -29,33 +30,50 @@ object ProStore {
     fun save(c: Context, code: String) {
         c.getSharedPreferences(P, Context.MODE_PRIVATE).edit().putString("code", code).apply()
     }
+    fun isUnlocked(c: Context, key: String): Boolean {
+        if (isPro(c)) return true
+        val saved = c.getSharedPreferences(T, Context.MODE_PRIVATE).getString(key, "") ?: ""
+        return saved.isNotEmpty() && UnlockVerifier.verify(c, saved, key)
+    }
+    fun saveTemplate(c: Context, key: String, code: String) {
+        c.getSharedPreferences(T, Context.MODE_PRIVATE).edit().putString(key, code).apply()
+    }
 }
 
 @Composable
-fun UpgradeDialog(onDismiss: () -> Unit) {
+fun UpgradeDialog(templateKey: String? = null, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val order = remember { UnlockVerifier.orderCode(ctx) }
     var code by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
-    var done by remember { mutableStateOf(ProStore.isPro(ctx)) }
+    var done by remember {
+        mutableStateOf(if (templateKey == null) ProStore.isPro(ctx) else ProStore.isUnlocked(ctx, templateKey))
+    }
 
     fun copy(text: String) {
         val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText("UR", text))
     }
 
+    val title = when {
+        done && templateKey == null -> "Pro kana luv! \uD83E\uDE75"
+        done -> "Na-unlock na luv! \uD83E\uDE75"
+        templateKey == null -> "Upgrade to Pro \u20B150"
+        else -> "Unlock this template \u20B120"
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (done) "Pro kana luv! \uD83E\uDE75" else "Upgrade to Pro \u20B150", fontWeight = FontWeight.Bold) },
+        title = { Text(title, fontWeight = FontWeight.Bold) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (done) {
-                    Text("Na-unlock na lahat ng templates. Enjoy!")
+                    Text(if (templateKey == null) "Na-unlock na lahat ng templates. Enjoy!" else "Pwede mo nang i-download ang template na ito. Enjoy!")
                 } else {
-                    Text("Isang bayad lang, unlock lahat ng templates.", fontSize = 13.sp)
+                    Text(if (templateKey == null) "Isang bayad lang, unlock lahat ng templates." else "Isang bayad lang para sa template na ito.", fontSize = 13.sp)
                     Text(order, fontWeight = FontWeight.Bold, fontSize = 22.sp)
                     OutlinedButton(onClick = {
-                        copy(order)
+                        copy(if (templateKey == null) order else "$order $templateKey")
                         Toast.makeText(ctx, "Code copied. I-paste sa chat namin.", Toast.LENGTH_LONG).show()
                         val i = Intent(Intent.ACTION_VIEW, Uri.parse(FB_PAGE_URL))
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -72,10 +90,12 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
                     )
                     if (error) Text("Ooppsss Mali luv?", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                     Button(onClick = {
-                        if (UnlockVerifier.verify(ctx, code)) {
-                            ProStore.save(ctx, code.trim().uppercase().replace(" ", ""))
-                            done = true
-                        } else error = true
+                        val clean = code.trim().uppercase().replace(" ", "")
+                        if (templateKey == null) {
+                            if (UnlockVerifier.verify(ctx, clean)) { ProStore.save(ctx, clean); done = true } else error = true
+                        } else {
+                            if (UnlockVerifier.verify(ctx, clean, templateKey)) { ProStore.saveTemplate(ctx, templateKey, clean); done = true } else error = true
+                        }
                     }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF4C8DFF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text("Unlock") }
                 }
             }
@@ -86,8 +106,16 @@ fun UpgradeDialog(onDismiss: () -> Unit) {
 
 object ProGate {
     val show = androidx.compose.runtime.mutableStateOf(false)
+    val templateKey = androidx.compose.runtime.mutableStateOf<String?>(null)
     fun allow(c: android.content.Context): Boolean {
         if (ProStore.isPro(c)) return true
+        templateKey.value = null
+        show.value = true
+        return false
+    }
+    fun allowTemplate(c: android.content.Context, key: String): Boolean {
+        if (ProStore.isUnlocked(c, key)) return true
+        templateKey.value = key
         show.value = true
         return false
     }

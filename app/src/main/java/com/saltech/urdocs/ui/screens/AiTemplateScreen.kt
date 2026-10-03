@@ -488,7 +488,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
             Button(
                 onClick = {
                     val wv = webViewRef
-                    if (!ProStore.isPro(context)) {
+                    if (!ProStore.isUnlocked(context, htmlFileName.removeSuffix(".html"))) {
                         showUpgrade = true
                     } else if (wv != null && wv.width > 0 && !isDownloading) {
                         isDownloading = true
@@ -515,7 +515,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
         }
     }
     if (showHint) { PinchZoomHint(Modifier.align(Alignment.Center)) }
-    if (showUpgrade) UpgradeDialog { showUpgrade = false }
+    if (showUpgrade) UpgradeDialog(templateKey = htmlFileName.removeSuffix(".html")) { showUpgrade = false }
 
     if (showPhotoTip) {
         androidx.compose.material3.AlertDialog(
