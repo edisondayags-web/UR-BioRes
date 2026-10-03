@@ -315,7 +315,7 @@ fun ChronologicalResumeScreen() {
                             val canvas = android.graphics.Canvas(bitmap)
                             canvas.drawColor(android.graphics.Color.WHITE)
                             canvas.drawPicture(picture)
-                            saveBitmapToGalleryChrono(context, bitmap)
+                            if (ProGate.allowTemplate(context, "chrono_resume_1")) saveBitmapToGalleryChrono(context, bitmap)
                         }
                     }
                     val activity = context as? android.app.Activity

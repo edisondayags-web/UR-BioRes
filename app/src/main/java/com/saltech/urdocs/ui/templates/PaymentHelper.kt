@@ -2,10 +2,13 @@ package com.saltech.urdocs.ui.templates
 
 import android.content.Context
 
+fun templateKeyOf(name: String): String {
+    val k = name.trim().lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_').take(60)
+    return if (k.length >= 2) k else "template"
+}
+
 fun isTemplateUnlocked(context: Context, templateName: String): Boolean {
-    if (com.saltech.urdocs.ui.screens.ProStore.isPro(context)) return true
-    val prefs = context.getSharedPreferences("purchases", Context.MODE_PRIVATE)
-    return prefs.getBoolean("unlocked_" + templateName, false)
+    return com.saltech.urdocs.ui.screens.ProStore.isUnlocked(context, templateKeyOf(templateName))
 }
 
 fun markTemplateUnlocked(context: Context, templateName: String) {

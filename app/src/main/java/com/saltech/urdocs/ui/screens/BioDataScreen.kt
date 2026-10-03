@@ -540,7 +540,7 @@ fun BioDataScreen(
                                 val canvas = android.graphics.Canvas(bitmap)
                                 canvas.drawColor(android.graphics.Color.WHITE)
                                 canvas.drawPicture(picture)
-                                saveBitmapToGallery(context, bitmap)
+                                if (ProGate.allowTemplate(context, "biodata_classic")) saveBitmapToGallery(context, bitmap)
                             }
                         }
                         val activity = context as? android.app.Activity

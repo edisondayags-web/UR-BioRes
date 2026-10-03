@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
                 var resumeSelfie by remember { mutableStateOf<Bitmap?>(null) }
                 var biodataSelfie by remember { mutableStateOf<Bitmap?>(null) }
                 val isConnected by rememberConnectivityState()
-                if (com.saltech.urdocs.ui.screens.ProGate.show.value) com.saltech.urdocs.ui.screens.UpgradeDialog { com.saltech.urdocs.ui.screens.ProGate.show.value = false }
+                if (com.saltech.urdocs.ui.screens.ProGate.show.value) com.saltech.urdocs.ui.screens.UpgradeDialog(templateKey = com.saltech.urdocs.ui.screens.ProGate.templateKey.value) { com.saltech.urdocs.ui.screens.ProGate.show.value = false }
 
                 if (isConnected) {
                 NavHost(navController = navController, startDestination = Screen.Home.route) {

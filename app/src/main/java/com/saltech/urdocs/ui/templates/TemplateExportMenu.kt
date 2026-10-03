@@ -83,7 +83,7 @@ fun TemplateExportMenu(
 
     Box(modifier) {
         val showUpgrade = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-        if (showUpgrade.value) com.saltech.urdocs.ui.screens.UpgradeDialog { showUpgrade.value = false }
+        if (showUpgrade.value) com.saltech.urdocs.ui.screens.UpgradeDialog(templateKey = templateKeyOf(resumeName)) { showUpgrade.value = false }
         Box(
             modifier = Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.Black.copy(alpha = 0.55f)),
             contentAlignment = androidx.compose.ui.Alignment.Center
