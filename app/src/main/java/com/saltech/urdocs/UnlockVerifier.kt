@@ -15,16 +15,17 @@ object UnlockVerifier {
         return "UR-" + (0 until 6).map { A[(d[it].toInt() and 0xFF) % 32] }.joinToString("")
     }
 
-    fun unlockCodeFor(order: String): String {
+    fun unlockCodeFor(order: String, kind: String = "PRO"): String {
         val mac = Mac.getInstance("HmacSHA256")
         mac.init(SecretKeySpec(BuildConfig.UNLOCK_SECRET.toByteArray(), "HmacSHA256"))
-        val d = mac.doFinal(order.trim().uppercase().toByteArray())
+        val msg = order.trim().uppercase() + "|" + kind.trim().uppercase()
+        val d = mac.doFinal(msg.toByteArray())
         val c = (0 until 8).map { A[(d[it].toInt() and 0xFF) % 32] }.joinToString("")
         return c.substring(0, 4) + "-" + c.substring(4)
     }
 
-    fun verify(context: Context, input: String): Boolean {
+    fun verify(context: Context, input: String, kind: String = "PRO"): Boolean {
         val clean = input.trim().uppercase().replace(" ", "")
-        return clean == unlockCodeFor(orderCode(context))
+        return clean == unlockCodeFor(orderCode(context), kind)
     }
 }
