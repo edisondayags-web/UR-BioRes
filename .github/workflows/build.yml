@@ -38,10 +38,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           UNLOCK_SECRET: ${{ secrets.UNLOCK_SECRET }}
+          SERPER_KEY: ${{ secrets.SERPER_KEY }}
         run: |
           echo "GEMINI_API_KEY=$GEMINI_API_KEY" >> local.properties
           echo "OPENROUTER_API_KEY=$OPENROUTER_API_KEY" >> local.properties
           echo "UNLOCK_SECRET=$UNLOCK_SECRET" >> local.properties
+          echo "SERPER_KEY=$SERPER_KEY" >> local.properties
       - name: Grant execute permission
         run: chmod +x ./gradlew
       - name: Restore debug keystore

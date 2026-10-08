@@ -37,6 +37,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saltech.urdocs.data.GeminiRepository
+import com.saltech.urdocs.data.JobResult
+import com.saltech.urdocs.data.SerperRepository
+import androidx.compose.ui.platform.LocalUriHandler
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -52,7 +55,8 @@ private val JrUserBubble = Color(0xFF1E4FD6)
 data class JrChatMessage(
     val text: String,
     val isUser: Boolean,
-    val time: String = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date())
+    val time: String = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date()),
+    val jobs: List<JobResult> = emptyList()
 )
 
 @Composable
@@ -85,7 +89,7 @@ private fun JobResearcherScreenOriginal(
 
     var rateWindowStart by remember { mutableStateOf(prefs.getLong("rate_window_start", 0L)) }
     var rateMessageCount by remember { mutableStateOf(prefs.getInt("rate_message_count", 0)) }
-    val maxMessagesPerWindow = 50
+    val maxMessagesPerWindow = 10
     val rateWindowDurationMillis = 24 * 60 * 60 * 1000L
 
     fun formatUnblockTime(millis: Long): String {
@@ -109,8 +113,8 @@ private fun JobResearcherScreenOriginal(
         return System.currentTimeMillis() < blockedUntil
     }
 
-    fun addMessage(text: String, isUser: Boolean) {
-        messages = messages + JrChatMessage(text = text, isUser = isUser)
+    fun addMessage(text: String, isUser: Boolean, jobs: List<JobResult> = emptyList()) {
+        messages = messages + JrChatMessage(text = text, isUser = isUser, jobs = jobs)
     }
 
     fun handleUserInput(text: String) {
@@ -169,10 +173,15 @@ private fun JobResearcherScreenOriginal(
         inputText = ""
         isTyping = true
         scope.launch {
-            delay(600)
-            val maintenanceReply = "sorry luv under maintenance pa Ako\uD83E\uDE75"
-            addMessage(maintenanceReply, isUser = false)
-            history = history + ("model" to maintenanceReply)
+            val place = text.trim()
+            val jobs = SerperRepository.searchJobs(place)
+            val reply = if (jobs.isEmpty()) {
+                "Wala akong makita para sa \"$place\" luv. Subukan mo ang ibang bayan o mas simpleng salita \uD83E\uDE75"
+            } else {
+                "May nakita ako para sa $place luv. Buksan mo ang View Original para sa buong detalye, at tawagan muna bago pumunta."
+            }
+            addMessage(reply, isUser = false, jobs = jobs)
+            history = history + ("model" to reply)
             isTyping = false
         }
     }
@@ -320,6 +329,7 @@ private fun JobResearcherScreenOriginal(
 
 @Composable
 private fun JrChatBubble(msg: JrChatMessage) {
+    val uriHandler = LocalUriHandler.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (msg.isUser) Arrangement.End else Arrangement.Start
@@ -338,6 +348,30 @@ private fun JrChatBubble(msg: JrChatMessage) {
             }
         ) {
             Text(msg.text, color = Color.White, fontSize = 14.sp)
+            msg.jobs.forEach { job ->
+                Spacer(Modifier.height(8.dp))
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.White.copy(alpha = 0.06f))
+                        .border(1.dp, JrBlue.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                        .padding(12.dp)
+                ) {
+                    Text(job.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    if (job.snippet.isNotBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(job.snippet, color = JrGray, fontSize = 11.sp, maxLines = 3)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "View Original",
+                        color = JrBlue,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable { uriHandler.openUri(job.link) }
+                    )
+                }
+            }
             Spacer(Modifier.height(6.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Text(msg.time, color = if (msg.isUser) Color(0xFFB9CBFF).copy(alpha = 0.7f) else JrGray, fontSize = 10.sp)
