@@ -179,7 +179,7 @@ private fun JobResearcherScreenOriginal(
             val reply = if (jobs.isEmpty()) {
                 "Wala akong makita para sa \"$place\" luv. Subukan mo ang ibang bayan o mas simpleng salita \uD83E\uDE75"
             } else {
-                "May nakita ako para sa $place luv. Tawagan muna bago pumunta \uD83E\uDE75"
+                "May nakita ako para sa $place luv. Kumpirmahin muna sa kumpanya bago pumunta \uD83E\uDE75"
             }
             addMessage(reply, isUser = false, jobs = jobs)
             history = history + ("model" to reply)
@@ -350,30 +350,7 @@ private fun JrChatBubble(msg: JrChatMessage) {
             }
         ) {
             Text(msg.text, color = Color.White, fontSize = 14.sp)
-            msg.jobs.forEach { job ->
-                Spacer(Modifier.height(8.dp))
-                Column(
-                    modifier = Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White.copy(alpha = 0.06f))
-                        .border(1.dp, JrBlue.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
-                        .padding(12.dp)
-                ) {
-                    Text(job.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                    if (job.snippet.isNotBlank()) {
-                        Spacer(Modifier.height(4.dp))
-                        Text(job.snippet, color = JrGray, fontSize = 12.sp)
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        if (job.link.isNotBlank()) "Apply" else "",
-                        color = JrBlue,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable { if (job.link.isNotBlank()) uriHandler.openUri(job.link) }
-                    )
-                }
-            }
+            msg.jobs.forEach { job -> JrJobCard(job) }
             Spacer(Modifier.height(6.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Text(msg.time, color = if (msg.isUser) Color(0xFFB9CBFF).copy(alpha = 0.7f) else JrGray, fontSize = 10.sp)
@@ -486,5 +463,43 @@ private fun JrAssistantAvatar() {
         contentAlignment = Alignment.Center
     ) {
         Icon(Icons.Filled.WorkOutline, contentDescription = null, tint = JrBlue, modifier = Modifier.size(16.dp))
+    }
+}
+
+
+@Composable
+private fun JrJobCard(job: JobResult) {
+    val uriHandler = LocalUriHandler.current
+    val expanded = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val lines = job.snippet.split("\n")
+        .map { it.replace(Regex("[*_#]+"), "").trim().trimStart('-', '•', '·').trim() }
+        .filter { it.length > 2 }
+    val posted = lines.firstOrNull { it.startsWith("Posted:") }
+    val contact = lines.firstOrNull { it.startsWith("Contact:") }
+    val salary = lines.firstOrNull { it.startsWith("Sweldo:") }
+    val body = lines.filter { !it.startsWith("Posted:") && !it.startsWith("Contact:") && !it.startsWith("Sweldo:") }
+    val shown = if (expanded.value) body else body.take(5).map { if (it.length > 130) it.take(130).trimEnd() + "..." else it }
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        Text(job.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        if (posted != null) Text(posted, color = JrGray, fontSize = 11.sp)
+        if (salary != null) Text(salary, color = JrBlue, fontSize = 12.sp)
+        Spacer(Modifier.height(6.dp))
+        shown.forEach {
+            Text("• " + it, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, modifier = Modifier.padding(bottom = 3.dp))
+        }
+        if (body.size > 5) {
+            Text(
+                if (expanded.value) "Itago" else "Ipakita lahat",
+                color = JrBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 2.dp).clickable { expanded.value = !expanded.value }
+            )
+        }
+        if (contact != null) Text(contact, color = Color(0xFF7CE0A3), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        if (job.link.isNotBlank()) {
+            Text(
+                "Apply", color = JrBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 8.dp).clickable { uriHandler.openUri(job.link) }
+            )
+        }
     }
 }
