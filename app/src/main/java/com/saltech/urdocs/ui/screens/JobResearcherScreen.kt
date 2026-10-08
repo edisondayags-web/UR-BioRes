@@ -189,6 +189,7 @@ private fun JobResearcherScreenOriginal(
     LaunchedEffect(Unit) {
         if (!started) {
             started = true
+            addMessage("Hi luv! Anong lugar mo? Pwede city o province lang, hal. Pangantucan o Bukidnon, para mahanapan kita ng hiring \uD83E\uDE75", isUser = false)
         }
     }
 
@@ -298,7 +299,7 @@ private fun JobResearcherScreenOriginal(
                 value = inputText,
                 onValueChange = { inputText = it },
                 enabled = !isCurrentlyBlocked(),
-                placeholder = { Text(if (isCurrentlyBlocked()) "Naka-block ka pansamantala..." else "Type your message...", color = JrGray, fontSize = 13.sp) },
+                placeholder = { Text(if (isCurrentlyBlocked()) "Naka-block ka pansamantala..." else "Type your city or province...", color = JrGray, fontSize = 13.sp) },
                 modifier = Modifier.weight(1f),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
