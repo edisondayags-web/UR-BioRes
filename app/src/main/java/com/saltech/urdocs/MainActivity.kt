@@ -232,7 +232,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable(Screen.JobResearcher.route) {
-                        JobResearcherScreen(
+                        JobSearchScreen(
                             onBack = { navController.popBackStack() }
                         )
                     }
