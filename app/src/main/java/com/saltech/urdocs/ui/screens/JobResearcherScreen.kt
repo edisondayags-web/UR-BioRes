@@ -179,7 +179,7 @@ private fun JobResearcherScreenOriginal(
             val reply = if (jobs.isEmpty()) {
                 "Wala akong makita para sa \"$place\" luv. Subukan mo ang ibang bayan o mas simpleng salita \uD83E\uDE75"
             } else {
-                "May nakita ako para sa $place luv. Kumpirmahin muna sa kumpanya bago pumunta \uD83E\uDE75"
+                "May nakita ako para sa $place luv. \uD83E\uDE75"
             }
             addMessage(reply, isUser = false, jobs = jobs)
             history = history + ("model" to reply)
@@ -350,7 +350,7 @@ private fun JrChatBubble(msg: JrChatMessage) {
             }
         ) {
             Text(msg.text, color = Color.White, fontSize = 14.sp)
-            msg.jobs.forEach { job -> JrJobCard(job) }
+            JrJobList(msg.jobs)
             Spacer(Modifier.height(6.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Text(msg.time, color = if (msg.isUser) Color(0xFFB9CBFF).copy(alpha = 0.7f) else JrGray, fontSize = 10.sp)
@@ -467,39 +467,54 @@ private fun JrAssistantAvatar() {
 }
 
 
+
+private data class JrItem(
+    val job: JobResult, val place: String,
+    val phones: List<String>, val emails: List<String>, val bullets: List<String>
+)
+
 @Composable
-private fun JrJobCard(job: JobResult) {
+private fun JrJobList(jobs: List<JobResult>) {
     val uriHandler = LocalUriHandler.current
-    val expanded = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    val lines = job.snippet.split("\n")
-        .map { it.replace(Regex("[*_#]+"), "").trim().trimStart('-', '•', '·').trim() }
-        .filter { it.length > 2 }
-    val posted = lines.firstOrNull { it.startsWith("Posted:") }
-    val contact = lines.firstOrNull { it.startsWith("Contact:") }
-    val salary = lines.firstOrNull { it.startsWith("Sweldo:") }
-    val body = lines.filter { !it.startsWith("Posted:") && !it.startsWith("Contact:") && !it.startsWith("Sweldo:") }
-    val shown = if (expanded.value) body else body.take(5).map { if (it.length > 130) it.take(130).trimEnd() + "..." else it }
-    Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        Text(job.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        if (posted != null) Text(posted, color = JrGray, fontSize = 11.sp)
-        if (salary != null) Text(salary, color = JrBlue, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
-        shown.forEach {
-            Text("• " + it, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, modifier = Modifier.padding(bottom = 3.dp))
+    val junk = listOf("survey", "clubshop", "surveoo", "earn daily", "passive income", "crypto", "forex")
+    val emailRx = Regex("[\\w.+-]+@[\\w-]+\\.[\\w.-]+")
+    val phoneRx = Regex("(\\+?63|0)\\s?9\\d{2}[\\s-]?\\d{3}[\\s-]?\\d{4}")
+    val items = jobs
+        .filter { j -> val t = (j.title + " " + j.snippet).lowercase(); junk.none { t.contains(it) } }
+        .map { j ->
+            val lines = j.snippet.split("\n").map { it.replace(Regex("[*_#]+"), "").trim() }.filter { it.isNotBlank() }
+            val place = lines.firstOrNull { it.startsWith("Lugar:") }?.removePrefix("Lugar:")?.trim() ?: ""
+            val emails = emailRx.findAll(j.snippet).map { it.value }.distinct().toList()
+            val phones = phoneRx.findAll(j.snippet).map { it.value.trim() }.distinct().toList()
+            val bullets = lines
+                .filter { l -> !l.startsWith("Lugar:") && !l.startsWith("Posted:") && !l.startsWith("Contact:") &&
+                    !emailRx.containsMatchIn(l) && !phoneRx.containsMatchIn(l) }
+                .map { it.replace(Regex("^[^\\p{L}\\p{N}₱]+"), "").trim() }
+                .filter { it.length > 3 }
+                .take(5)
+                .map { if (it.length > 110) it.take(110).trimEnd() + "..." else it }
+            JrItem(j, place, phones, emails, bullets)
         }
-        if (body.size > 5) {
-            Text(
-                if (expanded.value) "Itago" else "Ipakita lahat",
-                color = JrBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 2.dp).clickable { expanded.value = !expanded.value }
-            )
+        .sortedByDescending { it.phones.isNotEmpty() || it.emails.isNotEmpty() }
+        .take(8)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        items.forEachIndexed { i, item ->
+            Spacer(Modifier.height(14.dp))
+            val head = (i + 1).toString() + ". " + (if (item.place.isNotBlank()) item.place + " - " else "") + item.job.title
+            Text(head, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            item.bullets.forEach { b ->
+                Text("• " + b, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+            }
+            item.phones.forEach { Text("• contact: " + it, color = Color(0xFF7CE0A3), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp)) }
+            item.emails.forEach { Text("• email: " + it, color = Color(0xFF7CE0A3), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp)) }
+            if (item.job.link.isNotBlank()) {
+                Text("Apply", color = JrBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 6.dp).clickable { uriHandler.openUri(item.job.link) })
+            }
         }
-        if (contact != null) Text(contact, color = Color(0xFF7CE0A3), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
-        if (job.link.isNotBlank()) {
-            Text(
-                "Apply", color = JrBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 8.dp).clickable { uriHandler.openUri(job.link) }
-            )
+        if (items.isNotEmpty()) {
+            Spacer(Modifier.height(14.dp))
+            Text("Tawagan muna bago ka mag-tap ng Apply para di masayang ang pera at oras mo.", color = JrGray, fontSize = 11.sp)
         }
     }
 }

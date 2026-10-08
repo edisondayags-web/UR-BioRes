@@ -23,6 +23,8 @@ object JobsFirestoreRepository {
                     val title = d.getString("title") ?: ""
                     val company = d.getString("company") ?: ""
                     val details = buildString {
+                        val locName = (d.getString("location") ?: "").split(",").firstOrNull().orEmpty().trim().split(" ").joinToString(" ") { w -> w.replaceFirstChar { c -> c.uppercase() } }
+                        if (locName.isNotBlank()) append("Lugar: " + locName + "\n")
                         val salary = d.getString("salary") ?: ""
                         val desc = d.getString("description") ?: ""
                         val req = d.getString("requirements") ?: ""
