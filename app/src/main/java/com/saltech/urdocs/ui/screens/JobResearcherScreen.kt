@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.saltech.urdocs.data.GeminiRepository
 import com.saltech.urdocs.data.JobResult
 import com.saltech.urdocs.data.SerperRepository
+import com.saltech.urdocs.data.JobsFirestoreRepository
 import androidx.compose.ui.platform.LocalUriHandler
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
@@ -174,11 +175,11 @@ private fun JobResearcherScreenOriginal(
         isTyping = true
         scope.launch {
             val place = text.trim()
-            val jobs = SerperRepository.searchJobs(place)
+            val jobs = JobsFirestoreRepository.searchJobs(place)
             val reply = if (jobs.isEmpty()) {
                 "Wala akong makita para sa \"$place\" luv. Subukan mo ang ibang bayan o mas simpleng salita \uD83E\uDE75"
             } else {
-                "May nakita ako para sa $place luv. Buksan mo ang View Original para sa buong detalye, at tawagan muna bago pumunta."
+                "May nakita ako para sa $place luv. Tawagan muna bago pumunta \uD83E\uDE75"
             }
             addMessage(reply, isUser = false, jobs = jobs)
             history = history + ("model" to reply)
@@ -361,15 +362,15 @@ private fun JrChatBubble(msg: JrChatMessage) {
                     Text(job.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     if (job.snippet.isNotBlank()) {
                         Spacer(Modifier.height(4.dp))
-                        Text(job.snippet, color = JrGray, fontSize = 11.sp, maxLines = 3)
+                        Text(job.snippet, color = JrGray, fontSize = 12.sp)
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "View Original",
+                        if (job.link.isNotBlank()) "Apply" else "",
                         color = JrBlue,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable { uriHandler.openUri(job.link) }
+                        modifier = Modifier.clickable { if (job.link.isNotBlank()) uriHandler.openUri(job.link) }
                     )
                 }
             }
