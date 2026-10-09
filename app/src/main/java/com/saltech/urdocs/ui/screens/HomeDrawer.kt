@@ -138,7 +138,6 @@ fun HomeDrawerContent(
 
             // ---- Menu (fixed, hindi scroll) ----
             val draftsCtx = androidx.compose.ui.platform.LocalContext.current
-            DrawerItem(Icons.Outlined.Edit, "DRAFTS", "(꧁ coming soon ꧂)", large = true, index = 0, isOpen = isOpen) { android.widget.Toast.makeText(draftsCtx, "Coming soon pa luv", android.widget.Toast.LENGTH_SHORT).show() }
             DrawerItem(Icons.Outlined.Settings, "SETTINGS", large = true, index = 1, isOpen = isOpen) { onNavigate("settings") }
             DrawerItem(Icons.Outlined.Description, "RESUME", index = 2, isOpen = isOpen) { onNavigate("resume") }
             DrawerItem(Icons.Outlined.Badge, "BIODATA", index = 3, isOpen = isOpen) { onNavigate("biodata") }
