@@ -177,7 +177,7 @@ private fun JobResearcherScreenOriginal(
             val place = text.trim()
             val jobs = JobsFirestoreRepository.searchJobs(place)
             val reply = if (jobs.isEmpty()) {
-                "Wala akong makita para sa \"$place\" luv. Subukan mo ang ibang bayan o mas simpleng salita \uD83E\uDE75"
+                "Wala akong makita para sa \"$place\" luv. Subukan mo ang ibang province, hal. Bukidnon, Cebu o Davao del Sur \uD83E\uDE75"
             } else {
                 "May nakita ako para sa $place luv. \uD83E\uDE75"
             }
@@ -190,7 +190,7 @@ private fun JobResearcherScreenOriginal(
     LaunchedEffect(Unit) {
         if (!started) {
             started = true
-            addMessage("Hi luv! Anong lugar mo? Pwede city o province lang, hal. Pangantucan o Bukidnon, para mahanapan kita ng hiring \uD83E\uDE75", isUser = false)
+            addMessage("Hi luv! Anong province mo? Hal. Bukidnon, Cebu o Davao del Sur, para mahanapan kita ng hiring \uD83E\uDE75", isUser = false)
         }
     }
 
