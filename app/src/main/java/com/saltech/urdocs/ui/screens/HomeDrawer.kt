@@ -159,10 +159,7 @@ fun HomeDrawerContent(
                         fontWeight = FontWeight.Bold, letterSpacing = 3.sp,
                         modifier = Modifier.weight(1f)
                     )
-                    Icon(
-                        Icons.Outlined.Add, "New chat", tint = DBlue,
-                        modifier = Modifier.size(22.dp).clickable { onNewChat() }
-                    )
+                    Text("New chat", color = DBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { onNewChat() })
                 }
                 if (chats.isEmpty()) {
                     Text("No chat yet luv", color = DDim.copy(alpha = 0.6f), fontSize = 12.sp,
