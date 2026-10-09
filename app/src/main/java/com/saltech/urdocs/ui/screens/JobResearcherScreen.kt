@@ -80,6 +80,7 @@ private fun JobResearcherScreenOriginal(
     var history by remember { mutableStateOf(listOf<Pair<String, String>>()) }
     var inputText by remember { mutableStateOf("") }
     var isTyping by remember { mutableStateOf(false) }
+    var searchPlace by remember { mutableStateOf("") }
     var started by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
@@ -172,6 +173,7 @@ private fun JobResearcherScreenOriginal(
         val updatedHistory = history + ("user" to text)
         history = updatedHistory
         inputText = ""
+        searchPlace = text.trim()
         isTyping = true
         scope.launch {
             val place = text.trim()
@@ -245,7 +247,7 @@ private fun JobResearcherScreenOriginal(
                 }
             }
             if (isTyping) {
-                item { JrThinkingBubble() }
+                item { JrThinkingBubble(searchPlace) }
             }
         }
 
@@ -360,7 +362,7 @@ private fun JrChatBubble(msg: JrChatMessage) {
 }
 
 @Composable
-private fun JrThinkingBubble() {
+private fun JrThinkingBubble(place: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Start
@@ -368,7 +370,11 @@ private fun JrThinkingBubble() {
         JrAssistantAvatar()
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier) {
-            JrThinkingIndicator()
+            Text(
+                if (place.isBlank()) "Searching for jobs..." else "Searching for jobs in " + place.split(" ").joinToString(" ") { w -> w.replaceFirstChar { ch -> ch.uppercase() } } + "...",
+                color = JrGray, fontSize = 14.sp,
+                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
+            )
         }
     }
 }
