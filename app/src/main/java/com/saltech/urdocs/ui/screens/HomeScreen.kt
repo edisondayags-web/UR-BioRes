@@ -167,8 +167,8 @@ fun HomeScreen(
             isTyping = true
             val aiMaintenance = true // ibalik sa false kapag may budget na sa AI
             val reply = if (aiMaintenance) {
-                kotlinx.coroutines.delay(700)
-                "Sorry luv under maintenance pa Ako\uD83E\uDE75"
+                val found = if (clean.length >= 4) com.saltech.urdocs.data.JobsFirestoreRepository.searchJobs(clean) else emptyList()
+                if (found.isNotEmpty()) formatJobsText(clean, found) else "Sorry luv under maintenance pa Ako\uD83E\uDE75 Para maghanap ng trabaho, i-type ang province mo, hal. Bukidnon o Cebu."
             } else try {
                 repository.chat(history, LetterType.CUSTOM)
             } catch (e: Exception) {
@@ -449,4 +449,40 @@ private fun PickedThumb(uri: android.net.Uri, sizeDp: Int) {
             Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
     }
+}
+
+
+private fun formatJobsText(place: String, jobs: List<com.saltech.urdocs.data.JobResult>): String {
+    val junk = listOf("survey", "clubshop", "surveoo", "earn daily", "passive income", "crypto", "forex")
+    val emailRx = Regex("[\\w.+-]+@[\\w-]+\\.[\\w.-]+")
+    val phoneRx = Regex("(\\+?63|0)\\s?9\\d{2}[\\s-]?\\d{3}[\\s-]?\\d{4}")
+    val blocks = jobs
+        .filter { j -> val t = (j.title + " " + j.snippet).lowercase(); junk.none { t.contains(it) } }
+        .map { j ->
+            val lines = j.snippet.split("\n").map { it.replace(Regex("[*_#]+"), "").trim() }.filter { it.isNotBlank() }
+            val lugar = lines.firstOrNull { it.startsWith("Lugar:") }?.removePrefix("Lugar:")?.trim() ?: ""
+            val emails = emailRx.findAll(j.snippet).map { it.value }.distinct().toList()
+            val phones = phoneRx.findAll(j.snippet).map { it.value.trim() }.distinct().toList()
+            val bullets = lines
+                .filter { l -> !l.startsWith("Lugar:") && !l.startsWith("Posted:") && !l.startsWith("Contact:") &&
+                    !emailRx.containsMatchIn(l) && !phoneRx.containsMatchIn(l) }
+                .map { it.replace(Regex("^[^\\p{L}\\p{N}₱]+"), "").trim() }
+                .filter { it.length > 3 }
+                .take(5)
+                .map { if (it.length > 110) it.take(110).trimEnd() + "..." else it }
+            val head = (if (lugar.isNotBlank()) lugar + " - " else "") + j.title
+            val sb = StringBuilder(head)
+            bullets.forEach { sb.append("\n• ").append(it) }
+            phones.forEach { sb.append("\n• contact: ").append(it) }
+            emails.forEach { sb.append("\n• email: ").append(it) }
+            if (j.link.isNotBlank()) sb.append("\nApply: ").append(j.link)
+            Pair(phones.isNotEmpty() || emails.isNotEmpty(), sb.toString())
+        }
+        .sortedByDescending { it.first }
+        .take(8)
+        .mapIndexed { i, pr -> (i + 1).toString() + ". " + pr.second }
+    if (blocks.isEmpty()) return "Wala akong makita para sa " + place + " luv."
+    val nice = place.split(" ").joinToString(" ") { w -> w.replaceFirstChar { c -> c.uppercase() } }
+    return "Mga trabaho sa " + nice + ":\n\n" + blocks.joinToString("\n\n") +
+        "\n\nTawagan muna bago ka mag-apply para di masayang ang pera at oras mo."
 }
