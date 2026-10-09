@@ -1,4 +1,4 @@
-opackage com.saltech.urdocs.ui.screens
+package com.saltech.urdocs.ui.screens
 
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.animation.AnimatedVisibility
