@@ -93,7 +93,8 @@ fun HomeScreen(
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) attached = uri
     }
-    var chats by remember { mutableStateOf(listOf<SavedChat>()) }
+    val chatCtx = LocalContext.current
+    var chats by remember { mutableStateOf(loadSavedChats(chatCtx)) }
     var currentId by remember { mutableStateOf(System.currentTimeMillis()) }
 
     var authUser by remember { mutableStateOf(FirebaseAuth.getInstance().currentUser) }
@@ -122,6 +123,11 @@ fun HomeScreen(
         val saved = SavedChat(currentId, title, messages, history)
         chats = listOf(saved) + chats.filter { it.id != currentId }
     }
+
+    LaunchedEffect(messages.size, isTyping) {
+        if (!isTyping && messages.any { it.isUser }) stash()
+    }
+    LaunchedEffect(chats) { persistChats(chatCtx, chats) }
 
     fun newChat() {
         if (isTyping) return
@@ -485,4 +491,59 @@ private fun formatJobsText(place: String, jobs: List<com.saltech.urdocs.data.Job
     val nice = place.split(" ").joinToString(" ") { w -> w.replaceFirstChar { c -> c.uppercase() } }
     return "Mga trabaho sa " + nice + ":\n\n" + blocks.joinToString("\n\n") +
         "\n\nTawagan muna bago ka mag-apply para di masayang ang pera at oras mo."
+}
+
+
+private fun loadSavedChats(ctx: android.content.Context): List<SavedChat> {
+    return try {
+        val raw = ctx.getSharedPreferences("home_chats", android.content.Context.MODE_PRIVATE)
+            .getString("data", null) ?: return emptyList()
+        val arr = org.json.JSONArray(raw)
+        (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            val ms = o.getJSONArray("m")
+            val hs = o.getJSONArray("h")
+            SavedChat(
+                o.getLong("id"),
+                o.getString("t"),
+                (0 until ms.length()).map { k ->
+                    val m = ms.getJSONObject(k)
+                    ChatMessage(text = m.getString("x"), isUser = m.getBoolean("u"), time = m.getString("tm"), imageUri = null)
+                },
+                (0 until hs.length()).map { k ->
+                    val h = hs.getJSONArray(k)
+                    Pair(h.getString(0), h.getString(1))
+                }
+            )
+        }
+    } catch (e: Exception) {
+        emptyList()
+    }
+}
+
+private fun persistChats(ctx: android.content.Context, chats: List<SavedChat>) {
+    try {
+        val arr = org.json.JSONArray()
+        chats.take(20).forEach { c ->
+            val o = org.json.JSONObject()
+            o.put("id", c.id)
+            o.put("t", c.title)
+            val ms = org.json.JSONArray()
+            c.messages.forEach { m ->
+                val mo = org.json.JSONObject()
+                mo.put("x", m.text)
+                mo.put("u", m.isUser)
+                mo.put("tm", m.time)
+                ms.put(mo)
+            }
+            o.put("m", ms)
+            val hs = org.json.JSONArray()
+            c.history.forEach { h -> hs.put(org.json.JSONArray().put(h.first).put(h.second)) }
+            o.put("h", hs)
+            arr.put(o)
+        }
+        ctx.getSharedPreferences("home_chats", android.content.Context.MODE_PRIVATE)
+            .edit().putString("data", arr.toString()).apply()
+    } catch (e: Exception) {
+    }
 }
