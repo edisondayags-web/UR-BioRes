@@ -1,4 +1,4 @@
-package com.saltech.urdocs.ui.screens
+opackage com.saltech.urdocs.ui.screens
 
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.animation.AnimatedVisibility
@@ -124,7 +124,7 @@ private fun JobResearcherScreenOriginal(
         if (text.isBlank() || isTyping) return
 
         if (isCurrentlyBlocked()) {
-            moderationNotice = "Naka-block ka pa hanggang ${formatUnblockTime(blockedUntil)}. Balik ka na lang dito luv pagdating ng oras na 'yan 🩵"
+            moderationNotice = "naka block kapa ${formatUnblockTime(blockedUntil)}. wag kasi mag mura dahil di lahat ng trabaho madali?"
             return
         }
 
@@ -134,7 +134,7 @@ private fun JobResearcherScreenOriginal(
 
             when {
                 strikeCount == 1 -> {
-                    moderationNotice = "Mag-ingat sa pananalita luv. Ito ang unang warning mo."
+                    moderationNotice = "kung makamura to kala mo madali maghanap ng trabaho eh, warning ha and pag 3x mo na ito mabanggit block kita."
                 }
                 strikeCount == 2 -> {
                     moderationNotice = "Pangalawang warning na 'to. Kapag inulit mo pa, ma-block ka ng 2 araw."
@@ -162,7 +162,7 @@ private fun JobResearcherScreenOriginal(
         }
         if (rateMessageCount >= maxMessagesPerWindow) {
             val resetTime = rateWindowStart + rateWindowDurationMillis
-            moderationNotice = "Marami ka nang tinatanong luv! Balik ka na lang dito ng ${formatUnblockTime(resetTime)} 🩵"
+            moderationNotice = "Ay luv na reach mo na ang questions per day mo! Balik ka na lang dito ng ${formatUnblockTime(resetTime)} 🩵"
             inputText = ""
             return
         }
@@ -180,9 +180,9 @@ private fun JobResearcherScreenOriginal(
             val place = text.trim()
             val jobs = JobsFirestoreRepository.searchJobs(place)
             val reply = if (jobs.isEmpty()) {
-                "Wala akong makita para sa \"$place\" luv. Subukan mo ang ibang province, hal. Bukidnon, Cebu o Davao del Sur \uD83E\uDE75"
+                "Wala akong makita para sa \"$place\" try mo ibang province luv na malapit sayo🩵\uD83E\uDE75"
             } else {
-                "May nakita ako para sa $place luv. \uD83E\uDE75"
+                "Ito luv basahin mo lang at intindihin$place. \uD83E\uDE75"
             }
             addMessage(reply, isUser = false, jobs = jobs)
             history = history + ("model" to reply)
@@ -193,7 +193,7 @@ private fun JobResearcherScreenOriginal(
     LaunchedEffect(Unit) {
         if (!started) {
             started = true
-            addMessage("Hi luv! Anong province mo? Hal. Bukidnon, Cebu o Davao del Sur, para mahanapan kita ng hiring \uD83E\uDE75", isUser = false)
+            addMessage("Hello mylove, anong province kaba para madali kitang mahanapan🩵\uD83E\uDE75", isUser = false)
         }
     }
 
@@ -303,7 +303,7 @@ private fun JobResearcherScreenOriginal(
                 value = inputText,
                 onValueChange = { inputText = it },
                 enabled = !isCurrentlyBlocked(),
-                placeholder = { Text(if (isCurrentlyBlocked()) "Naka-block ka pansamantala..." else "Type your city or province...", color = JrGray, fontSize = 13.sp) },
+                placeholder = { Text(if (isCurrentlyBlocked()) "Block kapa, im sorry?..." else "Type your province...", color = JrGray, fontSize = 13.sp) },
                 modifier = Modifier.weight(1f),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
@@ -521,7 +521,7 @@ private fun JrJobList(jobs: List<JobResult>) {
         }
         if (items.isNotEmpty()) {
             Spacer(Modifier.height(14.dp))
-            Text("Tawagan muna bago ka mag-tap ng Apply para di masayang ang pera at oras mo.", color = JrGray, fontSize = 11.sp)
+            Text("Tawagan mo muna bago ka mag-tap ng Apply para di masayang ang pera at oras mo.", color = JrGray, fontSize = 11.sp)
         }
     }
 }
