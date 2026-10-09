@@ -1,5 +1,12 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -179,7 +186,65 @@ fun MyProfileScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
     val authState = remember { mutableStateOf(com.google.firebase.auth.FirebaseAuth.getInstance().currentUser) }
     val isLoggedIn = authState.value != null && authState.value?.isAnonymous == false
 
+    var nickname by remember { mutableStateOf(prefs.getString("nickname", "") ?: "") }
+    var photoVersion by remember { mutableStateOf(0) }
+    val photoLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                val input = context.contentResolver.openInputStream(uri)
+                val bmp = android.graphics.BitmapFactory.decodeStream(input)
+                input?.close()
+                if (bmp != null) {
+                    val scale = minOf(1f, 512f / maxOf(bmp.width, bmp.height))
+                    val out = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(
+                        bmp, (bmp.width * scale).toInt(), (bmp.height * scale).toInt(), true
+                    ) else bmp
+                    val f = java.io.File(context.filesDir, "profile_photo.jpg")
+                    java.io.FileOutputStream(f).use { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, it) }
+                    prefs.edit().putString("photo_path", f.absolutePath).apply()
+                    photoVersion += 1
+                }
+            } catch (e: Exception) {
+            }
+        }
+    }
+    val photoBitmap = remember(photoVersion) {
+        prefs.getString("photo_path", null)?.let { path ->
+            try { android.graphics.BitmapFactory.decodeFile(path)?.asImageBitmap() } catch (e: Exception) { null }
+        }
+    }
+
+
     DetailScreenScaffold(title = "My Profile", onBack = onBack) {
+
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.size(96.dp).clip(CircleShape).background(SettingsColors.Background)
+                    .clickable { photoLauncher.launch("image/*") },
+                contentAlignment = Alignment.Center
+            ) {
+                if (photoBitmap != null) {
+                    Image(bitmap = photoBitmap, contentDescription = "Profile photo", contentScale = ContentScale.Crop, modifier = Modifier.size(96.dp))
+                } else {
+                    Text("Add photo", color = SettingsColors.NeonPink)
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Text("Edit Photo", color = SettingsColors.NeonPink, modifier = Modifier.clickable { photoLauncher.launch("image/*") })
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        OutlinedTextField(
+            value = nickname,
+            onValueChange = { nickname = it; prefs.edit().putString("nickname", it).apply() },
+            label = { Text("What should we call you?") },
+            modifier = Modifier.fillMaxWidth(), colors = fieldColors
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+
         BodyHeading("Account")
         if (isLoggedIn) {
             BodyText("Naka-login bilang: ${authState.value?.email}")

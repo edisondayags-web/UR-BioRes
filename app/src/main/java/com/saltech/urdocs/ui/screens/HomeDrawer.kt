@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.drawWithContent
 import kotlinx.coroutines.delay
@@ -66,6 +67,19 @@ fun HomeDrawerContent(
     onUpgrade: () -> Unit,
     onLogout: () -> Unit
 ) {
+    val pfCtx = androidx.compose.ui.platform.LocalContext.current
+    val pfBmp = androidx.compose.runtime.remember(isOpen) {
+        try {
+            val path = pfCtx.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE).getString("photo_path", null)
+            if (path != null) android.graphics.BitmapFactory.decodeFile(path)?.asImageBitmap() else null
+        } catch (e: Exception) { null }
+    }
+    val pfLabel = androidx.compose.runtime.remember(isOpen) {
+        val pp = pfCtx.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE)
+        val nn = pp.getString("nickname", "") ?: ""
+        val fn = pp.getString("full_name", "") ?: ""
+        if (nn.isNotBlank()) nn else fn
+    }
     val shape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
     val trace = rememberTrace(isOpen)
     ModalDrawerSheet(
@@ -101,13 +115,17 @@ fun HomeDrawerContent(
                         .border(2.dp, DBlue, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Outlined.Person, null, tint = DDim, modifier = Modifier.size(26.dp))
+                    if (pfBmp != null) {
+                        androidx.compose.foundation.Image(bitmap = pfBmp, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.size(50.dp))
+                    } else {
+                        Icon(Icons.Outlined.Person, null, tint = DDim, modifier = Modifier.size(26.dp))
+                    }
                 }
                 Spacer(Modifier.width(14.dp))
                 Column {
                     Text("𝐏𝐑𝐎𝐅𝐈𝐋𝐄 ✦", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(
-                        if (email.isNullOrBlank()) "✦ Guest ✦" else email,
+                        if (pfLabel.isNotBlank()) pfLabel else if (email.isNullOrBlank()) "✦ Guest ✦" else email,
                         color = DBlue, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
