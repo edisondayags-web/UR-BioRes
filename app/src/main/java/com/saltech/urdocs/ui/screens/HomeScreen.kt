@@ -108,6 +108,12 @@ fun HomeScreen(
 
 
     BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
+    LaunchedEffect(Unit) {
+        if (DrawerSignal.openRequested) {
+            DrawerSignal.openRequested = false
+            drawerState.open()
+        }
+    }
 
     fun go(route: String) {
         scope.launch { drawerState.close() }

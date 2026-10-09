@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
@@ -258,10 +259,10 @@ private fun JobResearcherScreenOriginal(
                 .clip(RoundedCornerShape(12.dp))
                 .background(Color.White.copy(alpha = 0.06f))
                 .border(1.dp, Brush.verticalGradient(listOf(JrBlue, Color.Black)), RoundedCornerShape(12.dp))
-                .clickable { onBack() },
+                .clickable { DrawerSignal.openRequested = true; onBack() },
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = JrBlue)
+            Icon(Icons.Filled.Menu, contentDescription = "Menu", tint = JrBlue)
         }
 
         moderationNotice?.let { notice ->
