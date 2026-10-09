@@ -34,7 +34,6 @@ sealed class Screen(val route: String) {
     }
     object JobResearcher : Screen("job_researcher")
     object Settings : Screen("settings")
-    object Drafts : Screen("drafts")
     object MyProfile : Screen("my_profile")
     object Login : Screen("login")
     object PrivacyPolicy : Screen("privacy_policy")

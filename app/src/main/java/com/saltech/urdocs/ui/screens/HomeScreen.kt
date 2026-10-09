@@ -58,7 +58,6 @@ import android.graphics.BitmapFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.platform.LocalContext
-import com.saltech.urdocs.drafts.DraftManager
 
 private val HcBlue = Color(0xFF4C8DFF)
 private val HcBlueDeep = Color(0xFF16255E)
@@ -107,9 +106,6 @@ fun HomeScreen(
     val loggedIn = u != null && !u.isAnonymous
     val email = u?.email
 
-    LaunchedEffect(drawerState.currentValue) {
-        recents = DraftManager.getAllDrafts(context).map { it.label }
-    }
 
     BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
 
