@@ -96,10 +96,12 @@ fun HomeScreen(
         if (uri != null) attached = uri
     }
     val chatCtx = LocalContext.current
-    var chats by remember { mutableStateOf(loadSavedChats(chatCtx)) }
-    var currentId by remember { mutableStateOf(System.currentTimeMillis()) }
-
     var authUser by remember { mutableStateOf(FirebaseAuth.getInstance().currentUser) }
+    val chatUid = authUser?.takeIf { !it.isAnonymous }?.uid
+    var chats by remember(chatUid) { mutableStateOf(if (chatUid == null) listOf<SavedChat>() else loadSavedChats(chatCtx, chatUid)) }
+    var currentId by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(chatUid) { messages = emptyList(); history = emptyList(); currentId = System.currentTimeMillis() }
+
     DisposableEffect(Unit) {
         val l = FirebaseAuth.AuthStateListener { authUser = it.currentUser }
         FirebaseAuth.getInstance().addAuthStateListener(l)
@@ -132,7 +134,7 @@ fun HomeScreen(
     LaunchedEffect(messages.size, isTyping) {
         if (!isTyping && messages.any { it.isUser }) stash()
     }
-    LaunchedEffect(chats) { persistChats(chatCtx, chats) }
+    LaunchedEffect(chats) { if (chatUid != null) persistChats(chatCtx, chatUid, chats) }
 
     fun newChat() {
         if (isTyping) return
@@ -528,9 +530,9 @@ private fun formatJobsText(place: String, jobs: List<com.saltech.urdocs.data.Job
 }
 
 
-private fun loadSavedChats(ctx: android.content.Context): List<SavedChat> {
+private fun loadSavedChats(ctx: android.content.Context, uid: String): List<SavedChat> {
     return try {
-        val raw = ctx.getSharedPreferences("home_chats", android.content.Context.MODE_PRIVATE)
+        val raw = ctx.getSharedPreferences("home_chats_$uid", android.content.Context.MODE_PRIVATE)
             .getString("data", null) ?: return emptyList()
         val arr = org.json.JSONArray(raw)
         (0 until arr.length()).map { i ->
@@ -555,7 +557,7 @@ private fun loadSavedChats(ctx: android.content.Context): List<SavedChat> {
     }
 }
 
-private fun persistChats(ctx: android.content.Context, chats: List<SavedChat>) {
+private fun persistChats(ctx: android.content.Context, uid: String, chats: List<SavedChat>) {
     try {
         val arr = org.json.JSONArray()
         chats.take(20).forEach { c ->
@@ -576,7 +578,7 @@ private fun persistChats(ctx: android.content.Context, chats: List<SavedChat>) {
             o.put("h", hs)
             arr.put(o)
         }
-        ctx.getSharedPreferences("home_chats", android.content.Context.MODE_PRIVATE)
+        ctx.getSharedPreferences("home_chats_$uid", android.content.Context.MODE_PRIVATE)
             .edit().putString("data", arr.toString()).apply()
     } catch (e: Exception) {
     }

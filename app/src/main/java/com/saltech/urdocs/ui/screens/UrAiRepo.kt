@@ -22,6 +22,8 @@ object UrAiRepo {
 
     // Blocking call. Run it on Dispatchers.IO.
     fun ask(history: List<Pair<String, String>>): String {
+        val gUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        if (gUser == null || gUser.isAnonymous) return "Need mo muna mag log in luv\uD83E\uDE75"
         val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
             .openConnection() as HttpURLConnection
         return try {
