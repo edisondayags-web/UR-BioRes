@@ -175,8 +175,7 @@ fun HomeScreen(
             isTyping = true
             val aiMaintenance = true // ibalik sa false kapag may budget na sa AI
             val reply = if (aiMaintenance) {
-                val found = if (clean.length >= 4) com.saltech.urdocs.data.JobsFirestoreRepository.searchJobs(clean) else emptyList()
-                if (found.isNotEmpty()) formatJobsText(clean, found) else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { UrAiRepo.ask(history) }
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { UrAiRepo.ask(history) }
             } else try {
                 repository.chat(history, LetterType.CUSTOM)
             } catch (e: Exception) {
@@ -249,7 +248,7 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(44.dp, Alignment.CenterVertically)
                 ) {
-                    HomeChip(Icons.Outlined.Search, "Search a job near me", Color(0xFF4C8DFF), Color(0xFF5B7CFF)) { messages = messages + ChatMessage("Anong province mo luv? I-type mo sa baba, hal. Bukidnon o Cebu.", false) }
+                    HomeChip(Icons.Outlined.Search, "Search a job near me", Color(0xFF4C8DFF), Color(0xFF5B7CFF)) { messages = messages + ChatMessage("Anong trabaho at lugar ang hanap mo luv? Hal. cashier sa Cebu.", false) }
                     HomeChip(Icons.Outlined.Description, "Make a resume", Color(0xFF5B7CFF), Color(0xFF9B5BFF)) { onNavigate("resume") }
                     HomeChip(Icons.Outlined.Badge, "Make me a biodata", Color(0xFFA855D6), Color(0xFFE0508F)) { onNavigate("biodata") }
                     HomeChip(Icons.Outlined.Mail, "Make me a letter", Color(0xFFE0508F), Color(0xFFFF3B5C)) { onNavigate("letters") }
