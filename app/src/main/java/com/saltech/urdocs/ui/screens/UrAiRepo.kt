@@ -1,6 +1,7 @@
 package com.saltech.urdocs.ui.screens
 
 import com.saltech.urdocs.BuildConfig
+import com.saltech.urdocs.data.FeedbackRepo
 import com.saltech.urdocs.data.JobsFirestoreRepository
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
@@ -11,14 +12,15 @@ import java.net.URL
 object UrAiRepo {
     private const val MODEL = "gemini-3.5-flash-lite"
     private const val SYSTEM =
-        "Ikaw si UR AI, katulong sa app na UR BioRes ng Sal-Tech Software Services para sa mga Pilipino. " +
-        "Tumulong sa resume, bio-data, at sulat. " +
-        "Kung humingi ng trabaho: gamitin LANG ang listahan ng jobs na nasa 'DATA NG JOBS' sa ibaba. " +
-        "HUWAG mag-imbento ng kumpanya, sweldo, o contact. " +
+        "Ikaw si UR AI, career coach at katulong sa app na UR BioRes ng Sal-Tech Software Services para sa mga Pilipino. " +
+        "Tumulong sa resume, bio-data, cover letter, mock interview (magtanong ng isang interview question at i-feedback ang sagot), " +
+        "at payo sa paghahanap ng trabaho. " +
+        "Kung humingi ng trabaho at may 'DATA NG JOBS', gamitin LANG ang mga nasa listahan. " +
+        "HUWAG mag-imbento ng partikular na bakante, sweldo, o contact. " +
         "Kung hindi pa sinabi ang lugar, itanong muna kung saang lugar. " +
-        "Sumagot sa wika ng user (Tagalog, Taglish, o English). Maikli at malinaw lang."
+        "Sumagot sa wika ng user (Tagalog, Taglish, Bisaya, o English). Maikli at malinaw lang."
 
-    private val JOB_WORDS = listOf("trabaho", "job", "hiring", "hanap", "work", "vacancy", "apply")
+    private val JOB_WORDS = listOf("trabaho", "job", "hiring", "hanap", "work", "vacancy", "apply", "trabahu")
 
     // Blocking call. Run it on Dispatchers.IO.
     fun ask(history: List<Pair<String, String>>): String {
@@ -28,13 +30,18 @@ object UrAiRepo {
             try { runBlocking { JobsFirestoreRepository.searchJobs(recent) } } catch (e: Exception) { emptyList() }
         } else emptyList()
 
+        if (isJobAsk && jobs.isEmpty()) FeedbackRepo.logNoResult(recent)
+
         val jobsBlock = when {
             !isJobAsk -> ""
             jobs.isNotEmpty() -> "\n\nDATA NG JOBS:\n" + jobs.take(5).joinToString("\n\n") {
                 "- ${it.title}\n${it.snippet.take(400)}\nApply: ${it.link}"
             }
-            else -> "\n\nDATA NG JOBS: WALANG nahanap sa database para sa lugar na ito. " +
-                "Sabihin nang tapat na wala pang listing at imungkahing subukan ang ibang lugar. Huwag mag-imbento."
+            else -> "\n\nDATA NG JOBS: WALA pang verified na listing sa database para sa lugar/trabahong ito. " +
+                "Sabihin ito nang tapat sa unang linya. Pagkatapos, magbigay ng TIPS: anong klase ng employer " +
+                "ang karaniwang nag-hi-hire ng ganitong trabaho sa lugar na iyon, karaniwang requirements, at paano mag-walk-in o mag-apply. " +
+                "Ilagay ang label na 'Tips lang ito, hindi verified na bakante.' " +
+                "Huwag magbigay ng partikular na bakante, sweldo, o contact na gawa-gawa lang."
         }
 
         val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
