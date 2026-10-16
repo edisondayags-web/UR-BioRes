@@ -177,15 +177,13 @@ private fun JobResearcherScreenOriginal(
         searchPlace = text.trim()
         isTyping = true
         scope.launch {
-            val place = text.trim()
-            val jobs = JobsFirestoreRepository.searchJobs(place)
-            val reply = if (jobs.isEmpty()) {
-                "Wala akong makita para sa \"$place\" try mo ibang province luv na malapit sayo🩵\uD83E\uDE75"
-            } else {
-                "Ito luv basahin mo lang at intindihin$place. \uD83E\uDE75"
+            val reply = try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { UrAiRepo.ask(updatedHistory) }
+            } catch (e: Exception) {
+                "May problema luv, subukan ulit\uD83E\uDE75"
             }
-            addMessage(reply, isUser = false, jobs = jobs)
-            history = history + ("model" to reply)
+            addMessage(reply, isUser = false)
+            history = updatedHistory + ("model" to reply)
             isTyping = false
         }
     }
@@ -193,7 +191,7 @@ private fun JobResearcherScreenOriginal(
     LaunchedEffect(Unit) {
         if (!started) {
             started = true
-            addMessage("Hello mylove, anong province kaba para madali kitang mahanapan🩵\uD83E\uDE75", isUser = false)
+            addMessage("Hello luv, anong trabaho at saang lugar ka naghahanap? Ako na bahala maghanap🩵\uD83E\uDE75", isUser = false)
         }
     }
 
@@ -303,7 +301,7 @@ private fun JobResearcherScreenOriginal(
                 value = inputText,
                 onValueChange = { inputText = it },
                 enabled = !isCurrentlyBlocked(),
-                placeholder = { Text(if (isCurrentlyBlocked()) "Block kapa, im sorry?..." else "Type your province...", color = JrGray, fontSize = 13.sp) },
+                placeholder = { Text(if (isCurrentlyBlocked()) "Block kapa, im sorry?..." else "Type your message...", color = JrGray, fontSize = 13.sp) },
                 modifier = Modifier.weight(1f),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
