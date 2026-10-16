@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.LocalIndication
@@ -88,6 +89,7 @@ fun HomeScreen(
     var isTyping by remember { mutableStateOf(false) }
     var showComingSoon by remember { mutableStateOf(false) }
     var showUpgrade by remember { mutableStateOf(false) }
+    var showFeedback by remember { mutableStateOf(false) }
     var attached by remember { mutableStateOf<android.net.Uri?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) attached = uri
@@ -198,6 +200,7 @@ fun HomeScreen(
     }
 
     if (showUpgrade) UpgradeDialog(onDismiss = { showUpgrade = false })
+    if (showFeedback) FeedbackDialog(onDismiss = { showFeedback = false })
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -214,6 +217,10 @@ fun HomeScreen(
                 onUpgrade = {
                     scope.launch { drawerState.close() }
                     showUpgrade = true
+                },
+                onFeedback = {
+                    scope.launch { drawerState.close() }
+                    showFeedback = true
                 },
                 onLogout = {
                     scope.launch { drawerState.close() }
@@ -260,7 +267,27 @@ fun HomeScreen(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 100.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    items(messages) { msg -> HomeChatBubble(msg) }
+                    itemsIndexed(messages) { i, msg ->
+                        HomeChatBubble(msg)
+                        if (!msg.isUser && !isTyping && i == messages.lastIndex && i > 0 && messages[i - 1].isUser) {
+                            AiActionRow(
+                                answer = msg.text,
+                                question = messages[i - 1].text,
+                                onRetry = {
+                                    scope.launch {
+                                        messages = messages.dropLast(1)
+                                        if (history.isNotEmpty() && history.last().first == "model") history = history.dropLast(1)
+                                        isTyping = true
+                                        val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { UrAiRepo.ask(history) }
+                                        history = history + ("model" to r)
+                                        isTyping = false
+                                        val s = r.replace("###LETTER_START###", "").replace("###LETTER_END###", "").replace("###ASK_LANGUAGE###", "").trim()
+                                        messages = messages + ChatMessage(if (s.isBlank()) "..." else s, false)
+                                    }
+                                }
+                            )
+                        }
+                    }
                     if (isTyping) {
                         item {
                             Row(modifier = Modifier.fillMaxWidth()) {

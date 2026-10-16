@@ -65,6 +65,7 @@ fun HomeDrawerContent(
     onNewChat: () -> Unit,
     onOpenChat: (Long) -> Unit,
     onUpgrade: () -> Unit,
+    onFeedback: () -> Unit = {},
     onLogout: () -> Unit
 ) {
     val pfCtx = androidx.compose.ui.platform.LocalContext.current
@@ -215,6 +216,9 @@ fun HomeDrawerContent(
                 modifier = Modifier.fillMaxWidth().enter(enterFooter).padding(top = 8.dp, bottom = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                androidx.compose.material3.TextButton(onClick = { onFeedback() }) {
+                    Text("Feedback ✦ I-rate ang app", color = DBlue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
                 Text("Terms  \u00B7  Privacy  \u00B7  Restore Purchase",
                     color = DBlue, fontSize = 10.sp, letterSpacing = 2.sp)
                 Spacer(Modifier.height(4.dp))
