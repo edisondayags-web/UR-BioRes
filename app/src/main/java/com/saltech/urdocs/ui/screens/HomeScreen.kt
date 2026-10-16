@@ -90,6 +90,7 @@ fun HomeScreen(
     var showComingSoon by remember { mutableStateOf(false) }
     var showUpgrade by remember { mutableStateOf(false) }
     var showFeedback by remember { mutableStateOf(false) }
+    var showDashboard by remember { mutableStateOf(false) }
     var attached by remember { mutableStateOf<android.net.Uri?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) attached = uri
@@ -201,6 +202,7 @@ fun HomeScreen(
 
     if (showUpgrade) UpgradeDialog(onDismiss = { showUpgrade = false })
     if (showFeedback) FeedbackDialog(onDismiss = { showFeedback = false })
+    if (showDashboard) DashboardDialog(onDismiss = { showDashboard = false })
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -217,6 +219,10 @@ fun HomeScreen(
                 onUpgrade = {
                     scope.launch { drawerState.close() }
                     showUpgrade = true
+                },
+                onDashboard = {
+                    scope.launch { drawerState.close() }
+                    showDashboard = true
                 },
                 onFeedback = {
                     scope.launch { drawerState.close() }

@@ -66,6 +66,7 @@ fun HomeDrawerContent(
     onOpenChat: (Long) -> Unit,
     onUpgrade: () -> Unit,
     onFeedback: () -> Unit = {},
+    onDashboard: () -> Unit = {},
     onLogout: () -> Unit
 ) {
     val pfCtx = androidx.compose.ui.platform.LocalContext.current
@@ -216,6 +217,11 @@ fun HomeDrawerContent(
                 modifier = Modifier.fillMaxWidth().enter(enterFooter).padding(top = 8.dp, bottom = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                if (email.equals(AdminConfig.EMAIL, ignoreCase = true)) {
+                    androidx.compose.material3.TextButton(onClick = { onDashboard() }) {
+                        Text("Dashboard ✦ ikaw lang", color = DBlue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                }
                 androidx.compose.material3.TextButton(onClick = { onFeedback() }) {
                     Text("Feedback ✦ I-rate ang app", color = DBlue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
