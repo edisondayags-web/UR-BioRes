@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Mail
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -254,6 +255,7 @@ fun HomeScreen(
                     HomeChip(Icons.Outlined.Description, "Make a resume", Color(0xFF5B7CFF), Color(0xFF9B5BFF)) { onNavigate("resume") }
                     HomeChip(Icons.Outlined.Badge, "Make me a biodata", Color(0xFFA855D6), Color(0xFFE0508F)) { onNavigate("biodata") }
                     HomeChip(Icons.Outlined.Mail, "Make me a letter", Color(0xFFE0508F), Color(0xFFFF3B5C)) { onNavigate("letters") }
+                    HomeChip(Icons.Outlined.AutoAwesome, "Chat with UR AI", Color(0xFF1E6BFF), Color(0xFF00C2FF)) { onNavigate("ur_ai") }
                 }
             } else {
                 LazyColumn(
