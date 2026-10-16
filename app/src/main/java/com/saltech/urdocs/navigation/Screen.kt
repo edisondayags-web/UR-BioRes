@@ -33,7 +33,6 @@ sealed class Screen(val route: String) {
       fun createRoute(mode: String) = "interview_session/$mode"
     }
     object JobResearcher : Screen("job_researcher")
-    object UrAi : Screen("ur_ai")
     object Settings : Screen("settings")
     object MyProfile : Screen("my_profile")
     object Login : Screen("login")

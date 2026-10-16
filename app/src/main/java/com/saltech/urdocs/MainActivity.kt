@@ -50,9 +50,6 @@ class MainActivity : ComponentActivity() {
                     composable(Screen.Home.route) {
                         HomeScreen(onNavigate = { route -> navController.navigate(route) })
                     }
-                    composable(Screen.UrAi.route) {
-                        UrAiChatScreen(onBack = { navController.popBackStack() })
-                    }
                     composable(Screen.Resume.route) {
                         ResumeChoiceScreen(
                             onChoose = { choice ->
