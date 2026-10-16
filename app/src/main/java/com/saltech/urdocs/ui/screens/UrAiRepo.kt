@@ -57,8 +57,8 @@ object UrAiRepo {
             conn.outputStream.use { it.write(body.toString().toByteArray()) }
 
             val code = conn.responseCode
-            if (code == 429) return "Busy pa Ako luv, ubos na ang limit ngayon. Subukan ulit mamaya🩵"
-            if (code !in 200..299) return "Sorry luv under maintenance pa Ako🩵"
+            if (code == 429) return "Bukas na naman ulit luv, naubos na ang free mo sa chat\uD83E\uDE75"
+            if (code !in 200..299) { val err = try { conn.errorStream?.bufferedReader()?.readText()?.take(250) } catch (e: Exception) { null }; return "Error $code: $err" }
 
             val txt = conn.inputStream.bufferedReader().readText()
             val parts = JSONObject(txt).getJSONArray("candidates").getJSONObject(0)
