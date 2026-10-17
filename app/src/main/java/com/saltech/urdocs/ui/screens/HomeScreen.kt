@@ -197,7 +197,7 @@ fun HomeScreen(
             messages = messages + ChatMessage(if (shown.isBlank()) "..." else shown, false)
             ResumeFillStore.takeReady(resumeCtx.assets.list("templates")?.toSet() ?: emptySet())?.let { f ->
                 kotlinx.coroutines.delay(900)
-                onNavigate("ai_template/$f")
+                onNavigate(if (f.startsWith("route:")) f.removePrefix("route:") else "ai_template/$f")
             }
         }
     }
@@ -270,7 +270,7 @@ fun HomeScreen(
                 ) {
                     HomeChip(Icons.Outlined.Search, "Search a job near me", Color(0xFF4C8DFF), Color(0xFF5B7CFF)) { val chipUser = authUser; messages = messages + ChatMessage(if (chipUser == null || chipUser.isAnonymous) "Need mo muna mag log in luv🩵" else "Anong trabaho at lugar ang hanap mo luv? Hal. cashier sa Cebu.", false) }
                     HomeChip(Icons.Outlined.Description, "Make a resume", Color(0xFF5B7CFF), Color(0xFF9B5BFF)) { ResumeFillStore.startResumeMode(); messages = messages + ChatMessage("Sige luv, gagawan kita ng resume! Ano ang buong pangalan mo at anong trabaho ang hanap mo?", false) }
-                    HomeChip(Icons.Outlined.Badge, "Make me a biodata", Color(0xFFA855D6), Color(0xFFE0508F)) { onNavigate("biodata") }
+                    HomeChip(Icons.Outlined.Badge, "Make me a biodata", Color(0xFFA855D6), Color(0xFFE0508F)) { ResumeFillStore.startBiodataMode(); messages = messages + ChatMessage("Sige luv, gagawan kita ng bio-data! Ano ang buong pangalan mo at anong posisyon ang inaaplayan mo?", false) }
                     HomeChip(Icons.Outlined.Mail, "Make me a letter", Color(0xFFE0508F), Color(0xFFFF3B5C)) { onNavigate("letters") }
                 }
             } else {
@@ -298,7 +298,7 @@ fun HomeScreen(
                                         messages = messages + ChatMessage(if (s.isBlank()) "..." else s, false)
             ResumeFillStore.takeReady(resumeCtx.assets.list("templates")?.toSet() ?: emptySet())?.let { f ->
                 kotlinx.coroutines.delay(900)
-                onNavigate("ai_template/$f")
+                onNavigate(if (f.startsWith("route:")) f.removePrefix("route:") else "ai_template/$f")
             }
                                     }
                                 }

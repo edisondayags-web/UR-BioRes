@@ -49,7 +49,7 @@ fun BioDataTemplateFormScreen(
     onBack: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    var data by remember { mutableStateOf(BioDataTemplateFields()) }
+    var data by remember { mutableStateOf(BiodataFillStore.takeTpl() ?: BioDataTemplateFields()) }
     val templateNum = templateName.filter { it.isDigit() }.trimStart('0').ifEmpty { "1" }.toIntOrNull() ?: 1
 
     fun update(field: String, value: String) {

@@ -10,9 +10,13 @@ object ResumeFillStore {
     @Volatile var pendingData: String? = null
     @Volatile var readyStyle: String? = null
     @Volatile private var modeUntil: Long = 0L
+    @Volatile private var mode: String = ""
+    @Volatile var readyRoute: String? = null
 
-    fun startResumeMode() { modeUntil = System.currentTimeMillis() + 25 * 60 * 1000L }
-    fun isResumeMode(): Boolean = System.currentTimeMillis() < modeUntil
+    fun startResumeMode() { mode = "resume"; modeUntil = System.currentTimeMillis() + 25 * 60 * 1000L }
+    fun startBiodataMode() { mode = "biodata"; modeUntil = System.currentTimeMillis() + 25 * 60 * 1000L }
+    fun isBiodataMode(): Boolean = System.currentTimeMillis() < modeUntil && mode == "biodata"
+    fun isResumeMode(): Boolean = System.currentTimeMillis() < modeUntil && mode == "resume"
     fun stopResumeMode() { modeUntil = 0L }
 
     fun takePending(): String? {
@@ -22,6 +26,11 @@ object ResumeFillStore {
     }
 
     fun takeReady(available: Set<String>): String? {
+        val rt = readyRoute
+        if (rt != null) {
+            readyRoute = null
+            return "route:" + rt
+        }
         val s = readyStyle ?: return null
         readyStyle = null
         return pickFile(s, available)
@@ -104,5 +113,106 @@ object ResumeFill {
         } finally {
             conn.disconnect()
         }
+    }
+}
+
+
+object BiodataFillStore {
+    @Volatile var ph: BioDataPhFormFields? = null
+    @Volatile var tpl: BioDataTemplateFields? = null
+
+    fun takePh(): BioDataPhFormFields? {
+        val x = ph
+        ph = null
+        return x
+    }
+
+    fun takeTpl(): BioDataTemplateFields? {
+        val x = tpl
+        tpl = null
+        return x
+    }
+}
+
+object BiodataMap {
+    private fun JSONObject.s(k: String): String = optString(k, "").trim()
+
+    private fun dates(w: JSONObject): String {
+        val f = w.s("from")
+        val t = w.s("to")
+        return when {
+            f.isNotEmpty() && t.isNotEmpty() -> "$f - $t"
+            f.isNotEmpty() -> f
+            else -> t
+        }
+    }
+
+    fun toTemplate(d: JSONObject): BioDataTemplateFields {
+        val edu = d.optJSONArray("education") ?: JSONArray()
+        val work = d.optJSONArray("work") ?: JSONArray()
+        val skills = d.optJSONArray("skills") ?: JSONArray()
+        val refs = d.optJSONArray("references") ?: JSONArray()
+        fun e(i: Int): JSONObject = edu.optJSONObject(i) ?: JSONObject()
+        fun w(i: Int): JSONObject = work.optJSONObject(i) ?: JSONObject()
+        fun sk(i: Int): String = skills.optString(i, "").trim()
+        fun r(i: Int): String {
+            val o = refs.optJSONObject(i) ?: return ""
+            return listOf(o.s("name"), o.s("position"), o.s("company"), o.s("contact"))
+                .filter { it.isNotEmpty() }.joinToString(" - ")
+        }
+        return BioDataTemplateFields(
+            fullName = d.s("name"), dob = d.s("dob"), placeOfBirth = d.s("place_of_birth"),
+            civilStatus = d.s("civil_status"), nationality = d.s("citizenship"), religion = d.s("religion"),
+            contactNo = d.s("contact"), email = d.s("email"), currentAddress = d.s("address"),
+            height = d.s("height"), weight = d.s("weight"),
+            edu1Level = e(0).s("level"), edu1School = e(0).s("school"), edu1Year = e(0).s("years"),
+            edu2Level = e(1).s("level"), edu2School = e(1).s("school"), edu2Year = e(1).s("years"),
+            edu3Level = e(2).s("level"), edu3School = e(2).s("school"), edu3Year = e(2).s("years"),
+            work1Company = w(0).s("company"), work1Position = w(0).s("position"), work1Dates = dates(w(0)),
+            work2Company = w(1).s("company"), work2Position = w(1).s("position"), work2Dates = dates(w(1)),
+            work3Company = w(2).s("company"), work3Position = w(2).s("position"), work3Dates = dates(w(2)),
+            skill1 = sk(0), skill2 = sk(1), skill3 = sk(2), skill4 = sk(3), skill5 = sk(4), skill6 = sk(5),
+            ref1 = r(0), ref2 = r(1), ref3 = r(2)
+        )
+    }
+
+    fun toPh(d: JSONObject): BioDataPhFormFields {
+        val edu = d.optJSONArray("education") ?: JSONArray()
+        val work = d.optJSONArray("work") ?: JSONArray()
+        val skills = d.optJSONArray("skills") ?: JSONArray()
+        val refs = d.optJSONArray("references") ?: JSONArray()
+        var elem = ""; var elemY = ""
+        var hs = ""; var hsY = ""
+        var col = ""; var colY = ""; var degree = ""
+        for (i in 0 until edu.length()) {
+            val o = edu.optJSONObject(i) ?: continue
+            val lv = o.s("level").lowercase()
+            when {
+                lv.contains("elem") -> { elem = o.s("school"); elemY = o.s("years") }
+                lv.contains("high") || lv.contains("senior") || lv.contains("shs") -> { hs = o.s("school"); hsY = o.s("years") }
+                else -> { col = o.s("school"); colY = o.s("years"); degree = o.s("course") }
+            }
+        }
+        fun w(i: Int): JSONObject = work.optJSONObject(i) ?: JSONObject()
+        fun r(i: Int): JSONObject = refs.optJSONObject(i) ?: JSONObject()
+        val skillsText = (0 until skills.length()).map { skills.optString(it, "").trim() }
+            .filter { it.isNotEmpty() }.joinToString(", ")
+        val today = java.text.SimpleDateFormat("MMMM d, yyyy", java.util.Locale.ENGLISH).format(java.util.Date())
+        return BioDataPhFormFields(
+            positionDesired = d.s("position_desired"), date = today, name = d.s("name"), gender = d.s("gender"),
+            cityAddress = d.s("address"), provincialAddress = d.s("provincial_address"),
+            email = d.s("email"), cellphone = d.s("contact"), dob = d.s("dob"),
+            placeOfBirth = d.s("place_of_birth"), civilStatus = d.s("civil_status"),
+            citizenship = d.s("citizenship"), height = d.s("height"), weight = d.s("weight"),
+            religion = d.s("religion"), spouse = d.s("spouse"), spouseOccupation = d.s("spouse_occupation"),
+            fathersName = d.s("father"), mothersName = d.s("mother"), language = d.s("language"),
+            emergencyContact = d.s("emergency_contact"), emergencyAddress = d.s("emergency_address"),
+            elementary = elem, elementaryYear = elemY, highSchool = hs, highSchoolYear = hsY,
+            college = col, collegeYear = colY, degreeReceived = degree, specialSkills = skillsText,
+            emp1Company = w(0).s("company"), emp1Position = w(0).s("position"), emp1From = w(0).s("from"), emp1To = w(0).s("to"),
+            emp2Company = w(1).s("company"), emp2Position = w(1).s("position"), emp2From = w(1).s("from"), emp2To = w(1).s("to"),
+            ref1Name = r(0).s("name"), ref1Position = r(0).s("position"), ref1Company = r(0).s("company"), ref1Contact = r(0).s("contact"),
+            ref2Name = r(1).s("name"), ref2Position = r(1).s("position"), ref2Company = r(1).s("company"), ref2Contact = r(1).s("contact")
+        )
     }
 }

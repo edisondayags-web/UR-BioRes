@@ -119,7 +119,7 @@ fun BioDataPhFormScreen(
             }
         )
     }
-    var data by remember { mutableStateOf(BioDataPhFormFields()) }
+    var data by remember { mutableStateOf(BiodataFillStore.takePh() ?: BioDataPhFormFields()) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     val picture = remember { Picture() }
     val coroutineScope = rememberCoroutineScope()
