@@ -12,13 +12,7 @@ import java.net.URL
 
 class GeminiRepository {
 
-    private val modelFallbacks = listOf(
-        "openai/gpt-oss-20b:free",
-        "openai/gpt-oss-120b:free",
-        "meta-llama/llama-3.3-70b-instruct:free",
-        "deepseek/deepseek-chat-v3.1:free",
-        "qwen/qwen3-235b-a22b:free",
-    )
+    private val modelFallbacks = listOf("gemini-3.5-flash-lite")
 
     private data class LetterConfig(val focus: String, val requiredInfo: String)
 
@@ -229,6 +223,76 @@ class GeminiRepository {
     }
 
     private fun callOpenRouterSingle(model: String, messages: JSONArray): Pair<Int, String> {
+        val sys = StringBuilder()
+        val contents = JSONArray()
+        var lastRole = ""
+        for (i in 0 until messages.length()) {
+            val m = messages.getJSONObject(i)
+            val role = m.optString("role")
+            val c = m.opt("content")
+            val text = when (c) {
+                is String -> c
+                is JSONArray -> (0 until c.length()).joinToString("\n") { c.getJSONObject(it).optString("text") }
+                else -> ""
+            }
+            if (text.isBlank()) continue
+            if (role == "system") {
+                if (sys.isNotEmpty()) sys.append("\n\n")
+                sys.append(text)
+                continue
+            }
+            val gRole = if (role == "assistant") "model" else "user"
+            if (gRole == lastRole && contents.length() > 0) {
+                val last = contents.getJSONObject(contents.length() - 1)
+                val p = last.getJSONArray("parts").getJSONObject(0)
+                p.put("text", p.optString("text") + "\n\n" + text)
+            } else {
+                contents.put(JSONObject().put("role", gRole).put("parts", JSONArray().put(JSONObject().put("text", text))))
+                lastRole = gRole
+            }
+        }
+        if (contents.length() == 0) return Pair(400, "{}")
+
+        val conn = java.net.URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent")
+            .openConnection() as java.net.HttpURLConnection
+        return try {
+            conn.requestMethod = "POST"
+            conn.connectTimeout = 15000
+            conn.readTimeout = 60000
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "application/json")
+            conn.setRequestProperty("x-goog-api-key", com.saltech.urdocs.BuildConfig.GEMINI_API_KEY)
+            val body = JSONObject().put("contents", contents)
+            if (sys.isNotEmpty()) {
+                body.put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sys.toString()))))
+            }
+            conn.outputStream.use { it.write(body.toString().toByteArray()) }
+            val code = conn.responseCode
+            if (code !in 200..299) {
+                return Pair(code, conn.errorStream?.bufferedReader()?.readText() ?: "")
+            }
+            val txt = conn.inputStream.bufferedReader().readText()
+            val parts = JSONObject(txt).getJSONArray("candidates").getJSONObject(0)
+                .getJSONObject("content").getJSONArray("parts")
+            val sb = StringBuilder()
+            for (i in 0 until parts.length()) sb.append(parts.getJSONObject(i).optString("text"))
+            val wrapped = JSONObject().put(
+                "choices",
+                JSONArray().put(
+                    JSONObject()
+                        .put("message", JSONObject().put("role", "assistant").put("content", sb.toString()))
+                        .put("finish_reason", "stop")
+                )
+            )
+            Pair(200, wrapped.toString())
+        } catch (e: Exception) {
+            Pair(0, e.message ?: "network error")
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun callOpenRouterSingleOld(model: String, messages: JSONArray): Pair<Int, String> {
         val apiKey = BuildConfig.OPENROUTER_API_KEY
         val url = URL("https://openrouter.ai/api/v1/chat/completions")
 
