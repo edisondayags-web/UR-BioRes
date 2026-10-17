@@ -87,8 +87,8 @@ object UrAiRepo {
 
     // Blocking call. Run it on Dispatchers.IO.
     fun ask(history: List<Pair<String, String>>): String {
-        val resume = ResumeFillStore.isResumeMode()
-        val biodata = ResumeFillStore.isBiodataMode()
+        val resume = false
+        val biodata = false
         val recent = history.filter { it.first == "user" }.takeLast(3).joinToString(" ") { it.second }
         val isJobAsk = !resume && !biodata && JOB_WORDS.any { recent.lowercase().contains(it) }
         val jobs = if (isJobAsk) {
