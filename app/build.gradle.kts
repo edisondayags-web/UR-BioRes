@@ -24,6 +24,7 @@ android {
         targetSdk = 34
         versionCode = 3
         versionName = "1.0.3"
+        resourceConfigurations += listOf("en", "fil")
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
@@ -55,8 +56,9 @@ android {
     buildTypes {
         debug {
             signingConfig = signingConfigs.getByName("debug")
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
             
             
