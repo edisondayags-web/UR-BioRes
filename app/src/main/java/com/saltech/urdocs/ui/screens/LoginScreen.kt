@@ -62,6 +62,7 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
                 if (cred is CustomCredential && cred.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                     val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
                     auth.signInWithGoogleIdToken(token)
+                    android.widget.Toast.makeText(context, "Naka-log in ka na luv", android.widget.Toast.LENGTH_SHORT).show()
                     onDone()
                 } else {
                     message = "Failed."
