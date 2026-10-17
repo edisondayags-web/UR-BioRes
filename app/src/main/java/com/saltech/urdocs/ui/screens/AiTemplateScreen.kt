@@ -389,6 +389,42 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
         topShift = 0f
     }
 
+    fun fillFromAi(view: WebView) {
+        val data = ResumeFillStore.takePending() ?: return
+        isProcessing = true
+        scope.launch {
+            var ok = false
+            try {
+                val fieldsRaw = suspendCancellableCoroutine<String> { cont ->
+                    view.evaluateJavascript(ResumeFill.READ_JS) { r ->
+                        val s = try { JSONTokener(r).nextValue() as? String } catch (e: Exception) { null }
+                        if (cont.isActive) cont.resume(s ?: "[]") { }
+                    }
+                }
+                val map = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    ResumeFill.askFill(data, fieldsRaw)
+                }
+                if (map != null) {
+                    suspendCancellableCoroutine<Unit> { cont ->
+                        view.evaluateJavascript(ResumeFill.fillJs(map)) { if (cont.isActive) cont.resume(Unit) { } }
+                    }
+                    delay(200)
+                    fitTextOneLine(view)
+                    autoFitZoom(view)
+                    ok = true
+                }
+            } catch (e: Exception) {
+            } finally {
+                isProcessing = false
+                android.widget.Toast.makeText(
+                    context,
+                    if (ok) "Napunan na ni UR AI luv! I-edit mo na lang kung may mali." else "Hindi napunan ni UR AI, pwede mong i-type na lang.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
     // Auto-save ng edits tuwing ilang segundo habang bukas ang screen -- para
     // hindi mawala ang mga na-type na content kapag na-recreate ang WebView
     // (bumalik sa screen, nag-rotate, na-kill ng system sa background, atbp.)
@@ -445,6 +481,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                                     view.evaluateJavascript("""(function(){var s=document.createElement('style');s.innerHTML='html,body{background:transparent!important}';document.head.appendChild(s);})();""", null)
                                 }
                                 recenter(view)
+                                fillFromAi(view)
                                 scope.launch {
                                     delay(250)
                                     fitTextOneLine(view)
