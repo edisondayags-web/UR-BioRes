@@ -146,7 +146,7 @@ fun HomeDrawerContent(
             DrawerItem(Icons.Outlined.Mail, "LETTERS", index = 4, isOpen = isOpen) { onNavigate("letters") }
             DrawerItem(Icons.Outlined.Mic, "INTERVIEW", index = 5, isOpen = isOpen) { onNavigate("interview") }
             DrawerItem(Icons.Outlined.Search, "JOB RESEARCHER", index = 6, isOpen = isOpen) { onNavigate("job_researcher") }
-            DrawerItem(Icons.Outlined.Language, "GOVT WEBSITES", index = 7, isOpen = isOpen) { onNavigate("govt_forms") }
+            
 
             Spacer(Modifier.height(6.dp))
 

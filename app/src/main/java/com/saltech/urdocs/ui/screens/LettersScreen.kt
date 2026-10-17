@@ -604,7 +604,6 @@ private fun LettersHubContent(
             BottomNavItem(Icons.Filled.Description, "Resume", false) { onNavigate("resume") }
             BottomNavItem(Icons.Filled.Person, "Bio-Data", false) { onNavigate("biodata") }
             BottomNavItem(Icons.Filled.Email, "Letters", true) { }
-            BottomNavItem(Icons.Filled.List, "Forms", false) { onNavigate("govt_forms") }
             BottomNavItem(Icons.Filled.Settings, "Settings", false) { onNavigate("settings") }
         }
     }

@@ -26,7 +26,6 @@ sealed class Screen(val route: String) {
     object BioDataTemplateForm : Screen("biodata_template_form/{templateName}") {
       fun createRoute(templateName: String) = "biodata_template_form/$templateName"
     }
-    object GovtForms : Screen("govt_forms")
     object Letters : Screen("letters")
     object Interview : Screen("interview")
     object InterviewSession : Screen("interview_session/{mode}") {
