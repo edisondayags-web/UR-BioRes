@@ -146,6 +146,7 @@ fun HomeDrawerContent(
             DrawerItem(Icons.Outlined.Mail, "LETTERS", index = 4, isOpen = isOpen) { onNavigate("letters") }
             DrawerItem(Icons.Outlined.Mic, "INTERVIEW", index = 5, isOpen = isOpen) { onNavigate("interview") }
             DrawerItem(Icons.Outlined.Search, "JOB RESEARCHER", index = 6, isOpen = isOpen) { onNavigate("job_researcher") }
+            DrawerItem(Icons.Outlined.AutoAwesome, "AUTO APPLY FOR WORK", index = 7, isOpen = isOpen) { android.widget.Toast.makeText(pfCtx, "Coming soon luv \uD83E\uDE75 Abangan mo!", android.widget.Toast.LENGTH_SHORT).show() }
             
 
             Spacer(Modifier.height(6.dp))
