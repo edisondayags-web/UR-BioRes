@@ -51,6 +51,9 @@ object UrAiRepo {
         "- If the user asks for a job and has not said the place, ask first where (town, province, or country). Never assume the Philippines.\n" +
         "- Once you know the place, search Google for real job postings, hiring announcements, or job fairs there.\n" +
         "- Give at most 3 openings per search. Prefer recent postings.\n" +
+        "- Also look for small local hiring posts, not only big companies: Facebook pages and groups, community boards, local news, and small businesses (for example a lechonero, carinderia, bakery, construction crew) in any barangay or town, as long as the post actually appears in what you found.\n" +
+        "- For each opening, give what the post says: who is hiring, the job, the street or address, the requirements, and how to apply. Use ONLY details that are really in the post. If a detail is not stated, say it is not stated. Never guess a phone number or address.\n" +
+        "- Many local posts are on Facebook and may not show up in search. If you cannot find any, say so honestly and suggest checking the barangay or town Facebook groups and the PESO.\n" +
         "- Use ONLY what you actually found in the search. Include the company or source name and the link when available.\n" +
         "- NEVER invent job openings, salaries, contacts, or links. This is strictly forbidden.\n" +
         "- If the results are old or unclear, say so honestly. If you found nothing, say honestly that you found nothing, then give tips on where to look. In the Philippines: PESO, Facebook job groups, JobStreet. Elsewhere: that country's official job sites, LinkedIn, Indeed. Also say what documents to bring.\n" +
