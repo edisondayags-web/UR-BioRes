@@ -167,6 +167,15 @@ fun HomeScreen(
         messages = messages + ChatMessage(clean, true, imageUri = img?.toString())
         attached = null
         inputText = ""
+        if (!loggedIn) {
+            scope.launch {
+                isTyping = true
+                kotlinx.coroutines.delay(500)
+                isTyping = false
+                messages = messages + ChatMessage("Log in ka muna luv", false, showLogin = true)
+            }
+            return
+        }
         if (clean.isBlank()) {
             scope.launch {
                 isTyping = true
@@ -281,7 +290,7 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     itemsIndexed(messages) { i, msg ->
-                        HomeChatBubble(msg)
+                        HomeChatBubble(msg, onLogin = { onNavigate("login") })
                         if (!msg.isUser && !isTyping && i == messages.lastIndex && i > 0 && messages[i - 1].isUser) {
                             AiActionRow(
                                 answer = msg.text,
@@ -453,7 +462,7 @@ private fun HomeAvatar() {
 }
 
 @Composable
-private fun HomeChatBubble(msg: ChatMessage) {
+private fun HomeChatBubble(msg: ChatMessage, onLogin: () -> Unit = {}) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (msg.isUser) Arrangement.End else Arrangement.Start
@@ -477,6 +486,16 @@ private fun HomeChatBubble(msg: ChatMessage) {
             if (msg.text.isNotBlank()) {
                 if (msg.imageUri != null) Spacer(Modifier.height(6.dp))
                 Text(msg.text, color = Color.White, fontSize = 14.sp)
+            }
+            if (msg.showLogin) {
+                Spacer(Modifier.height(8.dp))
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White)
+                        .clickable { onLogin() }
+                        .padding(horizontal = 20.dp, vertical = 8.dp)
+                ) { Text("Log in", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
             }
         }
     }
