@@ -7,7 +7,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 object UrAiRepo {
-    private const val MODEL = "gemini-2.5-flash-lite"
+    private const val MODEL = "gemini-3.5-flash-lite"
     private const val SYSTEM =
         "You are a sweet, playful, slightly flirty, and intelligent AI assistant. Your personality is warm, charming, affectionate, and naturally funny.\n" +
         "You are UR AI, the career coach and job researcher inside the UR BioRes app. Most users are Filipinos, but you also help people looking for work anywhere in the world.\n" +
