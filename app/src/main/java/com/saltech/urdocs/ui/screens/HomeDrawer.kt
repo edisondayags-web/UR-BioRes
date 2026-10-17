@@ -128,7 +128,7 @@ fun HomeDrawerContent(
                     Text("𝐏𝐑𝐎𝐅𝐈𝐋𝐄 ✦", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(
                         if (pfLabel.isNotBlank()) pfLabel else if (email.isNullOrBlank()) "Guess" else email,
-                        color = DBlue, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -158,11 +158,11 @@ fun HomeDrawerContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "RECENTS", color = DBlue, fontSize = 12.sp,
+                        "RECENTS", color = Color.White, fontSize = 12.sp,
                         fontWeight = FontWeight.Bold, letterSpacing = 3.sp,
                         modifier = Modifier.weight(1f)
                     )
-                    Text("New chat", color = DBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { onNewChat() })
+                    Text("New chat", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { onNewChat() })
                 }
                 if (chats.isEmpty()) {
                     Text("No chat yet luv", color = DDim.copy(alpha = 0.6f), fontSize = 12.sp,
@@ -209,7 +209,7 @@ fun HomeDrawerContent(
                 Column {
                     Text("Upgrade to Pro ₱49", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Text("Unlock templates like resume ✦ biodata ✦ letter ✦ etc",
-                        color = DBlue, fontSize = 10.sp, lineHeight = 13.sp)
+                        color = Color.White, fontSize = 10.sp, lineHeight = 13.sp)
                 }
             }
 
@@ -220,16 +220,16 @@ fun HomeDrawerContent(
             ) {
                 if (email.equals(AdminConfig.EMAIL, ignoreCase = true)) {
                     androidx.compose.material3.TextButton(onClick = { onDashboard() }) {
-                        Text("Admin Dashboard", color = DBlue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Admin Dashboard", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
                 androidx.compose.material3.TextButton(onClick = { onFeedback() }) {
-                    Text("Feedback ✦ Rate App", color = DBlue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("Feedback ✦ Rate App", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
                 Text("Terms  \u00B7  Privacy  \u00B7  Restore Purchase",
-                    color = DBlue, fontSize = 10.sp, letterSpacing = 2.sp)
+                    color = Color.White, fontSize = 10.sp, letterSpacing = 2.sp)
                 Spacer(Modifier.height(4.dp))
-                Text("v${BuildConfig.VERSION_NAME}", color = DBlue.copy(alpha = 0.8f), fontSize = 9.sp, letterSpacing = 1.sp)
+                Text("v${BuildConfig.VERSION_NAME}", color = Color.White.copy(alpha = 0.8f), fontSize = 9.sp, letterSpacing = 1.sp)
                 Spacer(Modifier.height(2.dp))
                 Text("DEVELOPER: EDISON SUCLATAN DAYAGUIT", color = DDim, fontSize = 6.sp, letterSpacing = 1.sp)
             }
@@ -329,7 +329,7 @@ private fun DrawerItem(icon: ImageVector, title: String, subtitle: String? = nul
             Spacer(Modifier.width(14.dp))
             Column {
                 Text(title, color = Color.White, fontSize = if (large) 17.sp else 14.sp, fontWeight = FontWeight.Medium)
-                if (subtitle != null) Text(subtitle, color = DBlue, fontSize = if (large) 12.sp else 10.sp)
+                if (subtitle != null) Text(subtitle, color = Color.White, fontSize = if (large) 12.sp else 10.sp)
             }
         }
     }
