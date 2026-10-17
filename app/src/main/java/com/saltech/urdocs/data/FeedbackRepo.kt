@@ -12,15 +12,31 @@ object FeedbackRepo {
             .addOnFailureListener { }
     }
 
-    fun rateReply(question: String, answer: String, up: Boolean) {
+    fun rateReply(
+        question: String,
+        answer: String,
+        up: Boolean,
+        comment: String = "",
+        onDone: (Boolean) -> Unit = {}
+    ) {
         db().collection("ai_ratings")
-            .add(mapOf<String, Any>("q" to question.take(300), "a" to answer.take(600), "up" to up, "ts" to Timestamp.now()))
-            .addOnFailureListener { }
+            .add(
+                mapOf<String, Any>(
+                    "q" to question.take(300),
+                    "a" to answer.take(600),
+                    "up" to up,
+                    "comment" to comment.take(500),
+                    "ts" to Timestamp.now()
+                )
+            )
+            .addOnSuccessListener { onDone(true) }
+            .addOnFailureListener { onDone(false) }
     }
 
-    fun sendFeedback(stars: Int, text: String) {
+    fun sendFeedback(stars: Int, text: String, onDone: (Boolean) -> Unit = {}) {
         db().collection("app_feedback")
             .add(mapOf<String, Any>("stars" to stars, "text" to text.take(500), "ts" to Timestamp.now()))
-            .addOnFailureListener { }
+            .addOnSuccessListener { onDone(true) }
+            .addOnFailureListener { onDone(false) }
     }
 }

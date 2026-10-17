@@ -9,6 +9,7 @@ import android.speech.tts.UtteranceProgressListener
 import android.widget.Toast
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -21,8 +22,12 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +47,8 @@ fun AiActionRow(answer: String, question: String, onRetry: () -> Unit) {
     val dim = Color(0xFF9AA4B2)
     val blue = Color(0xFF4C8DFF)
     var rating by remember(answer) { mutableStateOf(0) }
+    var dialogFor by remember(answer) { mutableStateOf(0) }
+    var note by remember(answer) { mutableStateOf("") }
     var speaking by remember(answer) { mutableStateOf(false) }
     val ttsHolder = remember { arrayOfNulls<TextToSpeech>(1) }
 
@@ -64,6 +71,38 @@ fun AiActionRow(answer: String, question: String, onRetry: () -> Unit) {
             t.stop()
             t.shutdown()
         }
+    }
+
+    if (dialogFor != 0) {
+        val isUp = dialogFor == 1
+        AlertDialog(
+            onDismissRequest = { dialogFor = 0 },
+            title = { Text(if (isUp) "Ano nagustuhan mo luv?" else "Ano di mo nagustuhan luv?") },
+            text = {
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it.take(500) },
+                    placeholder = { Text("I-type dito ang concern mo (optional)") },
+                    singleLine = false,
+                    modifier = Modifier.fillMaxWidth().height(120.dp)
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val up = isUp
+                    dialogFor = 0
+                    FeedbackRepo.rateReply(question, answer, up, note.trim()) { ok ->
+                        if (ok) rating = if (up) 1 else -1
+                        Toast.makeText(
+                            ctx,
+                            if (ok) "Salamat luv!" else "Hindi na-send, subukan ulit",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }) { Text("Submit") }
+            },
+            dismissButton = { TextButton(onClick = { dialogFor = 0 }) { Text("Cancel") } }
+        )
     }
 
     Row(modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 2.dp, bottom = 6.dp)) {
@@ -101,8 +140,8 @@ fun AiActionRow(answer: String, question: String, onRetry: () -> Unit) {
 
         IconButton(modifier = Modifier.size(40.dp), onClick = {
             if (rating != 1) {
-                rating = 1
-                FeedbackRepo.rateReply(question, answer, true)
+                note = ""
+                dialogFor = 1
             }
         }) {
             Icon(
@@ -115,8 +154,8 @@ fun AiActionRow(answer: String, question: String, onRetry: () -> Unit) {
 
         IconButton(modifier = Modifier.size(40.dp), onClick = {
             if (rating != -1) {
-                rating = -1
-                FeedbackRepo.rateReply(question, answer, false)
+                note = ""
+                dialogFor = -1
             }
         }) {
             Icon(

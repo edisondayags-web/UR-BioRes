@@ -82,6 +82,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
         ?.eachCount()?.entries?.sortedByDescending { it.value }?.take(8) ?: emptyList()
     val comments = fb?.filter { ((it["text"] as? String) ?: "").isNotBlank() }?.take(6) ?: emptyList()
 
+    val ratingNotes = rt?.filter { ((it["comment"] as? String) ?: "").isNotBlank() }?.take(6) ?: emptyList()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(modifier = Modifier.fillMaxSize(), color = DashBg) {
             LazyColumn(
@@ -132,6 +133,26 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                     }
                 }
 
+                item { Text("Comment sa AI replies", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+                if (ratingNotes.isEmpty()) {
+                    item { Text("Wala pa.", color = DashDim, fontSize = 13.sp) }
+                }
+                items(ratingNotes) { r ->
+                    val up = r["up"] == true
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(DashCard, RoundedCornerShape(10.dp))
+                            .padding(12.dp)
+                    ) {
+                        Text(
+                            if (up) "Nagustuhan" else "Di nagustuhan",
+                            color = if (up) DashBlue else Color(0xFFFF8A80),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text((r["comment"] as? String) ?: "", color = DashWhite, fontSize = 13.sp)
+                    }
+                }
                 item { Text("Latest feedback", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                 if (comments.isEmpty()) {
                     item { Text("Wala pa.", color = DashDim, fontSize = 13.sp) }
