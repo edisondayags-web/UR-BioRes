@@ -86,8 +86,26 @@ object UrAiRepo {
 
     private val JOB_WORDS = listOf("trabaho", "job", "hiring", "hanap", "work", "vacancy", "apply", "trabahu")
 
+    fun loadImage(ctx: android.content.Context, uri: android.net.Uri): Pair<String, String>? = try {
+        val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) }
+        var sample = 1
+        while (opts.outWidth / sample > 2048 || opts.outHeight / sample > 2048) sample *= 2
+        val o2 = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+        val bmp = ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, o2) }
+        if (bmp == null) null else {
+            val scale = 1024f / maxOf(bmp.width, bmp.height)
+            val out = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(
+                bmp, (bmp.width * scale).toInt().coerceAtLeast(1), (bmp.height * scale).toInt().coerceAtLeast(1), true
+            ) else bmp
+            val bos = java.io.ByteArrayOutputStream()
+            out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, bos)
+            Pair(android.util.Base64.encodeToString(bos.toByteArray(), android.util.Base64.NO_WRAP), "image/jpeg")
+        }
+    } catch (e: Exception) { null }
+
     // Blocking call. Run it on Dispatchers.IO.
-    fun ask(history: List<Pair<String, String>>): String {
+    fun ask(history: List<Pair<String, String>>, image: Pair<String, String>? = null): String {
         val resume = false
         val biodata = false
         val recent = history.filter { it.first == "user" }.takeLast(3).joinToString(" ") { it.second }
@@ -133,6 +151,14 @@ object UrAiRepo {
                         .put("role", role)
                         .put("parts", JSONArray().put(JSONObject().put("text", text)))
                 )
+            }
+            if (image != null && contents.length() > 0) {
+                val last = contents.getJSONObject(contents.length() - 1)
+                if (last.optString("role") == "user") {
+                    last.getJSONArray("parts").put(
+                        JSONObject().put("inlineData", JSONObject().put("mimeType", image.second).put("data", image.first))
+                    )
+                }
             }
             val body = JSONObject()
                 .put("contents", contents)

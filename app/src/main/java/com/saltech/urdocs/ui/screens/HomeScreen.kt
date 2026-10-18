@@ -182,7 +182,7 @@ fun HomeScreen(
             }
             return
         }
-        if (clean.isBlank()) {
+        if (clean.isBlank() && img == null) {
             scope.launch {
                 isTyping = true
                 kotlinx.coroutines.delay(700)
@@ -191,12 +191,12 @@ fun HomeScreen(
             }
             return
         }
-        history = history + ("user" to clean)
+        history = history + ("user" to (if (clean.isBlank()) "(nagpadala ako ng picture)" else clean))
         scope.launch {
             isTyping = true
             val aiMaintenance = true // ibalik sa false kapag may budget na sa AI
             val reply = if (aiMaintenance) {
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { UrAiRepo.ask(history) }
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { UrAiRepo.ask(history, img?.let { UrAiRepo.loadImage(chatCtx, it) }) }
             } else try {
                 repository.chat(history, LetterType.CUSTOM)
             } catch (e: Exception) {
@@ -478,7 +478,7 @@ private fun HomeChatBubble(msg: ChatMessage, onLogin: () -> Unit = {}) {
             Spacer(Modifier.width(10.dp))
         }
         Column(
-            modifier = if (msg.isUser) {
+            modifier = if (msg.isUser && msg.imageUri == null) {
                 Modifier
                     .widthIn(max = 260.dp)
                     .clip(RoundedCornerShape(18.dp))
@@ -491,7 +491,16 @@ private fun HomeChatBubble(msg: ChatMessage, onLogin: () -> Unit = {}) {
             msg.imageUri?.let { PickedThumb(android.net.Uri.parse(it), 180) }
             if (msg.text.isNotBlank()) {
                 if (msg.imageUri != null) Spacer(Modifier.height(6.dp))
-                Text(msg.text, color = Color.White, fontSize = 14.sp)
+                if (msg.isUser && msg.imageUri != null) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(Brush.verticalGradient(listOf(Color(0xFF1E4FD6), Color(0xFF0D1440))))
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) { Text(msg.text, color = Color.White, fontSize = 14.sp) }
+                } else {
+                    Text(msg.text, color = Color.White, fontSize = 14.sp)
+                }
             }
             if (msg.showLogin) {
                 Spacer(Modifier.height(8.dp))
