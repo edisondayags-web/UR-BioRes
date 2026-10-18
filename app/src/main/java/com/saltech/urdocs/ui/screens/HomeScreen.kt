@@ -222,7 +222,7 @@ fun HomeScreen(
         if (last >= 0) listState.animateScrollToItem(last)
     }
 
-    if (showUpgrade) UpgradeDialog(onDismiss = { showUpgrade = false })
+    if (showUpgrade) PlansFlow(onDismiss = { showUpgrade = false })
     if (showFeedback) FeedbackDialog(onDismiss = { showFeedback = false })
     if (showDashboard) DashboardDialog(onDismiss = { showDashboard = false })
 

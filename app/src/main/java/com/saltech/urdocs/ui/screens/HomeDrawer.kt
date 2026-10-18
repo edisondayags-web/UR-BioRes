@@ -206,7 +206,7 @@ fun HomeDrawerContent(
                 ) { Icon(Icons.Outlined.Star, null, tint = DBlue, modifier = Modifier.size(24.dp)) }
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("Upgrade to Pro ₱49", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("Upgrade to Pro", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Text("Unlock templates like resume ✦ biodata ✦ letter ✦ etc",
                         color = Color.White, fontSize = 10.sp, lineHeight = 13.sp)
                 }

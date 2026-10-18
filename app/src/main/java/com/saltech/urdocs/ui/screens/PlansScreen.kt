@@ -1,0 +1,293 @@
+package com.saltech.urdocs.ui.screens
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.saltech.urdocs.UnlockVerifier
+
+private const val PLAN_FB_URL = "https://www.facebook.com/profile.php?id=61594343492430"
+private val PBlue = Color(0xFF2F7BFF)
+private val PBlueLight = Color(0xFF4C8DFF)
+private val PCardBorder = Brush.linearGradient(listOf(Color(0xFF1E5BFF), Color(0xFF3D9BFF)))
+
+object JrStore {
+    private const val P = "ur_jr"
+    fun save(c: Context, code: String) {
+        c.getSharedPreferences(P, Context.MODE_PRIVATE).edit().putString("code", code).apply()
+    }
+    private fun saved(c: Context): String =
+        c.getSharedPreferences(P, Context.MODE_PRIVATE).getString("code", "") ?: ""
+    fun daysLeft(c: Context): Int {
+        val s = saved(c)
+        if (s.isEmpty()) return 0
+        val d = UnlockVerifier.expiryOf(c, s, "JR") ?: return 0
+        return maxOf(0, d - UnlockVerifier.todayDay() + 1)
+    }
+    fun isActive(c: Context): Boolean = daysLeft(c) > 0
+    fun limit(c: Context): Int = if (isActive(c)) 5 else 2
+    /** true = pwede mag-search (at nabawasan na), false = ubos na ang araw na ito */
+    fun tryConsume(c: Context): Boolean {
+        val p = c.getSharedPreferences(P, Context.MODE_PRIVATE)
+        val today = UnlockVerifier.todayDay()
+        val count = if (p.getInt("day", -1) == today) p.getInt("count", 0) else 0
+        if (count >= limit(c)) return false
+        p.edit().putInt("day", today).putInt("count", count + 1).apply()
+        return true
+    }
+}
+
+@Composable
+fun PlansFlow(onDismiss: () -> Unit) {
+    var step by remember { mutableStateOf("plans") }
+    when (step) {
+        "plans" -> PlansDialog(onDismiss = onDismiss, onPick = { step = it })
+        "PRO" -> UpgradeDialog(onDismiss = onDismiss)
+        else -> PlanUnlockDialog(kind = step, onDismiss = onDismiss)
+    }
+}
+
+@Composable
+private fun CrownIcon(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val p = Path().apply {
+            moveTo(w * 0.08f, h * 0.78f)
+            lineTo(w * 0.04f, h * 0.28f)
+            lineTo(w * 0.30f, h * 0.52f)
+            lineTo(w * 0.50f, h * 0.16f)
+            lineTo(w * 0.70f, h * 0.52f)
+            lineTo(w * 0.96f, h * 0.28f)
+            lineTo(w * 0.92f, h * 0.78f)
+            close()
+        }
+        drawPath(p, PBlue, style = Stroke(width = w * 0.07f, join = StrokeJoin.Round))
+        drawLine(PBlue, Offset(w * 0.08f, h * 0.92f), Offset(w * 0.92f, h * 0.92f), strokeWidth = w * 0.09f, cap = StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun ShieldIcon(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val p = Path().apply {
+            moveTo(w * 0.5f, h * 0.04f)
+            lineTo(w * 0.92f, h * 0.2f)
+            lineTo(w * 0.92f, h * 0.52f)
+            quadraticBezierTo(w * 0.92f, h * 0.82f, w * 0.5f, h * 0.97f)
+            quadraticBezierTo(w * 0.08f, h * 0.82f, w * 0.08f, h * 0.52f)
+            lineTo(w * 0.08f, h * 0.2f)
+            close()
+        }
+        drawPath(p, PBlue, style = Stroke(width = w * 0.09f, join = StrokeJoin.Round))
+    }
+}
+
+@Composable
+private fun PlansDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(
+            Modifier.fillMaxSize()
+                .background(Brush.verticalGradient(listOf(Color(0xFF030814), Color(0xFF061330), Color(0xFF030814))))
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                for (i in 0..2) {
+                    val a = 0.12f - i * 0.03f
+                    val r = w * (0.55f + i * 0.14f)
+                    drawCircle(PBlue.copy(alpha = a), radius = r, center = Offset(-w * 0.1f, -h * 0.02f), style = Stroke(width = 2f))
+                    drawCircle(PBlue.copy(alpha = a), radius = r, center = Offset(w * 1.1f, h * 1.02f), style = Stroke(width = 2f))
+                }
+            }
+            Column(
+                Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState())
+                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(verticalAlignment = Alignment.Top) {
+                    Text("UR", color = Color.White, fontSize = 46.sp, fontWeight = FontWeight.Black)
+                    Text("\u2726", color = PBlueLight, fontSize = 22.sp)
+                }
+                Text("JobRes", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.height(26.dp))
+                Text("Choose Your Plan", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(6.dp))
+                Text("Unlock more tools for your career", color = Color.White, fontSize = 18.sp, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(22.dp))
+
+                PlanCard("PRO", "\u20B150", "LIFETIME", "All resume, biodata, and letter templates. Permanent access.", "Get PRO", false,
+                    { CrownIcon(Modifier.size(32.dp)) }) { onPick("PRO") }
+                Spacer(Modifier.height(16.dp))
+                PlanCard("JOB RESEARCHER", "\u20B150", "30 DAYS", "5 searches per day while your plan is active.", "Get JR", false,
+                    { Icon(Icons.Outlined.Search, null, tint = PBlue, modifier = Modifier.size(32.dp)) }) { onPick("JR") }
+                Spacer(Modifier.height(16.dp))
+                PlanCard("BUNDLE", "\u20B199", "PRO + JR", "Lifetime PRO templates + 30 days of Job Researcher. Save \u20B11.", "Get Bundle", true,
+                    {
+                        Box(Modifier.size(38.dp)) {
+                            CrownIcon(Modifier.size(24.dp).align(Alignment.TopStart))
+                            Icon(Icons.Outlined.Search, null, tint = PBlue, modifier = Modifier.size(24.dp).align(Alignment.BottomEnd))
+                        }
+                    }) { onPick("BUNDLE") }
+
+                Spacer(Modifier.height(22.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ShieldIcon(Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Bayad via GCash", color = Color.White, fontSize = 13.sp)
+                }
+                Spacer(Modifier.height(10.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlanCard(
+    title: String, price: String, term: String, desc: String, button: String,
+    best: Boolean, icon: @Composable () -> Unit, onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(18.dp)
+    Box(
+        Modifier.fillMaxWidth().clip(shape)
+            .background(Brush.verticalGradient(listOf(Color(0xFF07122B), Color(0xFF0A1A3E))))
+            .border(if (best) 2.dp else 1.5.dp, PCardBorder, shape)
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Box(
+                    Modifier.size(58.dp).clip(RoundedCornerShape(14.dp))
+                        .background(Color(0x1F2F7BFF))
+                        .border(1.5.dp, PBlue, RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center
+                ) { icon() }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(price, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 26.sp)
+                        Text("  \u00B7  ", color = Color.White, fontSize = 16.sp)
+                        Text(term, color = Color.White, fontSize = 16.sp)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(desc, color = Color.White, fontSize = 14.sp, lineHeight = 20.sp)
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            val bShape = RoundedCornerShape(26.dp)
+            Box(
+                Modifier.fillMaxWidth().height(50.dp).clip(bShape)
+                    .then(if (best) Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF1E5BFF), Color(0xFF3D9BFF)))) else Modifier)
+                    .border(1.5.dp, PBlue, bShape)
+                    .clickable { onClick() },
+                contentAlignment = Alignment.Center
+            ) { Text(button + "  \u2192", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp) }
+        }
+        if (best) {
+            Row(
+                Modifier.align(Alignment.TopEnd)
+                    .clip(RoundedCornerShape(bottomStart = 14.dp, topEnd = 18.dp))
+                    .background(Color(0xFF0E2A66))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("\u2605", color = PBlueLight, fontSize = 13.sp)
+                Spacer(Modifier.width(6.dp))
+                Text("BEST VALUE", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
+        }
+    }
+}
+
+@Composable
+fun PlanUnlockDialog(kind: String, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    val order = remember { UnlockVerifier.orderCode(ctx) }
+    var code by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf(false) }
+    val isBundle = kind == "BUNDLE"
+    val title = when {
+        done -> "Na-unlock na luv!"
+        isBundle -> "Bundle \u20B199"
+        else -> "Job Researcher \u20B150"
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (done) {
+                    Text(
+                        if (isBundle) "Unlocked na ang PRO templates at Job Researcher (" + JrStore.daysLeft(ctx) + " araw)."
+                        else "Job Researcher active pa ng " + JrStore.daysLeft(ctx) + " araw. 5 searches kada araw."
+                    )
+                } else {
+                    Text(if (isBundle) "PRO lifetime + 30 araw na Job Researcher." else "30 araw, 5 searches kada araw.", fontSize = 13.sp)
+                    Text(order, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                    OutlinedButton(onClick = {
+                        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        cm.setPrimaryClip(ClipData.newPlainText("UR", order + " " + kind))
+                        Toast.makeText(ctx, "Code copied. I-paste sa chat namin.", Toast.LENGTH_LONG).show()
+                        val i = Intent(Intent.ACTION_VIEW, Uri.parse(PLAN_FB_URL))
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        try { ctx.startActivity(i) } catch (e: Exception) {}
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Copy code & chat our Page") }
+                    Text("Nakuha mo na ang unlock code? I-paste dito:", fontSize = 13.sp)
+                    OutlinedTextField(
+                        value = code,
+                        onValueChange = { code = it; error = false },
+                        singleLine = true,
+                        isError = error,
+                        label = { Text("Unlock Code") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (error) Text("Ooppsss Mali o expired na luv?", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                    Button(onClick = {
+                        val clean = code.trim().uppercase().replace(" ", "")
+                        val day = UnlockVerifier.expiryOf(ctx, clean, kind)
+                        if (day != null && UnlockVerifier.todayDay() <= day) {
+                            if (isBundle) {
+                                ProStore.save(ctx, UnlockVerifier.unlockCodeFor(order, "PRO"))
+                                JrStore.save(ctx, UnlockVerifier.expiringCodeFor(order, "JR", day))
+                            } else {
+                                JrStore.save(ctx, clean)
+                            }
+                            done = true
+                        } else error = true
+                    }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4C8DFF), contentColor = Color.White)) { Text("Unlock") }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+    )
+}
