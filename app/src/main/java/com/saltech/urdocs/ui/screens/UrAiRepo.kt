@@ -167,11 +167,13 @@ JOB RESULT RULES: Only list real hiring posts (employers or agencies that are hi
     // Blocking call. Run it on Dispatchers.IO.
     fun ask(history: List<Pair<String, String>>, image: Pair<String, String>? = null, ctx: android.content.Context? = null): String {
         lastSources = emptyList()
+        val exhausted = ctx != null && !JrStore.canSearch(ctx)
+        val resetIn = if (ctx != null) JrStore.resetText(ctx) else ""
         val resume = false
         val biodata = false
         val recent = history.filter { it.first == "user" }.takeLast(3).joinToString(" ") { it.second }
         val isJobAsk = !resume && !biodata && JOB_WORDS.any { recent.lowercase().contains(it) }
-        val jobs = if (isJobAsk) {
+        val jobs = if (isJobAsk && !exhausted) {
             try { runBlocking { JobsFirestoreRepository.searchJobs(recent) } } catch (e: Exception) { emptyList() }
         } else emptyList()
 
@@ -188,6 +190,9 @@ JOB RESULT RULES: Only list real hiring posts (employers or agencies that are hi
             else -> ""
         }
         val searchQuery = if (rawQuery.isBlank()) "" else cleanQuery(history, rawQuery, needJobSearch)
+        if (exhausted && !resume && !biodata && image == null && (needJobSearch || JOB_WORDS.any { lastUser.lowercase().contains(it) })) {
+            return "Ubos na ang free credits ko luv \uD83E\uDE75 Kwentuhan na lang muna tayo. Mag-reset in " + resetIn + ", saka ulit tayo maghanap ng trabaho."
+        }
         val jrLast = lastUser.lowercase()
         if (ctx != null && image == null && isJobAsk &&
             (jobs.isNotEmpty() || (needJobSearch && searchQuery.isNotBlank())) && !JrStore.tryConsume(ctx)) {
@@ -220,10 +225,14 @@ JOB RESULT RULES: Only list real hiring posts (employers or agencies that are hi
                 "Kung walang nakita, sabihin nang tapat at magbigay ng tips (PESO, Facebook job groups, JobStreet) at ano ang dadalhin."
         }
         val seriousBlock = if (isJobAsk) "\n\nSERYOSONG MODE (job research): Magsalita nang magalang at propesyonal, pero mainit pa rin. WALANG biro, mura, bastos na salita, pang-aasar, o malalanding emoji. Maikli, malinaw, at nakatuon sa trabaho ang sagot." else ""
+        val exhaustedBlock = if (exhausted && !resume && !biodata) "\n\nLIMIT NA ANG JOB SEARCH (ubos na ang free credits, mag-reset in " + resetIn + "): BAWAL banggitin, ilista, o ulitin ang anumang trabaho, hiring, job posting, kumpanya, o link, kahit galing sa dating usapan. HUWAG mag-alok na maghanap ng trabaho. Kung humingi ang user ng trabaho o hiring, sabihin lang nang maikli at mainit na ubos na ang free credits at kwentuhan na lang muna. Sumagot sa ibang usapan nang normal." else ""
+        val histForAi = if (exhausted && !resume && !biodata) history.map { (r, t) ->
+            if (r == "model" && (t.contains("http") || t.contains("Source", ignoreCase = true) || t.contains("Apply"))) Pair(r, "(Inalis ang lumang sagot.)") else Pair(r, t)
+        } else history
         val systemText = when {
             resume -> RESUME_SYSTEM
             biodata -> BIODATA_SYSTEM
-            else -> SYSTEM + HIRING_RULES + jobsBlock + searchBlock + seriousBlock + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
+            else -> SYSTEM + HIRING_RULES + exhaustedBlock + jobsBlock + searchBlock + seriousBlock + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
         }
 
         val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
@@ -237,7 +246,7 @@ JOB RESULT RULES: Only list real hiring posts (employers or agencies that are hi
             conn.setRequestProperty("x-goog-api-key", BuildConfig.GEMINI_API_KEY)
 
             val contents = JSONArray()
-            history.takeLast(if (resume || biodata) 30 else 10).forEach { (role, text) ->
+            histForAi.takeLast(if (resume || biodata) 30 else 10).forEach { (role, text) ->
                 contents.put(
                     JSONObject()
                         .put("role", role)
