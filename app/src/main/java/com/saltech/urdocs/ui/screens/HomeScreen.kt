@@ -222,6 +222,12 @@ fun HomeScreen(
         if (last >= 0) listState.animateScrollToItem(last)
     }
 
+    var limitTick by remember { mutableStateOf(0) }
+    val limitHit = remember(limitTick, messages.size, isTyping) { !JrStore.canSearch(chatCtx) }
+    LaunchedEffect(limitHit) {
+        while (limitHit) { kotlinx.coroutines.delay(30000); limitTick++ }
+    }
+
     if (showUpgrade) PlansFlow(onDismiss = { showUpgrade = false })
     if (showFeedback) FeedbackDialog(onDismiss = { showFeedback = false })
     if (showDashboard) DashboardDialog(onDismiss = { showDashboard = false })
@@ -365,6 +371,31 @@ fun HomeScreen(
                             .clickable { attached = null },
                         contentAlignment = Alignment.Center
                     ) { Icon(Icons.Filled.Close, contentDescription = "Remove", tint = Color.White, modifier = Modifier.size(14.dp)) }
+                }
+            }
+
+            if (limitHit) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(start = 14.dp, end = 14.dp, bottom = 88.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFF0A1A3E))
+                        .border(1.dp, HcBlue, RoundedCornerShape(14.dp))
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Ubos na ang " + JrStore.limit(chatCtx) + " free searches", color = Color.White, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+                        Text("Mag-reset in " + JrStore.resetText(chatCtx), color = Color(0xFF9FB8E8), fontSize = 12.sp)
+                    }
+                    if (!JrStore.isActive(chatCtx)) {
+                        Box(
+                            Modifier.clip(RoundedCornerShape(8.dp)).background(HcBlue).clickable { showUpgrade = true }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                        ) { Text("Upgrade", color = Color.White, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium) }
+                    }
                 }
             }
 
