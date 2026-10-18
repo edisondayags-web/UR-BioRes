@@ -157,7 +157,7 @@ fun SettingsScreen(
                                     }
                                     context.startActivity(Intent.createChooser(intent, "Send Email"))
                                 } else if (itemData.title == "Rate UR JobRes") {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.saltech.urdocs"))
+                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/profile.php?id=61594343492430"))
                                     try { 
                                         context.startActivity(intent) 
                                     } catch (e: Exception) {
