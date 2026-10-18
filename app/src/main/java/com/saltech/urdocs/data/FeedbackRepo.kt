@@ -17,6 +17,7 @@ object FeedbackRepo {
         answer: String,
         up: Boolean,
         comment: String = "",
+        stars: Int = 0,
         onDone: (Boolean) -> Unit = {}
     ) {
         db().collection("ai_ratings")
@@ -26,6 +27,7 @@ object FeedbackRepo {
                     "a" to answer.take(600),
                     "up" to up,
                     "comment" to comment.take(500),
+                    "stars" to stars,
                     "ts" to Timestamp.now()
                 )
             )

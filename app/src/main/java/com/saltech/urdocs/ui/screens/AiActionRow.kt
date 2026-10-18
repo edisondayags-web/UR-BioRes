@@ -1,4 +1,5 @@
 package com.saltech.urdocs.ui.screens
+import androidx.compose.ui.unit.sp
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -49,6 +50,7 @@ fun AiActionRow(answer: String, question: String, onRetry: () -> Unit) {
     var rating by remember(answer) { mutableStateOf(0) }
     var dialogFor by remember(answer) { mutableStateOf(0) }
     var note by remember(answer) { mutableStateOf("") }
+    var stars by remember { mutableStateOf(0) }
     var speaking by remember(answer) { mutableStateOf(false) }
     val ttsHolder = remember { arrayOfNulls<TextToSpeech>(1) }
 
@@ -79,19 +81,37 @@ fun AiActionRow(answer: String, question: String, onRetry: () -> Unit) {
             onDismissRequest = { dialogFor = 0 },
             title = { Text(if (isUp) "Ano nagustuhan mo luv?" else "Ano di mo nagustuhan luv?") },
             text = {
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it.take(500) },
-                    placeholder = { Text("I-type dito ang concern mo (optional)") },
-                    singleLine = false,
-                    modifier = Modifier.fillMaxWidth().height(120.dp)
-                )
+                androidx.compose.foundation.layout.Column {
+                    androidx.compose.foundation.layout.Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center
+                    ) {
+                        for (i in 1..5) {
+                            IconButton(onClick = { stars = i }) {
+                                Text(
+                                    if (i <= stars) "★" else "☆",
+                                    fontSize = 28.sp,
+                                    color = androidx.compose.ui.graphics.Color(0xFFFFC107)
+                                )
+                            }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = note,
+                        onValueChange = { note = it.take(500) },
+                        placeholder = { Text("I-type dito ang concern mo (optional)") },
+                        singleLine = false,
+                        modifier = Modifier.fillMaxWidth().height(120.dp)
+                    )
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
                     val up = isUp
+                    val st = stars
+                    stars = 0
                     dialogFor = 0
-                    FeedbackRepo.rateReply(question, answer, up, note.trim()) { ok ->
+                    FeedbackRepo.rateReply(question, answer, up, note.trim(), st) { ok ->
                         if (ok) rating = if (up) 1 else -1
                         Toast.makeText(
                             ctx,
@@ -101,7 +121,7 @@ fun AiActionRow(answer: String, question: String, onRetry: () -> Unit) {
                     }
                 }) { Text("Submit") }
             },
-            dismissButton = { TextButton(onClick = { dialogFor = 0 }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { stars = 0; dialogFor = 0 }) { Text("Cancel") } }
         )
     }
 

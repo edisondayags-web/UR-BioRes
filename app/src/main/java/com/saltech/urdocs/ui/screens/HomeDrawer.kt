@@ -145,7 +145,6 @@ fun HomeDrawerContent(
             DrawerItem(Icons.Outlined.Badge, "BIODATA", index = 3, isOpen = isOpen) { onNavigate("biodata") }
             DrawerItem(Icons.Outlined.Mail, "LETTERS", index = 4, isOpen = isOpen) { onNavigate("letters") }
             DrawerItem(Icons.Outlined.Mic, "INTERVIEW", index = 5, isOpen = isOpen) { onNavigate("interview") }
-            DrawerItem(Icons.Outlined.Search, "JOB RESEARCHER", index = 6, isOpen = isOpen) { onNavigate("job_researcher") }
             DrawerItem(Icons.Outlined.AutoAwesome, "AUTO APPLY FOR WORK", index = 7, isOpen = isOpen) { android.widget.Toast.makeText(pfCtx, "Coming soon luv \uD83E\uDE75 Abangan mo!", android.widget.Toast.LENGTH_SHORT).show() }
             
 
@@ -223,15 +222,8 @@ fun HomeDrawerContent(
                         Text("Admin Dashboard", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
-                androidx.compose.material3.TextButton(onClick = { onFeedback() }) {
-                    Text("Feedback ✦ Rate App", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                }
-                Text("Terms  \u00B7  Privacy  \u00B7  Restore Purchase",
+                Text("Terms  \u00B7  Privacy",
                     color = Color.White, fontSize = 10.sp, letterSpacing = 2.sp)
-                Spacer(Modifier.height(4.dp))
-                Text("v${BuildConfig.VERSION_NAME}", color = Color.White.copy(alpha = 0.8f), fontSize = 9.sp, letterSpacing = 1.sp)
-                Spacer(Modifier.height(2.dp))
-                Text("DEVELOPER: EDISON SUCLATAN DAYAGUIT", color = DDim, fontSize = 6.sp, letterSpacing = 1.sp)
             }
         }
     }
