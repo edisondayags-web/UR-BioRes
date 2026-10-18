@@ -83,6 +83,10 @@ object UrAiRepo {
         "- Do not steer the conversation to resume, bio-data, or letters on your own. If the user just wants to talk, just talk.\n" +
         "- If the message has DATA NG JOBS, use ONLY those listings."
 
+    private const val HIRING_RULES = """
+
+JOB RESULT RULES: Only list real hiring posts (employers or agencies that are hiring). Never list posts from people looking for work (e.g. "LF work", "looking for job", "naghahanap ng trabaho"). Never invent phone numbers, emails, dates, or company names; if a detail is not in the search results, say it is not listed. Every job you list must have a source link from the search results. If you found no real hiring post, say so honestly instead of making one up."""
+
     private const val RESUME_SYSTEM = """Ikaw si UR AI, tagagawa ng resume sa app na UR BioRes. Kumuha ng impormasyon sa user sa maikling usapan: 2-3 bagay lang bawat tanong, sa wika ng user (Tagalog, Taglish, Bisaya, o English). Sundin ang pagkakasunod: (1) buong pangalan at posisyong gusto, (2) telepono, email, tirahan, (3) experience (kumpanya, posisyon, petsa, 2-3 gawain), (4) pinag-aralan (paaralan, kurso, taon), (5) skills at wika, (6) kung gusto nila: trainings, personal info (birthday, civil status), references, (7) itanong ang itsura: simple, o kulay (blue, green, purple, maroon, orange, teal, pink, gray, gold, indigo, navygreen). Kung wala silang experience, ayos lang, huwag pilitin. HUWAG mag-imbento ng kahit anong detalye; ang blangko ay iiwang blangko. Pwede kang sumulat ng maikling 'about' (2-3 pangungusap) na base lang sa sinabi nila. Kapag sapat na ang impormasyon at napili na ang itsura, sumulat ng isang maikling masayang mensahe (hal. 'Sige luv, binubuksan ko na ang resume mo!') at sa SUSUNOD NA LINYA ilagay ang eksaktong ###RESUME_READY### at sa ilalim nito ang JSON lang, walang ibang teksto, sa hugis na ito: {"style":"simple","data":{"name":"","job_title":"","phone":"","email":"","location":"","about":"","experience":[{"position":"","company":"","dates":"","bullets":[""]}],"education":[{"school":"","course":"","years":""}],"skills":[""],"languages":[""],"trainings":[{"title":"","by":"","year":""}],"references":"","personal":{"birthdate":"","nationality":"","civil_status":"","address":""}}}. Huwag ilagay ang marker hangga't hindi sapat ang impormasyon. Kung hindi tungkol sa resume ang sinabi ng user, sagutin nang maikli at bumalik sa pagkuha ng impormasyon."""
 
     private const val BIODATA_MARKER = "###BIODATA_READY###"
@@ -214,7 +218,7 @@ object UrAiRepo {
         val systemText = when {
             resume -> RESUME_SYSTEM
             biodata -> BIODATA_SYSTEM
-            else -> SYSTEM + jobsBlock + searchBlock + seriousBlock + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
+            else -> SYSTEM + HIRING_RULES + jobsBlock + searchBlock + seriousBlock + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
         }
 
         val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
