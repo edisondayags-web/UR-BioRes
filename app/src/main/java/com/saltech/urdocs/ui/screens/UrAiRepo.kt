@@ -103,11 +103,12 @@ object UrAiRepo {
             jobs.isNotEmpty() -> "\n\nDATA NG JOBS:\n" + jobs.take(5).joinToString("\n\n") {
                 "- ${it.title}\n${it.snippet.take(400)}\nApply: ${it.link}"
             }
-            else -> "\n\nDATA NG JOBS: WALA pang verified na listing sa database para sa lugar/trabahong ito. " +
-                "Sabihin ito nang tapat sa unang linya. Pagkatapos, magbigay ng TIPS: anong klase ng employer " +
-                "ang karaniwang nag-hi-hire ng ganitong trabaho sa lugar na iyon, karaniwang requirements, at paano mag-walk-in o mag-apply. " +
-                "Ilagay ang label na 'Tips lang ito, hindi verified na bakante.' " +
-                "Huwag magbigay ng partikular na bakante, sweldo, o contact na gawa-gawa lang."
+            else -> "\n\nWALA pang listing sa database para sa lugar/trabahong ito. " +
+                "Mag-search ka sa Google para humanap ng totoong job posting, hiring, o job fair sa lugar na iyon, kasama ang maliliit na lokal na post. " +
+                "Pumili ng hanggang 3 lang. Ilagay ang pangalan ng kumpanya o source at ang link. " +
+                "Gamitin LANG ang nakita mo sa search. HUWAG mag-imbento ng bakante, sweldo, contact, o link. " +
+                "Mag-ingat sa scam: iwasan o i-warn ang mga post na humihingi ng bayad, deposit, o personal na ID bago mag-apply. " +
+                "Kung walang nakita, sabihin nang tapat at magbigay ng tips (PESO, Facebook job groups, JobStreet) at ano ang dadalhin."
         }
         val systemText = when {
             resume -> RESUME_SYSTEM
@@ -136,6 +137,7 @@ object UrAiRepo {
             val body = JSONObject()
                 .put("contents", contents)
                 .put("generationConfig", JSONObject().put("thinkingConfig", JSONObject().put("thinkingLevel", "minimal")))
+                .let { if (isJobAsk && jobs.isEmpty()) it.put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject()))) else it }
                 .put(
                     "systemInstruction",
                     JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemText)))
