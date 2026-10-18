@@ -111,6 +111,51 @@ object UrAiRepo {
         "opisina", "portal", "website", "philhealth", "pag-ibig", "pagibig", "nbi"
     )
 
+    // Gumagawa ng malinis na search query mula sa usapan (maikli, walang tools).
+    private fun cleanQuery(history: List<Pair<String, String>>, raw: String, isJob: Boolean): String {
+        val convo = history.takeLast(6).joinToString("\n") { "${it.first}: ${it.second.take(300)}" }
+        val instr = "Gumawa ng MAIKLING web search query (4-8 salita) mula sa usapan. " +
+            "Isama ang trabaho at lugar kung nabanggit. " +
+            "Kung job search at walang malinaw na lugar sa usapan, sagutin lang ng: NONE. " +
+            "Sagot: ang query lang, walang paliwanag, walang quotes."
+        val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
+            .openConnection() as HttpURLConnection
+        return try {
+            conn.requestMethod = "POST"
+            conn.connectTimeout = 8000
+            conn.readTimeout = 12000
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "application/json")
+            conn.setRequestProperty("x-goog-api-key", BuildConfig.GEMINI_API_KEY)
+            val body = JSONObject()
+                .put(
+                    "contents",
+                    JSONArray().put(
+                        JSONObject().put("role", "user").put(
+                            "parts",
+                            JSONArray().put(JSONObject().put("text", "Usapan:\n$convo\n\nPaksa: $raw\nJob search: $isJob"))
+                        )
+                    )
+                )
+                .put("generationConfig", JSONObject().put("thinkingConfig", JSONObject().put("thinkingLevel", "minimal")))
+                .put(
+                    "systemInstruction",
+                    JSONObject().put("parts", JSONArray().put(JSONObject().put("text", instr)))
+                )
+            conn.outputStream.use { it.write(body.toString().toByteArray()) }
+            if (conn.responseCode !in 200..299) return raw.take(120)
+            val txt = conn.inputStream.bufferedReader().readText()
+            val out = JSONObject(txt).getJSONArray("candidates").getJSONObject(0)
+                .getJSONObject("content").getJSONArray("parts").getJSONObject(0)
+                .optString("text").trim().trim('"')
+            if (out.isBlank() || out.equals("NONE", ignoreCase = true)) "" else out.take(120)
+        } catch (e: Exception) {
+            raw.take(120)
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     // Blocking call. Run it on Dispatchers.IO.
     fun ask(history: List<Pair<String, String>>, image: Pair<String, String>? = null): String {
         lastSources = emptyList()
@@ -127,13 +172,14 @@ object UrAiRepo {
         val isCorrection = tokens.any { it in CORRECTION_WORDS } && history.size >= 3
         val isFactAsk = SEARCH_WORDS.any { lastUser.lowercase().contains(it) }
         val needJobSearch = isJobAsk && jobs.isEmpty()
-        val searchQuery = when {
+        val rawQuery = when {
             image != null -> ""
             needJobSearch -> recent
             isFactAsk -> lastUser
             isCorrection -> history.filter { it.first == "user" }.takeLast(2).joinToString(" ") { it.second }
             else -> ""
         }
+        val searchQuery = if (rawQuery.isBlank()) "" else cleanQuery(history, rawQuery, needJobSearch)
         val hits = if (searchQuery.isNotBlank()) SearchRepo.search(searchQuery, needJobSearch) else emptyList()
         lastSources = hits.map { Pair(it.title.ifBlank { it.url }, it.url) }.distinctBy { it.first }.take(6)
         val searchBlock = when {
@@ -141,6 +187,7 @@ object UrAiRepo {
                 hits.take(5).joinToString("\n\n") { "- ${it.title}\n${it.snippet.take(300)}\nSource: ${it.url}" } +
                 "\n\nGamitin LANG ang SEARCH RESULTS para sa mga fact (ZIP code, address, contact, requirements, sweldo). " +
                 "Kung wala sa results, sabihing hindi ka sigurado at HUWAG manghula. Banggitin ang source kapag may ginamit ka."
+            needJobSearch && searchQuery.isBlank() -> "\n\nWalang malinaw na lugar o trabaho sa usapan. Itanong muna kung anong trabaho at lugar ang hanap, at HUWAG mag-imbento ng job."
             searchQuery.isNotBlank() -> "\n\nWALANG nakuhang search results. Kung fact ang tanong (ZIP code, address, contact, presyo), " +
                 "sabihing hindi ka sigurado at HUWAG manghula."
             else -> ""
