@@ -196,7 +196,7 @@ fun HomeScreen(
             isTyping = true
             val aiMaintenance = true // ibalik sa false kapag may budget na sa AI
             val reply = if (aiMaintenance) {
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { UrAiRepo.ask(history, img?.let { UrAiRepo.loadImage(chatCtx, it) }) }
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { UrAiRepo.ask(history, img?.let { UrAiRepo.loadImage(chatCtx, it) }, chatCtx) }
             } else try {
                 repository.chat(history, LetterType.CUSTOM)
             } catch (e: Exception) {
@@ -306,7 +306,7 @@ fun HomeScreen(
                                         messages = messages.dropLast(1)
                                         if (history.isNotEmpty() && history.last().first == "model") history = history.dropLast(1)
                                         isTyping = true
-                                        val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { UrAiRepo.ask(history) }
+                                        val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { UrAiRepo.ask(history, null, resumeCtx) }
                                         history = history + ("model" to r)
                                         isTyping = false
                                         val s = r.replace("###LETTER_START###", "").replace("###LETTER_END###", "").replace("###ASK_LANGUAGE###", "").trim()

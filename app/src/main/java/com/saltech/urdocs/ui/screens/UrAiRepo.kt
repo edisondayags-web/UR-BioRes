@@ -165,7 +165,7 @@ JOB RESULT RULES: Only list real hiring posts (employers or agencies that are hi
     }
 
     // Blocking call. Run it on Dispatchers.IO.
-    fun ask(history: List<Pair<String, String>>, image: Pair<String, String>? = null): String {
+    fun ask(history: List<Pair<String, String>>, image: Pair<String, String>? = null, ctx: android.content.Context? = null): String {
         lastSources = emptyList()
         val resume = false
         val biodata = false
@@ -188,6 +188,11 @@ JOB RESULT RULES: Only list real hiring posts (employers or agencies that are hi
             else -> ""
         }
         val searchQuery = if (rawQuery.isBlank()) "" else cleanQuery(history, rawQuery, needJobSearch)
+        val jrLast = lastUser.lowercase()
+        if (ctx != null && image == null && isJobAsk && JOB_WORDS.any { jrLast.contains(it) } &&
+            (jobs.isNotEmpty() || (needJobSearch && searchQuery.isNotBlank())) && !JrStore.tryConsume(ctx)) {
+            return "Ubos na ang free job searches mo luv \uD83E\uDE75 Mag-reset in " + JrStore.resetText(ctx) + ". Mag-upgrade sa menu para mas marami. Chat at tips, tuloy pa rin tayo!"
+        }
         val hits = if (searchQuery.isNotBlank()) SearchRepo.search(searchQuery, needJobSearch) else emptyList()
         lastSources = hits.map { Pair(it.title.ifBlank { it.url }, it.url) }.distinctBy { it.first }.take(6)
         val searchBlock = when {

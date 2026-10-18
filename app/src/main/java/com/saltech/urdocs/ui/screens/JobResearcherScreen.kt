@@ -178,7 +178,7 @@ private fun JobResearcherScreenOriginal(
         isTyping = true
         scope.launch {
             val reply = try {
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { UrAiRepo.ask(updatedHistory) }
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { UrAiRepo.ask(updatedHistory, null, context) }
             } catch (e: Exception) {
                 "May problema luv, subukan ulit\uD83E\uDE75"
             }

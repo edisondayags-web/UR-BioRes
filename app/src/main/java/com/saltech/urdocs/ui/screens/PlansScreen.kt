@@ -53,14 +53,30 @@ object JrStore {
     }
     fun isActive(c: Context): Boolean = daysLeft(c) > 0
     fun limit(c: Context): Int = if (isActive(c)) 5 else 2
-    /** true = pwede mag-search (at nabawasan na), false = ubos na ang araw na ito */
+    private const val WINDOW_MS = 30L * 60L * 60L * 1000L // 30 oras
+    private fun winStart(c: Context): Long {
+        val s = c.getSharedPreferences(P, Context.MODE_PRIVATE).getLong("win_start", 0L)
+        val d = System.currentTimeMillis() - s
+        return if (s > 0L && d >= 0L && d < WINDOW_MS) s else 0L
+    }
+    private fun used(c: Context): Int =
+        if (winStart(c) == 0L) 0 else c.getSharedPreferences(P, Context.MODE_PRIVATE).getInt("win_count", 0)
+    fun canSearch(c: Context): Boolean = used(c) < limit(c)
+    /** true = pwede mag-search (nabawasan na), false = ubos na hanggang matapos ang 30 oras */
     fun tryConsume(c: Context): Boolean {
-        val p = c.getSharedPreferences(P, Context.MODE_PRIVATE)
-        val today = UnlockVerifier.todayDay()
-        val count = if (p.getInt("day", -1) == today) p.getInt("count", 0) else 0
-        if (count >= limit(c)) return false
-        p.edit().putInt("day", today).putInt("count", count + 1).apply()
+        if (!canSearch(c)) return false
+        val now = System.currentTimeMillis()
+        val start = winStart(c).let { if (it == 0L) now else it }
+        c.getSharedPreferences(P, Context.MODE_PRIVATE).edit()
+            .putLong("win_start", start).putInt("win_count", used(c) + 1).apply()
         return true
+    }
+    fun resetText(c: Context): String {
+        val s = winStart(c)
+        val left = if (s == 0L) 0L else maxOf(0L, s + WINDOW_MS - System.currentTimeMillis())
+        val h = left / 3600000L
+        val m = (left / 60000L) % 60L
+        return if (h > 0L) h.toString() + "h " + m + "m" else m.toString() + "m"
     }
 }
 
@@ -148,7 +164,7 @@ private fun PlansDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
                 PlanCard("PRO", "\u20B150", "LIFETIME", "All resume, biodata, and letter templates. Permanent access.", "Get PRO", false,
                     { CrownIcon(Modifier.size(32.dp)) }) { onPick("PRO") }
                 Spacer(Modifier.height(16.dp))
-                PlanCard("JOB RESEARCHER", "\u20B150", "30 DAYS", "5 searches per day while your plan is active.", "Get JR", false,
+                PlanCard("JOB RESEARCHER", "\u20B150", "30 DAYS", "5 searches per 30 hours while your plan is active.", "Get JR", false,
                     { Icon(Icons.Outlined.Search, null, tint = PBlue, modifier = Modifier.size(32.dp)) }) { onPick("JR") }
                 Spacer(Modifier.height(16.dp))
                 PlanCard("BUNDLE", "\u20B199", "PRO + JR", "Lifetime PRO templates + 30 days of Job Researcher. Save \u20B11.", "Get Bundle", true,
@@ -249,10 +265,10 @@ fun PlanUnlockDialog(kind: String, onDismiss: () -> Unit) {
                 if (done) {
                     Text(
                         if (isBundle) "Unlocked na ang PRO templates at Job Researcher (" + JrStore.daysLeft(ctx) + " araw)."
-                        else "Job Researcher active pa ng " + JrStore.daysLeft(ctx) + " araw. 5 searches kada araw."
+                        else "Job Researcher active pa ng " + JrStore.daysLeft(ctx) + " araw. 5 searches kada 30 oras."
                     )
                 } else {
-                    Text(if (isBundle) "PRO lifetime + 30 araw na Job Researcher." else "30 araw, 5 searches kada araw.", fontSize = 13.sp)
+                    Text(if (isBundle) "PRO lifetime + 30 araw na Job Researcher." else "30 araw, 5 searches kada 30 oras.", fontSize = 13.sp)
                     Text(order, fontWeight = FontWeight.Bold, fontSize = 22.sp)
                     OutlinedButton(onClick = {
                         val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
