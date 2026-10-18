@@ -206,10 +206,11 @@ object UrAiRepo {
                 "Mag-ingat sa scam: iwasan o i-warn ang mga post na humihingi ng bayad, deposit, o personal na ID bago mag-apply. " +
                 "Kung walang nakita, sabihin nang tapat at magbigay ng tips (PESO, Facebook job groups, JobStreet) at ano ang dadalhin."
         }
+        val seriousBlock = if (isJobAsk) "\n\nSERYOSONG MODE (job research): Magsalita nang magalang at propesyonal, pero mainit pa rin. WALANG biro, mura, bastos na salita, pang-aasar, o malalanding emoji. Maikli, malinaw, at nakatuon sa trabaho ang sagot." else ""
         val systemText = when {
             resume -> RESUME_SYSTEM
             biodata -> BIODATA_SYSTEM
-            else -> SYSTEM + jobsBlock + searchBlock + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
+            else -> SYSTEM + jobsBlock + searchBlock + seriousBlock + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
         }
 
         val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
