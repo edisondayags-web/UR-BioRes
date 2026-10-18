@@ -23,7 +23,7 @@ object JobsFirestoreRepository {
                     val title = d.getString("title") ?: ""
                     val company = d.getString("company") ?: ""
                     val details = buildString {
-                        if (d.getBoolean("verified") == false) append("Bagong nakita luv! Agahan mo para maunahan mo ang iba.\n\n")
+                        if (d.getBoolean("verified") == false) append("Ito luv Bago Kong Nakita, agahan mo pag punta at check mo dun baka limited slots lang pero base sa research ko Wala Namang dineclare na slots pero much better if Mauna ka\n\n")
                         val locName = (d.getString("location") ?: "").split(",").firstOrNull().orEmpty().trim().split(" ").joinToString(" ") { w -> w.replaceFirstChar { c -> c.uppercase() } }
                         if (locName.isNotBlank()) append("Lugar: " + locName + "\n")
                         val salary = d.getString("salary") ?: ""
