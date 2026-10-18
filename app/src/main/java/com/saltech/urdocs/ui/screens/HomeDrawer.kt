@@ -222,8 +222,6 @@ fun HomeDrawerContent(
                         Text("Admin Dashboard", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
-                Text("Terms  \u00B7  Privacy",
-                    color = Color.White, fontSize = 10.sp, letterSpacing = 2.sp)
             }
         }
     }
