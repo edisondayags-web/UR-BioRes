@@ -90,7 +90,7 @@ fun SettingsScreen(
             "ABOUT" to listOf(
                 SettingsItemData("👤", "About Developer", "Meet the developer", SettingsRoutes.ABOUT_DEVELOPER, enabled = true),
                 SettingsItemData("</>", "Open Source Licenses", "Third-party libraries used", enabled = true),
-                SettingsItemData("ℹ️", "Version", "UR JobRes v1.0.0"),
+                SettingsItemData("ℹ️", "Version", "UR JobRes v" + com.saltech.urdocs.BuildConfig.VERSION_NAME),
             )
         )
     }
@@ -161,16 +161,16 @@ fun SettingsScreen(
                                     try { 
                                         context.startActivity(intent) 
                                     } catch (e: Exception) {
-                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.saltech.urdocs")))
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/profile.php?id=61594343492430")))
                                     }
                                 } else if (itemData.title == "Share UR JobRes") {
                                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                         type = "text/plain"
-                                        putExtra(Intent.EXTRA_TEXT, "Check out UR JobRes! https://play.google.com/store/apps/details?id=com.saltech.urdocs")
+                                        putExtra(Intent.EXTRA_TEXT, "Check out UR JobRes! https://www.facebook.com/profile.php?id=61594343492430")
                                     }
                                     context.startActivity(Intent.createChooser(shareIntent, "Share UR JobRes"))
                                 } else if (itemData.title == "Check for Updates") {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.saltech.urdocs")))
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/profile.php?id=61594343492430")))
                                 } else if (itemData.title == "Open Source Licenses") {
                                     Toast.makeText(context, "Built with Jetpack Compose, AndroidX, Material3", Toast.LENGTH_LONG).show()
                                 } else if (itemData.enabled && itemData.route != null) {
