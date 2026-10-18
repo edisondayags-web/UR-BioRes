@@ -110,6 +110,12 @@ fun HomeScreen(
     }
     val u = authUser
     val loggedIn = u != null && !u.isAnonymous
+    androidx.compose.runtime.SideEffect {
+        val pp = chatCtx.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE)
+        val nn = pp.getString("nickname", "") ?: ""
+        val fn = pp.getString("full_name", "") ?: ""
+        UrAiRepo.userNick = if (nn.isNotBlank()) nn else fn
+    }
     val email = u?.email
 
 

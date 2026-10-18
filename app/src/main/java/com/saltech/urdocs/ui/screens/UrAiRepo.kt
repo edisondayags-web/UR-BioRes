@@ -10,6 +10,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 object UrAiRepo {
+    @Volatile var userNick: String = ""
     private const val MODEL = "gemini-3.5-flash-lite"
     private const val MARKER = "###RESUME_READY###"
 
@@ -111,7 +112,7 @@ object UrAiRepo {
         val systemText = when {
             resume -> RESUME_SYSTEM
             biodata -> BIODATA_SYSTEM
-            else -> SYSTEM + jobsBlock
+            else -> SYSTEM + jobsBlock + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
         }
 
         val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
