@@ -135,16 +135,7 @@ private fun PlansDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
             Modifier.fillMaxSize()
                 .background(Brush.verticalGradient(listOf(Color(0xFF030814), Color(0xFF061330), Color(0xFF030814))))
         ) {
-            Canvas(Modifier.fillMaxSize()) {
-                val w = size.width
-                val h = size.height
-                for (i in 0..2) {
-                    val a = 0.12f - i * 0.03f
-                    val r = w * (0.55f + i * 0.14f)
-                    drawCircle(PBlue.copy(alpha = a), radius = r, center = Offset(-w * 0.1f, -h * 0.02f), style = Stroke(width = 2f))
-                    drawCircle(PBlue.copy(alpha = a), radius = r, center = Offset(w * 1.1f, h * 1.02f), style = Stroke(width = 2f))
-                }
-            }
+            PremiumWaveBackground()
             Column(
                 Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState())
                     .padding(horizontal = 18.dp, vertical = 12.dp),
