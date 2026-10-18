@@ -189,7 +189,7 @@ JOB RESULT RULES: Only list real hiring posts (employers or agencies that are hi
         }
         val searchQuery = if (rawQuery.isBlank()) "" else cleanQuery(history, rawQuery, needJobSearch)
         val jrLast = lastUser.lowercase()
-        if (ctx != null && image == null && isJobAsk && JOB_WORDS.any { jrLast.contains(it) } &&
+        if (ctx != null && image == null && isJobAsk &&
             (jobs.isNotEmpty() || (needJobSearch && searchQuery.isNotBlank())) && !JrStore.tryConsume(ctx)) {
             return "Ubos na ang free job searches mo luv \uD83E\uDE75 Mag-reset in " + JrStore.resetText(ctx) + ". Mag-upgrade sa menu para mas marami. Chat at tips, tuloy pa rin tayo!"
         }
