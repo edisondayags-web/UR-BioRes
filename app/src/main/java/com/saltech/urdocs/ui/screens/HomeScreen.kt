@@ -499,7 +499,7 @@ private fun HomeChatBubble(msg: ChatMessage, onLogin: () -> Unit = {}) {
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) { Text(msg.text, color = Color.White, fontSize = 14.sp) }
                 } else {
-                    Text(msg.text, color = Color.White, fontSize = 14.sp)
+                    LinkifiedText(msg.text)
                 }
             }
             if (msg.sources.isNotEmpty()) {
@@ -642,5 +642,35 @@ private fun persistChats(ctx: android.content.Context, uid: String, chats: List<
         ctx.getSharedPreferences("home_chats_$uid", android.content.Context.MODE_PRIVATE)
             .edit().putString("data", arr.toString()).apply()
     } catch (e: Exception) {
+    }
+}
+
+
+@androidx.compose.runtime.Composable
+private fun LinkifiedText(text: String) {
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    val urlRegex = Regex("https?://[^\\s]+")
+    val annotated = androidx.compose.ui.text.buildAnnotatedString {
+        var last = 0
+        urlRegex.findAll(text).forEach { m ->
+            val url = m.value.trimEnd('.', ',', ')', ';', '!', '?')
+            val start = m.range.first
+            append(text.substring(last, start))
+            pushStringAnnotation("URL", url)
+            pushStyle(androidx.compose.ui.text.SpanStyle(
+                color = Color(0xFF4DA3FF),
+                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline))
+            append(url)
+            pop()
+            pop()
+            last = start + url.length
+        }
+        append(text.substring(last))
+    }
+    androidx.compose.foundation.text.ClickableText(
+        text = annotated,
+        style = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp)
+    ) { off ->
+        annotated.getStringAnnotations("URL", off, off).firstOrNull()?.let { uriHandler.openUri(it.item) }
     }
 }
