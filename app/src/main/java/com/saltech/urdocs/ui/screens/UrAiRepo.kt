@@ -11,6 +11,10 @@ import java.net.URL
 
 object UrAiRepo {
     @Volatile var lastSources: List<Pair<String, String>> = emptyList()
+        set(value) { field = value.filterNot { isSeekerPost(it.first) } }
+
+    private val seekerRegex = Regex("(?i)\\b(lf|looking for)\\s+(a\\s+)?(work|job|trabaho)|naghahanap\\s+ng\\s+(work|trabaho)|hanap\\s+(work|trabaho)|need\\s+(work|job)")
+    private fun isSeekerPost(title: String) = seekerRegex.containsMatchIn(title)
     @Volatile var userNick: String = ""
     private const val MODEL = "gemini-3.5-flash-lite"
     private const val MARKER = "###RESUME_READY###"
