@@ -105,6 +105,12 @@ object UrAiRepo {
         }
     } catch (e: Exception) { null }
 
+    private val CORRECTION_WORDS = setOf("mali", "wrong", "incorrect", "daw")
+    private val SEARCH_WORDS = listOf(
+        "zip", "address", "contact", "hotline", "requirement", "magkano",
+        "opisina", "portal", "website", "philhealth", "pag-ibig", "pagibig", "nbi"
+    )
+
     // Blocking call. Run it on Dispatchers.IO.
     fun ask(history: List<Pair<String, String>>, image: Pair<String, String>? = null): String {
         lastSources = emptyList()
@@ -116,6 +122,29 @@ object UrAiRepo {
             try { runBlocking { JobsFirestoreRepository.searchJobs(recent) } } catch (e: Exception) { emptyList() }
         } else emptyList()
 
+        val lastUser = history.lastOrNull { it.first == "user" }?.second.orEmpty()
+        val tokens = lastUser.lowercase().split(Regex("[^a-z0-9ñ]+"))
+        val isCorrection = tokens.any { it in CORRECTION_WORDS } && history.size >= 3
+        val isFactAsk = SEARCH_WORDS.any { lastUser.lowercase().contains(it) }
+        val needJobSearch = isJobAsk && jobs.isEmpty()
+        val searchQuery = when {
+            image != null -> ""
+            needJobSearch -> recent
+            isFactAsk -> lastUser
+            isCorrection -> history.filter { it.first == "user" }.takeLast(2).joinToString(" ") { it.second }
+            else -> ""
+        }
+        val hits = if (searchQuery.isNotBlank()) SearchRepo.search(searchQuery, needJobSearch) else emptyList()
+        lastSources = hits.map { Pair(it.title.ifBlank { it.url }, it.url) }.distinctBy { it.first }.take(6)
+        val searchBlock = when {
+            hits.isNotEmpty() -> "\n\nSEARCH RESULTS (galing sa web search):\n" +
+                hits.take(5).joinToString("\n\n") { "- ${it.title}\n${it.snippet.take(300)}\nSource: ${it.url}" } +
+                "\n\nGamitin LANG ang SEARCH RESULTS para sa mga fact (ZIP code, address, contact, requirements, sweldo). " +
+                "Kung wala sa results, sabihing hindi ka sigurado at HUWAG manghula. Banggitin ang source kapag may ginamit ka."
+            searchQuery.isNotBlank() -> "\n\nWALANG nakuhang search results. Kung fact ang tanong (ZIP code, address, contact, presyo), " +
+                "sabihing hindi ka sigurado at HUWAG manghula."
+            else -> ""
+        }
         if (isJobAsk && jobs.isEmpty()) FeedbackRepo.logNoResult(recent)
 
         val jobsBlock = when {
@@ -124,16 +153,16 @@ object UrAiRepo {
                 "- ${it.title}\n${it.snippet.take(400)}\nApply: ${it.link}"
             }
             else -> "\n\nWALA pang listing sa database para sa lugar/trabahong ito. " +
-                "Mag-search ka sa Google para humanap ng totoong job posting, hiring, o job fair sa lugar na iyon, kasama ang maliliit na lokal na post. " +
+                "Gamitin ang SEARCH RESULTS para humanap ng totoong job posting, hiring, o job fair sa lugar na iyon, kasama ang maliliit na lokal na post. " +
                 "Pumili ng hanggang 3 lang. Ilagay ang pangalan ng kumpanya o source at ang link. " +
-                "Gamitin LANG ang nakita mo sa search. HUWAG mag-imbento ng bakante, sweldo, contact, o link. " +
+                "Gamitin LANG ang nasa SEARCH RESULTS. HUWAG mag-imbento ng bakante, sweldo, contact, o link. " +
                 "Mag-ingat sa scam: iwasan o i-warn ang mga post na humihingi ng bayad, deposit, o personal na ID bago mag-apply. " +
                 "Kung walang nakita, sabihin nang tapat at magbigay ng tips (PESO, Facebook job groups, JobStreet) at ano ang dadalhin."
         }
         val systemText = when {
             resume -> RESUME_SYSTEM
             biodata -> BIODATA_SYSTEM
-            else -> SYSTEM + jobsBlock + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
+            else -> SYSTEM + jobsBlock + searchBlock + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
         }
 
         val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
@@ -165,7 +194,6 @@ object UrAiRepo {
             val body = JSONObject()
                 .put("contents", contents)
                 .put("generationConfig", JSONObject().put("thinkingConfig", JSONObject().put("thinkingLevel", "minimal")))
-                .put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())))
                 .put(
                     "systemInstruction",
                     JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemText)))
@@ -173,11 +201,15 @@ object UrAiRepo {
             conn.outputStream.use { it.write(body.toString().toByteArray()) }
 
             val code = conn.responseCode
-            if (code == 429) return "Busy pa Ako luv, ubos na ang limit ngayon. Subukan ulit mamaya🩵"
-            if (code !in 200..299) return "Sorry luv under maintenance pa Ako🩵"
+            if (code !in 200..299) {
+                val errBody = try { conn.errorStream?.bufferedReader()?.readText()?.take(500) } catch (e: Exception) { null }
+                android.util.Log.e("UrAiRepo", "Gemini HTTP $code: $errBody")
+                if (code == 429) return "Busy pa Ako luv, ubos na ang limit ngayon. Subukan ulit mamaya🩵"
+                return "Sorry luv under maintenance pa Ako🩵"
+            }
 
             val txt = conn.inputStream.bufferedReader().readText()
-            lastSources = try {
+            val groundSources = try {
                 val gc = JSONObject(txt).getJSONArray("candidates").getJSONObject(0)
                     .optJSONObject("groundingMetadata")?.optJSONArray("groundingChunks")
                 val list = mutableListOf<Pair<String, String>>()
@@ -189,6 +221,7 @@ object UrAiRepo {
                 }
                 list.distinctBy { it.first }.take(6)
             } catch (e: Exception) { emptyList() }
+            if (groundSources.isNotEmpty()) lastSources = groundSources
             val parts = JSONObject(txt).getJSONArray("candidates").getJSONObject(0)
                 .getJSONObject("content").getJSONArray("parts")
             val sb = StringBuilder()

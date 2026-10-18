@@ -29,11 +29,15 @@ jobs:
       - name: Write local.properties
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           UNLOCK_SECRET: ${{ secrets.UNLOCK_SECRET }}
           SERPER_KEY: ${{ secrets.SERPER_KEY }}
         run: |
           echo "GEMINI_API_KEY=$GEMINI_API_KEY" >> local.properties
+          echo "TAVILY_API_KEY=$TAVILY_API_KEY" >> local.properties
+          echo "SERPER_API_KEY=$SERPER_API_KEY" >> local.properties
           echo "OPENROUTER_API_KEY=$OPENROUTER_API_KEY" >> local.properties
           echo "UNLOCK_SECRET=$UNLOCK_SECRET" >> local.properties
           echo "SERPER_KEY=$SERPER_KEY" >> local.properties
