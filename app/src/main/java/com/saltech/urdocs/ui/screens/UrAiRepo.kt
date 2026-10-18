@@ -10,6 +10,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 object UrAiRepo {
+    @Volatile var lastSources: List<Pair<String, String>> = emptyList()
     @Volatile var userNick: String = ""
     private const val MODEL = "gemini-3.5-flash-lite"
     private const val MARKER = "###RESUME_READY###"
@@ -106,6 +107,7 @@ object UrAiRepo {
 
     // Blocking call. Run it on Dispatchers.IO.
     fun ask(history: List<Pair<String, String>>, image: Pair<String, String>? = null): String {
+        lastSources = emptyList()
         val resume = false
         val biodata = false
         val recent = history.filter { it.first == "user" }.takeLast(3).joinToString(" ") { it.second }
@@ -175,6 +177,18 @@ object UrAiRepo {
             if (code !in 200..299) return "Sorry luv under maintenance pa Ako🩵"
 
             val txt = conn.inputStream.bufferedReader().readText()
+            lastSources = try {
+                val gc = JSONObject(txt).getJSONArray("candidates").getJSONObject(0)
+                    .optJSONObject("groundingMetadata")?.optJSONArray("groundingChunks")
+                val list = mutableListOf<Pair<String, String>>()
+                if (gc != null) for (i in 0 until gc.length()) {
+                    val w = gc.getJSONObject(i).optJSONObject("web") ?: continue
+                    val uri = w.optString("uri")
+                    val title = w.optString("title")
+                    if (uri.isNotBlank()) list.add(Pair(title.ifBlank { uri }, uri))
+                }
+                list.distinctBy { it.first }.take(6)
+            } catch (e: Exception) { emptyList() }
             val parts = JSONObject(txt).getJSONArray("candidates").getJSONObject(0)
                 .getJSONObject("content").getJSONArray("parts")
             val sb = StringBuilder()

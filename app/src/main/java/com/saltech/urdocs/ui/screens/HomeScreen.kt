@@ -209,7 +209,7 @@ fun HomeScreen(
                 .replace("###LETTER_END###", "")
                 .replace("###ASK_LANGUAGE###", "")
                 .trim()
-            messages = messages + ChatMessage(if (shown.isBlank()) "..." else shown, false)
+            messages = messages + ChatMessage(if (shown.isBlank()) "..." else shown, false, sources = UrAiRepo.lastSources)
             ResumeFillStore.takeReady(resumeCtx.assets.list("templates")?.toSet() ?: emptySet())?.let { f ->
                 kotlinx.coroutines.delay(900)
                 onNavigate(if (f.startsWith("route:")) f.removePrefix("route:") else "ai_template/$f")
@@ -310,7 +310,7 @@ fun HomeScreen(
                                         history = history + ("model" to r)
                                         isTyping = false
                                         val s = r.replace("###LETTER_START###", "").replace("###LETTER_END###", "").replace("###ASK_LANGUAGE###", "").trim()
-                                        messages = messages + ChatMessage(if (s.isBlank()) "..." else s, false)
+                                        messages = messages + ChatMessage(if (s.isBlank()) "..." else s, false, sources = UrAiRepo.lastSources)
             ResumeFillStore.takeReady(resumeCtx.assets.list("templates")?.toSet() ?: emptySet())?.let { f ->
                 kotlinx.coroutines.delay(900)
                 onNavigate(if (f.startsWith("route:")) f.removePrefix("route:") else "ai_template/$f")
@@ -500,6 +500,24 @@ private fun HomeChatBubble(msg: ChatMessage, onLogin: () -> Unit = {}) {
                     ) { Text(msg.text, color = Color.White, fontSize = 14.sp) }
                 } else {
                     Text(msg.text, color = Color.White, fontSize = 14.sp)
+                }
+            }
+            if (msg.sources.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                Text("Sources", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                msg.sources.take(4).forEach { src ->
+                    Spacer(Modifier.height(4.dp))
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.10f))
+                            .clickable { try { uriHandler.openUri(src.second) } catch (e: Exception) { } }
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(src.first, color = Color.White, fontSize = 12.sp, maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    }
                 }
             }
             if (msg.showLogin) {

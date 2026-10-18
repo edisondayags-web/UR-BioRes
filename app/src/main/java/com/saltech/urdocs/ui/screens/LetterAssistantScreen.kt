@@ -75,7 +75,8 @@ data class ChatMessage(
     val isUser: Boolean,
     val time: String = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date()),
     val imageUri: String? = null,
-    val showLogin: Boolean = false
+    val showLogin: Boolean = false,
+    val sources: List<Pair<String, String>> = emptyList()
 )
 
 @Composable
