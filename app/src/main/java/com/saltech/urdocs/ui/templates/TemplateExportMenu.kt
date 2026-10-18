@@ -166,7 +166,7 @@ fun saveBitmapToGallery(context: Context, bitmap: Bitmap, name: String) {
     val values = android.content.ContentValues().apply {
         put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "$name.png")
         put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
-        put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/UR-BioRes")
+        put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/UR-JobRes")
     }
     val uri = context.contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
     uri?.let {

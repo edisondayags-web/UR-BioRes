@@ -78,8 +78,8 @@ fun SettingsScreen(
                 SettingsItemData("🛡️", "Data & Permissions", "Understand why we need access", SettingsRoutes.DATA_PERMISSIONS, enabled = true),
             ),
             "APP" to listOf(
-                SettingsItemData("⭐", "Rate UR BioRes", "Show your support", enabled = true),
-                SettingsItemData("🔗", "Share UR BioRes", "Share the app with your friends", enabled = true),
+                SettingsItemData("⭐", "Rate UR JobRes", "Show your support", enabled = true),
+                SettingsItemData("🔗", "Share UR JobRes", "Share the app with your friends", enabled = true),
                 SettingsItemData("⬇️", "Check for Updates", "Get the latest version", enabled = true),
             ),
             "SUPPORT" to listOf(
@@ -90,7 +90,7 @@ fun SettingsScreen(
             "ABOUT" to listOf(
                 SettingsItemData("👤", "About Developer", "Meet the developer", SettingsRoutes.ABOUT_DEVELOPER, enabled = true),
                 SettingsItemData("</>", "Open Source Licenses", "Third-party libraries used", enabled = true),
-                SettingsItemData("ℹ️", "Version", "UR BioRes v1.0.0"),
+                SettingsItemData("ℹ️", "Version", "UR JobRes v1.0.0"),
             )
         )
     }
@@ -146,9 +146,9 @@ fun SettingsScreen(
                                 val emailItems = setOf("Contact Support", "Report a Bug", "Suggest a Feature")
                                 if (itemData.title in emailItems) {
                                     val subject = when (itemData.title) {
-                                        "Contact Support" -> "UR BioRes Support"
-                                        "Report a Bug" -> "UR BioRes Bug Report"
-                                        else -> "UR BioRes Feature Suggestion"
+                                        "Contact Support" -> "UR JobRes Support"
+                                        "Report a Bug" -> "UR JobRes Bug Report"
+                                        else -> "UR JobRes Feature Suggestion"
                                     }
                                     val intent = Intent(Intent.ACTION_SENDTO).apply {
                                         data = Uri.parse("mailto:")
@@ -156,19 +156,19 @@ fun SettingsScreen(
                                         putExtra(Intent.EXTRA_SUBJECT, subject)
                                     }
                                     context.startActivity(Intent.createChooser(intent, "Send Email"))
-                                } else if (itemData.title == "Rate UR BioRes") {
+                                } else if (itemData.title == "Rate UR JobRes") {
                                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.saltech.urdocs"))
                                     try { 
                                         context.startActivity(intent) 
                                     } catch (e: Exception) {
                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.saltech.urdocs")))
                                     }
-                                } else if (itemData.title == "Share UR BioRes") {
+                                } else if (itemData.title == "Share UR JobRes") {
                                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                         type = "text/plain"
-                                        putExtra(Intent.EXTRA_TEXT, "Check out UR BioRes! https://play.google.com/store/apps/details?id=com.saltech.urdocs")
+                                        putExtra(Intent.EXTRA_TEXT, "Check out UR JobRes! https://play.google.com/store/apps/details?id=com.saltech.urdocs")
                                     }
-                                    context.startActivity(Intent.createChooser(shareIntent, "Share UR BioRes"))
+                                    context.startActivity(Intent.createChooser(shareIntent, "Share UR JobRes"))
                                 } else if (itemData.title == "Check for Updates") {
                                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.saltech.urdocs")))
                                 } else if (itemData.title == "Open Source Licenses") {
@@ -218,11 +218,11 @@ private fun SettingsHeaderCard() {
                 .border(1.dp, SettingsColors.HeaderBorderBrush, RoundedCornerShape(14.dp)),
             contentAlignment = Alignment.Center
         ) {
-            Text("UR\nBioRes", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Text("UR\nJobRes", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text("UR BioRes", color = SettingsColors.TextWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("UR JobRes", color = SettingsColors.TextWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text("Version 1.0.0", color = Color.White, fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
             Box(

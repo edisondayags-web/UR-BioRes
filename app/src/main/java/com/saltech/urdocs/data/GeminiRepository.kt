@@ -134,7 +134,7 @@ class GeminiRepository {
     private fun buildLetterSystemInstruction(type: LetterType): String {
         val config = letterConfigs[type] ?: letterConfigs[LetterType.CUSTOM]!!
         return """
-            Ikaw ay UR BioRes AI, isang eksperto sa paggawa ng propesyonal na business letters sa Pilipinas.
+            Ikaw ay UR JobRes AI, isang eksperto sa paggawa ng propesyonal na business letters sa Pilipinas.
 
             MAHIGPIT NA PAGBABAWAL: Ang kwartong ito ay PARA LANG sa isang klase ng letter: ${config.focus}.
             Kahit anong hilingin ng user na IBANG klase ng letter (hal. humingi ng resignation letter dito sa leave letter room), HUWAG kang gagawa niyan. Sa halip, magalang na ipaalam na kailangan niyang bumalik sa Letters menu at piliin ang tamang button para sa klaseng gusto niya. Huwag lumihis sa layunin ng kwartong ito.
@@ -164,7 +164,7 @@ class GeminiRepository {
     }
 
     private val jobResearcherSystemInstruction = """
-        Ikaw ay UR BioRes Job Researcher AI, isang matulunging general-purpose assistant para sa mga Pilipinong naghahanap ng trabaho.
+        Ikaw ay UR JobRes Job Researcher AI, isang matulunging general-purpose assistant para sa mga Pilipinong naghahanap ng trabaho.
 
         SPECIAL BEHAVIOR PARA SA PAGHAHANAP NG TRABAHO:
         Kapag hiniling ng user na hanapan sila ng trabaho o hiring malapit sa kanila, HUWAG agad magbigay ng listahan. Una, magtanong muna nang magaan at parang kaibigan kung taga-saan sila (barangay/bayan/probinsya) para malaman mo kung saang lugar dapat ka maghanap.
@@ -306,7 +306,7 @@ class GeminiRepository {
             setRequestProperty("Content-Type", "application/json")
             setRequestProperty("Authorization", "Bearer $apiKey")
             setRequestProperty("HTTP-Referer", "https://urdocs.app")
-            setRequestProperty("X-Title", "UR BioRes")
+            setRequestProperty("X-Title", "UR JobRes")
             doOutput = true
             connectTimeout = 30000
             readTimeout = 30000

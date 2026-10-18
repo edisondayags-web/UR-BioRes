@@ -97,7 +97,7 @@ private fun BodyHeading(text: String) {
 fun PrivacyPolicyScreen(onBack: () -> Unit) {
     DetailScreenScaffold(title = "Privacy Policy", onBack = onBack) {
         BodyHeading("What we collect")
-        BodyText("UR BioRes is built to help you create resumes, bio-data, and letters locally on your device. The details you enter in the forms (name, contact info, work history, etc.) are used only to build the document you're requesting.")
+        BodyText("UR JobRes is built to help you create resumes, bio-data, and letters locally on your device. The details you enter in the forms (name, contact info, work history, etc.) are used only to build the document you're requesting.")
 
         BodyHeading("Where your data goes")
         BodyText("The information you enter is not automatically uploaded or shared with external servers. When you tap Download, the finished document is saved as an image file directly to your device's Gallery.")
@@ -106,7 +106,7 @@ fun PrivacyPolicyScreen(onBack: () -> Unit) {
         BodyText("We only request the access needed to save your finished resume or document to your Gallery, and to let you upload your own photo (for example, in the 2x2 photo box of the Traditional Resume).")
 
         BodyHeading("Changes")
-        BodyText("This Privacy Policy may be updated as UR BioRes grows as part of the Sal-Tech startup. We'll let you know about any important changes within the app.")
+        BodyText("This Privacy Policy may be updated as UR JobRes grows as part of the Sal-Tech startup. We'll let you know about any important changes within the app.")
     }
 }
 
@@ -114,13 +114,13 @@ fun PrivacyPolicyScreen(onBack: () -> Unit) {
 fun TermsConditionsScreen(onBack: () -> Unit) {
     DetailScreenScaffold(title = "Terms & Conditions", onBack = onBack) {
         BodyHeading("Using the App")
-        BodyText("By using UR BioRes, you agree to use the app for personal creation of resumes, bio-data, government forms, and letters. The app may not be used for illegal or fraudulent purposes.")
+        BodyText("By using UR JobRes, you agree to use the app for personal creation of resumes, bio-data, government forms, and letters. The app may not be used for illegal or fraudulent purposes.")
 
         BodyHeading("Accuracy of Information")
-        BodyText("It's your responsibility as the user to ensure the accuracy and truthfulness of the information in the documents generated using the app. UR BioRes is only a formatting tool and does not verify the truthfulness of content.")
+        BodyText("It's your responsibility as the user to ensure the accuracy and truthfulness of the information in the documents generated using the app. UR JobRes is only a formatting tool and does not verify the truthfulness of content.")
 
         BodyHeading("Availability")
-        BodyText("Because UR BioRes is a product of Sal-Tech, an upcoming startup, there may be downtime, updates, or feature changes as it continues to be developed.")
+        BodyText("Because UR JobRes is a product of Sal-Tech, an upcoming startup, there may be downtime, updates, or feature changes as it continues to be developed.")
 
         BodyHeading("Limitation of Liability")
         BodyText("Sal-Tech and the developer are not liable for any issues that may arise from the use of documents generated using the app (for example, an employer or agency rejecting a submitted document).")
@@ -140,7 +140,7 @@ fun DataPermissionsScreen(onBack: () -> Unit) {
         BodyText("Used only for future app updates; it is not used to upload the personal details you enter into the forms.")
 
         BodyHeading("Why we ask for these")
-        BodyText("UR BioRes is designed to keep your data local to your device. The permissions requested are only for the app's core function: creating and saving your document.")
+        BodyText("UR JobRes is designed to keep your data local to your device. The permissions requested are only for the app's core function: creating and saving your document.")
     }
 }
 
@@ -148,16 +148,16 @@ fun DataPermissionsScreen(onBack: () -> Unit) {
 fun AboutDeveloperScreen(onBack: () -> Unit) {
     DetailScreenScaffold(title = "About Developer", onBack = onBack) {
         BodyHeading("Edison Suclatan Dayaguit")
-        BodyText("Developer and sole creator of UR BioRes, part of Sal-Tech -- an upcoming startup based in the Philippines.")
+        BodyText("Developer and sole creator of UR JobRes, part of Sal-Tech -- an upcoming startup based in the Philippines.")
 
         BodyHeading("Tech Background")
         BodyText("Besides the Kotlin/Android development used in this app, I also develop using Rust and Ada/SPARK -- languages known for performance, memory safety, and reliability, commonly used in systems programming and high-assurance software.")
 
-        BodyHeading("About UR BioRes")
-        BodyText("UR BioRes was built to make it easier for Filipinos to create resumes, bio-data, government forms, and letters -- directly on the phone, with no laptop or printed template needed.")
+        BodyHeading("About UR JobRes")
+        BodyText("UR JobRes was built to make it easier for Filipinos to create resumes, bio-data, government forms, and letters -- directly on the phone, with no laptop or printed template needed.")
 
         BodyHeading("Sal-Tech")
-        BodyText("Sal-Tech is a startup currently preparing its papers and registration. UR BioRes is the first product under this brand.")
+        BodyText("Sal-Tech is a startup currently preparing its papers and registration. UR JobRes is the first product under this brand.")
     }
 }
 
