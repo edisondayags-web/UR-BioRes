@@ -163,7 +163,7 @@ object UrAiRepo {
             val body = JSONObject()
                 .put("contents", contents)
                 .put("generationConfig", JSONObject().put("thinkingConfig", JSONObject().put("thinkingLevel", "minimal")))
-                .let { if (isJobAsk && jobs.isEmpty()) it.put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject()))) else it }
+                .put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())))
                 .put(
                     "systemInstruction",
                     JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemText)))
