@@ -186,7 +186,7 @@ CLARIFICATIONS:
         val resume = false
         val biodata = false
         val recent = history.filter { it.first == "user" }.takeLast(3).joinToString(" ") { it.second }
-        val isJobAsk = !resume && !biodata && JOB_WORDS.any { recent.lowercase().contains(it) }
+        val isJobAsk = !resume && !biodata && JOB_WORDS.any { recent.lowercase().contains(it) } && !(exhausted && JOB_WORDS.none { w -> (history.lastOrNull { h -> h.first == "user" }?.second.orEmpty()).lowercase().contains(w) })
         val jobs = if (isJobAsk && !exhausted) {
             try { runBlocking { JobsFirestoreRepository.searchJobs(recent) } } catch (e: Exception) { emptyList() }
         } else emptyList()
@@ -205,12 +205,12 @@ CLARIFICATIONS:
         }
         val searchQuery = if (rawQuery.isBlank()) "" else cleanQuery(history, rawQuery, needJobSearch)
         if (exhausted && !resume && !biodata && image == null && JOB_WORDS.any { lastUser.lowercase().contains(it) }) {
-            return "Ubos na ang free credits ko luv \uD83E\uDE75 Kwentuhan na lang muna tayo. Mag-reset in " + resetIn + ", saka ulit tayo maghanap ng trabaho."
+            return "Ubos na ang free credits mo luv \uD83E\uDE75 Pwede kang mag-upgrade para makahanap ka ng maraming hiring sa kahit saang sulok ng mundo. Pag ayaw mo, kwentuhan na lang tayo. Sabihin mo lang ang \"Sige\" at kwentuhan kita, or baka may tanong ka, sagutin kita kahit ano basta ikaw."
         }
         val jrLast = lastUser.lowercase()
         if (ctx != null && image == null && isJobAsk &&
             (jobs.isNotEmpty() || (needJobSearch && searchQuery.isNotBlank())) && !JrStore.tryConsume(ctx)) {
-            return "Ubos na ang free job searches mo luv \uD83E\uDE75 Mag-reset in " + JrStore.resetText(ctx) + ". Mag-upgrade sa menu para mas marami. Chat at tips, tuloy pa rin tayo!"
+            return "Ubos na ang free credits mo luv \uD83E\uDE75 Pwede kang mag-upgrade para makahanap ka ng maraming hiring sa kahit saang sulok ng mundo. Pag ayaw mo, kwentuhan na lang tayo. Sabihin mo lang ang \"Sige\" at kwentuhan kita, or baka may tanong ka, sagutin kita kahit ano basta ikaw."
         }
         val hits = if (searchQuery.isNotBlank()) SearchRepo.search(searchQuery, needJobSearch) else emptyList()
         lastSources = hits.map { Pair(it.title.ifBlank { it.url }, it.url) }.distinctBy { it.first }.take(6)
@@ -239,7 +239,7 @@ CLARIFICATIONS:
                 "Kung walang nakita, sabihin nang tapat at magbigay ng tips (PESO, Facebook job groups, JobStreet) at ano ang dadalhin."
         }
         val seriousBlock = if (isJobAsk) "\n\nSERYOSONG MODE (job research): Magsalita nang magalang at propesyonal, pero mainit pa rin. WALANG biro, mura, bastos na salita, pang-aasar, o malalanding emoji. Maikli, malinaw, at nakatuon sa trabaho ang sagot." else ""
-        val exhaustedBlock = if (exhausted && !resume && !biodata) "\n\nLIMIT NA ANG JOB SEARCH (ubos na ang free credits, mag-reset in " + resetIn + "): BAWAL banggitin, ilista, o ulitin ang anumang trabaho, hiring, job posting, kumpanya, o link, kahit galing sa dating usapan. HUWAG mag-alok na maghanap ng trabaho. Kung humingi ang user ng trabaho o hiring, sabihin lang nang maikli at mainit na ubos na ang free credits at kwentuhan na lang muna. Sumagot sa ibang usapan nang normal." else ""
+        val exhaustedBlock = if (exhausted && !resume && !biodata) "\n\nLIMIT NA ANG JOB SEARCH (ubos na ang free credits, mag-reset in " + resetIn + "): BAWAL banggitin, ilista, o ulitin ang anumang trabaho, hiring, job posting, kumpanya, o link, kahit galing sa dating usapan. HUWAG mag-alok na maghanap ng trabaho. Kung humingi ang user ng trabaho o hiring, sabihin lang nang maikli at mainit na ubos na ang free credits at kwentuhan na lang muna. Sumagot sa ibang usapan nang normal. Kapag sumagot ang user ng \"sige\", \"oo\", o hindi na humihingi ng trabaho, kwentuhan mo siya sa kahit anong paksa (kwento, biro, tanong) at HUWAG nang ulitin ang pagsabing ubos na ang free credits." else ""
         val histForAi = if (exhausted && !resume && !biodata) history.map { (r, t) ->
             if (r == "model" && (t.contains("http") || t.contains("Source", ignoreCase = true) || t.contains("Apply"))) Pair(r, "(Inalis ang lumang sagot.)") else Pair(r, t)
         } else history
