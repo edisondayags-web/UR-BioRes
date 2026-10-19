@@ -45,8 +45,6 @@ class MainActivity : ComponentActivity() {
                 val isConnected by rememberConnectivityState()
                 if (com.saltech.urdocs.ui.screens.ProGate.show.value) com.saltech.urdocs.ui.screens.UpgradeDialog(templateKey = com.saltech.urdocs.ui.screens.ProGate.templateKey.value) { com.saltech.urdocs.ui.screens.ProGate.show.value = false }
 
-                var showSplash by remember { mutableStateOf(true) }
-                if (showSplash) { SplashSpiral { showSplash = false }; return@UrDocsTheme }
                 if (isConnected) {
                 NavHost(navController = navController, startDestination = Screen.Home.route) {
                     composable(Screen.Home.route) {

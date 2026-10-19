@@ -64,7 +64,8 @@ fun PostJobScreen(onBack: () -> Unit) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val s = maxWidth.value / 1024f
             fun d(px: Float): Dp = (px * s).dp
-            fun dy(px: Float): Dp = (px * s * 1.15f).dp
+            val k = maxOf(1.15f, androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp / (1536f * s))
+            fun dy(px: Float): Dp = (px * s * k).dp
             val fs = maxOf(20f * s, 12f).sp
 
             Box(Modifier.fillMaxWidth().height(dy(1536f))) {
