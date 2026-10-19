@@ -22,8 +22,8 @@ android {
         applicationId = "com.saltech.urdocs"
         minSdk = 24
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.0.3"
+        versionCode = 4
+        versionName = "1.0.4"
         resourceConfigurations += listOf("en", "fil")
         ndk {
             abiFilters += listOf("arm64-v8a")
