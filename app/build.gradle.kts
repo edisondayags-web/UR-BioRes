@@ -160,3 +160,10 @@ dependencies {
     // Testing
     testImplementation("junit:junit:4.13.2")
 }
+
+// Debug: huwag i-upload ang Crashlytics mapping file (nagha-hang sa CI)
+tasks.configureEach {
+    if (name == "uploadCrashlyticsMappingFileDebug") {
+        enabled = false
+    }
+}
