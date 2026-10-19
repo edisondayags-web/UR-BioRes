@@ -91,8 +91,8 @@ fun PremiumWaveBackground(modifier: Modifier = Modifier) {
                 brush = Brush.horizontalGradient(
                     colors = listOf(
                         Color.Transparent,
-                        Color(0xFFE0245E).copy(alpha = 0.40f - lineIndex * 0.06f),
-                        Color(0xFFFF3366).copy(alpha = 0.75f - lineIndex * 0.1f)
+                        Color(0xFFE0245E).copy(alpha = 0.18f - lineIndex * 0.03f),
+                        Color(0xFFFF3366).copy(alpha = 0.35f - lineIndex * 0.05f)
                     )
                 ),
                 style = Stroke(width = 2.8f - lineIndex * 0.3f)
