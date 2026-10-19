@@ -223,7 +223,10 @@ fun HomeScreen(
     }
 
     var limitTick by remember { mutableStateOf(0) }
+    var bannerDismissed by remember { mutableStateOf(false) }
+    LaunchedEffect(messages.size) { bannerDismissed = false }
     val limitHit = remember(limitTick, messages.size, isTyping) { !JrStore.canSearch(chatCtx) }
+    val showLimitBanner = limitHit && !bannerDismissed && !isTyping && (messages.lastOrNull()?.let { !it.isUser && it.text.contains("Ubos na ang free", ignoreCase = true) } == true)
     LaunchedEffect(limitHit) {
         while (limitHit) { kotlinx.coroutines.delay(30000); limitTick++ }
     }
@@ -374,7 +377,7 @@ fun HomeScreen(
                 }
             }
 
-            if (limitHit) {
+            if (showLimitBanner) {
                 Row(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -396,6 +399,10 @@ fun HomeScreen(
                                 .padding(horizontal = 14.dp, vertical = 8.dp)
                         ) { Text("Upgrade", color = Color.White, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium) }
                     }
+                    Box(
+                        Modifier.padding(start = 8.dp).size(26.dp).clip(CircleShape).clickable { bannerDismissed = true },
+                        contentAlignment = Alignment.Center
+                    ) { Icon(Icons.Filled.Close, contentDescription = "Close", tint = Color.White, modifier = Modifier.size(16.dp)) }
                 }
             }
 
