@@ -52,37 +52,46 @@ fun PostJobScreen(onBack: () -> Unit) {
         animationSpec = infiniteRepeatable(tween(7000, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "p"
     )
+    val ph by tr.animateFloat(
+        initialValue = 0f, targetValue = 6.2832f,
+        animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing)),
+        label = "ph"
+    )
 
-    Box(Modifier.fillMaxSize().background(Color.Black).verticalScroll(rememberScrollState())) {
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    Canvas(Modifier.fillMaxSize()) { waves(ph, 0.5f) }
+    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val s = maxWidth.value / 1024f
             fun d(px: Float): Dp = (px * s).dp
+            fun dy(px: Float): Dp = (px * s * 1.15f).dp
             val fs = maxOf(20f * s, 12f).sp
 
-            Box(Modifier.fillMaxWidth().height(d(1536f))) {
+            Box(Modifier.fillMaxWidth().height(dy(1536f))) {
                 Image(
                     painterResource(R.drawable.postjob_bg), null,
                     Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds
                 )
                 Canvas(Modifier.fillMaxSize()) {
                     drawRect(Brush.radialGradient(
-                        listOf(Color(0x2200FF99), Color.Transparent),
+                        listOf(Color(0x5500FF99), Color.Transparent),
                         center = Offset(size.width * (0.15f + 0.7f * p), size.height * 0.25f),
                         radius = size.width * 0.7f))
                     drawRect(Brush.radialGradient(
-                        listOf(Color(0x22FF2DAA), Color.Transparent),
+                        listOf(Color(0x55FF2DAA), Color.Transparent),
                         center = Offset(size.width * (0.85f - 0.7f * p), size.height * 0.75f),
                         radius = size.width * 0.7f))
                 }
 
-                PJField(title, { title = it }, "Select or enter the job type...", d(220f), d(638f), d(650f), d(58f), fs, jobTypes)
-                PJField(loc, { loc = it }, "e.g. New York, USA", d(224f), d(770f), d(646f), d(58f), fs, places)
-                PJField(contact, { contact = it }, "e.g. example@company.com", d(224f), d(895f), d(706f), d(58f), fs)
-                PJField(address, { address = it }, "e.g. House No., Street, Barangay, City, State/Province, Country", d(224f), d(1020f), d(706f), d(58f), fs)
-                PJField(whenHire, { whenHire = it }, "e.g. ASAP, Within this week, or specific date", d(224f), d(1147f), d(706f), d(58f), fs)
+                Canvas(Modifier.fillMaxSize()) { waves(ph, 0.16f) }
+                PJField(title, { title = it }, "Select or enter the job type...", d(220f), dy(638f), d(650f), dy(58f), fs, jobTypes)
+                PJField(loc, { loc = it }, "e.g. New York, USA", d(224f), dy(770f), d(646f), dy(58f), fs, places)
+                PJField(contact, { contact = it }, "e.g. example@company.com", d(224f), dy(895f), d(706f), dy(58f), fs)
+                PJField(address, { address = it }, "e.g. House No., Street, Barangay, City, State/Province, Country", d(224f), dy(1020f), d(706f), dy(58f), fs)
+                PJField(whenHire, { whenHire = it }, "e.g. ASAP, Within this week, or specific date", d(224f), dy(1147f), d(706f), dy(58f), fs)
 
                 Box(
-                    Modifier.offset(d(96f), d(1250f)).size(d(834f), d(87f))
+                    Modifier.offset(d(96f), dy(1250f)).size(d(834f), dy(87f))
                         .clip(RoundedCornerShape(50))
                         .clickable(enabled = !sending) {
                             if (title.isBlank() || loc.isBlank() || contact.isBlank()) {
@@ -125,6 +134,7 @@ fun PostJobScreen(onBack: () -> Unit) {
             }
         }
     }
+    }
 }
 
 @Composable
@@ -159,5 +169,27 @@ private fun PJField(
                 }
             }
         }
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.waves(ph: Float, a: Float) {
+    val w = size.width
+    val h = size.height
+    for (i in 0 until 3) {
+        val base = h * (0.45f + 0.17f * i)
+        val amp = h * (0.035f + 0.01f * i)
+        val path = androidx.compose.ui.graphics.Path()
+        path.moveTo(0f, h)
+        path.lineTo(0f, base)
+        var x = 0f
+        while (x <= w) {
+            val y = base + amp * kotlin.math.sin((x / w) * 6.2832f * (1.2f + 0.4f * i) + ph * (if (i % 2 == 0) 1f else -1f) + i)
+            path.lineTo(x, y)
+            x += 8f
+        }
+        path.lineTo(w, h)
+        path.close()
+        val c = if (i % 2 == 0) Color(0xFF00FF99) else Color(0xFFFF2DAA)
+        drawPath(path, Brush.verticalGradient(listOf(c.copy(alpha = a), Color.Transparent), startY = base - amp, endY = base + h * 0.3f))
     }
 }
