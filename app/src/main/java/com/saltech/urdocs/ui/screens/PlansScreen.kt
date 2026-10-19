@@ -52,7 +52,7 @@ object JrStore {
         return maxOf(0, d - UnlockVerifier.todayDay() + 1)
     }
     fun isActive(c: Context): Boolean = daysLeft(c) > 0
-    fun limit(c: Context): Int = if (isActive(c)) 5 else 2
+    fun limit(c: Context): Int = if (isActive(c)) 5 else 3
     private const val WINDOW_MS = 30L * 60L * 60L * 1000L // 30 oras
     private fun winStart(c: Context): Long {
         val s = c.getSharedPreferences(P, Context.MODE_PRIVATE).getLong("win_start", 0L)

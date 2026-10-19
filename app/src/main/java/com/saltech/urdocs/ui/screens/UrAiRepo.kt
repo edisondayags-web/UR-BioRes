@@ -204,7 +204,7 @@ CLARIFICATIONS:
             else -> ""
         }
         val searchQuery = if (rawQuery.isBlank()) "" else cleanQuery(history, rawQuery, needJobSearch)
-        if (exhausted && !resume && !biodata && image == null && (needJobSearch || JOB_WORDS.any { lastUser.lowercase().contains(it) })) {
+        if (exhausted && !resume && !biodata && image == null && JOB_WORDS.any { lastUser.lowercase().contains(it) }) {
             return "Ubos na ang free credits ko luv \uD83E\uDE75 Kwentuhan na lang muna tayo. Mag-reset in " + resetIn + ", saka ulit tayo maghanap ng trabaho."
         }
         val jrLast = lastUser.lowercase()
