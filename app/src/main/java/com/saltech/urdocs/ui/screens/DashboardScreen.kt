@@ -34,6 +34,16 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
+import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import com.google.firebase.Timestamp
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 object AdminConfig {
     const val EMAIL = "edisondayags@gmail.com"
@@ -59,6 +69,63 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     var ratings by remember { mutableStateOf<List<Map<String, Any?>>?>(null) }
     var misses by remember { mutableStateOf<List<Map<String, Any?>>?>(null) }
     var failed by remember { mutableStateOf(false) }
+
+    val ctx = LocalContext.current
+    var pending by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
+    var busy by remember { mutableStateOf(false) }
+
+    DisposableEffect(Unit) {
+        val reg = FirebaseFirestore.getInstance().collection("job_submissions")
+            .whereEqualTo("status", "pending")
+            .addSnapshotListener { snap, err ->
+                if (err != null) { failed = true; return@addSnapshotListener }
+                pending = (snap?.documents ?: emptyList())
+                    .map { it.id to (it.data ?: emptyMap()) }
+                    .sortedByDescending { (it.second["createdAt"] as? Timestamp)?.seconds ?: 0L }
+            }
+        onDispose { reg.remove() }
+    }
+
+    fun decide(id: String, d: Map<String, Any?>, approve: Boolean) {
+        busy = true
+        val db = FirebaseFirestore.getInstance()
+        val batch = db.batch()
+        if (approve) {
+            val now = Timestamp.now()
+            batch.set(db.collection("jobs").document(), hashMapOf<String, Any>(
+                "title" to ((d["jobType"] as? String) ?: ""),
+                "company" to "",
+                "location" to ((d["location"] as? String) ?: "").lowercase(),
+                "salary" to "",
+                "description" to ("Address: " + ((d["address"] as? String) ?: "") + "\nWhen to hire: " + ((d["whenToHire"] as? String) ?: "")),
+                "requirements" to "",
+                "contact" to ((d["contact"] as? String) ?: ""),
+                "applyUrl" to "",
+                "source" to "user-post",
+                "linkType" to "post",
+                "dateKnown" to true,
+                "verified" to true,
+                "walkIn" to true,
+                "postedDate" to SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()),
+                "lastConfirmed" to "",
+                "active" to true,
+                "expiresAt" to Timestamp(now.seconds + 3L * 24 * 3600, 0)
+            ))
+        }
+        batch.update(
+            db.collection("job_submissions").document(id),
+            "status", if (approve) "approved" else "rejected"
+        )
+        batch.commit()
+            .addOnSuccessListener {
+                busy = false
+                Toast.makeText(ctx, if (approve) "Approved, live na sa jobs" else "Declined", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener {
+                busy = false
+                Toast.makeText(ctx, "Failed, check rules/login", Toast.LENGTH_SHORT).show()
+            }
+    }
 
     LaunchedEffect(Unit) {
         val db = FirebaseFirestore.getInstance()
@@ -108,6 +175,46 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                             color = Color(0xFFFF8A80),
                             fontSize = 13.sp
                         )
+                    }
+                }
+                item {
+                    Text("Pending job posts (${pending.size})", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                }
+                if (pending.isEmpty()) {
+                    item { Text("Walang pending.", color = DashDim, fontSize = 13.sp) }
+                }
+                items(pending, key = { it.first }) { (id, d) ->
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(DashCard, RoundedCornerShape(10.dp))
+                            .padding(12.dp)
+                    ) {
+                        Text((d["jobType"] as? String) ?: "-", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text("Location: " + ((d["location"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
+                        Text("Contact: " + ((d["contact"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
+                        Text("Address: " + ((d["address"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
+                        Text("When to hire: " + ((d["whenToHire"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier.weight(1f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0xFF2E7D32))
+                                    .clickable(enabled = !busy) { decide(id, d, true) }
+                                    .padding(vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                            Box(
+                                modifier = Modifier.weight(1f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0xFFC62828))
+                                    .clickable(enabled = !busy) { decide(id, d, false) }
+                                    .padding(vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text("Decline", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                        }
                     }
                 }
                 item {
