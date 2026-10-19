@@ -12,3 +12,4 @@ app/google-services.json
 node_modules/
 functions/node_modules/
 *.keystore
+*.bak
