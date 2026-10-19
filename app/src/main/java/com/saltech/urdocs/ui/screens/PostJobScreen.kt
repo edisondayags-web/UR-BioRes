@@ -99,36 +99,13 @@ fun PostJobScreen(onBack: () -> Unit) {
                                 Toast.makeText(ctx, "Please fill in Job Type, Location and Contact", Toast.LENGTH_SHORT).show()
                             } else {
                                 sending = true
-                                val now = Timestamp.now()
-                                val doc = hashMapOf<String, Any>(
-                                    "title" to title.trim(),
-                                    "company" to "",
-                                    "location" to loc.trim().lowercase(),
-                                    "salary" to "",
-                                    "description" to ("Address: " + address.trim() + "\nWhen to hire: " + whenHire.trim()),
-                                    "requirements" to "",
-                                    "contact" to contact.trim(),
-                                    "applyUrl" to "",
-                                    "source" to "user-post",
-                                    "linkType" to "post",
-                                    "dateKnown" to true,
-                                    "verified" to false,
-                                    "walkIn" to true,
-                                    "postedDate" to SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()),
-                                    "lastConfirmed" to "",
-                                    "active" to true,
-                                    "expiresAt" to Timestamp(now.seconds + 3L * 24 * 3600, 0)
-                                )
-                                FirebaseFirestore.getInstance().collection("jobs").add(doc)
-                                    .addOnSuccessListener {
-                                        sending = false
-                                        Toast.makeText(ctx, "Posted! Thank you", Toast.LENGTH_SHORT).show()
-                                        onBack()
-                                    }
-                                    .addOnFailureListener {
-                                        sending = false
-                                        Toast.makeText(ctx, "Could not post, please try again", Toast.LENGTH_SHORT).show()
-                                    }
+                                submitPostJob(
+                                    ctx, title.trim(), loc.trim(), contact.trim(),
+                                    address.trim(), whenHire.trim()
+                                ) { ok ->
+                                    sending = false
+                                    if (ok) onBack()
+                                }
                             }
                         }
                 )
@@ -193,4 +170,70 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.waves(ph: Float, a:
         val c = if (i % 2 == 0) Color(0xFF00FF99) else Color(0xFFFF2DAA)
         drawPath(path, Brush.verticalGradient(listOf(c.copy(alpha = a), Color.Transparent), startY = base - amp, endY = base + h * 0.3f))
     }
+}
+
+private fun submitPostJob(
+    ctx: android.content.Context,
+    title: String, loc: String, contact: String,
+    address: String, whenHire: String,
+    onDone: (Boolean) -> Unit
+) {
+    val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
+    val db = FirebaseFirestore.getInstance()
+
+    fun fail(msg: String) {
+        Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+        onDone(false)
+    }
+
+    fun go(uid: String) {
+        val limRef = db.collection("limits").document(uid)
+        limRef.get().addOnSuccessListener { snap ->
+            val now = System.currentTimeMillis()
+            val count = snap.getLong("count") ?: 0L
+            val start = snap.getTimestamp("windowStart")?.toDate()?.time ?: 0L
+            val expired = snap.exists() && now > start + 24L * 3600 * 1000
+
+            if (snap.exists() && !expired && count >= 3) {
+                fail("Naabot mo na ang 3 posts ngayong 24 oras luv. Balik ka bukas!")
+                return@addOnSuccessListener
+            }
+
+            val sub = hashMapOf<String, Any>(
+                "jobType" to title.take(100),
+                "location" to loc.take(120),
+                "contact" to contact.take(120),
+                "address" to address.take(200),
+                "whenToHire" to whenHire.take(80),
+                "status" to "pending",
+                "uid" to uid,
+                "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
+            )
+            val ts = com.google.firebase.firestore.FieldValue.serverTimestamp()
+            val batch = db.batch()
+            batch.set(db.collection("job_submissions").document(), sub)
+            when {
+                !snap.exists() || expired -> batch.set(
+                    limRef,
+                    hashMapOf<String, Any>("count" to 1L, "windowStart" to ts, "last" to ts)
+                )
+                else -> batch.update(
+                    limRef,
+                    mapOf<String, Any>("count" to count + 1, "last" to ts)
+                )
+            }
+            batch.commit()
+                .addOnSuccessListener {
+                    Toast.makeText(ctx, "Naipadala! Hihintayin ang approval", Toast.LENGTH_LONG).show()
+                    onDone(true)
+                }
+                .addOnFailureListener { fail("Hindi na-send, subukan ulit luv") }
+        }.addOnFailureListener { fail("Walang connection luv, subukan ulit") }
+    }
+
+    val u = auth.currentUser
+    if (u != null) go(u.uid)
+    else auth.signInAnonymously()
+        .addOnSuccessListener { go(it.user!!.uid) }
+        .addOnFailureListener { fail("Hindi maka-connect luv, subukan ulit") }
 }
