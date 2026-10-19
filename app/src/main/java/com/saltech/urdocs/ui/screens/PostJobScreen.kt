@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +31,9 @@ import com.saltech.urdocs.R
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+private val jobTypes = listOf("Cashier","Sales Representative","Customer Service","Driver","Cook / Kitchen Staff","Security Guard","Construction Worker","Office Staff","Teacher","Nurse","Other (type your own)")
+private val places = listOf("Manila, Philippines","Cebu City, Philippines","Davao City, Philippines","Valencia City, Bukidnon, Philippines","New York, USA","Dubai, UAE","Singapore","Tokyo, Japan","London, UK")
 
 @Composable
 fun PostJobScreen(onBack: () -> Unit) {
@@ -52,7 +57,7 @@ fun PostJobScreen(onBack: () -> Unit) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val s = maxWidth.value / 1024f
             fun d(px: Float): Dp = (px * s).dp
-            val fs = (20f * s).sp
+            val fs = maxOf(20f * s, 12f).sp
 
             Box(Modifier.fillMaxWidth().height(d(1536f))) {
                 Image(
@@ -70,18 +75,18 @@ fun PostJobScreen(onBack: () -> Unit) {
                         radius = size.width * 0.7f))
                 }
 
-                PJField(title, { title = it }, "Select or enter the job type...", d(232f), d(642f), d(630f), d(50f), fs)
-                PJField(loc, { loc = it }, "e.g. Valencia City, Bukidnon", d(236f), d(774f), d(626f), d(50f), fs)
-                PJField(contact, { contact = it }, "e.g. 09XX XXX XXXX or email", d(236f), d(899f), d(676f), d(50f), fs)
-                PJField(address, { address = it }, "e.g. Street, Barangay, City, Province", d(236f), d(1024f), d(676f), d(50f), fs)
-                PJField(whenHire, { whenHire = it }, "e.g. ASAP, within this week, or date", d(236f), d(1151f), d(676f), d(50f), fs)
+                PJField(title, { title = it }, "Select or enter the job type...", d(220f), d(638f), d(650f), d(58f), fs, jobTypes)
+                PJField(loc, { loc = it }, "e.g. New York, USA", d(224f), d(770f), d(646f), d(58f), fs, places)
+                PJField(contact, { contact = it }, "e.g. example@company.com", d(224f), d(895f), d(706f), d(58f), fs)
+                PJField(address, { address = it }, "e.g. House No., Street, Barangay, City, State/Province, Country", d(224f), d(1020f), d(706f), d(58f), fs)
+                PJField(whenHire, { whenHire = it }, "e.g. ASAP, Within this week, or specific date", d(224f), d(1147f), d(706f), d(58f), fs)
 
                 Box(
                     Modifier.offset(d(96f), d(1250f)).size(d(834f), d(87f))
                         .clip(RoundedCornerShape(50))
                         .clickable(enabled = !sending) {
                             if (title.isBlank() || loc.isBlank() || contact.isBlank()) {
-                                Toast.makeText(ctx, "Kumpletuhin mo muna luv ang Job Type, Location at Contact", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, "Please fill in Job Type, Location and Contact", Toast.LENGTH_SHORT).show()
                             } else {
                                 sending = true
                                 val now = Timestamp.now()
@@ -90,7 +95,7 @@ fun PostJobScreen(onBack: () -> Unit) {
                                     "company" to "",
                                     "location" to loc.trim().lowercase(),
                                     "salary" to "",
-                                    "description" to ("Address: " + address.trim() + "\nKailan kailangan: " + whenHire.trim()),
+                                    "description" to ("Address: " + address.trim() + "\nWhen to hire: " + whenHire.trim()),
                                     "requirements" to "",
                                     "contact" to contact.trim(),
                                     "applyUrl" to "",
@@ -107,12 +112,12 @@ fun PostJobScreen(onBack: () -> Unit) {
                                 FirebaseFirestore.getInstance().collection("jobs").add(doc)
                                     .addOnSuccessListener {
                                         sending = false
-                                        Toast.makeText(ctx, "Na-post na luv! Salamat", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(ctx, "Posted! Thank you", Toast.LENGTH_SHORT).show()
                                         onBack()
                                     }
                                     .addOnFailureListener {
                                         sending = false
-                                        Toast.makeText(ctx, "Hindi pa na-post luv, subukan ulit", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(ctx, "Could not post, please try again", Toast.LENGTH_SHORT).show()
                                     }
                             }
                         }
@@ -125,21 +130,34 @@ fun PostJobScreen(onBack: () -> Unit) {
 @Composable
 private fun PJField(
     value: String, onChange: (String) -> Unit, hint: String,
-    x: Dp, y: Dp, w: Dp, h: Dp, fs: androidx.compose.ui.unit.TextUnit
+    x: Dp, y: Dp, w: Dp, h: Dp, fs: androidx.compose.ui.unit.TextUnit,
+    options: List<String> = emptyList()
 ) {
-    Box(
-        Modifier.offset(x, y).size(w, h)
-            .clip(RoundedCornerShape(h / 3))
-            .background(Color(0xFF0D1C25))
-            .padding(horizontal = 14.dp),
-        contentAlignment = Alignment.CenterStart
-    ) {
-        if (value.isEmpty()) Text(hint, color = Color(0xFF6F8794), fontSize = fs, maxLines = 1)
-        BasicTextField(
-            value = value, onValueChange = onChange, singleLine = true,
-            textStyle = TextStyle(color = Color.White, fontSize = fs),
-            cursorBrush = SolidColor(Color(0xFF35F2A0)),
-            modifier = Modifier.fillMaxWidth()
-        )
+    var open by remember { mutableStateOf(false) }
+    Box(Modifier.offset(x, y).size(w + h * 1.1f, h)) {
+        Box(
+            Modifier.width(w).fillMaxHeight()
+                .clip(RoundedCornerShape(h / 3))
+                .background(Color(0xFF0B1B24))
+                .border(1.dp, Color(0xFF2A4752), RoundedCornerShape(h / 3))
+                .padding(horizontal = 14.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            if (value.isEmpty()) Text(hint, color = Color(0xFF6F8794), fontSize = fs, maxLines = 1, fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif)
+            BasicTextField(
+                value = value, onValueChange = onChange, singleLine = true,
+                textStyle = TextStyle(color = Color(0xFFE6F1F5), fontSize = fs, fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif),
+                cursorBrush = SolidColor(Color(0xFF35F2A0)),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (options.isNotEmpty()) {
+            Box(Modifier.align(Alignment.CenterEnd).size(h * 1.1f, h).clickable { open = true })
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                options.forEach { o ->
+                    DropdownMenuItem(text = { Text(o) }, onClick = { onChange(o); open = false })
+                }
+            }
+        }
     }
 }
