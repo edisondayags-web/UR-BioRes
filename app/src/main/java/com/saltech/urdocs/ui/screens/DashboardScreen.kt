@@ -112,10 +112,8 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 "expiresAt" to Timestamp(now.seconds + 3L * 24 * 3600, 0)
             ))
         }
-        batch.update(
-            db.collection("job_submissions").document(id),
-            "status", if (approve) "approved" else "rejected"
-        )
+        val subRef = db.collection("job_submissions").document(id)
+        if (approve) batch.update(subRef, "status", "approved") else batch.delete(subRef)
         batch.commit()
             .addOnSuccessListener {
                 busy = false
