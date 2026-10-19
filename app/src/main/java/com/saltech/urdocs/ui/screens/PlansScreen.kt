@@ -32,6 +32,15 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.saltech.urdocs.UnlockVerifier
+import android.provider.Settings
+import java.security.MessageDigest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 private const val PLAN_FB_URL = "https://www.facebook.com/profile.php?id=61594343492430"
 private val PBlue = Color(0xFF2F7BFF)
@@ -40,6 +49,11 @@ private val PCardBorder = Brush.linearGradient(listOf(Color(0xFF1E5BFF), Color(0
 
 object JrStore {
     private const val P = "ur_jr"
+    private const val WINDOW_MS = 30L * 60L * 60L * 1000L // 30 oras
+    @Volatile private var synced = false
+    @Volatile private var syncing = false
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     fun save(c: Context, code: String) {
         c.getSharedPreferences(P, Context.MODE_PRIVATE).edit().putString("code", code).apply()
     }
@@ -52,8 +66,13 @@ object JrStore {
         return maxOf(0, d - UnlockVerifier.todayDay() + 1)
     }
     fun isActive(c: Context): Boolean = daysLeft(c) > 0
-    fun limit(c: Context): Int = if (isActive(c)) 5 else 3
-    private const val WINDOW_MS = 30L * 60L * 60L * 1000L // 30 oras
+    fun limit(c: Context): Int = if (isActive(c)) 5 else 2
+
+    private fun deviceId(c: Context): String {
+        val raw = Settings.Secure.getString(c.contentResolver, Settings.Secure.ANDROID_ID) ?: "unknown"
+        val b = MessageDigest.getInstance("SHA-256").digest(("urjr-" + raw).toByteArray())
+        return b.joinToString("") { "%02x".format(it) }
+    }
     private fun winStart(c: Context): Long {
         val s = c.getSharedPreferences(P, Context.MODE_PRIVATE).getLong("win_start", 0L)
         val d = System.currentTimeMillis() - s
@@ -61,14 +80,58 @@ object JrStore {
     }
     private fun used(c: Context): Int =
         if (winStart(c) == 0L) 0 else c.getSharedPreferences(P, Context.MODE_PRIVATE).getInt("win_count", 0)
-    fun canSearch(c: Context): Boolean = used(c) < limit(c)
-    /** true = pwede mag-search (nabawasan na), false = ubos na hanggang matapos ang 30 oras */
+
+    private fun push(app: Context, start: Long, count: Int) {
+        scope.launch {
+            try {
+                FirebaseFirestore.getInstance().collection("device_quota").document(deviceId(app))
+                    .set(mapOf("winStart" to start, "winCount" to count)).await()
+            } catch (e: Exception) { }
+        }
+    }
+
+    fun sync(c: Context) {
+        if (syncing) return
+        syncing = true
+        val app = c.applicationContext
+        scope.launch {
+            try {
+                val auth = FirebaseAuth.getInstance()
+                if (auth.currentUser == null) auth.signInAnonymously().await()
+                val ref = FirebaseFirestore.getInstance().collection("device_quota").document(deviceId(app))
+                val snap = ref.get().await()
+                val rs = snap.getLong("winStart") ?: 0L
+                val rc = (snap.getLong("winCount") ?: 0L).toInt()
+                val now = System.currentTimeMillis()
+                val remoteOk = rs > 0L && now - rs >= 0L && now - rs < WINDOW_MS
+                val ls = winStart(app)
+                val lc = used(app)
+                val start: Long
+                val count: Int
+                if (remoteOk && ls > 0L) { start = minOf(rs, ls); count = maxOf(rc, lc) }
+                else if (remoteOk) { start = rs; count = rc }
+                else { start = ls; count = if (ls > 0L) lc else 0 }
+                app.getSharedPreferences(P, Context.MODE_PRIVATE).edit()
+                    .putLong("win_start", start).putInt("win_count", count).apply()
+                if (start > 0L && (!remoteOk || count != rc || start != rs)) push(app, start, count)
+                synced = true
+            } catch (e: Exception) {
+            } finally { syncing = false }
+        }
+    }
+
+    fun canSearch(c: Context): Boolean {
+        if (!synced) { sync(c); return false }
+        return used(c) < limit(c)
+    }
     fun tryConsume(c: Context): Boolean {
         if (!canSearch(c)) return false
         val now = System.currentTimeMillis()
         val start = winStart(c).let { if (it == 0L) now else it }
+        val count = used(c) + 1
         c.getSharedPreferences(P, Context.MODE_PRIVATE).edit()
-            .putLong("win_start", start).putInt("win_count", used(c) + 1).apply()
+            .putLong("win_start", start).putInt("win_count", count).apply()
+        push(c.applicationContext, start, count)
         return true
     }
     fun resetText(c: Context): String {
