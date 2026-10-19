@@ -28,6 +28,7 @@ sealed class Screen(val route: String) {
     }
     object Letters : Screen("letters")
     object Interview : Screen("interview")
+    object PostJob : Screen("postjob")
     object InterviewSession : Screen("interview_session/{mode}") {
       fun createRoute(mode: String) = "interview_session/$mode"
     }

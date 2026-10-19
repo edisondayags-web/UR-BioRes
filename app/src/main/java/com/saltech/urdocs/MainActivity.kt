@@ -212,6 +212,9 @@ class MainActivity : ComponentActivity() {
                             onBack = { navController.popBackStack() }
                         )
                     }
+                    composable(Screen.PostJob.route) {
+                        com.saltech.urdocs.ui.screens.PostJobScreen(onBack = { navController.popBackStack() })
+                    }
                     composable(Screen.Interview.route) {
                         InterviewScreen(
                             onBack = { navController.popBackStack() },
