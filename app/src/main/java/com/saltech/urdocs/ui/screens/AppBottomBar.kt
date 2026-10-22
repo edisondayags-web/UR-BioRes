@@ -19,6 +19,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.core.*
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 
 private data class BarTab(val key: String, val label: String, val icon: ImageVector)
 
@@ -32,6 +40,7 @@ fun AppBottomBar(
     onInbox: () -> Unit = {},
     onProfile: () -> Unit = {}
 ) {
+    val scanPhase by rememberInfiniteTransition(label = "scan").animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "phase")
     val tabs = listOf(
         BarTab("post", "Post A Job", Icons.Outlined.WorkOutline),
         BarTab("chat", "Chat with AI", Icons.Outlined.ChatBubbleOutline),
@@ -43,6 +52,7 @@ fun AppBottomBar(
         modifier.fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
             .background(Color(0xFF030A1E))
+            .navScanLine { scanPhase }
             .navigationBarsPadding()
             .height(64.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
@@ -76,4 +86,29 @@ fun AppBottomBar(
             }
         }
     }
+}
+
+private fun Modifier.navScanLine(phase: () -> Float): Modifier = drawWithContent {
+    drawContent()
+    val w = size.width
+    val h = size.height
+    val r = 20.dp.toPx()
+    val path = Path().apply {
+        moveTo(0f, h)
+        lineTo(0f, r)
+        arcTo(Rect(0f, 0f, 2 * r, 2 * r), 180f, 90f, false)
+        lineTo(w - r, 0f)
+        arcTo(Rect(w - 2 * r, 0f, w, 2 * r), 270f, 90f, false)
+        lineTo(w, h)
+    }
+    val sw = 2.dp.toPx()
+    drawPath(path, Color(0x4D8FA3C7), style = Stroke(width = sw))
+    val pm = PathMeasure()
+    pm.setPath(path, false)
+    val len = pm.length
+    val seg = len * 0.18f
+    val start = phase() * (len + seg) - seg
+    val part = Path()
+    pm.getSegment(start.coerceAtLeast(0f), (start + seg).coerceAtMost(len), part, true)
+    drawPath(part, Color(0xFF2E8BFF), style = Stroke(width = sw * 1.5f, cap = StrokeCap.Round))
 }

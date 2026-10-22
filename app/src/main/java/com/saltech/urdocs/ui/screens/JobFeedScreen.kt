@@ -21,6 +21,11 @@ import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material.icons.outlined.ArrowBackIosNew
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -158,12 +163,12 @@ private fun JobCenterMsg(t: String) {
 }
 
 @Composable
-private fun FeedAction(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.White, scale: Float = 1f, onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.clip(CircleShape).clickable { onClick() }.padding(8.dp)
     ) {
-        Icon(icon, label, tint = Color.White, modifier = Modifier.size(30.dp))
+        Icon(icon, label, tint = tint, modifier = Modifier.size(30.dp).graphicsLayer(scaleX = scale, scaleY = scale))
         Text(label, color = Color.White, fontSize = 12.sp)
     }
 }
@@ -171,6 +176,10 @@ private fun FeedAction(icon: ImageVector, label: String, onClick: () -> Unit) {
 @Composable
 private fun JobCard(p: JobPost) {
     val ctx = LocalContext.current
+    var liked by remember { mutableStateOf(false) }
+    var showComments by remember { mutableStateOf(false) }
+    val comments = remember { mutableStateListOf<String>() }
+    val heartScale by animateFloatAsState(if (liked) 1.25f else 1f, spring(dampingRatio = 0.35f), label = "heart")
     val colors = JobBgColors[p.bg.coerceIn(0, JobBgColors.lastIndex)]
     val body = remember(p.body) { jobLinkify(p.body) }
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(colors))) {
@@ -189,6 +198,9 @@ private fun JobCard(p: JobPost) {
             Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
+            FeedAction(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, "Like", if (liked) Color(0xFFFF3B5C) else Color.White, heartScale) { liked = !liked }
+            FeedAction(Icons.Outlined.ChatBubbleOutline, "Comment") { showComments = true }
+            if (showComments) JobCommentSheet(comments, { comments.add(it) }) { showComments = false }
             FeedAction(Icons.Outlined.Share, "Share") { jobShare(ctx, p) }
             FeedAction(Icons.Outlined.Phone, "Contact") { jobOpenContact(ctx, p.contact) }
         }
