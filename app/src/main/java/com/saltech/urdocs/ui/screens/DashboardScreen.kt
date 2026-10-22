@@ -93,11 +93,14 @@ fun DashboardDialog(onDismiss: () -> Unit) {
         if (approve) {
             val now = Timestamp.now()
             batch.set(db.collection("jobs").document(), hashMapOf<String, Any>(
-                "title" to ((d["jobType"] as? String) ?: ""),
+                "title" to (((d["title"] as? String) ?: (d["jobType"] as? String)) ?: ""),
                 "company" to "",
                 "location" to ((d["location"] as? String) ?: "").lowercase(),
                 "salary" to "",
-                "description" to ("Address: " + ((d["address"] as? String) ?: "") + "\nWhen to hire: " + ((d["whenToHire"] as? String) ?: "")),
+                "description" to (((d["body"] as? String)?.takeIf { it.isNotBlank() }) ?: ("Address: " + ((d["address"] as? String) ?: "") + "\nWhen to hire: " + ((d["whenToHire"] as? String) ?: ""))),
+                "body" to ((d["body"] as? String) ?: ""),
+                "bg" to ((d["bg"] as? Number)?.toLong() ?: 0L),
+                "nick" to ((d["nick"] as? String) ?: ""),
                 "requirements" to "",
                 "contact" to ((d["contact"] as? String) ?: ""),
                 "applyUrl" to "",

@@ -217,11 +217,15 @@ class MainActivity : ComponentActivity() {
                         com.saltech.urdocs.ui.screens.JobFeedScreen(
                             onBack = { navController.popBackStack() },
                             onCreate = { navController.navigate("post_job_create") },
-                            onChat = { navController.popBackStack(Screen.Home.route, false) }
+                            onChat = { navController.popBackStack(Screen.Home.route, false) },
+                            onPost = { navController.navigate("post_job_user") }
                         )
                     }
                     composable("post_job_create") {
                         com.saltech.urdocs.ui.screens.PostJobCreateScreen(onBack = { navController.popBackStack() })
+                    }
+                    composable("post_job_user") {
+                        com.saltech.urdocs.ui.screens.PostJobUserScreen(onBack = { navController.popBackStack() })
                     }
                     composable(Screen.Interview.route) {
                         InterviewScreen(
