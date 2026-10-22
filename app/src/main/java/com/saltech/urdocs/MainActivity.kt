@@ -216,7 +216,8 @@ class MainActivity : ComponentActivity() {
                     composable(Screen.PostJob.route) {
                         com.saltech.urdocs.ui.screens.JobFeedScreen(
                             onBack = { navController.popBackStack() },
-                            onCreate = { navController.navigate("post_job_create") }
+                            onCreate = { navController.navigate("post_job_create") },
+                            onChat = { navController.popBackStack(Screen.Home.route, false) }
                         )
                     }
                     composable("post_job_create") {

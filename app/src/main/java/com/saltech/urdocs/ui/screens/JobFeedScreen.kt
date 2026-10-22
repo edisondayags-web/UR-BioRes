@@ -16,6 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material.icons.outlined.ArrowBackIosNew
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Share
@@ -189,7 +191,7 @@ private fun JobCard(p: JobPost) {
             FeedAction(Icons.Outlined.Share, "Share") { jobShare(ctx, p) }
             FeedAction(Icons.Outlined.Phone, "Contact") { jobOpenContact(ctx, p.contact) }
         }
-        Column(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 120.dp, bottom = 36.dp)) {
+        Column(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 120.dp, bottom = 100.dp)) {
             Text(p.title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             val sub = listOf(p.nick, p.loc).filter { it.isNotBlank() }.joinToString(" \u2022 ")
             if (sub.isNotBlank()) Text(sub, color = Color(0xE6FFFFFF), fontSize = 14.sp)
@@ -200,7 +202,7 @@ private fun JobCard(p: JobPost) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit) {
+fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit) {
     BackHandler { onBack() }
     var posts by remember { mutableStateOf<List<JobPost>?>(null) }
     var failed by remember { mutableStateOf(false) }
@@ -228,9 +230,10 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit) {
         ) {
             Icon(Icons.Outlined.ArrowBackIosNew, "Back", tint = Color.White, modifier = Modifier.size(20.dp))
         }
+        AppBottomBar(selected = "home", modifier = Modifier.align(Alignment.BottomCenter), onChat = onChat)
         if (isJobAdmin()) {
             Row(
-                Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp)
+                Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 84.dp)
                     .clip(RoundedCornerShape(50)).background(Color(0xFF2F6BFF))
                     .clickable { onCreate() }.padding(horizontal = 18.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
