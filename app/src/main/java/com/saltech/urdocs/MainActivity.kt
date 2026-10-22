@@ -214,7 +214,13 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable(Screen.PostJob.route) {
-                        com.saltech.urdocs.ui.screens.PostJobScreen(onBack = { navController.popBackStack() })
+                        com.saltech.urdocs.ui.screens.JobFeedScreen(
+                            onBack = { navController.popBackStack() },
+                            onCreate = { navController.navigate("post_job_create") }
+                        )
+                    }
+                    composable("post_job_create") {
+                        com.saltech.urdocs.ui.screens.PostJobCreateScreen(onBack = { navController.popBackStack() })
                     }
                     composable(Screen.Interview.route) {
                         InterviewScreen(
