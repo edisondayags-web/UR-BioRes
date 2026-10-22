@@ -178,7 +178,7 @@ private fun JobCard(p: JobPost) {
     val ctx = LocalContext.current
     var liked by remember { mutableStateOf(false) }
     var showComments by remember { mutableStateOf(false) }
-    val comments = remember { mutableStateListOf<String>() }
+    val cs = remember { JobCommentsState() }
     val heartScale by animateFloatAsState(if (liked) 1.25f else 1f, spring(dampingRatio = 0.35f), label = "heart")
     val colors = JobBgColors[p.bg.coerceIn(0, JobBgColors.lastIndex)]
     val body = remember(p.body) { jobLinkify(p.body) }
@@ -198,9 +198,9 @@ private fun JobCard(p: JobPost) {
             Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            FeedAction(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, "Like", if (liked) Color(0xFFFF3B5C) else Color.White, heartScale) { liked = !liked }
+            FeedAction(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, "Like", if (liked) Color(0xFFD9955F) else Color.White, heartScale) { liked = !liked }
             FeedAction(Icons.Outlined.ChatBubbleOutline, "Comment") { showComments = true }
-            if (showComments) JobCommentSheet(comments, { comments.add(it) }) { showComments = false }
+            if (showComments) JobCommentSheet(cs) { showComments = false }
             FeedAction(Icons.Outlined.Share, "Share") { jobShare(ctx, p) }
             FeedAction(Icons.Outlined.Phone, "Contact") { jobOpenContact(ctx, p.contact) }
         }

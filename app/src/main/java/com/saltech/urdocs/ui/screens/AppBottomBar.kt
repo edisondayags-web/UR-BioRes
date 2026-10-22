@@ -43,7 +43,7 @@ fun AppBottomBar(
     onInbox: () -> Unit = {},
     onProfile: () -> Unit = {}
 ) {
-    val scanPhase by rememberInfiniteTransition(label = "scan").animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "phase")
+    val scanPhase by rememberInfiniteTransition(label = "scan").animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = FastOutSlowInEasing)), label = "phase")
     val tabs = listOf(
         BarTab("post", "Post A Job", Icons.Outlined.WorkOutline),
         BarTab("chat", "Chat with AI", Icons.Outlined.ChatBubbleOutline),
@@ -108,13 +108,22 @@ private fun Modifier.navScanLine(phase: () -> Float): Modifier = drawWithContent
         lineTo(w, h)
     }
     val sw = 2.dp.toPx()
-    drawPath(path, Color(0x4D8FA3C7), style = Stroke(width = sw))
+    drawPath(path, Color(0x338FA3C7), style = Stroke(width = sw))
     val pm = PathMeasure()
     pm.setPath(path, false)
     val len = pm.length
-    val seg = len * 0.18f
-    val start = phase() * (len + seg) - seg
-    val part = Path()
-    pm.getSegment(start.coerceAtLeast(0f), (start + seg).coerceAtMost(len), part, true)
-    drawPath(part, Color(0xFF2E8BFF), style = Stroke(width = sw * 1.5f, cap = StrokeCap.Round))
+    val tail = len * 0.28f
+    val p = phase()
+    val head = p * (len + tail)
+    val fade = kotlin.math.sin(Math.PI * p).toFloat().coerceIn(0f, 1f)
+    val n = 14
+    for (i in 0 until n) {
+        val s = (head - tail * (i + 1) / n).coerceIn(0f, len)
+        val e = (head - tail * i / n).coerceIn(0f, len)
+        if (e - s <= 0.5f) continue
+        val seg = Path()
+        pm.getSegment(s, e, seg, true)
+        val k = 1f - i.toFloat() / n
+        drawPath(seg, Color(0xFF5AA9FF).copy(alpha = k * k * fade), style = Stroke(width = sw * (1f + k)))
+    }
 }

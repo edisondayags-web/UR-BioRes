@@ -1,67 +1,297 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+private val CBg = Color(0xFF3A281D)
+private val CMuted = Color(0xFFC9B3A0)
+private val CText = Color(0xFFF3E6DA)
+private val CBrown = Color(0xFFD9955F)
+private val CBlue = Color(0xFF2E8BFF)
+private val CLine = Color(0xFF8A7260)
+private val CChip = Color(0xFF4E382A)
+private val CBar = Color(0xFF46321F)
+private val CSoft = Color(0xFFE8D5C4)
+
+internal class JobComment(val name: String, val text: String) {
+    var liked by mutableStateOf(false)
+    var likes by mutableStateOf(0)
+    var open by mutableStateOf(false)
+    val replies = mutableStateListOf<JobComment>()
+}
+
+internal class JobCommentsState {
+    val items = mutableStateListOf<JobComment>()
+    fun total(): Int = items.sumOf { 1 + it.replies.size }
+}
 
 @Composable
-internal fun JobCommentSheet(comments: List<String>, onAdd: (String) -> Unit, onClose: () -> Unit) {
+private fun CAvatar(name: String, size: Int) {
+    val pal = listOf(
+        Color(0xFF1E3A8A) to Color(0xFFB5D4F4),
+        Color(0xFF0F5132) to Color(0xFF9FE1CB),
+        Color(0xFF72243E) to Color(0xFFF4C0D1),
+        Color(0xFF633806) to Color(0xFFFAC775)
+    )
+    val p = if (name == "You") CBlue to Color.White else pal[kotlin.math.abs(name.hashCode()) % pal.size]
+    Box(Modifier.size(size.dp).clip(CircleShape).background(p.first), contentAlignment = Alignment.Center) {
+        Text(name.take(2).uppercase(), color = p.second, fontSize = (size / 3).sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun CLike(c: JobComment) {
+    val sc by animateFloatAsState(if (c.liked) 1.25f else 1f, spring(dampingRatio = 0.35f), label = "cl")
+    val col = if (c.liked) CBrown else CMuted
+    Row(
+        Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+            c.liked = !c.liked
+            c.likes += if (c.liked) 1 else -1
+        }.padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            if (c.liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, "Like", tint = col,
+            modifier = Modifier.size(16.dp).graphicsLayer(scaleX = sc, scaleY = sc)
+        )
+        Spacer(Modifier.width(5.dp))
+        Text(if (c.likes > 0) c.likes.toString() else "Like", color = col, fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun CItem(c: JobComment, reply: Boolean, onReply: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = if (reply) 60.dp else 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
+        CAvatar(c.name, if (reply) 26 else 34)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(c.name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.width(6.dp))
+                Text("now", color = CMuted, fontSize = 12.sp)
+            }
+            Text(c.text, color = CText, fontSize = 14.sp, lineHeight = 20.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                CLike(c)
+                if (!reply) {
+                    Text(
+                        "Reply", color = CMuted, fontSize = 12.sp,
+                        modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onReply() }.padding(vertical = 6.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CStagger(index: Int, settled: Boolean, content: @Composable () -> Unit) {
+    val a = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(if (settled) 0L else 180L + index * 90L)
+        a.animateTo(1f, tween(450, easing = FastOutSlowInEasing))
+    }
+    Box(Modifier.graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 48f }) { content() }
+}
+
+@Composable
+internal fun JobCommentSheet(state: JobCommentsState, onClose: () -> Unit) {
     var text by remember { mutableStateOf("") }
+    var replyTo by remember { mutableStateOf<JobComment?>(null) }
+    var settled by remember { mutableStateOf(false) }
+    val vis = remember { MutableTransitionState(false).apply { targetState = true } }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     val none = remember { MutableInteractionSource() }
+    LaunchedEffect(Unit) { delay(900); settled = true }
+
+    fun send() {
+        val t = text.trim()
+        if (t.isEmpty()) return
+        val c = JobComment("You", t)
+        val r = replyTo
+        if (r == null) {
+            state.items.add(c)
+            scope.launch { listState.animateScrollToItem(state.items.lastIndex) }
+        } else {
+            r.replies.add(c)
+            r.open = true
+        }
+        text = ""
+        replyTo = null
+    }
+
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
-            Modifier.fillMaxSize().clickable(interactionSource = none, indication = null) { onClose() },
+            Modifier.fillMaxSize().background(Color(0x80000000))
+                .clickable(interactionSource = none, indication = null) { onClose() }
+                .imePadding(),
             contentAlignment = Alignment.BottomCenter
         ) {
-            Column(
-                Modifier.fillMaxWidth().heightIn(max = 420.dp)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                    .background(Color(0xFF0B1430))
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
-                    .imePadding()
-                    .padding(16.dp)
+            AnimatedVisibility(
+                visibleState = vis,
+                enter = slideInVertically(tween(450, easing = FastOutSlowInEasing)) { it }
             ) {
-                Text("Comments", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.align(Alignment.CenterHorizontally))
-                Spacer(Modifier.height(10.dp))
-                if (comments.isEmpty()) {
-                    Text("Wala pang comment. Ikaw na mauna.", color = Color(0xFF8FA3C7), fontSize = 14.sp)
-                } else {
-                    LazyColumn(Modifier.weight(1f, fill = false)) {
-                        items(comments) { c ->
-                            Text(c, color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
+                Column(
+                    Modifier.fillMaxWidth().fillMaxHeight(0.72f)
+                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                        .background(CBg)
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
+                ) {
+                    Box(
+                        Modifier.padding(top = 10.dp).width(40.dp).height(4.dp)
+                            .clip(RoundedCornerShape(2.dp)).background(Color(0x4DFFFFFF))
+                            .align(Alignment.CenterHorizontally)
+                    )
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Comments", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                            if (state.total() > 0) {
+                                Spacer(Modifier.width(6.dp))
+                                Text(state.total().toString(), color = CMuted, fontSize = 14.sp)
+                            }
+                        }
+                        Box(
+                            Modifier.size(30.dp).clip(CircleShape).background(CChip)
+                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onClose() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Filled.Close, "Close", tint = CSoft, modifier = Modifier.size(16.dp))
                         }
                     }
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        value = text, onValueChange = { text = it },
-                        modifier = Modifier.weight(1f),
-                        textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
-                        placeholder = { Text("Mag-comment...", color = Color(0xFF8FA3C7)) }
-                    )
-                    Text("Send", color = Color(0xFF2E8BFF), fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 12.dp).clickable {
-                            if (text.isNotBlank()) { onAdd(text.trim()); text = "" }
-                        })
+                    Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x1AFFFFFF)))
+
+                    if (state.items.isEmpty()) {
+                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Text("No comments yet. Be the first.", color = CMuted, fontSize = 14.sp)
+                        }
+                    } else {
+                        LazyColumn(Modifier.weight(1f), state = listState) {
+                            itemsIndexed(state.items) { i, c ->
+                                Column {
+                                    CStagger(i, settled) { CItem(c, false) { replyTo = c } }
+                                    if (c.replies.isNotEmpty()) {
+                                        Row(
+                                            Modifier.padding(start = 60.dp, bottom = 4.dp)
+                                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { c.open = !c.open }
+                                                .padding(vertical = 4.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Box(Modifier.width(24.dp).height(1.dp).background(CLine))
+                                            Spacer(Modifier.width(10.dp))
+                                            Text(
+                                                if (c.open) "Hide replies" else "View ${c.replies.size} " + (if (c.replies.size > 1) "replies" else "reply"),
+                                                color = CMuted, fontSize = 12.sp, fontWeight = FontWeight.Medium
+                                            )
+                                        }
+                                        AnimatedVisibility(
+                                            visible = c.open,
+                                            enter = expandVertically() + fadeIn(),
+                                            exit = shrinkVertically() + fadeOut()
+                                        ) {
+                                            Column { c.replies.forEach { r -> CItem(r, true) { } } }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    val rt = replyTo
+                    if (rt != null) {
+                        Row(
+                            Modifier.fillMaxWidth().background(CBar).padding(horizontal = 16.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Reply to ${rt.name}", color = CSoft, fontSize = 13.sp)
+                            Icon(
+                                Icons.Filled.Close, "Cancel", tint = CSoft,
+                                modifier = Modifier.size(16.dp)
+                                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { replyTo = null }
+                            )
+                        }
+                    }
+                    Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x1AFFFFFF)))
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CAvatar("You", 32)
+                        Spacer(Modifier.width(10.dp))
+                        BasicTextField(
+                            value = text, onValueChange = { text = it },
+                            modifier = Modifier.weight(1f),
+                            textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
+                            cursorBrush = SolidColor(CBlue),
+                            maxLines = 4,
+                            decorationBox = { inner ->
+                                Box(Modifier.padding(vertical = 10.dp)) {
+                                    if (text.isEmpty()) {
+                                        Text(
+                                            if (rt != null) "Reply to ${rt.name}..." else "Add a comment...",
+                                            color = CMuted, fontSize = 15.sp
+                                        )
+                                    }
+                                    inner()
+                                }
+                            }
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Box(
+                            Modifier.size(40.dp).clip(CircleShape).background(CBlue)
+                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { send() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Filled.Send, "Send", tint = Color.White, modifier = Modifier.size(18.dp))
+                        }
+                    }
                 }
             }
         }
