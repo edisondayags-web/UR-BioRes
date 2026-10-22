@@ -99,15 +99,17 @@ private fun Modifier.navScanLine(phase: () -> Float): Modifier = drawWithContent
     val w = size.width
     val h = size.height
     val r = 20.dp.toPx()
-    val path = Path().apply {
-        moveTo(0f, h)
-        lineTo(0f, r)
-        arcTo(Rect(0f, 0f, 2 * r, 2 * r), 180f, 90f, false)
-        lineTo(w - r, 0f)
-        arcTo(Rect(w - 2 * r, 0f, w, 2 * r), 270f, 90f, false)
-        lineTo(w, h)
-    }
     val sw = 2.dp.toPx()
+    val inset = sw * 0.75f + 0.5f
+    val rr = r - inset
+    val path = Path().apply {
+        moveTo(inset, h)
+        lineTo(inset, r)
+        arcTo(Rect(inset, inset, inset + 2 * rr, inset + 2 * rr), 180f, 90f, false)
+        lineTo(w - r, inset)
+        arcTo(Rect(w - inset - 2 * rr, inset, w - inset, inset + 2 * rr), 270f, 90f, false)
+        lineTo(w - inset, h)
+    }
     drawPath(path, Color(0x338FA3C7), style = Stroke(width = sw))
     val pm = PathMeasure()
     pm.setPath(path, false)
@@ -124,6 +126,6 @@ private fun Modifier.navScanLine(phase: () -> Float): Modifier = drawWithContent
         val seg = Path()
         pm.getSegment(s, e, seg, true)
         val k = 1f - i.toFloat() / n
-        drawPath(seg, Color(0xFF5AA9FF).copy(alpha = k * k * fade), style = Stroke(width = sw * (1f + k)))
+        drawPath(seg, Color(0xFF5AA9FF).copy(alpha = k * k * fade), style = Stroke(width = sw * (0.5f + k)))
     }
 }

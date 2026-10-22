@@ -1,5 +1,14 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.animation.core.StartOffset
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.material.icons.filled.ChatBubble
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Phone
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -163,13 +172,31 @@ private fun JobCenterMsg(t: String) {
 }
 
 @Composable
-private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.White, scale: Float = 1f, onClick: () -> Unit) {
+private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.White, scale: Float = 1f, index: Int = 0, onClick: () -> Unit) {
+    val pump by rememberInfiniteTransition(label = "pump").animateFloat(
+        initialValue = 1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = keyframes {
+                durationMillis = 1400
+                1f at 0
+                1.22f at 250
+                0.96f at 420
+                1f at 630
+                1f at 1400
+            },
+            initialStartOffset = StartOffset(index * 180)
+        ),
+        label = "pumpScale"
+    )
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clip(CircleShape).clickable { onClick() }.padding(8.dp)
+        modifier = Modifier
+            .graphicsLayer { scaleX = pump; scaleY = pump }
+            .clip(CircleShape).clickable { onClick() }.padding(8.dp)
     ) {
-        Icon(icon, label, tint = tint, modifier = Modifier.size(30.dp).graphicsLayer(scaleX = scale, scaleY = scale))
-        Text(label, color = Color.White, fontSize = 12.sp)
+        Icon(icon, label, tint = tint, modifier = Modifier.size(32.dp).graphicsLayer(scaleX = scale, scaleY = scale))
+        Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -198,11 +225,11 @@ private fun JobCard(p: JobPost) {
             Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            FeedAction(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, "Like", if (liked) Color(0xFFD9955F) else Color.White, heartScale) { liked = !liked }
-            FeedAction(Icons.Outlined.ChatBubbleOutline, "Comment") { showComments = true }
+            FeedAction(Icons.Filled.Favorite, "Like", if (liked) Color(0xFFD9955F) else Color.White, heartScale, 0) { liked = !liked }
+            FeedAction(Icons.Filled.ChatBubble, "Comment", index = 1) { showComments = true }
             if (showComments) JobCommentSheet(cs) { showComments = false }
-            FeedAction(Icons.Outlined.Share, "Share") { jobShare(ctx, p) }
-            FeedAction(Icons.Outlined.Phone, "Contact") { jobOpenContact(ctx, p.contact) }
+            FeedAction(Icons.Filled.Share, "Share", index = 2) { jobShare(ctx, p) }
+            FeedAction(Icons.Filled.Phone, "Contact", index = 3) { jobOpenContact(ctx, p.contact) }
         }
         Column(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 120.dp, bottom = 100.dp)) {
             Text(p.title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
