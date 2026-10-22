@@ -82,18 +82,12 @@ private fun InboxPill(
 
 @Composable
 fun InboxScreen(onHome: () -> Unit, onPost: () -> Unit, onChat: () -> Unit) {
-    BackHandler { onHome() }
-    val all = remember {
-        mutableStateListOf(
-            InboxItem(1, "system", "System", "Welcome to URJobRes!", "Dito mo makikita ang likes, comments at shares.", "11:38 AM", true, false),
-            InboxItem(2, "like", "New like", "Someone liked your post", "Your job post is getting attention.", "10:24 AM", true, false),
-            InboxItem(3, "comment", "New comment", "Someone commented on your post", "Tingnan kung ano ang sinabi nila.", "Yesterday", true, false),
-            InboxItem(4, "share", "Post shared", "Your post was shared", "Mas maraming makakakita nito.", "Yesterday", true, false),
-            InboxItem(5, "contact", "Contact", "Someone tapped Contact", "May interesado sa trabaho mo.", "Mon", true, false)
-        )
-    }
+    val all = remember { mutableStateListOf<InboxItem>() }
     var tab by remember { mutableStateOf(0) }
     var q by remember { mutableStateOf("") }
+    var selecting by remember { mutableStateOf(false) }
+    val picked = remember { mutableStateListOf<Int>() }
+    BackHandler { if (selecting) { picked.clear(); selecting = false } else onHome() }
     val shown = all.filter {
         (tab == 0 || (tab == 1 && it.unread) || (tab == 2 && it.starred)) &&
             (q.isBlank() || (it.title + " " + it.line1).contains(q, true))
@@ -115,7 +109,30 @@ fun InboxScreen(onHome: () -> Unit, onPost: () -> Unit, onChat: () -> Unit) {
                     Text("Inbox", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
                     Text("Your conversations, all in one place", color = Color(0xFF8FA3C7), fontSize = 14.sp)
                 }
-                Icon(Icons.Outlined.Edit, null, tint = Color(0xFF2E8BFF), modifier = Modifier.size(28.dp))
+                if (selecting) {
+                    Text(if (picked.isEmpty()) "Select items" else "${picked.size} selected", color = Color(0xFF8FA3C7), fontSize = 13.sp)
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        Icons.Outlined.DeleteOutline, "Delete selected",
+                        tint = if (picked.isEmpty()) Color(0xFF4A3A45) else Color(0xFFFF5A5F),
+                        modifier = Modifier.size(28.dp).clip(CircleShape).clickable(enabled = picked.isNotEmpty()) {
+                            all.removeAll { x -> x.id in picked }
+                            picked.clear()
+                            selecting = false
+                        }
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Icon(
+                        Icons.Outlined.Close, "Cancel", tint = Color(0xFF8FA3C7),
+                        modifier = Modifier.size(26.dp).clip(CircleShape).clickable { picked.clear(); selecting = false }
+                    )
+                } else {
+                    Icon(
+                        Icons.Outlined.Edit, "Edit",
+                        tint = if (all.isEmpty()) Color(0xFF3A4A6B) else Color(0xFF2E8BFF),
+                        modifier = Modifier.size(28.dp).clip(CircleShape).clickable(enabled = all.isNotEmpty()) { selecting = true; picked.clear() }
+                    )
+                }
             }
             Spacer(Modifier.height(16.dp))
             Row(
@@ -167,10 +184,20 @@ fun InboxScreen(onHome: () -> Unit, onPost: () -> Unit, onChat: () -> Unit) {
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
                                 .background(Color(0xFF08122B))
                                 .border(1.dp, Color(0xFF16264A), RoundedCornerShape(18.dp))
-                                .clickable { upd(it.id) { x -> x.copy(unread = false) } }
+                                .clickable { if (selecting) { if (it.id in picked) picked.remove(it.id) else picked.add(it.id) } else upd(it.id) { x -> x.copy(unread = false) } }
                                 .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            if (selecting) {
+                                val on = it.id in picked
+                                Box(
+                                    Modifier.size(24.dp).clip(CircleShape)
+                                        .background(if (on) Color(0xFF2E8BFF) else Color.Transparent)
+                                        .border(2.dp, if (on) Color(0xFF2E8BFF) else Color(0xFF4A5B80), CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) { if (on) Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
+                                Spacer(Modifier.width(10.dp))
+                            }
                             Box(
                                 Modifier.size(54.dp).clip(CircleShape)
                                     .background(c.copy(alpha = 0.25f))
