@@ -542,7 +542,7 @@ private fun HomeChatBubble(msg: ChatMessage, onLogin: () -> Unit = {}) {
             }
             if (msg.sources.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
-                val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                val uriHandler = rememberTabUriHandler()
                 Text("Sources", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
                 msg.sources.take(4).forEach { src ->
                     Spacer(Modifier.height(4.dp))
@@ -686,7 +686,7 @@ private fun persistChats(ctx: android.content.Context, uid: String, chats: List<
 
 @androidx.compose.runtime.Composable
 private fun LinkifiedText(text: String) {
-    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    val uriHandler = rememberTabUriHandler()
     val urlRegex = Regex("https?://[^\\s]+")
     val annotated = androidx.compose.ui.text.buildAnnotatedString {
         var last = 0

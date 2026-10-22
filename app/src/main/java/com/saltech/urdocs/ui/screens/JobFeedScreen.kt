@@ -104,6 +104,7 @@ internal fun jobOpenUrl(ctx: Context, url: String) {
 }
 
 private fun jobOpenContact(ctx: Context, c: String) {
+    if (c.trim().startsWith("http", true)) { openTab(ctx, c.trim()); return }
     val t = c.trim()
     val intent = when {
         t.startsWith("http", true) -> Intent(Intent.ACTION_VIEW, Uri.parse(t))

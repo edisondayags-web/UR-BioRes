@@ -332,7 +332,7 @@ private fun JobResearcherScreenOriginal(
 
 @Composable
 private fun JrChatBubble(msg: JrChatMessage) {
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberTabUriHandler()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (msg.isUser) Arrangement.End else Arrangement.Start
@@ -480,7 +480,7 @@ private data class JrItem(
 
 @Composable
 private fun JrJobList(jobs: List<JobResult>) {
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberTabUriHandler()
     val junk = listOf("survey", "clubshop", "surveoo", "earn daily", "passive income", "crypto", "forex")
     val emailRx = Regex("[\\w.+-]+@[\\w-]+\\.[\\w.-]+")
     val phoneRx = Regex("(\\+?63|0)\\s?9\\d{2}[\\s-]?\\d{3}[\\s-]?\\d{4}")
