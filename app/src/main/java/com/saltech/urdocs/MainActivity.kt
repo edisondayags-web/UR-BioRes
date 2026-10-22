@@ -218,7 +218,8 @@ class MainActivity : ComponentActivity() {
                             onBack = { navController.popBackStack() },
                             onCreate = { navController.navigate("post_job_create") },
                             onChat = { navController.popBackStack(Screen.Home.route, false) },
-                            onPost = { navController.navigate("post_job_user") }
+                            onPost = { navController.navigate("post_job_user") },
+                            onInbox = { navController.navigate("inbox_feed") }
                         )
                     }
                     composable("post_job_create") {
@@ -226,6 +227,13 @@ class MainActivity : ComponentActivity() {
                     }
                     composable("post_job_user") {
                         com.saltech.urdocs.ui.screens.PostJobUserScreen(onBack = { navController.popBackStack() })
+                    }
+                    composable("inbox_feed") {
+                        com.saltech.urdocs.ui.screens.InboxScreen(
+                            onHome = { navController.popBackStack() },
+                            onPost = { navController.navigate("post_job_user") },
+                            onChat = { navController.popBackStack(Screen.Home.route, false) }
+                        )
                     }
                     composable(Screen.Interview.route) {
                         InterviewScreen(
