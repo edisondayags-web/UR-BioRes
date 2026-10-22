@@ -110,7 +110,7 @@ fun HomeScreen(
     }
     val u = authUser
     val loggedIn = u != null && !u.isAnonymous
-    androidx.compose.runtime.SideEffect {
+    LaunchedEffect(chatUid) {
         val pp = chatCtx.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE)
         val nn = pp.getString("nickname", "") ?: ""
         val fn = pp.getString("full_name", "") ?: ""
@@ -141,7 +141,7 @@ fun HomeScreen(
     LaunchedEffect(messages.size, isTyping) {
         if (!isTyping && messages.any { it.isUser }) stash()
     }
-    LaunchedEffect(chats) { if (chatUid != null) persistChats(chatCtx, chatUid, chats) }
+    LaunchedEffect(chats) { if (chatUid != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { persistChats(chatCtx, chatUid, chats) } }
 
     fun newChat() {
         if (isTyping) return
@@ -412,7 +412,6 @@ fun HomeScreen(
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp, vertical = 14.dp)
-                    .shadow(18.dp, RoundedCornerShape(28.dp), ambientColor = HcBlue, spotColor = HcBlue)
                     .clip(RoundedCornerShape(28.dp))
                     .background(HcInputBg)
                     .border(1.2.dp, Brush.horizontalGradient(listOf(HcBlue, HcBlueDeep)), RoundedCornerShape(28.dp))
@@ -440,7 +439,6 @@ fun HomeScreen(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { send(inputText) }),
                     maxLines = 5,
-                    enabled = !isTyping
                 )
                 Box(
                     modifier = Modifier

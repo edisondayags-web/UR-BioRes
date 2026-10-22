@@ -19,6 +19,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.*
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.draw.drawWithContent
@@ -61,10 +64,13 @@ fun AppBottomBar(
         tabs.forEach { t ->
             val on = t.key == selected
             val c = if (on) Color(0xFF2E8BFF) else Color(0xFF8FA3C7)
+            val src = remember { MutableInteractionSource() }
+            val pressed by src.collectIsPressedAsState()
+            val sc by animateFloatAsState(if (pressed) 0.88f else 1f, spring(dampingRatio = 0.4f, stiffness = 500f), label = "tab")
             Column(
-                Modifier.weight(1f).fillMaxHeight().clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null
+                Modifier.weight(1f).fillMaxHeight().graphicsLayer(scaleX = sc, scaleY = sc).clickable(
+                    interactionSource = src,
+                    indication = LocalIndication.current
                 ) {
                     when (t.key) {
                         "post" -> onPost()

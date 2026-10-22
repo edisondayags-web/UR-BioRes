@@ -70,12 +70,18 @@ fun HomeDrawerContent(
     onLogout: () -> Unit
 ) {
     val pfCtx = androidx.compose.ui.platform.LocalContext.current
-    val pfBmp = androidx.compose.runtime.remember(isOpen) {
-        try {
-            val path = pfCtx.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE).getString("photo_path", null)
-            if (path != null) android.graphics.BitmapFactory.decodeFile(path)?.asImageBitmap() else null
-        } catch (e: Exception) { null }
+    val pfBmpState = androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, isOpen) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                val path = pfCtx.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE).getString("photo_path", null)
+                if (path != null) {
+                    val o = android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }
+                    android.graphics.BitmapFactory.decodeFile(path, o)?.asImageBitmap()
+                } else null
+            } catch (e: Exception) { null }
+        }
     }
+    val pfBmp = pfBmpState.value
     val pfLabel = androidx.compose.runtime.remember(isOpen) {
         val pp = pfCtx.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE)
         val nn = pp.getString("nickname", "") ?: ""
