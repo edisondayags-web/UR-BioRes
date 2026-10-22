@@ -81,7 +81,7 @@ private fun InboxPill(
 }
 
 @Composable
-fun InboxScreen(onHome: () -> Unit, onPost: () -> Unit, onChat: () -> Unit) {
+fun InboxScreen(onHome: () -> Unit, onPost: () -> Unit, onChat: () -> Unit, onProfile: () -> Unit = {}) {
     val all = remember { mutableStateListOf<InboxItem>() }
     var tab by remember { mutableStateOf(0) }
     var q by remember { mutableStateOf("") }
@@ -235,7 +235,7 @@ fun InboxScreen(onHome: () -> Unit, onPost: () -> Unit, onChat: () -> Unit) {
         AppBottomBar(
             selected = "inbox",
             modifier = Modifier.align(Alignment.BottomCenter),
-            onPost = onPost, onChat = onChat, onHome = onHome
+            onPost = onPost, onChat = onChat, onHome = onHome, onProfile = onProfile
         )
     }
 }

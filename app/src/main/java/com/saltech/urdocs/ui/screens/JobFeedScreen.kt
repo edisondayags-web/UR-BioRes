@@ -242,7 +242,7 @@ private fun JobCard(p: JobPost) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, onPost: () -> Unit, onInbox: () -> Unit) {
+fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, onPost: () -> Unit, onInbox: () -> Unit, onProfile: () -> Unit = {}) {
     BackHandler { onBack() }
     var posts by remember { mutableStateOf<List<JobPost>?>(null) }
     var failed by remember { mutableStateOf(false) }
@@ -270,7 +270,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
         ) {
             Icon(Icons.Outlined.ArrowBackIosNew, "Back", tint = Color.White, modifier = Modifier.size(20.dp))
         }
-        AppBottomBar(selected = "home", modifier = Modifier.align(Alignment.BottomCenter), onChat = onChat, onPost = onPost, onInbox = onInbox)
+        AppBottomBar(selected = "home", onProfile = onProfile, modifier = Modifier.align(Alignment.BottomCenter), onChat = onChat, onPost = onPost, onInbox = onInbox)
         if (isJobAdmin()) {
             Row(
                 Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 84.dp)
