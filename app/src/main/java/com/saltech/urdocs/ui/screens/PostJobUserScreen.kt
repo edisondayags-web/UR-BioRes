@@ -79,19 +79,23 @@ fun PostJobUserScreen(onBack: () -> Unit) {
     var bg by remember { mutableStateOf(0) }
     var sending by remember { mutableStateOf(false) }
 
+    LaunchedEffect(Unit) { flushPostQueue(ctx) }
+
     fun submit() {
         if (sending) return
         if (title.isBlank() || loc.isBlank() || contact.isBlank() || body.isBlank()) {
             Toast.makeText(ctx, "Fill in Title, Location, Contact at Details luv", Toast.LENGTH_SHORT).show()
             return
         }
-        sending = true
         val nk = nick.trim().ifBlank { "Anonymous" }
         prefs.edit().putString("post_nick", nk).apply()
-        puSend(ctx, nk, title.trim(), loc.trim(), contact.trim(), body.trim(), bg) { ok ->
-            sending = false
-            if (ok) onBack()
+        if (!puEnqueue(ctx, nk, title.trim(), loc.trim(), contact.trim(), body.trim(), bg)) {
+            Toast.makeText(ctx, "Naabot mo na ang 10 posts ngayong 24 oras luv. Balik ka mamaya!", Toast.LENGTH_LONG).show()
+            return
         }
+        Toast.makeText(ctx, "Na-save luv! Ipapadala pag may internet, tapos hihintayin ang approval", Toast.LENGTH_LONG).show()
+        flushPostQueue(ctx)
+        onBack()
     }
 
     Column(
@@ -160,71 +164,123 @@ fun PostJobUserScreen(onBack: () -> Unit) {
     }
 }
 
-private fun puSend(
+private const val PQ_KEY = "post_queue"
+private const val PT_KEY = "post_times"
+private const val PQ_MAX = 10
+private var puFlushing = false
+private var puFlushStart = 0L
+private var puCbRegistered = false
+
+private fun puQueue(prefs: android.content.SharedPreferences): org.json.JSONArray =
+    try { org.json.JSONArray(prefs.getString(PQ_KEY, "[]")) } catch (_: Exception) { org.json.JSONArray() }
+
+private fun puRecent(prefs: android.content.SharedPreferences): List<Long> {
+    val now = System.currentTimeMillis()
+    return (prefs.getString(PT_KEY, "") ?: "").split(",").mapNotNull { it.toLongOrNull() }
+        .filter { now - it < 24L * 3600 * 1000 }
+}
+
+private fun puEnqueue(
     ctx: android.content.Context,
-    nick: String, title: String, loc: String, contact: String, body: String, bg: Int,
-    onDone: (Boolean) -> Unit
-) {
+    nick: String, title: String, loc: String, contact: String, body: String, bg: Int
+): Boolean {
+    val prefs = ctx.applicationContext.getSharedPreferences("ur_prefs", android.content.Context.MODE_PRIVATE)
+    val recent = puRecent(prefs)
+    if (recent.size >= PQ_MAX) return false
+    val now = System.currentTimeMillis()
+    val o = org.json.JSONObject()
+    o.put("id", java.util.UUID.randomUUID().toString())
+    o.put("nick", nick.take(20))
+    o.put("title", title.take(100))
+    o.put("loc", loc.take(120))
+    o.put("contact", contact.take(120))
+    o.put("body", body.take(500))
+    o.put("bg", bg)
+    val q = puQueue(prefs)
+    q.put(o)
+    prefs.edit()
+        .putString(PQ_KEY, q.toString())
+        .putString(PT_KEY, (recent + now).joinToString(","))
+        .apply()
+    return true
+}
+
+private fun puOnline(app: android.content.Context): Boolean {
+    return try {
+        val cm = app.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+        caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    } catch (_: Exception) { true }
+}
+
+private fun puRegisterNetCb(app: android.content.Context) {
+    if (puCbRegistered) return
+    try {
+        val cm = app.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: android.net.Network) {
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ flushPostQueue(app) }, 1500)
+            }
+        })
+        puCbRegistered = true
+    } catch (_: Exception) {}
+}
+
+fun flushPostQueue(ctx: android.content.Context) {
+    val app = ctx.applicationContext
+    puRegisterNetCb(app)
+    val prefs = app.getSharedPreferences("ur_prefs", android.content.Context.MODE_PRIVATE)
+    if (puQueue(prefs).length() == 0) return
+    val now = System.currentTimeMillis()
+    if (puFlushing && now - puFlushStart < 30000L) return
+    if (!puOnline(app)) return
+    puFlushing = true
+    puFlushStart = now
     val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
-    val db = FirebaseFirestore.getInstance()
-
-    fun fail(msg: String) {
-        Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
-        onDone(false)
-    }
-
-    fun go(uid: String) {
-        val limRef = db.collection("limits").document(uid)
-        limRef.get().addOnSuccessListener { snap ->
-            val now = System.currentTimeMillis()
-            val count = snap.getLong("count") ?: 0L
-            val start = snap.getTimestamp("windowStart")?.toDate()?.time ?: 0L
-            val expired = snap.exists() && now > start + 24L * 3600 * 1000
-
-            if (snap.exists() && !expired && count >= 3) {
-                fail("Naabot mo na ang 3 posts ngayong 24 oras luv. Balik ka bukas!")
-                return@addOnSuccessListener
-            }
-
-            val sub = hashMapOf<String, Any>(
-                "jobType" to title.take(100),
-                "title" to title.take(100),
-                "location" to loc.take(120),
-                "contact" to contact.take(120),
-                "address" to "",
-                "whenToHire" to "",
-                "body" to body.take(500),
-                "bg" to bg.toLong(),
-                "nick" to nick.take(20),
-                "status" to "pending",
-                "uid" to uid,
-                "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
-            )
-            val ts = com.google.firebase.firestore.FieldValue.serverTimestamp()
-            val batch = db.batch()
-            batch.set(db.collection("job_submissions").document(), sub)
-            when {
-                !snap.exists() || expired -> batch.set(
-                    limRef,
-                    hashMapOf<String, Any>("count" to 1L, "windowStart" to ts, "last" to ts)
-                )
-                else -> batch.update(
-                    limRef,
-                    mapOf<String, Any>("count" to count + 1, "last" to ts)
-                )
-            }
-            batch.commit()
-                .addOnSuccessListener {
-                    Toast.makeText(ctx, "Naipadala! Hihintayin ang approval", Toast.LENGTH_LONG).show()
-                    onDone(true)
-                }
-                .addOnFailureListener { fail("Hindi na-send, subukan ulit luv") }
-        }.addOnFailureListener { fail("Walang connection luv, subukan ulit") }
-    }
-
     val u = auth.currentUser
-    if (u != null) go(u.uid)
+    if (u != null) puSendNext(app, prefs, u.uid)
     else auth.signInAnonymously()
-        .addOnSuccessListener { go(it.user!!.uid) }
-        .addOnFailureListener { fail("Hindi maka-connect luv, subukan ulit") }
+        .addOnSuccessListener { puSendNext(app, prefs, it.user!!.uid) }
+        .addOnFailureListener { puFlushing = false }
+}
+
+private fun puSendNext(app: android.content.Context, prefs: android.content.SharedPreferences, uid: String) {
+    val q = puQueue(prefs)
+    if (q.length() == 0) { puFlushing = false; return }
+    val o = q.getJSONObject(0)
+    val sub = hashMapOf<String, Any>(
+        "jobType" to o.getString("title"),
+        "title" to o.getString("title"),
+        "location" to o.getString("loc"),
+        "contact" to o.getString("contact"),
+        "address" to "",
+        "whenToHire" to "",
+        "body" to o.getString("body"),
+        "bg" to o.getInt("bg").toLong(),
+        "nick" to o.getString("nick"),
+        "status" to "pending",
+        "uid" to uid,
+        "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
+    )
+    fun dropFirst() {
+        val cur = puQueue(prefs)
+        if (cur.length() > 0) cur.remove(0)
+        prefs.edit().putString(PQ_KEY, cur.toString()).apply()
+    }
+    com.google.firebase.firestore.FirebaseFirestore.getInstance()
+        .collection("job_submissions").document(o.getString("id")).set(sub)
+        .addOnSuccessListener {
+            dropFirst()
+            Toast.makeText(app, "Naipadala na ang post mo luv, hihintayin ang approval", Toast.LENGTH_SHORT).show()
+            puSendNext(app, prefs, uid)
+        }
+        .addOnFailureListener { e ->
+            val code = (e as? com.google.firebase.firestore.FirebaseFirestoreException)?.code
+            if (code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                dropFirst()
+                puSendNext(app, prefs, uid)
+            } else {
+                puFlushing = false
+            }
+        }
 }
