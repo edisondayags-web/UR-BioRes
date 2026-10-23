@@ -216,7 +216,7 @@ private fun JobCard(p: JobPost) {
                 color = Color.White, fontSize = 20.sp, lineHeight = 28.sp,
                 fontWeight = FontWeight.Medium, textAlign = TextAlign.Center
             ),
-            modifier = Modifier.align(Alignment.Center).padding(start = 28.dp, end = 96.dp),
+            modifier = Modifier.align(Alignment.Center).padding(start = 96.dp, end = 96.dp),
             onClick = { off ->
                 body.getStringAnnotations("URL", off, off).firstOrNull()?.let { jobOpenUrl(ctx, it.item) }
             }
