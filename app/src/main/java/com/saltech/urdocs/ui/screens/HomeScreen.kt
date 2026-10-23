@@ -226,7 +226,7 @@ fun HomeScreen(
     var bannerDismissed by remember { mutableStateOf(false) }
     LaunchedEffect(messages.size) { bannerDismissed = false }
     val limitHit = remember(limitTick, messages.size, isTyping) { !JrStore.canSearch(chatCtx) }
-    val showLimitBanner = limitHit && !bannerDismissed && !isTyping && (messages.lastOrNull()?.let { !it.isUser && it.text.contains("Ubos na ang free", ignoreCase = true) } == true)
+    val showLimitBanner = limitHit && !bannerDismissed && !isTyping && (messages.lastOrNull()?.let { !it.isUser && it.text.contains("Limit reach", ignoreCase = true) } == true)
     LaunchedEffect(limitHit) {
         while (limitHit) { kotlinx.coroutines.delay(30000); limitTick++ }
     }
@@ -390,14 +390,8 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Ubos na ang " + JrStore.limit(chatCtx) + " free searches", color = Color.White, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
-                        Text("Mag-reset in " + JrStore.resetText(chatCtx), color = Color(0xFF9FB8E8), fontSize = 12.sp)
-                    }
-                    if (!JrStore.isActive(chatCtx)) {
-                        Box(
-                            Modifier.clip(RoundedCornerShape(8.dp)).background(HcBlue).clickable { showUpgrade = true }
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
-                        ) { Text("Upgrade", color = Color.White, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium) }
+                        Text("Limit reach", color = Color.White, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+                        Text("Wait in " + JrStore.resetText(chatCtx) + " to refresh", color = Color(0xFF9FB8E8), fontSize = 12.sp)
                     }
                     Box(
                         Modifier.padding(start = 8.dp).size(26.dp).clip(CircleShape).clickable { bannerDismissed = true },

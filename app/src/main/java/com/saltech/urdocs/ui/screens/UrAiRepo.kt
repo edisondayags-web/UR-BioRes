@@ -205,12 +205,12 @@ CLARIFICATIONS:
         }
         val searchQuery = if (rawQuery.isBlank()) "" else cleanQuery(history, rawQuery, needJobSearch)
         if (exhausted && !resume && !biodata && image == null && JOB_WORDS.any { lastUser.lowercase().contains(it) }) {
-            return "Ubos na ang free credits mo luv \uD83E\uDE75 Pwede kang mag-upgrade para makahanap ka ng maraming hiring sa kahit saang sulok ng mundo. Pag ayaw mo, kwentuhan na lang tayo. Sabihin mo lang ang \"Sige\" at kwentuhan kita, or baka may tanong ka, sagutin kita kahit ano basta ikaw."
+            return "Limit reach na ang job search mo luv \uD83E\uDE75 Mag-refresh yan in " + resetIn + ". Pero tuloy lang ang kwentuhan natin, ikaw pa ba!"
         }
         val jrLast = lastUser.lowercase()
         if (ctx != null && image == null && isJobAsk &&
             (jobs.isNotEmpty() || (needJobSearch && searchQuery.isNotBlank())) && !JrStore.tryConsume(ctx)) {
-            return "Ubos na ang free credits mo luv \uD83E\uDE75 Pwede kang mag-upgrade para makahanap ka ng maraming hiring sa kahit saang sulok ng mundo. Pag ayaw mo, kwentuhan na lang tayo. Sabihin mo lang ang \"Sige\" at kwentuhan kita, or baka may tanong ka, sagutin kita kahit ano basta ikaw."
+            return "Limit reach na ang job search mo luv \uD83E\uDE75 Mag-refresh yan in " + resetIn + ". Pero tuloy lang ang kwentuhan natin, ikaw pa ba!"
         }
         val hits = if (searchQuery.isNotBlank()) SearchRepo.search(searchQuery, needJobSearch) else emptyList()
         lastSources = hits.map { Pair(it.title.ifBlank { it.url }, it.url) }.distinctBy { it.first }.take(6)
@@ -239,7 +239,7 @@ CLARIFICATIONS:
                 "Kung walang nakita, sabihin nang tapat at magbigay ng tips (PESO, Facebook job groups, JobStreet) at ano ang dadalhin."
         }
         val seriousBlock = if (isJobAsk) "\n\nSERYOSONG MODE (job research): Magsalita nang magalang at propesyonal, pero mainit pa rin. WALANG biro, mura, bastos na salita, pang-aasar, o malalanding emoji. Maikli, malinaw, at nakatuon sa trabaho ang sagot." else ""
-        val exhaustedBlock = if (exhausted && !resume && !biodata) "\n\nLIMIT NA ANG JOB SEARCH (ubos na ang free credits, mag-reset in " + resetIn + "): BAWAL banggitin, ilista, o ulitin ang anumang trabaho, hiring, job posting, kumpanya, o link, kahit galing sa dating usapan. HUWAG mag-alok na maghanap ng trabaho. Kung humingi ang user ng trabaho o hiring, sabihin lang nang maikli at mainit na ubos na ang free credits at kwentuhan na lang muna. Sumagot sa ibang usapan nang normal. Kapag sumagot ang user ng \"sige\", \"oo\", o hindi na humihingi ng trabaho, kwentuhan mo siya sa kahit anong paksa (kwento, biro, tanong) at HUWAG nang ulitin ang pagsabing ubos na ang free credits." else ""
+        val exhaustedBlock = if (exhausted && !resume && !biodata) "\n\nLIMIT NA ANG JOB SEARCH (limit na ang job search, mag-reset in " + resetIn + "): BAWAL banggitin, ilista, o ulitin ang anumang trabaho, hiring, job posting, kumpanya, o link, kahit galing sa dating usapan. HUWAG mag-alok na maghanap ng trabaho. Kung humingi ang user ng trabaho o hiring, sabihin lang nang maikli at mainit na limit na ang job search at kwentuhan na lang muna. Sumagot sa ibang usapan nang normal. Kapag sumagot ang user ng \"sige\", \"oo\", o hindi na humihingi ng trabaho, kwentuhan mo siya sa kahit anong paksa (kwento, biro, tanong) at HUWAG nang ulitin ang pagsabing limit na ang job search." else ""
         val histForAi = if (exhausted && !resume && !biodata) history.map { (r, t) ->
             if (r == "model" && (t.contains("http") || t.contains("Source", ignoreCase = true) || t.contains("Apply"))) Pair(r, "(Inalis ang lumang sagot.)") else Pair(r, t)
         } else history
