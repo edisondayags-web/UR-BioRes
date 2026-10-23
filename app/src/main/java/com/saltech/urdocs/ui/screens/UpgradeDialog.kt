@@ -58,7 +58,7 @@ fun UpgradeDialog(templateKey: String? = null, onDismiss: () -> Unit) {
     val title = when {
         done && templateKey == null -> "Pro kana luv! \uD83E\uDE75"
         done -> "Na-unlock na luv! \uD83E\uDE75"
-        templateKey == null -> "Upgrade to Pro \u20B150"
+        templateKey == null -> "Upgrade to Pro \u20B199"
         else -> "Unlock this template \u20B120"
     }
 

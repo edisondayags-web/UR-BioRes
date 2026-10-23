@@ -145,7 +145,7 @@ object JrStore {
 
 @Composable
 fun PlansFlow(onDismiss: () -> Unit) {
-    var step by remember { mutableStateOf("plans") }
+    var step by remember { mutableStateOf("PRO") }
     when (step) {
         "plans" -> PlansDialog(onDismiss = onDismiss, onPick = { step = it })
         "PRO" -> UpgradeDialog(onDismiss = onDismiss)
