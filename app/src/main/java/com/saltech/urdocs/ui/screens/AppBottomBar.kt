@@ -24,6 +24,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.*
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
@@ -43,7 +44,7 @@ fun AppBottomBar(
     onInbox: () -> Unit = {},
     onProfile: () -> Unit = {}
 ) {
-    val scanPhase by rememberInfiniteTransition(label = "scan").animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = FastOutSlowInEasing)), label = "phase")
+    val scanPhase by rememberInfiniteTransition(label = "scan").animateFloat(0f, 1f, infiniteRepeatable(tween(3600, easing = LinearEasing)), label = "phase")
     val tabs = listOf(
         BarTab("post", "Post A Job", Icons.Outlined.WorkOutline),
         BarTab("chat", "Chat with AI", Icons.Outlined.ChatBubbleOutline),
@@ -94,8 +95,7 @@ fun AppBottomBar(
     }
 }
 
-private fun Modifier.navScanLine(phase: () -> Float): Modifier = drawWithContent {
-    drawContent()
+private fun Modifier.navScanLine(phase: () -> Float): Modifier = drawWithCache {
     val w = size.width
     val h = size.height
     val r = 20.dp.toPx()
@@ -110,22 +110,26 @@ private fun Modifier.navScanLine(phase: () -> Float): Modifier = drawWithContent
         arcTo(Rect(w - inset - 2 * rr, inset, w - inset, inset + 2 * rr), 270f, 90f, false)
         lineTo(w - inset, h)
     }
-    drawPath(path, Color(0x338FA3C7), style = Stroke(width = sw))
     val pm = PathMeasure()
     pm.setPath(path, false)
     val len = pm.length
     val tail = len * 0.28f
-    val p = phase()
-    val head = p * (len + tail)
-    val fade = kotlin.math.sin(Math.PI * p).toFloat().coerceIn(0f, 1f)
-    val n = 14
-    for (i in 0 until n) {
-        val s = (head - tail * (i + 1) / n).coerceIn(0f, len)
-        val e = (head - tail * i / n).coerceIn(0f, len)
-        if (e - s <= 0.5f) continue
-        val seg = Path()
-        pm.getSegment(s, e, seg, true)
-        val k = 1f - i.toFloat() / n
-        drawPath(seg, Color(0xFF5AA9FF).copy(alpha = k * k * fade), style = Stroke(width = sw * (0.5f + k)))
+    val seg = Path()
+    val n = 40
+    onDrawWithContent {
+        drawContent()
+        drawPath(path, Color(0x338FA3C7), style = Stroke(width = sw))
+        val p = phase()
+        val head = p * (len + tail)
+        val fade = kotlin.math.sin(Math.PI * p).toFloat().coerceIn(0f, 1f)
+        for (i in 0 until n) {
+            val a = (head - tail * (i + 1) / n).coerceIn(0f, len)
+            val b = (head - tail * i / n).coerceIn(0f, len)
+            if (b - a <= 0.5f) continue
+            seg.rewind()
+            pm.getSegment(a, b, seg, true)
+            val k = 1f - i.toFloat() / n
+            drawPath(seg, Color(0xFF5AA9FF).copy(alpha = k * k * fade), style = Stroke(width = sw * 1.4f))
+        }
     }
 }

@@ -193,7 +193,7 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.Whi
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .graphicsLayer { scaleX = pump; scaleY = pump }
-            .clip(CircleShape).clickable { onClick() }.padding(8.dp)
+            .width(84.dp).clip(CircleShape).clickable { onClick() }.padding(vertical = 8.dp)
     ) {
         Icon(icon, label, tint = tint, modifier = Modifier.size(32.dp).graphicsLayer(scaleX = scale, scaleY = scale))
         Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
@@ -216,14 +216,15 @@ private fun JobCard(p: JobPost) {
                 color = Color.White, fontSize = 20.sp, lineHeight = 28.sp,
                 fontWeight = FontWeight.Medium, textAlign = TextAlign.Center
             ),
-            modifier = Modifier.align(Alignment.Center).padding(start = 28.dp, end = 72.dp),
+            modifier = Modifier.align(Alignment.Center).padding(start = 28.dp, end = 96.dp),
             onClick = { off ->
                 body.getStringAnnotations("URL", off, off).firstOrNull()?.let { jobOpenUrl(ctx, it.item) }
             }
         )
         Column(
             Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             FeedAction(Icons.Filled.Favorite, "Like", if (liked) Color(0xFFD9955F) else Color.White, heartScale, 0) { liked = !liked }
             FeedAction(Icons.Filled.ChatBubble, "Comment", index = 1) { showComments = true }
