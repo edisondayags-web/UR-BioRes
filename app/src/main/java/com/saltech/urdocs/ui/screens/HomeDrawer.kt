@@ -334,18 +334,30 @@ private fun DrawerItem(icon: ImageVector, title: String, subtitle: String? = nul
 
 @Composable
 private fun ScanBorderCard(isOpen: Boolean, enter: EnterAnim? = null, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
-    val angle: androidx.compose.runtime.State<Float> = if (isOpen) {
-        rememberInfiniteTransition(label = "scan").animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing), RepeatMode.Restart),
-            label = "scanAngle"
-        )
-    } else {
-        androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0f) }
-    }
+    val zero = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0f) }
+    val inf = if (isOpen) rememberInfiniteTransition(label = "scan") else null
+    val angle: androidx.compose.runtime.State<Float> = inf?.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Restart),
+        label = "scanAngle"
+    ) ?: zero
+    val breathe: androidx.compose.runtime.State<Float> = inf?.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            tween(1300, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse
+        ),
+        label = "scanBreathe"
+    ) ?: zero
+    val shimmer: androidx.compose.runtime.State<Float> = inf?.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(3600, easing = LinearEasing), RepeatMode.Restart),
+        label = "scanShimmer"
+    ) ?: zero
     val outer = RoundedCornerShape(14.dp)
-    val inner = RoundedCornerShape(12.5.dp)
+    val inner = RoundedCornerShape(12.dp)
     Box(
         modifier = Modifier
             .then(if (enter != null) Modifier.enter(enter) else Modifier)
@@ -358,10 +370,11 @@ private fun ScanBorderCard(isOpen: Boolean, enter: EnterAnim? = null, onClick: (
                 val base = Color(0xFF12306B)
                 val brush = Brush.sweepGradient(
                     0f to base,
-                    0.45f to base,
-                    0.75f to DBlue.copy(alpha = 0.55f),
-                    0.93f to DBlue,
-                    0.985f to Color(0xFFBFD9FF),
+                    0.30f to base,
+                    0.62f to DBlue.copy(alpha = 0.45f),
+                    0.88f to DBlue,
+                    0.97f to Color(0xFFBFD9FF),
+                    0.99f to Color(0xFFEAF2FF),
                     1f to base,
                     center = c
                 )
@@ -369,15 +382,34 @@ private fun ScanBorderCard(isOpen: Boolean, enter: EnterAnim? = null, onClick: (
                     rotate(angle.value, pivot = c) {
                         drawCircle(brush = brush, radius = radius, center = c)
                     }
+                    drawRect(DBlue.copy(alpha = breathe.value * 0.22f))
                 }
             }
-            .padding(1.5.dp)
+            .padding(2.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(inner)
                 .background(Brush.horizontalGradient(listOf(Color(0xFF0B1B44), Color(0xFF07122B))))
+                .drawWithContent {
+                    drawContent()
+                    val t = (shimmer.value / 0.62f).coerceIn(0f, 1f)
+                    if (shimmer.value > 0f && t < 1f) {
+                        val e = t * t * (3f - 2f * t)
+                        val bw = size.width * 0.45f
+                        val x = -bw + e * (size.width + bw)
+                        drawRect(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.16f), Color.Transparent),
+                                startX = x,
+                                endX = x + bw
+                            ),
+                            topLeft = Offset(x, 0f),
+                            size = androidx.compose.ui.geometry.Size(bw, size.height)
+                        )
+                    }
+                }
                 .clickable { onClick() }
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
