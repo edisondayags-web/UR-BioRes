@@ -14,6 +14,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -73,6 +80,10 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     var pending by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
+    var live by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
+    var selectMode by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var confirmDelete by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val reg = FirebaseFirestore.getInstance().collection("job_submissions")
@@ -84,6 +95,37 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                     .sortedByDescending { (it.second["createdAt"] as? Timestamp)?.seconds ?: 0L }
             }
         onDispose { reg.remove() }
+    }
+
+    DisposableEffect(Unit) {
+        val reg = FirebaseFirestore.getInstance().collection("jobs")
+            .orderBy("expiresAt", Query.Direction.DESCENDING)
+            .limit(100)
+            .addSnapshotListener { snap, err ->
+                if (err != null) { failed = true; return@addSnapshotListener }
+                live = (snap?.documents ?: emptyList()).map { it.id to (it.data ?: emptyMap()) }
+            }
+        onDispose { reg.remove() }
+    }
+
+    fun deleteSelected() {
+        val ids = selected.toList()
+        if (ids.isEmpty()) return
+        busy = true
+        val db = FirebaseFirestore.getInstance()
+        val batch = db.batch()
+        ids.forEach { batch.delete(db.collection("jobs").document(it)) }
+        batch.commit()
+            .addOnSuccessListener {
+                busy = false
+                selected = emptySet()
+                selectMode = false
+                Toast.makeText(ctx, "Nabura na (" + ids.size + ")", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener {
+                busy = false
+                Toast.makeText(ctx, "Failed, check rules/login", Toast.LENGTH_SHORT).show()
+            }
     }
 
     fun decide(id: String, d: Map<String, Any?>, approve: Boolean) {
@@ -112,7 +154,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 "postedDate" to SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()),
                 "lastConfirmed" to "",
                 "active" to true,
-                "expiresAt" to Timestamp(now.seconds + 3L * 24 * 3600, 0)
+                "expiresAt" to Timestamp(now.seconds + 10L * 24 * 3600, 0)
             ))
         }
         val subRef = db.collection("job_submissions").document(id)
@@ -152,6 +194,15 @@ fun DashboardDialog(onDismiss: () -> Unit) {
 
     val ratingNotes = rt?.filter { ((it["comment"] as? String) ?: "").isNotBlank() }?.take(6) ?: emptyList()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        if (confirmDelete) {
+            AlertDialog(
+                onDismissRequest = { confirmDelete = false },
+                title = { Text("Burahin ang " + selected.size + " post(s)?") },
+                text = { Text("Mabubura na ito sa jobs at hindi na maibabalik.") },
+                confirmButton = { TextButton(onClick = { confirmDelete = false; deleteSelected() }) { Text("Okay") } },
+                dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
+            )
+        }
         Surface(modifier = Modifier.fillMaxSize(), color = DashBg) {
             LazyColumn(
                 contentPadding = PaddingValues(16.dp),
@@ -164,6 +215,17 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                     ) {
                         Text("Dashboard", color = DashWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.weight(1f))
+                        if (selectMode && selected.isNotEmpty()) {
+                            IconButton(onClick = { confirmDelete = true }) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Outlined.Delete, contentDescription = "Delete", tint = Color(0xFFFF8A80))
+                                    Text("" + selected.size, color = Color(0xFFFF8A80), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                        IconButton(onClick = { selectMode = !selectMode; selected = emptySet() }) {
+                            Icon(Icons.Outlined.Edit, contentDescription = "Select", tint = if (selectMode) DashBlue else DashWhite)
+                        }
                         IconButton(onClick = onDismiss) {
                             Icon(Icons.Outlined.Close, contentDescription = "Close", tint = DashWhite)
                         }
@@ -215,6 +277,47 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) { Text("Decline", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                        }
+                    }
+                }
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Live posts (" + live.size + ")", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        if (selectMode && live.isNotEmpty()) {
+                            TextButton(onClick = {
+                                selected = if (selected.size == live.size) emptySet() else live.map { it.first }.toSet()
+                            }) {
+                                Text(if (selected.size == live.size) "Clear" else "Select all", color = DashBlue, fontSize = 13.sp)
+                            }
+                        }
+                    }
+                }
+                if (live.isEmpty()) {
+                    item { Text("Walang live posts.", color = DashDim, fontSize = 13.sp) }
+                }
+                items(live, key = { "live_" + it.first }) { (id, d) ->
+                    val on = id in selected
+                    val expSec = (d["expiresAt"] as? Timestamp)?.seconds
+                    val daysLeft = if (expSec == null) null else ((expSec - System.currentTimeMillis() / 1000) / 86400L + 1).toInt()
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(DashCard, RoundedCornerShape(10.dp))
+                            .clickable(enabled = selectMode) { selected = if (on) selected - id else selected + id }
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (selectMode) {
+                            Checkbox(checked = on, onCheckedChange = { selected = if (it) selected + id else selected - id })
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(((d["title"] as? String) ?: "-"), color = DashWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            val snip = ((d["body"] as? String)?.takeIf { it.isNotBlank() } ?: (d["description"] as? String) ?: "")
+                            if (snip.isNotBlank()) Text(snip, color = DashDim, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                ((d["nick"] as? String)?.takeIf { it.isNotBlank() } ?: "-") + (if (daysLeft != null) " \u2022 " + daysLeft + " days left" else ""),
+                                color = DashDim, fontSize = 11.sp
+                            )
                         }
                     }
                 }
