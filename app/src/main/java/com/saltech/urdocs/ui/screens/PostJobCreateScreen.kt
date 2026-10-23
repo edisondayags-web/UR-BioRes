@@ -96,6 +96,7 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
             "description" to body.trim().take(500),
             "bg" to bg.toLong(),
             "nick" to nk.take(20),
+            "ownerUid" to (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: ""),
             "verified" to true,
             "active" to true,
             "source" to "manual",
