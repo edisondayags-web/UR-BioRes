@@ -90,7 +90,7 @@ fun PostJobUserScreen(onBack: () -> Unit) {
         val nk = nick.trim().ifBlank { "Anonymous" }
         prefs.edit().putString("post_nick", nk).apply()
         if (!puEnqueue(ctx, nk, title.trim(), loc.trim(), contact.trim(), body.trim(), bg)) {
-            Toast.makeText(ctx, "Naabot mo na ang 10 posts ngayong 24 oras luv. Balik ka mamaya!", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, "Naabot mo na ang 20 posts ngayong 24 oras luv. Balik ka mamaya!", Toast.LENGTH_LONG).show()
             return
         }
         Toast.makeText(ctx, "Na-save luv! Ipapadala pag may internet, tapos hihintayin ang approval", Toast.LENGTH_LONG).show()
@@ -166,7 +166,7 @@ fun PostJobUserScreen(onBack: () -> Unit) {
 
 private const val PQ_KEY = "post_queue"
 private const val PT_KEY = "post_times"
-private const val PQ_MAX = 10
+private const val PQ_MAX = 20
 private var puFlushing = false
 private var puFlushStart = 0L
 private var puCbRegistered = false
