@@ -1,0 +1,128 @@
+package com.saltech.urdocs.ui.screens
+
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+
+internal object JobSocial {
+    private val db get() = FirebaseFirestore.getInstance()
+    private val lastSent = HashMap<String, Long>()
+
+    class CommentRow(val id: String, val uid: String, val name: String, val text: String, val parentId: String, val at: Long)
+    class Notif(val id: String, val type: String, val fromName: String, val text: String, val at: Long, val read: Boolean)
+
+    fun uid(): String? = FirebaseAuth.getInstance().currentUser?.uid
+
+    fun myName(): String {
+        val u = FirebaseAuth.getInstance().currentUser
+        val n = u?.displayName?.takeIf { it.isNotBlank() } ?: u?.email?.substringBefore("@") ?: "User"
+        return n.take(30)
+    }
+
+    fun sendNotif(toUid: String, type: String, jobId: String, text: String) {
+        val me = uid() ?: return
+        if (toUid.isBlank() || toUid == me) return
+        if (type == "like" || type == "share" || type == "contact") {
+            val key = "$type|$jobId|$me"
+            val now = System.currentTimeMillis()
+            if (now - (lastSent[key] ?: 0L) < 600000L) return
+            lastSent[key] = now
+        }
+        val doc = hashMapOf<String, Any>(
+            "toUid" to toUid,
+            "fromUid" to me,
+            "fromName" to myName(),
+            "type" to type,
+            "jobId" to jobId,
+            "text" to text.take(120),
+            "read" to false,
+            "createdAt" to FieldValue.serverTimestamp()
+        )
+        db.collection("notifications").add(doc)
+    }
+
+    fun loadLikes(jobId: String, onDone: (Int, Boolean) -> Unit) {
+        val me = uid()
+        db.collection("jobs").document(jobId).collection("likes").get()
+            .addOnSuccessListener { s -> onDone(s.size(), me != null && s.documents.any { it.id == me }) }
+    }
+
+    fun setLike(jobId: String, ownerUid: String, title: String, like: Boolean) {
+        val me = uid() ?: return
+        val ref = db.collection("jobs").document(jobId).collection("likes").document(me)
+        if (like) {
+            ref.set(hashMapOf<String, Any>("uid" to me, "createdAt" to FieldValue.serverTimestamp()))
+                .addOnSuccessListener { sendNotif(ownerUid, "like", jobId, "${myName()} nag-like sa post mo: $title") }
+        } else {
+            ref.delete()
+        }
+    }
+
+    fun loadComments(jobId: String, onDone: (List<CommentRow>) -> Unit) {
+        db.collection("jobs").document(jobId).collection("comments").get()
+            .addOnSuccessListener { s ->
+                onDone(s.documents.map { d ->
+                    CommentRow(
+                        d.id, d.getString("uid") ?: "", d.getString("name") ?: "User",
+                        d.getString("text") ?: "", d.getString("parentId") ?: "",
+                        d.getTimestamp("createdAt")?.toDate()?.time ?: 0L
+                    )
+                }.sortedBy { it.at })
+            }
+            .addOnFailureListener { onDone(emptyList()) }
+    }
+
+    fun addComment(jobId: String, ownerUid: String, title: String, text: String, parentId: String, parentUid: String, onResult: (String?) -> Unit) {
+        val me = uid()
+        if (me == null) { onResult(null); return }
+        val doc = hashMapOf<String, Any>(
+            "uid" to me,
+            "name" to myName(),
+            "text" to text.take(300),
+            "parentId" to parentId,
+            "createdAt" to FieldValue.serverTimestamp()
+        )
+        db.collection("jobs").document(jobId).collection("comments").add(doc)
+            .addOnSuccessListener { r ->
+                onResult(r.id)
+                if (parentId.isEmpty()) {
+                    sendNotif(ownerUid, "comment", jobId, "${myName()}: $text")
+                } else {
+                    sendNotif(parentUid, "reply", jobId, "${myName()} nag-reply: $text")
+                    if (ownerUid != parentUid) sendNotif(ownerUid, "comment", jobId, "${myName()}: $text")
+                }
+            }
+            .addOnFailureListener { onResult(null) }
+    }
+
+    fun loadNotifs(onDone: (List<Notif>) -> Unit) {
+        val me = uid()
+        if (me == null) { onDone(emptyList()); return }
+        db.collection("notifications").whereEqualTo("toUid", me).limit(100).get()
+            .addOnSuccessListener { s ->
+                onDone(s.documents.map { d ->
+                    Notif(
+                        d.id, d.getString("type") ?: "", d.getString("fromName") ?: "User",
+                        d.getString("text") ?: "", d.getTimestamp("createdAt")?.toDate()?.time ?: 0L,
+                        d.getBoolean("read") ?: false
+                    )
+                }.sortedByDescending { it.at })
+            }
+            .addOnFailureListener { onDone(emptyList()) }
+    }
+
+    fun markRead(id: String) { db.collection("notifications").document(id).update("read", true) }
+
+    fun deleteNotif(id: String) { db.collection("notifications").document(id).delete() }
+
+    fun ago(at: Long): String {
+        if (at <= 0L) return "now"
+        val m = (System.currentTimeMillis() - at) / 60000L
+        return when {
+            m < 1 -> "now"
+            m < 60 -> "${m}m"
+            m < 1440 -> "${m / 60}h"
+            else -> "${m / 1440}d"
+        }
+    }
+}

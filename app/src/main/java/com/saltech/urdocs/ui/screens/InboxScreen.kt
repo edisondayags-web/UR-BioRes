@@ -29,14 +29,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private data class InboxItem(
-    val id: Int, val kind: String, val title: String,
+    val id: String, val kind: String, val title: String,
     val line1: String, val line2: String, val time: String,
     val unread: Boolean, val starred: Boolean
 )
 
 private fun kindColor(k: String) = when (k) {
     "like" -> Color(0xFFD50032)
-    "comment" -> Color(0xFF8E24AA)
+    "comment", "reply" -> Color(0xFF8E24AA)
     "share" -> Color(0xFF00796B)
     "contact" -> Color(0xFF2E7D32)
     else -> Color(0xFF1E5BFF)
@@ -44,7 +44,7 @@ private fun kindColor(k: String) = when (k) {
 
 private fun kindIcon(k: String): ImageVector = when (k) {
     "like" -> Icons.Outlined.FavoriteBorder
-    "comment" -> Icons.Outlined.ChatBubbleOutline
+    "comment", "reply" -> Icons.Outlined.ChatBubbleOutline
     "share" -> Icons.Outlined.Share
     "contact" -> Icons.Outlined.Phone
     else -> Icons.Outlined.Person
@@ -83,16 +83,25 @@ private fun InboxPill(
 @Composable
 fun InboxScreen(onHome: () -> Unit, onPost: () -> Unit, onChat: () -> Unit, onProfile: () -> Unit = {}) {
     val all = remember { mutableStateListOf<InboxItem>() }
+    LaunchedEffect(Unit) {
+        JobSocial.loadNotifs { list ->
+            all.clear()
+            all.addAll(list.map { n ->
+                val lbl = when (n.type) { "like" -> "Like"; "comment" -> "Comment"; "reply" -> "Reply"; "share" -> "Share"; "contact" -> "Contact"; else -> "" }
+                InboxItem(n.id, n.type, n.fromName, n.text, lbl, JobSocial.ago(n.at), !n.read, false)
+            })
+        }
+    }
     var tab by remember { mutableStateOf(0) }
     var q by remember { mutableStateOf("") }
     var selecting by remember { mutableStateOf(false) }
-    val picked = remember { mutableStateListOf<Int>() }
+    val picked = remember { mutableStateListOf<String>() }
     BackHandler { if (selecting) { picked.clear(); selecting = false } else onHome() }
     val shown = all.filter {
         (tab == 0 || (tab == 1 && it.unread) || (tab == 2 && it.starred)) &&
             (q.isBlank() || (it.title + " " + it.line1).contains(q, true))
     }
-    fun upd(id: Int, f: (InboxItem) -> InboxItem) {
+    fun upd(id: String, f: (InboxItem) -> InboxItem) {
         val i = all.indexOfFirst { it.id == id }
         if (i >= 0) all[i] = f(all[i])
     }
@@ -116,6 +125,7 @@ fun InboxScreen(onHome: () -> Unit, onPost: () -> Unit, onChat: () -> Unit, onPr
                         Icons.Outlined.DeleteOutline, "Delete selected",
                         tint = if (picked.isEmpty()) Color(0xFF4A3A45) else Color(0xFFFF5A5F),
                         modifier = Modifier.size(28.dp).clip(CircleShape).clickable(enabled = picked.isNotEmpty()) {
+                            picked.toList().forEach { JobSocial.deleteNotif(it) }
                             all.removeAll { x -> x.id in picked }
                             picked.clear()
                             selecting = false
@@ -184,7 +194,7 @@ fun InboxScreen(onHome: () -> Unit, onPost: () -> Unit, onChat: () -> Unit, onPr
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
                                 .background(Color(0xFF08122B))
                                 .border(1.dp, Color(0xFF16264A), RoundedCornerShape(18.dp))
-                                .clickable { if (selecting) { if (it.id in picked) picked.remove(it.id) else picked.add(it.id) } else upd(it.id) { x -> x.copy(unread = false) } }
+                                .clickable { if (selecting) { if (it.id in picked) picked.remove(it.id) else picked.add(it.id) } else { upd(it.id) { x -> x.copy(unread = false) }; JobSocial.markRead(it.id) } }
                                 .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {

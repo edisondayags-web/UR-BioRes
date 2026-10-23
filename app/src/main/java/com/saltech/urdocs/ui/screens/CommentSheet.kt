@@ -37,6 +37,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,7 +57,7 @@ private val CChip = Color(0xFF4E382A)
 private val CBar = Color(0xFF46321F)
 private val CSoft = Color(0xFFE8D5C4)
 
-internal class JobComment(val name: String, val text: String) {
+internal class JobComment(val name: String, val text: String, val id: String = "", val uid: String = "") {
     var liked by mutableStateOf(false)
     var likes by mutableStateOf(0)
     var open by mutableStateOf(false)
@@ -65,6 +67,18 @@ internal class JobComment(val name: String, val text: String) {
 internal class JobCommentsState {
     val items = mutableStateListOf<JobComment>()
     fun total(): Int = items.sumOf { 1 + it.replies.size }
+    fun setAll(rows: List<JobSocial.CommentRow>) {
+        items.clear()
+        val byId = mutableMapOf<String, JobComment>()
+        rows.filter { it.parentId.isEmpty() }.forEach { r ->
+            val c = JobComment(r.name, r.text, r.id, r.uid)
+            items.add(c)
+            byId[r.id] = c
+        }
+        rows.filter { it.parentId.isNotEmpty() }.forEach { r ->
+            byId[r.parentId]?.replies?.add(JobComment(r.name, r.text, r.id, r.uid))
+        }
+    }
 }
 
 @Composable
@@ -137,7 +151,7 @@ private fun CStagger(index: Int, settled: Boolean, content: @Composable () -> Un
 }
 
 @Composable
-internal fun JobCommentSheet(state: JobCommentsState, onClose: () -> Unit) {
+internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: String, postTitle: String, onClose: () -> Unit) {
     var text by remember { mutableStateOf("") }
     var replyTo by remember { mutableStateOf<JobComment?>(null) }
     var settled by remember { mutableStateOf(false) }
@@ -146,18 +160,30 @@ internal fun JobCommentSheet(state: JobCommentsState, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     val none = remember { MutableInteractionSource() }
     LaunchedEffect(Unit) { delay(900); settled = true }
+    LaunchedEffect(jobId) { JobSocial.loadComments(jobId) { state.setAll(it) } }
+    val ctx = LocalContext.current
 
     fun send() {
         val t = text.trim()
         if (t.isEmpty()) return
-        val c = JobComment("You", t)
+        if (JobSocial.uid() == null) {
+            Toast.makeText(ctx, "Mag-login ka muna luv", Toast.LENGTH_SHORT).show()
+            return
+        }
         val r = replyTo
-        if (r == null) {
-            state.items.add(c)
-            scope.launch { listState.animateScrollToItem(state.items.lastIndex) }
-        } else {
-            r.replies.add(c)
-            r.open = true
+        JobSocial.addComment(jobId, ownerUid, postTitle, t, r?.id ?: "", r?.uid ?: "") { newId ->
+            if (newId == null) {
+                Toast.makeText(ctx, "Hindi na-send luv", Toast.LENGTH_SHORT).show()
+            } else {
+                val c = JobComment(JobSocial.myName(), t, newId, JobSocial.uid() ?: "")
+                if (r == null) {
+                    state.items.add(c)
+                    scope.launch { listState.animateScrollToItem(state.items.lastIndex) }
+                } else {
+                    r.replies.add(c)
+                    r.open = true
+                }
+            }
         }
         text = ""
         replyTo = null

@@ -210,6 +210,11 @@ private fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Uni
     var liked by remember { mutableStateOf(false) }
     var showComments by remember { mutableStateOf(false) }
     val cs = remember { JobCommentsState() }
+    var likeCount by remember { mutableStateOf(0) }
+    LaunchedEffect(p.id) {
+        JobSocial.loadLikes(p.id) { n, mine -> likeCount = n; liked = mine }
+        JobSocial.loadComments(p.id) { cs.setAll(it) }
+    }
     val heartScale by animateFloatAsState(if (liked) 1.25f else 1f, spring(dampingRatio = 0.35f), label = "heart")
     val colors = JobBgColors[p.bg.coerceIn(0, JobBgColors.lastIndex)]
     val body = remember(p.body) { jobLinkify(p.body) }
@@ -252,11 +257,25 @@ private fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Uni
                 Spacer(Modifier.width(6.dp))
                 Text("Post", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
-            FeedAction(Icons.Filled.Favorite, "Like", if (liked) Color(0xFFD9955F) else Color.White, heartScale, 0) { liked = !liked }
-            FeedAction(Icons.Filled.ChatBubble, "Comment", index = 1) { showComments = true }
-            if (showComments) JobCommentSheet(cs) { showComments = false }
-            FeedAction(Icons.Filled.Share, "Share", index = 2) { jobShare(ctx, p) }
-            FeedAction(Icons.Filled.Phone, "Contact", index = 3) { jobOpenContact(ctx, p.contact) }
+            FeedAction(Icons.Filled.Favorite, if (likeCount > 0) "$likeCount" else "Like", if (liked) Color(0xFFD9955F) else Color.White, heartScale, 0) {
+                if (JobSocial.uid() == null) {
+                    Toast.makeText(ctx, "Mag-login ka muna luv", Toast.LENGTH_SHORT).show()
+                } else {
+                    liked = !liked
+                    likeCount = (likeCount + (if (liked) 1 else -1)).coerceAtLeast(0)
+                    JobSocial.setLike(p.id, p.ownerUid, p.title, liked)
+                }
+            }
+            FeedAction(Icons.Filled.ChatBubble, if (cs.total() > 0) "${cs.total()}" else "Comment", index = 1) { showComments = true }
+            if (showComments) JobCommentSheet(cs, p.id, p.ownerUid, p.title) { showComments = false }
+            FeedAction(Icons.Filled.Share, "Share", index = 2) {
+                jobShare(ctx, p)
+                JobSocial.sendNotif(p.ownerUid, "share", p.id, "${JobSocial.myName()} nag-share ng post mo: ${p.title}")
+            }
+            FeedAction(Icons.Filled.Phone, "Contact", index = 3) {
+                jobOpenContact(ctx, p.contact)
+                JobSocial.sendNotif(p.ownerUid, "contact", p.id, "${JobSocial.myName()} nag-contact sa post mo: ${p.title}")
+            }
             if (isOwner) {
                 Box(Modifier.width(60.dp).height(1.dp).background(Color(0x80FFFFFF)))
                 FeedAction(Icons.Filled.Delete, "Delete", index = 4) {
