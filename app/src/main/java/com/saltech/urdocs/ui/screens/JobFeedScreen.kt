@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Delete
 
 import android.content.Context
 import android.content.Intent
@@ -77,7 +78,7 @@ internal val JobBgColors = listOf(
 
 private data class JobPost(
     val id: String, val title: String, val nick: String, val loc: String,
-    val contact: String, val body: String, val bg: Int, val daysLeft: Int
+    val contact: String, val body: String, val bg: Int, val daysLeft: Int, val ownerUid: String = ""
 )
 
 private fun loadJobPosts(onDone: (List<JobPost>?) -> Unit) {
@@ -101,6 +102,7 @@ private fun loadJobPosts(onDone: (List<JobPost>?) -> Unit) {
                     contact = d.getString("contact") ?: d.getString("applyUrl") ?: "",
                     body = d.getString("body") ?: d.getString("description") ?: "",
                     bg = (d.getLong("bg") ?: 0L).toInt(),
+                    ownerUid = d.getString("ownerUid") ?: "",
                     daysLeft = (((exp - now) / 86400000L).toInt() + 1).coerceAtLeast(1)
                 )
             }
@@ -201,8 +203,10 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.Whi
 }
 
 @Composable
-private fun JobCard(p: JobPost) {
+private fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Unit) {
     val ctx = LocalContext.current
+    val myUid = FirebaseAuth.getInstance().currentUser?.uid
+    val isOwner = !myUid.isNullOrBlank() && myUid == p.ownerUid
     var liked by remember { mutableStateOf(false) }
     var showComments by remember { mutableStateOf(false) }
     val cs = remember { JobCommentsState() }
@@ -210,6 +214,19 @@ private fun JobCard(p: JobPost) {
     val colors = JobBgColors[p.bg.coerceIn(0, JobBgColors.lastIndex)]
     val body = remember(p.body) { jobLinkify(p.body) }
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(colors))) {
+        if (p.nick.isNotBlank()) {
+            Column(
+                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(p.nick, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.width(48.dp).height(1.dp).background(Color.White))
+                    Icon(Icons.Filled.Favorite, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                    Box(Modifier.width(48.dp).height(1.dp).background(Color.White))
+                }
+            }
+        }
         ClickableText(
             text = body,
             style = TextStyle(
@@ -226,16 +243,38 @@ private fun JobCard(p: JobPost) {
             verticalArrangement = Arrangement.spacedBy(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Row(
+                Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF2F6BFF))
+                    .clickable { onCreate() }.padding(horizontal = 18.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Outlined.Add, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Post", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
             FeedAction(Icons.Filled.Favorite, "Like", if (liked) Color(0xFFD9955F) else Color.White, heartScale, 0) { liked = !liked }
             FeedAction(Icons.Filled.ChatBubble, "Comment", index = 1) { showComments = true }
             if (showComments) JobCommentSheet(cs) { showComments = false }
             FeedAction(Icons.Filled.Share, "Share", index = 2) { jobShare(ctx, p) }
             FeedAction(Icons.Filled.Phone, "Contact", index = 3) { jobOpenContact(ctx, p.contact) }
+            if (isOwner) {
+                Box(Modifier.width(60.dp).height(1.dp).background(Color(0x80FFFFFF)))
+                FeedAction(Icons.Filled.Delete, "Delete", index = 4) {
+                    FirebaseFirestore.getInstance().collection("jobs").document(p.id).delete()
+                        .addOnSuccessListener {
+                            Toast.makeText(ctx, "Nabura na luv", Toast.LENGTH_SHORT).show()
+                            onDeleted(p.id)
+                        }
+                        .addOnFailureListener {
+                            Toast.makeText(ctx, "Hindi nabura: ${it.message}", Toast.LENGTH_LONG).show()
+                        }
+                }
+            }
         }
         Column(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 120.dp, bottom = 100.dp)) {
-            Text(p.title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            val sub = listOf(p.nick, p.loc).filter { it.isNotBlank() }.joinToString(" \u2022 ")
-            if (sub.isNotBlank()) Text(sub, color = Color(0xE6FFFFFF), fontSize = 14.sp)
+            Text(if (p.loc.isBlank()) p.title else "${p.title} \u2022 ${p.loc}", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            
+            
             Text("Expires in ${p.daysLeft} days", color = Color(0xB3FFFFFF), fontSize = 12.sp)
         }
     }
@@ -261,28 +300,9 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
         } else {
             val pager = rememberPagerState(pageCount = { list.size })
             VerticalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
-                JobCard(list[page])
+                JobCard(list[page], onCreate = onCreate, onDeleted = { id -> posts = posts?.filter { it.id != id } })
             }
-        }
-        Box(
-            Modifier.statusBarsPadding().padding(12.dp).size(40.dp).clip(CircleShape)
-                .background(Color(0x66000000)).clickable { onBack() },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(Icons.Outlined.ArrowBackIosNew, "Back", tint = Color.White, modifier = Modifier.size(20.dp))
         }
         AppBottomBar(selected = "home", onProfile = onProfile, modifier = Modifier.align(Alignment.BottomCenter), onChat = onChat, onPost = onPost, onInbox = onInbox)
-        if (isJobAdmin()) {
-            Row(
-                Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 84.dp)
-                    .clip(RoundedCornerShape(50)).background(Color(0xFF2F6BFF))
-                    .clickable { onCreate() }.padding(horizontal = 18.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Outlined.Add, null, tint = Color.White, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("Post", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            }
-        }
     }
 }
