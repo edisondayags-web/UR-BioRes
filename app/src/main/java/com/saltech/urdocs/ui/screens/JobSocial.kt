@@ -58,6 +58,18 @@ internal object JobSocial {
         }
     }
 
+    fun loadShares(jobId: String, onDone: (Int) -> Unit) {
+        db.collection("jobs").document(jobId).collection("shares").get()
+            .addOnSuccessListener { s -> onDone(s.size()) }
+    }
+
+    fun addShare(jobId: String, onDone: () -> Unit) {
+        val me = uid() ?: return
+        db.collection("jobs").document(jobId).collection("shares").document(me)
+            .set(hashMapOf<String, Any>("uid" to me, "createdAt" to FieldValue.serverTimestamp()))
+            .addOnCompleteListener { onDone() }
+    }
+
     fun loadComments(jobId: String, onDone: (List<CommentRow>) -> Unit) {
         db.collection("jobs").document(jobId).collection("comments").get()
             .addOnSuccessListener { s ->

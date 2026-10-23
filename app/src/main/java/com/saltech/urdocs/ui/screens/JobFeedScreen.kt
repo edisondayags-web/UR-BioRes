@@ -211,9 +211,11 @@ private fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Uni
     var showComments by remember { mutableStateOf(false) }
     val cs = remember { JobCommentsState() }
     var likeCount by remember { mutableStateOf(0) }
+    var shareCount by remember { mutableStateOf(0) }
     LaunchedEffect(p.id) {
         JobSocial.loadLikes(p.id) { n, mine -> likeCount = n; liked = mine }
         JobSocial.loadComments(p.id) { cs.setAll(it) }
+        JobSocial.loadShares(p.id) { shareCount = it }
     }
     val heartScale by animateFloatAsState(if (liked) 1.25f else 1f, spring(dampingRatio = 0.35f), label = "heart")
     val colors = JobBgColors[p.bg.coerceIn(0, JobBgColors.lastIndex)]
@@ -268,8 +270,9 @@ private fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Uni
             }
             FeedAction(Icons.Filled.ChatBubble, if (cs.total() > 0) "${cs.total()}" else "Comment", index = 1) { showComments = true }
             if (showComments) JobCommentSheet(cs, p.id, p.ownerUid, p.title) { showComments = false }
-            FeedAction(Icons.Filled.Share, "Share", index = 2) {
+            FeedAction(Icons.Filled.Share, if (shareCount > 0) "$shareCount" else "Share", index = 2) {
                 jobShare(ctx, p)
+                JobSocial.addShare(p.id) { JobSocial.loadShares(p.id) { shareCount = it } }
                 JobSocial.sendNotif(p.ownerUid, "share", p.id, "${JobSocial.myName()} nag-share ng post mo: ${p.title}")
             }
             FeedAction(Icons.Filled.Phone, "Contact", index = 3) {
