@@ -115,14 +115,7 @@ fun HomeDrawerContent(
                     .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(50.dp)
-                        .clip(CircleShape)
-                        .background(DBg)
-                        .border(2.dp, DBlue, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
+                ShineAvatarBox(isOpen) {
                     if (pfBmp != null) {
                         androidx.compose.foundation.Image(bitmap = pfBmp, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.size(50.dp))
                     } else {
@@ -413,6 +406,99 @@ private fun ScanBorderCard(isOpen: Boolean, enter: EnterAnim? = null, onClick: (
                 .clickable { onClick() }
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
+            content = content
+        )
+    }
+}
+
+
+@Composable
+private fun ShineAvatarBox(isOpen: Boolean, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
+    val zero = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0f) }
+    val inf = if (isOpen) rememberInfiniteTransition(label = "avShine") else null
+    val angle: androidx.compose.runtime.State<Float> = inf?.animateFloat(
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(2800, easing = LinearEasing), RepeatMode.Restart),
+        label = "avAngle"
+    ) ?: zero
+    val glow: androidx.compose.runtime.State<Float> = inf?.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            tween(1100, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse
+        ),
+        label = "avGlow"
+    ) ?: zero
+    val glint: androidx.compose.runtime.State<Float> = inf?.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(3400, easing = LinearEasing), RepeatMode.Restart),
+        label = "avGlint"
+    ) ?: zero
+    val ripple: androidx.compose.runtime.State<Float> = inf?.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart),
+        label = "avRipple"
+    ) ?: zero
+    Box(
+        modifier = Modifier
+            .size(50.dp)
+            .drawBehind {
+                if (ripple.value > 0f) {
+                    for (ph in listOf(ripple.value, (ripple.value + 0.5f) % 1f)) {
+                        drawCircle(
+                            color = DBlue.copy(alpha = (1f - ph) * 0.55f),
+                            radius = size.minDimension / 2f * (1f + ph * 0.4f),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx())
+                        )
+                    }
+                }
+            }
+            .clip(CircleShape)
+            .drawWithCache {
+                val c = Offset(size.width / 2f, size.height / 2f)
+                val base = Color(0xFF12306B)
+                val brush = Brush.sweepGradient(
+                    0f to base,
+                    0.30f to base,
+                    0.62f to DBlue.copy(alpha = 0.45f),
+                    0.88f to DBlue,
+                    0.97f to Color(0xFFBFD9FF),
+                    0.99f to Color(0xFFEAF2FF),
+                    1f to base,
+                    center = c
+                )
+                onDrawBehind {
+                    rotate(angle.value, pivot = c) {
+                        drawCircle(brush = brush, radius = size.minDimension / 2f, center = c)
+                    }
+                    drawCircle(DBlue.copy(alpha = glow.value * 0.3f), radius = size.minDimension / 2f)
+                }
+            }
+            .padding(2.5.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(CircleShape)
+                .background(DBg)
+                .drawWithContent {
+                    drawContent()
+                    val t = (glint.value / 0.55f).coerceIn(0f, 1f)
+                    if (glint.value > 0f && t < 1f) {
+                        val e = t * t * (3f - 2f * t)
+                        val bw = size.width * 0.4f
+                        val x = -bw + e * (size.width + bw)
+                        drawRect(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.5f), Color.Transparent),
+                                startX = x,
+                                endX = x + bw
+                            ),
+                            topLeft = Offset(x, 0f),
+                            size = androidx.compose.ui.geometry.Size(bw, size.height)
+                        )
+                    }
+                },
+            contentAlignment = Alignment.Center,
             content = content
         )
     }
