@@ -219,7 +219,7 @@ class MainActivity : ComponentActivity() {
                             onBack = { navController.popBackStack() },
                             onCreate = { navController.navigate("post_job_create") },
                             onChat = { navController.popBackStack(Screen.Home.route, false) },
-                            onPost = { navController.navigate("post_job_user") },
+                            onPost = { navController.navigate("post_job_create") },
                             onInbox = { navController.navigate("inbox_feed") }
                         )
                     }
@@ -234,7 +234,7 @@ class MainActivity : ComponentActivity() {
                             onProfile = { navController.navigate(Screen.MyProfile.route) },
                             onOpenPost = { id -> com.saltech.urdocs.ui.screens.JobSocial.pendingJobId = id; navController.navigate(Screen.PostJob.route) },
                             onHome = { navController.popBackStack() },
-                            onPost = { navController.navigate("post_job_user") },
+                            onPost = { navController.navigate("post_job_create") },
                             onChat = { navController.popBackStack(Screen.Home.route, false) }
                         )
                     }
@@ -273,7 +273,7 @@ class MainActivity : ComponentActivity() {
                             onSettings = { navController.navigate(Screen.Settings.route) },
                             onCreate = { navController.navigate("post_job_create") },
                             onChat = { navController.popBackStack(Screen.Home.route, false) },
-                            onPost = { navController.navigate("post_job_user") },
+                            onPost = { navController.navigate("post_job_create") },
                             onInbox = { navController.navigate("inbox_feed") }
                         )
                     }
