@@ -47,14 +47,14 @@ import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val CBg = Color(0xFF3A281D)
+private val CBg = Color(0xFF000000)
 private val CMuted = Color(0xFFC9B3A0)
 private val CText = Color(0xFFF3E6DA)
 private val CBrown = Color(0xFFD9955F)
 private val CBlue = Color(0xFF2E8BFF)
 private val CLine = Color(0xFF8A7260)
-private val CChip = Color(0xFF4E382A)
-private val CBar = Color(0xFF46321F)
+private val CChip = Color(0xFF1C1C1C)
+private val CBar = Color(0xFF111111)
 private val CSoft = Color(0xFFE8D5C4)
 
 internal class JobComment(val name: String, val text: String, val id: String = "", val uid: String = "") {
@@ -98,7 +98,7 @@ private fun CAvatar(name: String, size: Int) {
 @Composable
 private fun CLike(c: JobComment) {
     val sc by animateFloatAsState(if (c.liked) 1.25f else 1f, spring(dampingRatio = 0.35f), label = "cl")
-    val col = if (c.liked) CBrown else CMuted
+    val col = if (c.liked) Color.White else CMuted
     Row(
         Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
             c.liked = !c.liked
@@ -106,10 +106,14 @@ private fun CLike(c: JobComment) {
         }.padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            if (c.liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, "Like", tint = col,
-            modifier = Modifier.size(16.dp).graphicsLayer(scaleX = sc, scaleY = sc)
-        )
+        Box(Modifier.size(18.dp).graphicsLayer(scaleX = sc, scaleY = sc), contentAlignment = Alignment.Center) {
+            if (c.liked) {
+                Icon(Icons.Filled.Favorite, "Like", tint = Color.White, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Favorite, null, tint = Color.Black, modifier = Modifier.size(14.dp))
+            } else {
+                Icon(Icons.Outlined.FavoriteBorder, "Like", tint = col, modifier = Modifier.size(18.dp))
+            }
+        }
         Spacer(Modifier.width(5.dp))
         Text(if (c.likes > 0) c.likes.toString() else "Like", color = col, fontSize = 12.sp)
     }
