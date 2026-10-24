@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
                 if (com.saltech.urdocs.ui.screens.ProGate.show.value) com.saltech.urdocs.ui.screens.UpgradeDialog(templateKey = com.saltech.urdocs.ui.screens.ProGate.templateKey.value) { com.saltech.urdocs.ui.screens.ProGate.show.value = false }
 
                 if (isConnected) {
-                NavHost(navController = navController, startDestination = Screen.Home.route) {
+                NavHost(navController = navController, startDestination = Screen.PostJob.route) {
                     composable(Screen.Home.route) {
                         HomeScreen(onNavigate = { route -> navController.navigate(route) })
                     }
@@ -218,7 +218,7 @@ class MainActivity : ComponentActivity() {
                             onProfile = { navController.navigate(Screen.MyProfile.route) },
                             onBack = { navController.popBackStack() },
                             onCreate = { navController.navigate("post_job_create") },
-                            onChat = { navController.popBackStack(Screen.Home.route, false) },
+                            onChat = { navController.navigate(Screen.Home.route) { launchSingleTop = true; popUpTo(Screen.PostJob.route) } },
                             onPost = { navController.navigate("post_job_create") },
                             onInbox = { navController.navigate("inbox_feed") }
                         )
@@ -235,7 +235,7 @@ class MainActivity : ComponentActivity() {
                             onOpenPost = { id -> com.saltech.urdocs.ui.screens.JobSocial.pendingJobId = id; navController.navigate(Screen.PostJob.route) },
                             onHome = { navController.popBackStack() },
                             onPost = { navController.navigate("post_job_create") },
-                            onChat = { navController.popBackStack(Screen.Home.route, false) }
+                            onChat = { navController.navigate(Screen.Home.route) { launchSingleTop = true; popUpTo(Screen.PostJob.route) } }
                         )
                     }
                     composable(Screen.Interview.route) {
@@ -272,7 +272,7 @@ class MainActivity : ComponentActivity() {
                             onEditInfo = { navController.navigate(Screen.MyInfo.route) },
                             onSettings = { navController.navigate(Screen.Settings.route) },
                             onCreate = { navController.navigate("post_job_create") },
-                            onChat = { navController.popBackStack(Screen.Home.route, false) },
+                            onChat = { navController.navigate(Screen.Home.route) { launchSingleTop = true; popUpTo(Screen.PostJob.route) } },
                             onPost = { navController.navigate("post_job_create") },
                             onInbox = { navController.navigate("inbox_feed") }
                         )
