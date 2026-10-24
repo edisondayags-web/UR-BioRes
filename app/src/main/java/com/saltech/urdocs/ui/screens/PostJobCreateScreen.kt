@@ -104,10 +104,26 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
             "expiresAt" to exp
         )
         if (c.startsWith("http", true)) doc["applyUrl"] = c
-        FirebaseFirestore.getInstance().collection("jobs").add(doc)
-            .addOnSuccessListener {
-                Toast.makeText(ctx, "Naka-post na luv!", Toast.LENGTH_SHORT).show()
-                onBack()
+        val db = FirebaseFirestore.getInstance()
+        val myUid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: ""
+        val dayAgo = System.currentTimeMillis() - 24L * 3600 * 1000
+        db.collection("jobs").whereEqualTo("ownerUid", myUid).get()
+            .addOnSuccessListener { snap ->
+                val recent = snap.documents.count { (it.getTimestamp("createdAt")?.toDate()?.time ?: 0L) > dayAgo }
+                if (recent >= 30) {
+                    sending = false
+                    Toast.makeText(ctx, "You've reached the daily post limit.", Toast.LENGTH_LONG).show()
+                } else {
+                    db.collection("jobs").add(doc)
+                        .addOnSuccessListener {
+                            Toast.makeText(ctx, "Naka-post na luv!", Toast.LENGTH_SHORT).show()
+                            onBack()
+                        }
+                        .addOnFailureListener {
+                            sending = false
+                            Toast.makeText(ctx, "Hindi na-post: ${it.message}", Toast.LENGTH_LONG).show()
+                        }
+                }
             }
             .addOnFailureListener {
                 sending = false
