@@ -7,9 +7,10 @@ import com.google.firebase.firestore.FirebaseFirestore
 internal object JobSocial {
     private val db get() = FirebaseFirestore.getInstance()
     private val lastSent = HashMap<String, Long>()
+    var pendingJobId: String? = null
 
     class CommentRow(val id: String, val uid: String, val name: String, val text: String, val parentId: String, val at: Long)
-    class Notif(val id: String, val type: String, val fromName: String, val text: String, val at: Long, val read: Boolean)
+    class Notif(val id: String, val type: String, val fromName: String, val text: String, val at: Long, val read: Boolean, val jobId: String = "")
 
     fun uid(): String? = FirebaseAuth.getInstance().currentUser?.uid
 
@@ -52,7 +53,7 @@ internal object JobSocial {
         val ref = db.collection("jobs").document(jobId).collection("likes").document(me)
         if (like) {
             ref.set(hashMapOf<String, Any>("uid" to me, "createdAt" to FieldValue.serverTimestamp()))
-                .addOnSuccessListener { sendNotif(ownerUid, "like", jobId, "${myName()} nag-like sa post mo: $title") }
+                .addOnSuccessListener { sendNotif(ownerUid, "like", jobId, "liked your post: $title") }
         } else {
             ref.delete()
         }
@@ -98,10 +99,10 @@ internal object JobSocial {
             .addOnSuccessListener { r ->
                 onResult(r.id)
                 if (parentId.isEmpty()) {
-                    sendNotif(ownerUid, "comment", jobId, "${myName()}: $text")
+                    sendNotif(ownerUid, "comment", jobId, "commented: $text")
                 } else {
-                    sendNotif(parentUid, "reply", jobId, "${myName()} nag-reply: $text")
-                    if (ownerUid != parentUid) sendNotif(ownerUid, "comment", jobId, "${myName()}: $text")
+                    sendNotif(parentUid, "reply", jobId, "replied: $text")
+                    if (ownerUid != parentUid) sendNotif(ownerUid, "comment", jobId, "commented: $text")
                 }
             }
             .addOnFailureListener { onResult(null) }
@@ -116,7 +117,7 @@ internal object JobSocial {
                     Notif(
                         d.id, d.getString("type") ?: "", d.getString("fromName") ?: "User",
                         d.getString("text") ?: "", d.getTimestamp("createdAt")?.toDate()?.time ?: 0L,
-                        d.getBoolean("read") ?: false
+                        d.getBoolean("read") ?: false, d.getString("jobId") ?: ""
                     )
                 }.sortedByDescending { it.at })
             }

@@ -281,11 +281,11 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             FeedAction(Icons.Filled.Share, if (shareCount > 0) "$shareCount" else "Share", index = 2) {
                 jobShare(ctx, p)
                 JobSocial.addShare(p.id) { JobSocial.loadShares(p.id) { shareCount = it } }
-                JobSocial.sendNotif(p.ownerUid, "share", p.id, "${JobSocial.myName()} nag-share ng post mo: ${p.title}")
+                JobSocial.sendNotif(p.ownerUid, "share", p.id, "shared your post: ${p.title}")
             }
             FeedAction(Icons.Filled.Phone, "Contact", index = 3) {
                 jobOpenContact(ctx, p.contact)
-                JobSocial.sendNotif(p.ownerUid, "contact", p.id, "${JobSocial.myName()} nag-contact sa post mo: ${p.title}")
+                JobSocial.sendNotif(p.ownerUid, "contact", p.id, "contacted you about: ${p.title}")
             }
             if (isOwner) {
                 Box(Modifier.width(60.dp).height(1.dp).background(Color(0x80FFFFFF)))
@@ -328,10 +328,21 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
     BackHandler { onBack() }
     var posts by remember { mutableStateOf<List<JobPost>?>(null) }
     var failed by remember { mutableStateOf(false) }
+    val ctx = LocalContext.current
+    val pager = rememberPagerState(pageCount = { posts?.size ?: 0 })
     LaunchedEffect(Unit) {
         loadJobPosts { r -> if (r == null) failed = true else posts = r }
     }
     val list = posts
+    LaunchedEffect(posts, failed) {
+        val target = JobSocial.pendingJobId ?: return@LaunchedEffect
+        val l = posts
+        if (l == null && !failed) return@LaunchedEffect
+        JobSocial.pendingJobId = null
+        val idx = l?.indexOfFirst { it.id == target } ?: -1
+        if (idx >= 0) pager.scrollToPage(idx)
+        else Toast.makeText(ctx, "This post is no longer available", Toast.LENGTH_SHORT).show()
+    }
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
         if (failed) {
             JobCenterMsg("Walang connection luv. Subukan ulit.")
@@ -340,7 +351,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
         } else if (list.isEmpty()) {
             JobCenterMsg("Wala pang posts luv. Balik ka mamaya.")
         } else {
-            val pager = rememberPagerState(pageCount = { list.size })
+            
             VerticalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
                 JobCard(list[page], onCreate = onCreate, onDeleted = { id -> posts = posts?.filter { it.id != id } })
             }
