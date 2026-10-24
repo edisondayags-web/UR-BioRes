@@ -11,6 +11,9 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Delete
 
 import android.content.Context
+import androidx.compose.foundation.border
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.material.icons.outlined.ChevronRight
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -174,7 +177,7 @@ private fun JobCenterMsg(t: String) {
 }
 
 @Composable
-private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.White, scale: Float = 1f, index: Int = 0, onClick: () -> Unit) {
+private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xFF3D8BFF), scale: Float = 1f, index: Int = 0, onClick: () -> Unit) {
     val pump by rememberInfiniteTransition(label = "pump").animateFloat(
         initialValue = 1f,
         targetValue = 1f,
@@ -220,7 +223,12 @@ private fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Uni
     val heartScale by animateFloatAsState(if (liked) 1.25f else 1f, spring(dampingRatio = 0.35f), label = "heart")
     val colors = JobBgColors[p.bg.coerceIn(0, JobBgColors.lastIndex)]
     val body = remember(p.body) { jobLinkify(p.body) }
-    Box(Modifier.fillMaxSize().background(Brush.linearGradient(colors))) {
+    val fx = rememberInfiniteTransition(label = "feedFx")
+    val glowA by fx.animateFloat(initialValue = 0.4f, targetValue = 0.4f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 4000; 0.4f at 0; 1f at 2000; 0.4f at 4000 }), label = "glowA")
+    val cardA by fx.animateFloat(initialValue = 0.4f, targetValue = 0.4f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 2400; 0.4f at 0; 1f at 1200; 0.4f at 2400 }), label = "cardA")
+    val nudge by fx.animateFloat(initialValue = 0f, targetValue = 0f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 1200; 0f at 0; 5f at 600; 0f at 1200 }), label = "nudge")
+    Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = glowA }.background(Brush.radialGradient(listOf(Color(0x661A5CFF), Color.Transparent), center = Offset(0f, 0f), radius = 900f)))
         if (p.nick.isNotBlank()) {
             Column(
                 Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp),
@@ -229,7 +237,7 @@ private fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Uni
                 Text(p.nick, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.width(48.dp).height(1.dp).background(Color.White))
-                    Icon(Icons.Filled.Favorite, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.Favorite, null, tint = Color(0xFF3D8BFF), modifier = Modifier.size(16.dp))
                     Box(Modifier.width(48.dp).height(1.dp).background(Color.White))
                 }
             }
@@ -259,7 +267,7 @@ private fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Uni
                 Spacer(Modifier.width(6.dp))
                 Text("Post", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
-            FeedAction(Icons.Filled.Favorite, if (likeCount > 0) "$likeCount" else "Like", if (liked) Color(0xFFD9955F) else Color.White, heartScale, 0) {
+            FeedAction(Icons.Filled.Favorite, if (likeCount > 0) "$likeCount" else "Like", if (liked) Color(0xFFD9955F) else Color(0xFF3D8BFF), heartScale, 0) {
                 if (JobSocial.uid() == null) {
                     Toast.makeText(ctx, "Mag-login ka muna luv", Toast.LENGTH_SHORT).show()
                 } else {
@@ -293,11 +301,23 @@ private fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Uni
                 }
             }
         }
-        Column(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 120.dp, bottom = 100.dp)) {
-            Text(if (p.loc.isBlank()) p.title else "${p.title} \u2022 ${p.loc}", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            
-            
-            Text("Expires in ${p.daysLeft} days", color = Color(0xB3FFFFFF), fontSize = 12.sp)
+        Row(
+            Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 96.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp)).background(Color(0xFF06122C))
+                .border(1.dp, Color(0xFF1D4FC4).copy(alpha = cardA), RoundedCornerShape(18.dp))
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF1A5CFF)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.WorkOutline, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(if (p.loc.isBlank()) p.title else "${p.title} \u2022 ${p.loc}", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("Expires in ${p.daysLeft} days", color = Color(0xFF8FA3CC), fontSize = 12.sp)
+            }
+            Icon(Icons.Outlined.ChevronRight, null, tint = Color(0xFF8FA3CC), modifier = Modifier.size(22.dp).offset(x = nudge.dp))
         }
     }
 }
@@ -325,6 +345,6 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
                 JobCard(list[page], onCreate = onCreate, onDeleted = { id -> posts = posts?.filter { it.id != id } })
             }
         }
-        AppBottomBar(selected = "home", onProfile = onProfile, modifier = Modifier.align(Alignment.BottomCenter), onChat = onChat, onPost = onPost, onInbox = onInbox)
+        AppBottomBar(selected = "home", transparent = true, onProfile = onProfile, modifier = Modifier.align(Alignment.BottomCenter), onChat = onChat, onPost = onPost, onInbox = onInbox)
     }
 }

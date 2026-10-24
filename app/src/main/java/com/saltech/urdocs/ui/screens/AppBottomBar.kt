@@ -43,8 +43,10 @@ fun AppBottomBar(
     onChat: () -> Unit = {},
     onHome: () -> Unit = {},
     onInbox: () -> Unit = {},
-    onProfile: () -> Unit = {}
+    onProfile: () -> Unit = {},
+    transparent: Boolean = false
 ) {
+    val barBg = if (transparent) Color.Transparent else Color(0xFF030A1E)
     val scanPhase by rememberInfiniteTransition(label = "scan").animateFloat(0f, 1f, infiniteRepeatable(tween(4200, easing = LinearEasing)), label = "phase")
     val tabs = listOf(
         BarTab("post", "Post A Job", Icons.Outlined.WorkOutline),
@@ -56,7 +58,7 @@ fun AppBottomBar(
     Row(
         modifier.fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-            .background(Color(0xFF030A1E))
+            .background(barBg)
             .navScanLine { scanPhase }
             .navigationBarsPadding()
             .height(64.dp),
