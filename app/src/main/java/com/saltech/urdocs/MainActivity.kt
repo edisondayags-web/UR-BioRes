@@ -232,6 +232,7 @@ class MainActivity : ComponentActivity() {
                     composable("inbox_feed") {
                         com.saltech.urdocs.ui.screens.InboxScreen(
                             onProfile = { navController.navigate(Screen.MyProfile.route) },
+                            onOpenPost = { id -> com.saltech.urdocs.ui.screens.JobSocial.pendingJobId = id; navController.navigate(Screen.PostJob.route) },
                             onHome = { navController.popBackStack() },
                             onPost = { navController.navigate("post_job_user") },
                             onChat = { navController.popBackStack(Screen.Home.route, false) }
