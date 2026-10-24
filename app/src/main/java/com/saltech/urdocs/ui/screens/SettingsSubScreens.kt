@@ -162,7 +162,7 @@ fun AboutDeveloperScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun MyProfileScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
+fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE) }
     val fieldColors = OutlinedTextFieldDefaults.colors(
@@ -217,7 +217,7 @@ fun MyProfileScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
     }
 
 
-    DetailScreenScaffold(title = "My Profile", onBack = onBack) {
+    DetailScreenScaffold(title = "My Info", onBack = onBack) {
 
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(

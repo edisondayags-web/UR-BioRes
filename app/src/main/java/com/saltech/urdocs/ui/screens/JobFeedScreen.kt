@@ -79,7 +79,7 @@ internal val JobBgColors = listOf(
     listOf(Color(0xFF2E7D32), Color(0xFF7CB342))
 )
 
-private data class JobPost(
+internal data class JobPost(
     val id: String, val title: String, val nick: String, val loc: String,
     val contact: String, val body: String, val bg: Int, val daysLeft: Int, val ownerUid: String = ""
 )
@@ -206,7 +206,7 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xF
 }
 
 @Composable
-private fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Unit) {
+internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Unit) {
     val ctx = LocalContext.current
     val myUid = FirebaseAuth.getInstance().currentUser?.uid
     val isOwner = !myUid.isNullOrBlank() && myUid == p.ownerUid

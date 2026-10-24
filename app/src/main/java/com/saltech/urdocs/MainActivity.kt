@@ -265,7 +265,19 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable(Screen.MyProfile.route) {
-                        MyProfileScreen(
+                        com.saltech.urdocs.ui.screens.MyProfileScreen(
+                            onBack = { navController.popBackStack() },
+                            onLogin = { navController.navigate(Screen.Login.route) },
+                            onEditInfo = { navController.navigate(Screen.MyInfo.route) },
+                            onSettings = { navController.navigate(Screen.Settings.route) },
+                            onCreate = { navController.navigate("post_job_create") },
+                            onChat = { navController.popBackStack(Screen.Home.route, false) },
+                            onPost = { navController.navigate("post_job_user") },
+                            onInbox = { navController.navigate("inbox_feed") }
+                        )
+                    }
+                    composable(Screen.MyInfo.route) {
+                        com.saltech.urdocs.ui.screens.MyInfoScreen(
                             onBack = { navController.popBackStack() },
                             onLogin = { navController.navigate(Screen.Login.route) }
                         )
