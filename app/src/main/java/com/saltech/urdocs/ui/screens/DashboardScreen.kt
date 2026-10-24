@@ -146,6 +146,8 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 "requirements" to "",
                 "contact" to ((d["contact"] as? String) ?: ""),
                 "applyUrl" to "",
+                "ownerUid" to ((d["uid"] as? String) ?: ""),
+                "createdAt" to now,
                 "source" to "user-post",
                 "linkType" to "post",
                 "dateKnown" to true,

@@ -21,6 +21,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -266,6 +268,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     val heartScale by animateFloatAsState(if (liked) 1.25f else 1f, spring(dampingRatio = 0.35f), label = "heart")
     val colors = JobBgColors[p.bg.coerceIn(0, JobBgColors.lastIndex)]
     val body = remember(p.body) { jobLinkify(p.body) }
+    val bodySize = when { p.body.length > 300 -> 15.sp; p.body.length > 140 -> 17.sp; else -> 20.sp }
     val fx = rememberInfiniteTransition(label = "feedFx")
     val glowA by fx.animateFloat(initialValue = 0.4f, targetValue = 0.4f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 4000; 0.4f at 0; 1f at 2000; 0.4f at 4000 }), label = "glowA")
     val cardA by fx.animateFloat(initialValue = 0.4f, targetValue = 0.4f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 2400; 0.4f at 0; 1f at 1200; 0.4f at 2400 }), label = "cardA")
@@ -288,10 +291,10 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
         ClickableText(
             text = body,
             style = TextStyle(
-                color = Color.White, fontSize = 20.sp, lineHeight = 28.sp,
+                color = Color.White, fontSize = bodySize, lineHeight = bodySize * 1.4f,
                 fontWeight = FontWeight.Medium, textAlign = TextAlign.Center
             ),
-            modifier = Modifier.align(Alignment.Center).padding(start = 96.dp, end = 96.dp),
+            modifier = Modifier.align(Alignment.Center).padding(start = 20.dp, end = 96.dp, top = 110.dp, bottom = 190.dp).verticalScroll(rememberScrollState()),
             onClick = { off ->
                 body.getStringAnnotations("URL", off, off).firstOrNull()?.let { jobOpenUrl(ctx, it.item) }
             }
