@@ -362,7 +362,6 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 Text(if (p.loc.isBlank()) p.title else "${p.title} \u2022 ${p.loc}", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text("Expires in ${p.daysLeft} days", color = Color(0xFF8FA3CC), fontSize = 12.sp)
             }
-            Icon(Icons.Outlined.ChevronRight, null, tint = Color(0xFF8FA3CC), modifier = Modifier.size(22.dp).offset(x = nudge.dp))
         }
     }
 }
