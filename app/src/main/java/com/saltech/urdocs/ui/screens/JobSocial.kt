@@ -42,6 +42,23 @@ internal object JobSocial {
         db.collection("notifications").add(doc)
     }
 
+    fun bumpCount(jobId: String, field: String, by: Long) {
+        db.collection("jobs").document(jobId).update(field, FieldValue.increment(by))
+    }
+
+    fun isLiked(jobId: String, onDone: (Boolean) -> Unit) {
+        val me = uid()
+        if (me == null) { onDone(false); return }
+        db.collection("jobs").document(jobId).collection("likes").document(me).get()
+            .addOnSuccessListener { onDone(it.exists()) }
+            .addOnFailureListener { onDone(false) }
+    }
+
+    fun shareCountOf(jobId: String, onDone: (Int) -> Unit) {
+        db.collection("jobs").document(jobId).get()
+            .addOnSuccessListener { onDone((it.getLong("shareCount") ?: 0L).toInt()) }
+    }
+
     fun loadLikes(jobId: String, onDone: (Int, Boolean) -> Unit) {
         val me = uid()
         db.collection("jobs").document(jobId).collection("likes").get()
@@ -53,9 +70,9 @@ internal object JobSocial {
         val ref = db.collection("jobs").document(jobId).collection("likes").document(me)
         if (like) {
             ref.set(hashMapOf<String, Any>("uid" to me, "createdAt" to FieldValue.serverTimestamp()))
-                .addOnSuccessListener { sendNotif(ownerUid, "like", jobId, "liked your post: $title") }
+                .addOnSuccessListener { bumpCount(jobId, "likeCount", 1); FeedRanker.bump(ownerUid, 1); sendNotif(ownerUid, "like", jobId, "liked your post: $title") }
         } else {
-            ref.delete()
+            ref.delete().addOnSuccessListener { bumpCount(jobId, "likeCount", -1) }
         }
     }
 
@@ -68,7 +85,7 @@ internal object JobSocial {
         val me = uid() ?: return
         db.collection("jobs").document(jobId).collection("shares").document(me)
             .set(hashMapOf<String, Any>("uid" to me, "createdAt" to FieldValue.serverTimestamp()))
-            .addOnCompleteListener { onDone() }
+            .addOnCompleteListener { if (it.isSuccessful) bumpCount(jobId, "shareCount", 1); onDone() }
     }
 
     fun loadComments(jobId: String, onDone: (List<CommentRow>) -> Unit) {
@@ -98,6 +115,8 @@ internal object JobSocial {
         db.collection("jobs").document(jobId).collection("comments").add(doc)
             .addOnSuccessListener { r ->
                 onResult(r.id)
+                bumpCount(jobId, "commentCount", 1)
+                FeedRanker.bump(ownerUid, 2)
                 if (parentId.isEmpty()) {
                     sendNotif(ownerUid, "comment", jobId, "commented: $text")
                 } else {

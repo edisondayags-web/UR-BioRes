@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.sp
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.Query
 
 internal const val JOB_ADMIN_EMAIL = "edisondayags@gmail.com"
@@ -81,7 +82,8 @@ internal val JobBgColors = listOf(
 
 internal data class JobPost(
     val id: String, val title: String, val nick: String, val loc: String,
-    val contact: String, val body: String, val bg: Int, val daysLeft: Int, val ownerUid: String = ""
+    val contact: String, val body: String, val bg: Int, val daysLeft: Int, val ownerUid: String = "",
+    val likeCount: Int = 0, val commentCount: Int = 0, val shareCount: Int = 0, val postedMs: Long = 0L
 )
 
 private fun loadJobPosts(onDone: (List<JobPost>?) -> Unit) {
@@ -110,6 +112,47 @@ private fun loadJobPosts(onDone: (List<JobPost>?) -> Unit) {
                 )
             }
             onDone(list)
+        }
+        .addOnFailureListener { onDone(null) }
+}
+
+private fun docToPost(d: DocumentSnapshot, now: Long): JobPost? {
+    if (d.getBoolean("verified") != true) return null
+    if (d.getBoolean("active") == false) return null
+    val title = d.getString("title") ?: return null
+    val exp = d.getTimestamp("expiresAt")?.toDate()?.time ?: return null
+    if (exp < now) return null
+    val created = d.getTimestamp("createdAt")?.toDate()?.time ?: (exp - 10L * 86400000L)
+    return JobPost(
+        id = d.id,
+        title = title,
+        nick = d.getString("nick") ?: d.getString("company") ?: "",
+        loc = d.getString("locationLabel") ?: d.getString("location") ?: "",
+        contact = d.getString("contact") ?: d.getString("applyUrl") ?: "",
+        body = d.getString("body") ?: d.getString("description") ?: "",
+        bg = (d.getLong("bg") ?: 0L).toInt(),
+        ownerUid = d.getString("ownerUid") ?: "",
+        daysLeft = (((exp - now) / 86400000L).toInt() + 1).coerceAtLeast(1),
+        likeCount = (d.getLong("likeCount") ?: 0L).toInt(),
+        commentCount = (d.getLong("commentCount") ?: 0L).toInt(),
+        shareCount = (d.getLong("shareCount") ?: 0L).toInt(),
+        postedMs = created
+    )
+}
+
+private class JobPage(val posts: List<JobPost>, val last: DocumentSnapshot?, val end: Boolean)
+
+private fun loadJobPage(after: DocumentSnapshot?, onDone: (JobPage?) -> Unit) {
+    var q: Query = FirebaseFirestore.getInstance().collection("jobs")
+        .whereGreaterThan("expiresAt", Timestamp.now())
+        .orderBy("expiresAt", Query.Direction.DESCENDING)
+        .limit(FeedRanker.BATCH.toLong())
+    if (after != null) q = q.startAfter(after)
+    q.get()
+        .addOnSuccessListener { snap ->
+            val now = System.currentTimeMillis()
+            val list = snap.documents.mapNotNull { docToPost(it, now) }
+            onDone(JobPage(list, snap.documents.lastOrNull(), snap.size() < FeedRanker.BATCH))
         }
         .addOnFailureListener { onDone(null) }
 }
@@ -213,12 +256,12 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     var liked by remember { mutableStateOf(false) }
     var showComments by remember { mutableStateOf(false) }
     val cs = remember { JobCommentsState() }
-    var likeCount by remember { mutableStateOf(0) }
-    var shareCount by remember { mutableStateOf(0) }
+    var likeCount by remember(p.id) { mutableStateOf(p.likeCount) }
+    var shareCount by remember(p.id) { mutableStateOf(p.shareCount) }
     LaunchedEffect(p.id) {
-        JobSocial.loadLikes(p.id) { n, mine -> likeCount = n; liked = mine }
-        JobSocial.loadComments(p.id) { cs.setAll(it) }
-        JobSocial.loadShares(p.id) { shareCount = it }
+        JobSocial.isLiked(p.id) { liked = it }
+        
+        
     }
     val heartScale by animateFloatAsState(if (liked) 1.25f else 1f, spring(dampingRatio = 0.35f), label = "heart")
     val colors = JobBgColors[p.bg.coerceIn(0, JobBgColors.lastIndex)]
@@ -276,15 +319,16 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                     JobSocial.setLike(p.id, p.ownerUid, p.title, liked)
                 }
             }
-            FeedAction(Icons.Filled.ChatBubble, if (cs.total() > 0) "${cs.total()}" else "Comment", index = 1) { showComments = true }
+            FeedAction(Icons.Filled.ChatBubble, if (maxOf(p.commentCount, cs.total()) > 0) "${maxOf(p.commentCount, cs.total())}" else "Comment", index = 1) { showComments = true; JobSocial.loadComments(p.id) { cs.setAll(it) } }
             if (showComments) JobCommentSheet(cs, p.id, p.ownerUid, p.title) { showComments = false }
             FeedAction(Icons.Filled.Share, if (shareCount > 0) "$shareCount" else "Share", index = 2) {
                 jobShare(ctx, p)
-                JobSocial.addShare(p.id) { JobSocial.loadShares(p.id) { shareCount = it } }
+                JobSocial.addShare(p.id) { JobSocial.shareCountOf(p.id) { shareCount = it } }
                 JobSocial.sendNotif(p.ownerUid, "share", p.id, "shared your post: ${p.title}")
             }
             FeedAction(Icons.Filled.Phone, "Contact", index = 3) {
                 jobOpenContact(ctx, p.contact)
+                FeedRanker.bump(p.ownerUid, 3)
                 JobSocial.sendNotif(p.ownerUid, "contact", p.id, "contacted you about: ${p.title}")
             }
             if (isOwner) {
@@ -330,8 +374,37 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
     var failed by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
     val pager = rememberPagerState(pageCount = { posts?.size ?: 0 })
+    val pool = remember { mutableListOf<JobPost>() }
+    var cursor by remember { mutableStateOf<DocumentSnapshot?>(null) }
+    var ended by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    fun reveal() {
+        val cur = posts ?: emptyList()
+        val next = FeedRanker.pick(pool, cur, FeedRanker.PAGE)
+        if (next.isNotEmpty()) posts = cur + next
+        else if (posts == null) posts = emptyList()
+    }
+    fun more() {
+        if (busy) return
+        if (pool.size >= FeedRanker.PAGE || ended) { reveal(); return }
+        busy = true
+        loadJobPage(cursor) { r ->
+            busy = false
+            if (r == null) { if (posts == null) failed = true; return@loadJobPage }
+            cursor = r.last ?: cursor
+            ended = r.end
+            pool.addAll(r.posts)
+            if (pool.isEmpty() && !ended) { more(); return@loadJobPage }
+            reveal()
+        }
+    }
+    LaunchedEffect(pager.currentPage, posts?.size) {
+        val n = posts?.size ?: return@LaunchedEffect
+        if (n > 0 && n - pager.currentPage <= 2) more()
+    }
     LaunchedEffect(Unit) {
-        loadJobPosts { r -> if (r == null) failed = true else posts = r }
+        FeedRanker.init(ctx.applicationContext)
+        more()
     }
     val list = posts
     LaunchedEffect(posts, failed) {
@@ -341,7 +414,13 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
         JobSocial.pendingJobId = null
         val idx = l?.indexOfFirst { it.id == target } ?: -1
         if (idx >= 0) pager.scrollToPage(idx)
-        else Toast.makeText(ctx, "This post is no longer available", Toast.LENGTH_SHORT).show()
+        else FirebaseFirestore.getInstance().collection("jobs").document(target).get()
+            .addOnSuccessListener { d ->
+                val jp = if (d.exists()) docToPost(d, System.currentTimeMillis()) else null
+                if (jp == null) Toast.makeText(ctx, "This post is no longer available", Toast.LENGTH_SHORT).show()
+                else posts = listOf(jp) + (posts ?: emptyList()).filter { it.id != jp.id }
+            }
+            .addOnFailureListener { Toast.makeText(ctx, "This post is no longer available", Toast.LENGTH_SHORT).show() }
     }
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
         if (failed) {
