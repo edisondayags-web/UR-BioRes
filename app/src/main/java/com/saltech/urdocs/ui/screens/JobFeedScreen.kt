@@ -222,7 +222,7 @@ private fun JobCenterMsg(t: String) {
 }
 
 @Composable
-private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xFF3D8BFF), scale: Float = 1f, index: Int = 0, onClick: () -> Unit) {
+private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xFF3D8BFF), scale: Float = 1f, index: Int = 0, outlined: Boolean = false, onClick: () -> Unit) {
     val pump by rememberInfiniteTransition(label = "pump").animateFloat(
         initialValue = 1f,
         targetValue = 1f,
@@ -245,7 +245,14 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xF
             .graphicsLayer { scaleX = pump; scaleY = pump }
             .width(84.dp).clip(CircleShape).clickable { onClick() }.padding(vertical = 8.dp)
     ) {
-        Icon(icon, label, tint = tint, modifier = Modifier.size(32.dp).graphicsLayer(scaleX = scale, scaleY = scale))
+        if (outlined) {
+            Box(Modifier.size(34.dp).graphicsLayer(scaleX = scale, scaleY = scale), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(34.dp))
+                Icon(icon, label, tint = Color.Black, modifier = Modifier.size(26.dp))
+            }
+        } else {
+            Icon(icon, label, tint = tint, modifier = Modifier.size(32.dp).graphicsLayer(scaleX = scale, scaleY = scale))
+        }
         Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
     }
 }
@@ -304,16 +311,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             verticalArrangement = Arrangement.spacedBy(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(
-                Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF2F6BFF))
-                    .clickable { onCreate() }.padding(horizontal = 18.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Outlined.Add, null, tint = Color.White, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("Post", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            }
-            FeedAction(Icons.Filled.Favorite, if (likeCount > 0) "$likeCount" else "Like", if (liked) Color(0xFFD9955F) else Color(0xFF3D8BFF), heartScale, 0) {
+            FeedAction(Icons.Filled.Favorite, if (likeCount > 0) "$likeCount" else "Like", Color(0xFF3D8BFF), heartScale, 0, outlined = liked) {
                 if (JobSocial.uid() == null) {
                     Toast.makeText(ctx, "Mag-login ka muna luv", Toast.LENGTH_SHORT).show()
                 } else {
