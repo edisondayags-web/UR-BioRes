@@ -301,7 +301,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 color = Color.White, fontSize = bodySize, lineHeight = bodySize * 1.4f,
                 fontWeight = FontWeight.Medium, textAlign = TextAlign.Center
             ),
-            modifier = Modifier.align(Alignment.Center).padding(start = 20.dp, end = 96.dp, top = 110.dp, bottom = 190.dp).verticalScroll(rememberScrollState()),
+            modifier = Modifier.align(Alignment.Center).padding(start = 70.dp, end = 70.dp, top = 110.dp, bottom = 190.dp).verticalScroll(rememberScrollState()),
             onClick = { off ->
                 body.getStringAnnotations("URL", off, off).firstOrNull()?.let { jobOpenUrl(ctx, it.item) }
             }
