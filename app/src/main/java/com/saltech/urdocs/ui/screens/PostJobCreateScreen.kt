@@ -74,8 +74,8 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
     var sending by remember { mutableStateOf(false) }
 
     fun submit() {
-        if (!isJobAdmin()) {
-            Toast.makeText(ctx, "Admin lang muna ang pwede mag-post luv. Mag-login ka sa Google.", Toast.LENGTH_LONG).show()
+        if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser.let { it == null || it.isAnonymous }) {
+            Toast.makeText(ctx, "You need to log in to post.", Toast.LENGTH_LONG).show()
             return
         }
         if (title.isBlank() || loc.isBlank() || contact.isBlank() || body.isBlank()) {
@@ -133,7 +133,7 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
             )
         }
         Spacer(Modifier.height(16.dp))
-        CpField("Posting as (nickname)", nick, "e.g. Sal-Tech Jobs", 20) { nick = it }
+        CpField("Enter your name/company", nick, "e.g. Sal-Tech Jobs", 20) { nick = it }
 
         Box(
             Modifier.fillMaxWidth().heightIn(min = 220.dp).clip(RoundedCornerShape(16.dp))
