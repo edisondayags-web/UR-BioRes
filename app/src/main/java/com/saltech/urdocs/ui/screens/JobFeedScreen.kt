@@ -243,17 +243,17 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xF
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .graphicsLayer { scaleX = pump; scaleY = pump }
-            .width(84.dp).clip(CircleShape).clickable { onClick() }.padding(vertical = 8.dp)
+            .width(64.dp).clip(CircleShape).clickable { onClick() }.padding(vertical = 8.dp)
     ) {
         if (outlined) {
-            Box(Modifier.size(34.dp).graphicsLayer(scaleX = scale, scaleY = scale), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = Color.White, modifier = Modifier.size(34.dp))
-                Icon(icon, label, tint = Color.Black, modifier = Modifier.size(26.dp))
+            Box(Modifier.size(26.dp).graphicsLayer(scaleX = scale, scaleY = scale), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(26.dp))
+                Icon(icon, label, tint = Color.Black, modifier = Modifier.size(20.dp))
             }
         } else {
-            Icon(icon, label, tint = tint, modifier = Modifier.size(32.dp).graphicsLayer(scaleX = scale, scaleY = scale))
+            Icon(icon, label, tint = tint, modifier = Modifier.size(24.dp).graphicsLayer(scaleX = scale, scaleY = scale))
         }
-        Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -307,8 +307,8 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             }
         )
         Column(
-            Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            Modifier.align(Alignment.CenterEnd).padding(end = 2.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             FeedAction(Icons.Filled.Favorite, if (likeCount > 0) "$likeCount" else "Like", Color(0xFF3D8BFF), heartScale, 0, outlined = liked) {
