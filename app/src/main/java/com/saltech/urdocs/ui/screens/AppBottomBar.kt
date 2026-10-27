@@ -51,8 +51,8 @@ fun AppBottomBar(
     val barBg = if (transparent) Color.Transparent else Color(0xFF030A1E)
     val scanPhase by rememberInfiniteTransition(label = "scan").animateFloat(0f, 1f, infiniteRepeatable(tween(4200, easing = LinearEasing)), label = "phase")
     val tabs = listOf(
-        BarTab("post", "Post A Job", Icons.Outlined.WorkOutline),
-        BarTab("chat", "Chat with AI", Icons.Outlined.ChatBubbleOutline),
+        BarTab("post", "Post a Job", Icons.Outlined.WorkOutline),
+        BarTab("chat", "Chat AI", Icons.Outlined.ChatBubbleOutline),
         BarTab("home", "Home", Icons.Outlined.Home),
         BarTab("templates", "Templates", Icons.Outlined.GridView),
         BarTab("inbox", "Inbox", Icons.Outlined.Inbox),
