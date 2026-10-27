@@ -42,11 +42,6 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3134240485602899~7315569535" />
 
-        <property
-            android:name="android.adservices.AD_SERVICES_CONFIG"
-            android:resource="@xml/gma_ad_services_config"
-            tools:replace="android:resource" />
-
         <!-- ML Kit face detection model auto-download flag -->
         <meta-data
             android:name="com.google.mlkit.vision.DEPENDENCIES"
