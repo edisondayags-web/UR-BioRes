@@ -320,14 +320,14 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                     JobSocial.setLike(p.id, p.ownerUid, p.title, liked)
                 }
             }
-            FeedAction(Icons.Filled.ChatBubble, if (maxOf(p.commentCount, cs.total()) > 0) "${maxOf(p.commentCount, cs.total())}" else "Comment", index = 1) { showComments = true; JobSocial.loadComments(p.id) { cs.setAll(it) } }
+            FeedAction(Icons.Filled.ChatBubble, if (maxOf(p.commentCount, cs.total()) > 0) "${maxOf(p.commentCount, cs.total())}" else "Comment", tint = Color.White, index = 1) { showComments = true; JobSocial.loadComments(p.id) { cs.setAll(it) } }
             if (showComments) JobCommentSheet(cs, p.id, p.ownerUid, p.title) { showComments = false }
-            FeedAction(Icons.Filled.Share, if (shareCount > 0) "$shareCount" else "Share", index = 2) {
+            FeedAction(Icons.Filled.Share, if (shareCount > 0) "$shareCount" else "Share", tint = Color.White, index = 2) {
                 jobShare(ctx, p)
                 JobSocial.addShare(p.id) { JobSocial.shareCountOf(p.id) { shareCount = it } }
                 JobSocial.sendNotif(p.ownerUid, "share", p.id, "shared your post: ${p.title}")
             }
-            FeedAction(Icons.Filled.Phone, "Contact", index = 3) {
+            FeedAction(Icons.Filled.Phone, "Contact", tint = Color.White, index = 3) {
                 jobOpenContact(ctx, p.contact)
                 FeedRanker.bump(p.ownerUid, 3)
                 JobSocial.sendNotif(p.ownerUid, "contact", p.id, "contacted you about: ${p.title}")
