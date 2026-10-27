@@ -45,12 +45,6 @@ import com.saltech.urdocs.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalConfiguration
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.FullScreenContentCallback
-import com.google.android.gms.ads.interstitial.InterstitialAd
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
@@ -77,19 +71,6 @@ fun ResignationLetterScreen(onBack: () -> Unit = {}) {
     val paperWidthDp = 850.dp
     val paperHeightDp = 1250.dp
     val context = LocalContext.current
-    var interstitialAd by remember { mutableStateOf<InterstitialAd?>(null) }
-    LaunchedEffect(Unit) {
-        InterstitialAd.load(
-            context,
-            "ca-app-pub-3134240485602899/5274307709",
-            AdRequest.Builder().build(),
-            object : InterstitialAdLoadCallback() {
-                override fun onAdLoaded(ad: InterstitialAd) {
-                    interstitialAd = ad
-                }
-            }
-        )
-    }
 
     // ===== Per-field state (typing in one field only recomposes that field) =====
     var dateVal by remember { mutableStateOf("") }
@@ -127,20 +108,6 @@ fun ResignationLetterScreen(onBack: () -> Unit = {}) {
     Box(modifier = Modifier.fillMaxSize()) {
         PremiumWaveBackground()
         Column(modifier = Modifier.fillMaxSize()) {
-        AndroidView(
-            factory = { ctx ->
-                AdView(ctx).apply {
-                    val displayMetrics = ctx.resources.displayMetrics
-                    val adWidthPixels = displayMetrics.widthPixels.toFloat()
-                    val density = displayMetrics.density
-                    val adWidth = (adWidthPixels / density).toInt()
-                    setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, adWidth))
-                    adUnitId = "ca-app-pub-3134240485602899/5923255956"
-                    loadAd(AdRequest.Builder().build())
-                }
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
         BoxWithConstraints(modifier = Modifier.weight(1f).background(Color.Black)) {
             val fitScale = minOf(maxWidth / paperWidthDp, maxHeight / paperHeightDp)
             var scale by remember { mutableStateOf(fitScale) }

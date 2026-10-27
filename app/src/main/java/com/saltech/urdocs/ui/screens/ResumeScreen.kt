@@ -19,12 +19,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.saltech.urdocs.util.*
 import androidx.compose.ui.viewinterop.AndroidView
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.FullScreenContentCallback
-import com.google.android.gms.ads.interstitial.InterstitialAd
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 
 /** Maliit na underline-style field -- itsura ng "Label: ____" sa papel. */
 @Composable
@@ -56,19 +50,6 @@ fun ResumeScreen(
 ) {
     SecureScreen()
     val context = LocalContext.current
-    var interstitialAd by remember { mutableStateOf<InterstitialAd?>(null) }
-    LaunchedEffect(Unit) {
-        InterstitialAd.load(
-            context,
-            "ca-app-pub-3134240485602899/5274307709",
-            AdRequest.Builder().build(),
-            object : InterstitialAdLoadCallback() {
-                override fun onAdLoaded(ad: InterstitialAd) {
-                    interstitialAd = ad
-                }
-            }
-        )
-    }
 
     var fullName by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
@@ -102,17 +83,7 @@ fun ResumeScreen(
                         val saved = GallerySaver.saveBitmap(context, previewBitmap!!, "Resume_${System.currentTimeMillis()}")
                         Toast.makeText(context, if (saved) "Saved to Gallery (Pictures/UR Docs)!" else "Not saved, try again.", Toast.LENGTH_LONG).show()
                     }
-                    if (activity != null && interstitialAd != null) {
-                        interstitialAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
-                            override fun onAdDismissedFullScreenContent() {
-                                interstitialAd = null
-                                proceedDownload()
-                            }
-                        }
-                        interstitialAd?.show(activity)
-                    } else {
-                        proceedDownload()
-                    }
+                    proceedDownload()
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("⬇️ I-download / I-save sa Gallery") }
@@ -129,20 +100,6 @@ fun ResumeScreen(
             .verticalScroll(rememberScrollState())
             .padding(20.dp)
     ) {
-        AndroidView(
-            factory = { ctx ->
-                AdView(ctx).apply {
-                    val displayMetrics = ctx.resources.displayMetrics
-                    val adWidthPixels = displayMetrics.widthPixels.toFloat()
-                    val density = displayMetrics.density
-                    val adWidth = (adWidthPixels / density).toInt()
-                    setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, adWidth))
-                    adUnitId = "ca-app-pub-3134240485602899/5923255956"
-                    loadAd(AdRequest.Builder().build())
-                }
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
         Spacer(modifier = Modifier.height(12.dp))
 
         Text("RESUME", color = Color.Black, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)

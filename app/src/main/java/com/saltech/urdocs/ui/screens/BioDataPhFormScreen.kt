@@ -42,12 +42,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.FullScreenContentCallback
-import com.google.android.gms.ads.interstitial.InterstitialAd
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.draw.clip
@@ -106,19 +100,6 @@ fun BioDataPhFormScreen(
     val paperHeightDp = 1500.dp
 
     val context = LocalContext.current
-    var interstitialAd by remember { mutableStateOf<InterstitialAd?>(null) }
-    LaunchedEffect(Unit) {
-        InterstitialAd.load(
-            context,
-            "ca-app-pub-3134240485602899/5274307709",
-            AdRequest.Builder().build(),
-            object : InterstitialAdLoadCallback() {
-                override fun onAdLoaded(ad: InterstitialAd) {
-                    interstitialAd = ad
-                }
-            }
-        )
-    }
     var data by remember { mutableStateOf(BiodataFillStore.takePh() ?: BioDataPhFormFields()) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     val picture = remember { Picture() }
@@ -153,20 +134,6 @@ fun BioDataPhFormScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         PremiumWaveBackground()
         Column(modifier = Modifier.fillMaxSize()) {
-        AndroidView(
-            factory = { ctx ->
-                AdView(ctx).apply {
-                    val displayMetrics = ctx.resources.displayMetrics
-                    val adWidthPixels = displayMetrics.widthPixels.toFloat()
-                    val density = displayMetrics.density
-                    val adWidth = (adWidthPixels / density).toInt()
-                    setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, adWidth))
-                    adUnitId = "ca-app-pub-3134240485602899/5923255956"
-                    loadAd(AdRequest.Builder().build())
-                }
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
 
         BoxWithConstraints(modifier = Modifier.weight(1f)) {
             val fitScale = minOf(maxWidth / paperWidthDp, maxHeight / paperHeightDp)
@@ -395,17 +362,7 @@ fun BioDataPhFormScreen(
                                     savePhFormBitmapToGallery(context, bitmap)
                                 }
                             }
-                            if (activity != null && interstitialAd != null) {
-                                interstitialAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
-                                    override fun onAdDismissedFullScreenContent() {
-                                        interstitialAd = null
-                                        proceedDownload()
-                                    }
-                                }
-                                interstitialAd?.show(activity)
-                            } else {
-                                proceedDownload()
-                            }
+                            proceedDownload()
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                         contentPadding = PaddingValues(0.dp),

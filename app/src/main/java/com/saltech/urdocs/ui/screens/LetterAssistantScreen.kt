@@ -2,12 +2,6 @@ package com.saltech.urdocs.ui.screens
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.FullScreenContentCallback
-import com.google.android.gms.ads.interstitial.InterstitialAd
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.ui.geometry.Offset
@@ -463,19 +457,6 @@ private fun LetterPaperPreview(letterText: String, onDismiss: () -> Unit) {
     val paperHeightDp = 1250.dp
     var offset by remember { mutableStateOf(Offset.Zero) }
 
-    var interstitialAd by remember { mutableStateOf<InterstitialAd?>(null) }
-    LaunchedEffect(Unit) {
-        InterstitialAd.load(
-            context,
-            "ca-app-pub-3134240485602899/5274307709",
-            AdRequest.Builder().build(),
-            object : InterstitialAdLoadCallback() {
-                override fun onAdLoaded(ad: InterstitialAd) {
-                    interstitialAd = ad
-                }
-            }
-        )
-    }
 
     suspend fun saveToGallery() {
         var success = false
@@ -533,20 +514,6 @@ private fun LetterPaperPreview(letterText: String, onDismiss: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Column(modifier = Modifier.fillMaxWidth(0.9f).fillMaxHeight(0.85f)) {
-            AndroidView(
-                factory = { ctx ->
-                    AdView(ctx).apply {
-                        val displayMetrics = ctx.resources.displayMetrics
-                        val adWidthPixels = displayMetrics.widthPixels.toFloat()
-                        val adDensity = displayMetrics.density
-                        val adWidth = (adWidthPixels / adDensity).toInt()
-                        setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, adWidth))
-                        adUnitId = "ca-app-pub-3134240485602899/5923255956"
-                        loadAd(AdRequest.Builder().build())
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
             BoxWithConstraints(
                 modifier = Modifier.weight(1f).background(Color.Transparent)
             ) {
@@ -587,23 +554,10 @@ private fun LetterPaperPreview(letterText: String, onDismiss: () -> Unit) {
                         .clickable(enabled = !saving) {
                             saving = true
                             val activity = context as? android.app.Activity
-                            if (activity != null && interstitialAd != null) {
-                                interstitialAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
-                                    override fun onAdDismissedFullScreenContent() {
-                                        interstitialAd = null
-                                        scope.launch {
-                                            saveToGallery()
-                                            saving = false
-                                        }
-                                    }
-                                }
-                                interstitialAd?.show(activity)
-                            } else {
-                                scope.launch {
+                            scope.launch {
                                     saveToGallery()
                                     saving = false
                                 }
-                            }
                         }.padding(horizontal = 20.dp, vertical = 12.dp)
                 ) { Text(if (saving) "Sinesave..." else "I-Download", color = Color.White, fontWeight = FontWeight.Bold) }
             }

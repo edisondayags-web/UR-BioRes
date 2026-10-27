@@ -53,9 +53,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import com.saltech.urdocs.R
 import androidx.compose.ui.viewinterop.AndroidView
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 
@@ -217,37 +214,10 @@ fun TraditionalResumeScreen(
     val picture = remember { Picture() }
     val coroutineScope = rememberCoroutineScope()
 
-    var interstitialAd by remember { mutableStateOf<com.google.android.gms.ads.interstitial.InterstitialAd?>(null) }
-    LaunchedEffect(Unit) {
-        com.google.android.gms.ads.interstitial.InterstitialAd.load(
-            context,
-            "ca-app-pub-3134240485602899/5274307709",
-            AdRequest.Builder().build(),
-            object : com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback() {
-                override fun onAdLoaded(ad: com.google.android.gms.ads.interstitial.InterstitialAd) {
-                    interstitialAd = ad
-                }
-            }
-        )
-    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         PremiumWaveBackground()
         Column(modifier = Modifier.fillMaxSize()) {
-        AndroidView(
-            factory = { ctx ->
-                AdView(ctx).apply {
-                    val displayMetrics = ctx.resources.displayMetrics
-                    val adWidthPixels = displayMetrics.widthPixels.toFloat()
-                    val density = displayMetrics.density
-                    val adWidth = (adWidthPixels / density).toInt()
-                    setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, adWidth))
-                    adUnitId = "ca-app-pub-3134240485602899/5923255956"
-                    loadAd(AdRequest.Builder().build())
-                }
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
 
         BoxWithConstraints(
             modifier = Modifier.weight(1f).background(Color.Transparent)
@@ -484,24 +454,10 @@ fun TraditionalResumeScreen(
                         }
                     }
                     val activity = context as? android.app.Activity
-                    if (activity != null && interstitialAd != null) {
-                        interstitialAd?.fullScreenContentCallback = object : com.google.android.gms.ads.FullScreenContentCallback() {
-                            override fun onAdDismissedFullScreenContent() {
-                            interstitialAd = null
-                            if (!hasPaid) {
-                                doSave()
-                            } else {
-                                doSave()
-                            }
-                            }
-                        }
-                        interstitialAd?.show(activity)
-                    } else {
                     if (!hasPaid) {
                         doSave()
                     } else {
                         doSave()
-                    }
                     }
                 },
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color.Transparent),
