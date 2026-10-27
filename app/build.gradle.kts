@@ -32,7 +32,6 @@ android {
         buildConfigField("String", "TAVILY_API_KEY", "\"${localProps.getProperty("TAVILY_API_KEY", "")}\"")
         buildConfigField("String", "SERPER_API_KEY", "\"${localProps.getProperty("SERPER_API_KEY", "")}\"")
         buildConfigField("String", "OPENROUTER_API_KEY", "\"${localProps.getProperty("OPENROUTER_API_KEY", "")}\"")
-        buildConfigField("String", "JOOBLE_API_KEY", "\"${localProps.getProperty("JOOBLE_API_KEY", "")}\"")
         buildConfigField("String", "UNLOCK_SECRET", "\"${localProps.getProperty("UNLOCK_SECRET", "")}\"")
         buildConfigField("String", "SERPER_KEY", "\"${localProps.getProperty("SERPER_KEY", "")}\"")
     }
@@ -148,8 +147,6 @@ dependencies {
 
     implementation("com.google.guava:guava:31.1-android")
 
-    // AdMob
-    implementation("com.google.android.gms:play-services-ads:23.6.0")
     implementation("com.google.code.gson:gson:2.11.0")
 
     // Google Sign-In (Credential Manager)
