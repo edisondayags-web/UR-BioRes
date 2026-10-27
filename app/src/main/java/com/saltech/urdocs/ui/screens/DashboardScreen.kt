@@ -120,7 +120,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 busy = false
                 selected = emptySet()
                 selectMode = false
-                Toast.makeText(ctx, "Nabura na (" + ids.size + ")", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, "Deleted (" + ids.size + ")", Toast.LENGTH_SHORT).show()
             }
             .addOnFailureListener {
                 busy = false
@@ -164,7 +164,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
         batch.commit()
             .addOnSuccessListener {
                 busy = false
-                Toast.makeText(ctx, if (approve) "Approved, live na sa jobs" else "Declined", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, if (approve) "Approved, now live in jobs" else "Declined", Toast.LENGTH_SHORT).show()
             }
             .addOnFailureListener {
                 busy = false

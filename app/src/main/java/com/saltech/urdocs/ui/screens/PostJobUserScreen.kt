@@ -89,16 +89,16 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
             return
         }
         if (title.isBlank() || loc.isBlank() || contact.isBlank() || body.isBlank()) {
-            Toast.makeText(ctx, "Fill in Title, Location, Contact at Details luv", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, "Fill in Title, Location, Contact and Details luv", Toast.LENGTH_SHORT).show()
             return
         }
         val nk = nick.trim().ifBlank { "Anonymous" }
         prefs.edit().putString("post_nick", nk).apply()
         if (!puEnqueue(ctx, nk, title.trim(), loc.trim(), contact.trim(), body.trim(), bg)) {
-            Toast.makeText(ctx, "Naabot mo na ang 20 posts ngayong 24 oras luv. Balik ka mamaya!", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, "You've reached 20 posts in 24 hours luv. Come back later!", Toast.LENGTH_LONG).show()
             return
         }
-        Toast.makeText(ctx, "Na-save luv! Ipapadala pag may internet, tapos hihintayin ang approval", Toast.LENGTH_LONG).show()
+        Toast.makeText(ctx, "Saved luv! Will send when you're online, then wait for approval", Toast.LENGTH_LONG).show()
         flushPostQueue(ctx)
         onBack()
     }
@@ -276,7 +276,7 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
         .collection("job_submissions").document(o.getString("id")).set(sub)
         .addOnSuccessListener {
             dropFirst()
-            Toast.makeText(app, "Naipadala na ang post mo luv, hihintayin ang approval", Toast.LENGTH_SHORT).show()
+            Toast.makeText(app, "Post sent luv, waiting for approval", Toast.LENGTH_SHORT).show()
             puSendNext(app, prefs, uid)
         }
         .addOnFailureListener { e ->

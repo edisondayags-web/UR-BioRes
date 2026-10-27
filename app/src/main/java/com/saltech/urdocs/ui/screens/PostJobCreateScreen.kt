@@ -79,7 +79,7 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
             return
         }
         if (title.isBlank() || loc.isBlank() || contact.isBlank() || body.isBlank()) {
-            Toast.makeText(ctx, "Fill in Title, Location, Contact at Details luv", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, "Fill in Title, Location, Contact and Details luv", Toast.LENGTH_SHORT).show()
             return
         }
         sending = true
@@ -116,18 +116,18 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
                 } else {
                     db.collection("jobs").add(doc)
                         .addOnSuccessListener {
-                            Toast.makeText(ctx, "Naka-post na luv!", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(ctx, "Posted luv!", Toast.LENGTH_SHORT).show()
                             onBack()
                         }
                         .addOnFailureListener {
                             sending = false
-                            Toast.makeText(ctx, "Hindi na-post: ${it.message}", Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, "Post failed: ${it.message}", Toast.LENGTH_LONG).show()
                         }
                 }
             }
             .addOnFailureListener {
                 sending = false
-                Toast.makeText(ctx, "Hindi na-post: ${it.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, "Post failed: ${it.message}", Toast.LENGTH_LONG).show()
             }
     }
 

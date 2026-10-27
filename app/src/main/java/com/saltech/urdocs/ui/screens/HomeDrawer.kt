@@ -144,7 +144,7 @@ fun HomeDrawerContent(
             DrawerItem(Icons.Outlined.Badge, "BIODATA", index = 3, isOpen = isOpen) { onNavigate("biodata") }
             DrawerItem(Icons.Outlined.Mail, "LETTERS", index = 4, isOpen = isOpen) { onNavigate("letters") }
             DrawerItem(Icons.Outlined.Mic, "INTERVIEW", index = 5, isOpen = isOpen) { onNavigate("interview") }
-            DrawerItem(Icons.Outlined.AutoAwesome, "AUTO APPLY FOR WORK", index = 7, isOpen = isOpen) { android.widget.Toast.makeText(pfCtx, "Coming soon luv \uD83E\uDE75 Abangan mo!", android.widget.Toast.LENGTH_SHORT).show() }
+            DrawerItem(Icons.Outlined.AutoAwesome, "AUTO APPLY FOR WORK", index = 7, isOpen = isOpen) { android.widget.Toast.makeText(pfCtx, "Coming soon luv \uD83E\uDE75 Stay tuned!", android.widget.Toast.LENGTH_SHORT).show() }
             DrawerItem(Icons.Outlined.Campaign, "POST A JOB HERE", index = 8, isOpen = isOpen) { onNavigate("postjob") }
             
 

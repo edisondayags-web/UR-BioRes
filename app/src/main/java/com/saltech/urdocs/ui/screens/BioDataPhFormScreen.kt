@@ -445,7 +445,7 @@ private fun savePhFormBitmapToGallery(context: android.content.Context, bitmap: 
         }
         android.widget.Toast.makeText(context, "see your gellery luv🩵", android.widget.Toast.LENGTH_LONG).show()
     } ?: run {
-        android.widget.Toast.makeText(context, "Hindi na-download, subukan ulit.", android.widget.Toast.LENGTH_LONG).show()
+        android.widget.Toast.makeText(context, "Download failed, try again.", android.widget.Toast.LENGTH_LONG).show()
     }
 }
 

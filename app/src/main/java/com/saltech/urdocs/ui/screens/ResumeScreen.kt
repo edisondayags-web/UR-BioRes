@@ -100,7 +100,7 @@ fun ResumeScreen(
                     val activity = context as? android.app.Activity
                     fun proceedDownload() {
                         val saved = GallerySaver.saveBitmap(context, previewBitmap!!, "Resume_${System.currentTimeMillis()}")
-                        Toast.makeText(context, if (saved) "Na-save sa Gallery (Pictures/UR Docs)!" else "Hindi na-save, subukan ulit.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, if (saved) "Saved to Gallery (Pictures/UR Docs)!" else "Not saved, try again.", Toast.LENGTH_LONG).show()
                     }
                     if (activity != null && interstitialAd != null) {
                         interstitialAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
@@ -224,7 +224,7 @@ fun ResumeScreen(
         Button(
             onClick = {
                 if (fullName.isBlank()) {
-                    Toast.makeText(context, "Lagyan muna ng Full Name.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Please enter your Full Name first.", Toast.LENGTH_SHORT).show()
                     return@Button
                 }
                 val data = ResumeFull(

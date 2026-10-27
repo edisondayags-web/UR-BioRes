@@ -92,7 +92,7 @@ fun LettersScreen(
                 )
                 else -> LettersHubContent(
                     onPremiumTap = { Toast.makeText(context, "Premium -- ꧁ comming soon ꧂", Toast.LENGTH_SHORT).show() },
-                    onPopularTap = { _ -> Toast.makeText(context, "꧁ comming soon pa luv ꧂", Toast.LENGTH_SHORT).show() },
+                    onPopularTap = { _ -> Toast.makeText(context, "꧁ coming soon luv ꧂", Toast.LENGTH_SHORT).show() },
                     onResignationTap = { screenState = "resignation" },
                     onLeaveTap = { screenState = "leave" },
                     onExcuseTap = { selectedType = findType("Excuse"); screenState = "generic" },

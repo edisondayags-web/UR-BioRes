@@ -523,7 +523,7 @@ private fun LetterPaperPreview(letterText: String, onDismiss: () -> Unit) {
             if (success) {
                 android.widget.Toast.makeText(context, "see your gallery luv\uD83D\uDDE1", android.widget.Toast.LENGTH_LONG).show()
             } else {
-                android.widget.Toast.makeText(context, "Hindi na-download, subukan ulit.", android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(context, "Download failed, try again.", android.widget.Toast.LENGTH_LONG).show()
             }
         }
     }

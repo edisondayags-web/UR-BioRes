@@ -163,7 +163,7 @@ internal fun jobOpenUrl(ctx: Context, url: String) {
     try {
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: Exception) {
-        Toast.makeText(ctx, "Hindi mabuksan ang link luv", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, "Couldn't open the link luv", Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -178,7 +178,7 @@ private fun jobOpenContact(ctx: Context, c: String) {
         else -> null
     }
     if (intent == null) {
-        Toast.makeText(ctx, if (t.isBlank()) "Walang contact luv" else t, Toast.LENGTH_LONG).show()
+        Toast.makeText(ctx, if (t.isBlank()) "No contact info luv" else t, Toast.LENGTH_LONG).show()
         return
     }
     try {
@@ -313,7 +313,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
         ) {
             FeedAction(Icons.Filled.Favorite, if (likeCount > 0) "$likeCount" else "Like", if (liked) Color(0xFF3D8BFF) else Color.White, heartScale, 0) {
                 if (JobSocial.uid() == null) {
-                    Toast.makeText(ctx, "Mag-login ka muna luv", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()
                 } else {
                     liked = !liked
                     likeCount = (likeCount + (if (liked) 1 else -1)).coerceAtLeast(0)
@@ -324,8 +324,10 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             if (showComments) JobCommentSheet(cs, p.id, p.ownerUid, p.title) { showComments = false }
             FeedAction(Icons.Filled.Share, if (shareCount > 0) "$shareCount" else "Share", tint = Color.White, index = 2) {
                 jobShare(ctx, p)
-                JobSocial.addShare(p.id) { JobSocial.shareCountOf(p.id) { shareCount = it } }
-                JobSocial.sendNotif(p.ownerUid, "share", p.id, "shared your post: ${p.title}")
+                if (JobSocial.uid() != null) {
+                    JobSocial.addShare(p.id) { JobSocial.shareCountOf(p.id) { shareCount = it } }
+                    JobSocial.sendNotif(p.ownerUid, "share", p.id, "shared your post: ${p.title}")
+                }
             }
             FeedAction(Icons.Filled.Phone, "Contact", tint = Color.White, index = 3) {
                 jobOpenContact(ctx, p.contact)
@@ -337,11 +339,11 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 FeedAction(Icons.Filled.Delete, "Delete", index = 4) {
                     FirebaseFirestore.getInstance().collection("jobs").document(p.id).delete()
                         .addOnSuccessListener {
-                            Toast.makeText(ctx, "Nabura na luv", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(ctx, "Deleted luv", Toast.LENGTH_SHORT).show()
                             onDeleted(p.id)
                         }
                         .addOnFailureListener {
-                            Toast.makeText(ctx, "Hindi nabura: ${it.message}", Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, "Delete failed: ${it.message}", Toast.LENGTH_LONG).show()
                         }
                 }
             }

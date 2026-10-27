@@ -115,7 +115,7 @@ fun AiActionRow(answer: String, question: String, onRetry: () -> Unit) {
                         if (ok) rating = if (up) 1 else -1
                         Toast.makeText(
                             ctx,
-                            if (ok) "Salamat luv!" else "Hindi na-send, subukan ulit",
+                            if (ok) "Thank you luv!" else "Hindi na-send, subukan ulit",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -129,7 +129,7 @@ fun AiActionRow(answer: String, question: String, onRetry: () -> Unit) {
         IconButton(modifier = Modifier.size(40.dp), onClick = {
             val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("UR AI", answer))
-            Toast.makeText(ctx, "Na-copy luv", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, "Copied luv", Toast.LENGTH_SHORT).show()
         }) { Icon(Icons.Outlined.ContentCopy, contentDescription = "Copy", tint = dim, modifier = Modifier.size(20.dp)) }
 
         IconButton(modifier = Modifier.size(40.dp), onClick = {

@@ -171,13 +171,13 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
         val t = text.trim()
         if (t.isEmpty()) return
         if (JobSocial.uid() == null) {
-            Toast.makeText(ctx, "Mag-login ka muna luv", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()
             return
         }
         val r = replyTo
         JobSocial.addComment(jobId, ownerUid, postTitle, t, r?.id ?: "", r?.uid ?: "") { newId ->
             if (newId == null) {
-                Toast.makeText(ctx, "Hindi na-send luv", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, "Failed to send luv", Toast.LENGTH_SHORT).show()
             } else {
                 val c = JobComment(JobSocial.myName(), t, newId, JobSocial.uid() ?: "")
                 if (r == null) {

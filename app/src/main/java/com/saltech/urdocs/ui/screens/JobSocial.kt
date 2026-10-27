@@ -12,7 +12,7 @@ internal object JobSocial {
     class CommentRow(val id: String, val uid: String, val name: String, val text: String, val parentId: String, val at: Long)
     class Notif(val id: String, val type: String, val fromName: String, val text: String, val at: Long, val read: Boolean, val jobId: String = "")
 
-    fun uid(): String? = FirebaseAuth.getInstance().currentUser?.uid
+    fun uid(): String? = FirebaseAuth.getInstance().currentUser?.takeIf { !it.isAnonymous }?.uid
 
     fun myName(): String {
         val u = FirebaseAuth.getInstance().currentUser

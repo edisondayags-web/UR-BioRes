@@ -61,10 +61,10 @@ fun FeedbackDialog(onDismiss: () -> Unit) {
             TextButton(onClick = {
                 if (stars > 0) {
                     FeedbackRepo.sendFeedback(stars, text.trim())
-                    Toast.makeText(ctx, "Salamat luv!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, "Thank you luv!", Toast.LENGTH_SHORT).show()
                     onDismiss()
                 } else {
-                    Toast.makeText(ctx, "Pumili muna ng star luv", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, "Pick a star rating first luv", Toast.LENGTH_SHORT).show()
                 }
             }) { Text("Send") }
         },
