@@ -67,7 +67,7 @@ private fun PuField(label: String, value: String, hint: String, maxLen: Int, onC
 }
 
 @Composable
-fun PostJobUserScreen(onBack: () -> Unit) {
+fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
     BackHandler { onBack() }
     val ctx = LocalContext.current
     val prefs = remember { ctx.getSharedPreferences("ur_prefs", android.content.Context.MODE_PRIVATE) }
@@ -83,6 +83,11 @@ fun PostJobUserScreen(onBack: () -> Unit) {
 
     fun submit() {
         if (sending) return
+        if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser.let { it == null || it.isAnonymous }) {
+            Toast.makeText(ctx, "Log in with Google to post.", Toast.LENGTH_LONG).show()
+            onLogin()
+            return
+        }
         if (title.isBlank() || loc.isBlank() || contact.isBlank() || body.isBlank()) {
             Toast.makeText(ctx, "Fill in Title, Location, Contact at Details luv", Toast.LENGTH_SHORT).show()
             return

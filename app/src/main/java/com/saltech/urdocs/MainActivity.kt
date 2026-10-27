@@ -228,7 +228,7 @@ class MainActivity : ComponentActivity() {
                         com.saltech.urdocs.ui.screens.PostJobCreateScreen(onBack = { navController.popBackStack() })
                     }
                     composable("post_job_user") {
-                        com.saltech.urdocs.ui.screens.PostJobUserScreen(onBack = { navController.popBackStack() })
+                        com.saltech.urdocs.ui.screens.PostJobUserScreen(onBack = { navController.popBackStack() }, onLogin = { navController.navigate(Screen.Login.route) })
                     }
                     composable("inbox_feed") {
                         com.saltech.urdocs.ui.screens.InboxScreen(
