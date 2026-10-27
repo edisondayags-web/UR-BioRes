@@ -41,6 +41,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             UrDocsTheme {
                 val navController = rememberNavController()
+                com.saltech.urdocs.ui.screens.BarNav.go = { route -> navController.navigate(route) }
                 var resumeSelfie by remember { mutableStateOf<Bitmap?>(null) }
                 var biodataSelfie by remember { mutableStateOf<Bitmap?>(null) }
                 val isConnected by rememberConnectivityState()

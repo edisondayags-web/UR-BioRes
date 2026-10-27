@@ -11,6 +11,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,16 +54,19 @@ fun AppBottomBar(
         BarTab("post", "Post A Job", Icons.Outlined.WorkOutline),
         BarTab("chat", "Chat with AI", Icons.Outlined.ChatBubbleOutline),
         BarTab("home", "Home", Icons.Outlined.Home),
+        BarTab("templates", "Templates", Icons.Outlined.GridView),
         BarTab("inbox", "Inbox", Icons.Outlined.Inbox),
         BarTab("profile", "Profile", Icons.Outlined.Person)
     )
+    var showTpl by remember { mutableStateOf(false) }
+    if (showTpl) TemplatesMenu(onDismiss = { showTpl = false }, onPick = { r -> showTpl = false; BarNav.go(r) })
     Row(
         modifier.fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
             .background(barBg)
             .navScanLine { scanPhase }
             .navigationBarsPadding()
-            .height(64.dp),
+            .height(56.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -80,6 +85,7 @@ fun AppBottomBar(
                         "post" -> onPost()
                         "chat" -> onChat()
                         "home" -> onHome()
+                        "templates" -> showTpl = true
                         "inbox" -> onInbox()
                         else -> onProfile()
                     }
@@ -87,7 +93,7 @@ fun AppBottomBar(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(t.icon, null, tint = c, modifier = Modifier.size(24.dp))
+                Icon(t.icon, null, tint = c, modifier = Modifier.size(22.dp))
                 Text(t.label, color = c, fontSize = 11.sp, maxLines = 1,
                     fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
                 Box(Modifier.padding(top = 3.dp).width(28.dp).height(3.dp)
