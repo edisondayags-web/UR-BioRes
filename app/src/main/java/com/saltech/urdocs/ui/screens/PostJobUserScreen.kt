@@ -138,7 +138,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                 modifier = Modifier.fillMaxWidth(),
                 decorationBox = { inner ->
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        if (body.isEmpty()) Text("Ano ang trabaho, requirements at sahod...",
+                        if (body.isEmpty()) Text("Description...",
                             color = Color(0xB3FFFFFF), fontSize = 20.sp, textAlign = TextAlign.Center)
                         inner()
                     }
