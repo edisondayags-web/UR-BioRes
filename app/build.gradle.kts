@@ -108,6 +108,8 @@ android {
 }
 
 dependencies {
+    implementation("com.google.mlkit:face-detection:16.1.6")
+    implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta6")
     // Compose
     implementation("androidx.browser:browser:1.8.0")
     implementation(platform("androidx.compose:compose-bom:2024.10.00"))
