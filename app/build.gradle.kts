@@ -124,28 +124,17 @@ dependencies {
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
     implementation("com.google.firebase:firebase-auth-ktx")
-    implementation("com.google.firebase:firebase-functions-ktx")
     implementation("com.google.firebase:firebase-firestore-ktx")
     implementation("com.google.firebase:firebase-crashlytics-ktx")
     implementation("com.google.firebase:firebase-analytics-ktx")
-    implementation("com.google.firebase:firebase-storage-ktx")
 
-    // CameraX (selfie capture)
-    implementation("androidx.camera:camera-core:1.3.4")
-    implementation("androidx.camera:camera-camera2:1.3.4")
-    implementation("androidx.camera:camera-lifecycle:1.3.4")
-    implementation("androidx.camera:camera-view:1.3.4")
 
-    // ML Kit (Google, TFLite-based on-device models)
-    implementation("com.google.mlkit:face-detection:16.1.6")
-    implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta6")
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     implementation("com.google.zxing:core:3.5.3")
 
-    implementation("com.google.guava:guava:31.1-android")
 
     implementation("com.google.code.gson:gson:2.11.0")
 
