@@ -217,9 +217,9 @@ class MainActivity : ComponentActivity() {
                         com.saltech.urdocs.ui.screens.JobFeedScreen(
                             onProfile = { navController.navigate(Screen.MyProfile.route) },
                             onBack = { navController.popBackStack() },
-                            onCreate = { navController.navigate("post_job_create") },
+                            onCreate = { navController.navigate("post_job_user") },
                             onChat = { navController.navigate(Screen.Home.route) { launchSingleTop = true; popUpTo(Screen.PostJob.route) } },
-                            onPost = { navController.navigate("post_job_create") },
+                            onPost = { navController.navigate("post_job_user") },
                             onInbox = { navController.navigate("inbox_feed") }
                         )
                     }
