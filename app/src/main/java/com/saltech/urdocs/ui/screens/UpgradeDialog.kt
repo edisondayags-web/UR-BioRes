@@ -74,7 +74,7 @@ fun UpgradeDialog(templateKey: String? = null, onDismiss: () -> Unit) {
                     Text(order, fontWeight = FontWeight.Bold, fontSize = 22.sp)
                     OutlinedButton(onClick = {
                         copy(if (templateKey == null) order else "$order $templateKey")
-                        Toast.makeText(ctx, "Code copied. I-paste sa chat namin.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(ctx, "Code copied. Paste it in our chat.", Toast.LENGTH_LONG).show()
                         val i = Intent(Intent.ACTION_VIEW, Uri.parse(FB_PAGE_URL))
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         try { ctx.startActivity(i) } catch (e: Exception) {}

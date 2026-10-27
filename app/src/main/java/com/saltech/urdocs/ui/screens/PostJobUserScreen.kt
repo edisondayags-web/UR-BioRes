@@ -118,7 +118,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                 fontWeight = FontWeight.Bold, modifier = Modifier.clickable { submit() }.padding(8.dp))
         }
         Spacer(Modifier.height(16.dp))
-        PuField("Your name / Company name", nick, "Nickname / Company name", 20) { nick = it }
+        PuField("Your name / Company name", nick, "Nickname / Company name", 40) { nick = it }
         PuField("Job title", title, "e.g. Cashier, Service Crew", 100) { title = it }
         PuField("Location", loc, "e.g. Pangantucan, Bukidnon", 120) { loc = it }
         PuField("Contact", contact, "Number, FB link or email", 120) { contact = it }
