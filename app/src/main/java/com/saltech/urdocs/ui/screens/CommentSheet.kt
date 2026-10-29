@@ -299,7 +299,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                         Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        CAvatar("You", 32)
+                        run { val myInfo by rememberProfile(JobSocial.uid() ?: ""); CAvatar(myInfo?.nick?.takeIf { it.isNotBlank() } ?: "You", 32, myInfo?.photo) }
                         Spacer(Modifier.width(10.dp))
                         BasicTextField(
                             value = text, onValueChange = { text = it },
