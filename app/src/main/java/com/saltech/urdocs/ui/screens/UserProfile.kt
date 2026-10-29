@@ -4,6 +4,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -67,6 +69,16 @@ internal fun rememberProfile(uid: String): State<UserInfo?> =
 internal fun UserProfileDialog(uid: String, fallbackName: String, onClose: () -> Unit) {
     val info by rememberProfile(uid)
     val name = info?.nick?.takeIf { it.isNotBlank() } ?: fallbackName
+    var posts by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
+    LaunchedEffect(uid) {
+        FirebaseFirestore.getInstance().collection("jobs").whereEqualTo("ownerUid", uid).limit(20).get()
+            .addOnSuccessListener { sn ->
+                posts = sn.documents.map { d ->
+                    (d.getString("title") ?: "Job post") to (d.getString("location") ?: d.getString("loc") ?: "")
+                }
+            }
+            .addOnFailureListener { posts = emptyList() }
+    }
     Dialog(onDismissRequest = onClose) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
@@ -89,6 +101,27 @@ internal fun UserProfileDialog(uid: String, fallbackName: String, onClose: () ->
                 if (bio.isNotBlank()) bio else "No bio yet.",
                 color = Color(0xFFC9B3A0), fontSize = 14.sp, textAlign = TextAlign.Center
             )
+            Spacer(Modifier.height(14.dp))
+            Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x33FFFFFF)))
+            Spacer(Modifier.height(10.dp))
+            Text("Posts", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                modifier = Modifier.align(Alignment.Start))
+            Spacer(Modifier.height(6.dp))
+            val pl = posts
+            Column(Modifier.fillMaxWidth().heightIn(max = 200.dp).verticalScroll(rememberScrollState())) {
+                if (pl == null) {
+                    Text("Loading...", color = Color(0xFFC9B3A0), fontSize = 13.sp)
+                } else if (pl.isEmpty()) {
+                    Text("No posts yet.", color = Color(0xFFC9B3A0), fontSize = 13.sp)
+                } else {
+                    pl.forEach { (t, l) ->
+                        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                            Text(t, color = Color.White, fontSize = 14.sp, maxLines = 1)
+                            if (l.isNotBlank()) Text(l, color = Color(0xFFC9B3A0), fontSize = 12.sp, maxLines = 1)
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(18.dp))
             Text("Close", color = Color(0xFF2E8BFF), fontSize = 15.sp, fontWeight = FontWeight.Medium,
                 modifier = Modifier.clickable { onClose() }.padding(8.dp))

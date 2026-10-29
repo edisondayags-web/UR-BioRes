@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Person
 
 import android.content.Context
 import androidx.compose.foundation.border
@@ -333,6 +334,12 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 jobOpenContact(ctx, p.contact)
                 FeedRanker.bump(p.ownerUid, 3)
                 JobSocial.sendNotif(p.ownerUid, "contact", p.id, "contacted you about: ${p.title}")
+            }
+            var showOwnerProfile by remember { mutableStateOf(false) }
+            if (!isOwner && p.ownerUid.isNotBlank()) {
+                Box(Modifier.width(60.dp).height(1.dp).background(Color(0x80FFFFFF)))
+                FeedAction(Icons.Filled.Person, "Profile", index = 4) { showOwnerProfile = true }
+                if (showOwnerProfile) UserProfileDialog(p.ownerUid, p.nick.ifBlank { "User" }) { showOwnerProfile = false }
             }
             if (isOwner) {
                 Box(Modifier.width(60.dp).height(1.dp).background(Color(0x80FFFFFF)))
