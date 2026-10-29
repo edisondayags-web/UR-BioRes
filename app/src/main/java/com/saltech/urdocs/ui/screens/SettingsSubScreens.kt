@@ -97,16 +97,28 @@ private fun BodyHeading(text: String) {
 fun PrivacyPolicyScreen(onBack: () -> Unit) {
     DetailScreenScaffold(title = "Privacy Policy", onBack = onBack) {
         BodyHeading("What we collect")
-        BodyText("UR JobRes is built to help you create resumes, bio-data, and letters locally on your device. The details you enter in the forms (name, contact info, work history, etc.) are used only to build the document you're requesting.")
+        BodyText("If you log in: your email and a user ID (Firebase). Your nickname, bio and profile photo if you add them. The job posts, comments, likes, shares and follows you make. The messages you send to the AI assistant and job search, and feedback you choose to send. A device identifier used for unlock codes, usage limits and ads.")
 
-        BodyHeading("Where your data goes")
-        BodyText("The information you enter is not automatically uploaded or shared with external servers. When you tap Download, the finished document is saved as an image file directly to your device's Gallery.")
+        BodyHeading("Your documents")
+        BodyText("Resumes, bio-data and letters are made and saved on your device. They are not uploaded unless you choose to share them.")
 
-        BodyHeading("Storage/photo access")
-        BodyText("We only request the access needed to save your finished resume or document to your Gallery, and to let you upload your own photo (for example, in the 2x2 photo box of the Traditional Resume).")
+        BodyHeading("AI features")
+        BodyText("When you use AI chat, job search or AI-assisted writing, the text and photos you provide are sent to our AI and search providers to produce a reply. Please do not enter sensitive information you do not want processed.")
 
-        BodyHeading("Changes")
-        BodyText("This Privacy Policy may be updated as UR JobRes grows as part of the Sal-Tech startup. We'll let you know about any important changes within the app.")
+        BodyHeading("Public content")
+        BodyText("Your nickname, photo, bio, job posts and comments can be seen by other users.")
+
+        BodyHeading("Third parties")
+        BodyText("Google Firebase (login, database), Google AdMob (ads), and AI and search providers (Google Gemini, OpenRouter, Serper, Tavily). We do not sell your personal information.")
+
+        BodyHeading("Photos and storage")
+        BodyText("We ask for access only so you can choose a photo and save your finished document to your gallery.")
+
+        BodyHeading("Deleting your data")
+        BodyText("Email us from the email you used to log in and we will delete your account and data. Contact: edisondayags@gmail.com")
+
+        BodyHeading("Full policy")
+        BodyText("https://sites.google.com/view/ur-jobres-privacy-policy")
     }
 }
 
