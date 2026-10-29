@@ -154,6 +154,7 @@ fun MyProfileScreen(
                     java.io.FileOutputStream(f).use { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, it) }
                     prefs.edit().putString("photo_path", f.absolutePath).apply()
                     photoVersion += 1
+                    JobSocial.syncMyProfile(prefs)
                 }
             } catch (e: Exception) {
             }
@@ -168,6 +169,7 @@ fun MyProfileScreen(
     LaunchedEffect(uid, loggedIn) {
         if (uid == null || !loggedIn) { posts = emptyList(); return@LaunchedEffect }
         val db = FirebaseFirestore.getInstance()
+        JobSocial.syncMyProfile(prefs)
         db.collection("users").document(uid).get().addOnSuccessListener { bio = it.getString("bio") ?: "" }
         db.collection("jobs").whereEqualTo("ownerUid", uid).get()
             .addOnSuccessListener { snap ->

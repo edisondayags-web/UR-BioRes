@@ -4,6 +4,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.SetOptions
 
 internal object JobSocial {
     private val db get() = FirebaseFirestore.getInstance()
@@ -152,6 +153,32 @@ internal object JobSocial {
             .whereEqualTo("read", false)
             .limit(16)
             .addSnapshotListener { s, _ -> onCount(s?.size() ?: 0) }
+    }
+
+    fun syncMyProfile(prefs: android.content.SharedPreferences) {
+        val me = uid() ?: return
+        val nick = (prefs.getString("nickname", "")?.takeIf { it.isNotBlank() } ?: myName()).take(30)
+        var photo = ""
+        try {
+            val path = prefs.getString("photo_path", null)
+            if (path != null) {
+                val bmp = android.graphics.BitmapFactory.decodeFile(path)
+                if (bmp != null) {
+                    val sc = 96f / maxOf(bmp.width, bmp.height)
+                    val t = if (sc < 1f) android.graphics.Bitmap.createScaledBitmap(
+                        bmp, (bmp.width * sc).toInt().coerceAtLeast(1), (bmp.height * sc).toInt().coerceAtLeast(1), true
+                    ) else bmp
+                    val bo = java.io.ByteArrayOutputStream()
+                    t.compress(android.graphics.Bitmap.CompressFormat.JPEG, 70, bo)
+                    photo = android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP)
+                }
+            }
+        } catch (_: Exception) {}
+        val sig = "$me|$nick|${photo.hashCode()}"
+        if (prefs.getString("profile_sig", "") == sig) return
+        db.collection("users").document(me)
+            .set(hashMapOf<String, Any>("nick" to nick, "photo" to photo), SetOptions.merge())
+            .addOnSuccessListener { prefs.edit().putString("profile_sig", sig).apply() }
     }
 
     fun markRead(id: String) { db.collection("notifications").document(id).update("read", true) }
