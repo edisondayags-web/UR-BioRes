@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -59,6 +60,12 @@ fun AppBottomBar(
         BarTab("profile", "Profile", Icons.Outlined.Person)
     )
     var showTpl by remember { mutableStateOf(false) }
+    var unread by remember { mutableStateOf(0) }
+    val myUid = JobSocial.uid()
+    DisposableEffect(myUid) {
+        val reg = JobSocial.listenUnread { unread = it }
+        onDispose { reg?.remove() }
+    }
     if (showTpl) TemplatesMenu(onDismiss = { showTpl = false }, onPick = { r -> showTpl = false; BarNav.go(r) })
     Row(
         modifier.fillMaxWidth()
@@ -93,7 +100,27 @@ fun AppBottomBar(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(t.icon, null, tint = c, modifier = Modifier.size(22.dp))
+                Box {
+                    Icon(t.icon, null, tint = c, modifier = Modifier.size(22.dp))
+                    if (t.key == "inbox" && unread > 0) {
+                        Box(
+                            Modifier.align(Alignment.TopEnd)
+                                .offset(x = 9.dp, y = (-5).dp)
+                                .defaultMinSize(minWidth = 16.dp)
+                                .height(16.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(0xFFE53935))
+                                .padding(horizontal = 4.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                if (unread > 15) "15+" else "$unread",
+                                color = Color.White, fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold, maxLines = 1
+                            )
+                        }
+                    }
+                }
                 Text(t.label, color = c, fontSize = 11.sp, maxLines = 1,
                     fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
                 Box(Modifier.padding(top = 3.dp).width(28.dp).height(3.dp)

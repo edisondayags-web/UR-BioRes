@@ -3,6 +3,7 @@ package com.saltech.urdocs.ui.screens
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 
 internal object JobSocial {
     private val db get() = FirebaseFirestore.getInstance()
@@ -141,6 +142,16 @@ internal object JobSocial {
                 }.sortedByDescending { it.at })
             }
             .addOnFailureListener { onDone(emptyList()) }
+    }
+
+    fun listenUnread(onCount: (Int) -> Unit): ListenerRegistration? {
+        val me = uid()
+        if (me == null) { onCount(0); return null }
+        return db.collection("notifications")
+            .whereEqualTo("toUid", me)
+            .whereEqualTo("read", false)
+            .limit(16)
+            .addSnapshotListener { s, _ -> onCount(s?.size() ?: 0) }
     }
 
     fun markRead(id: String) { db.collection("notifications").document(id).update("read", true) }
