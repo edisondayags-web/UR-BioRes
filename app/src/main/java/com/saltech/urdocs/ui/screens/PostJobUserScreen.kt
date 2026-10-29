@@ -118,10 +118,6 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                 fontWeight = FontWeight.Bold, modifier = Modifier.clickable { submit() }.padding(8.dp))
         }
         Spacer(Modifier.height(16.dp))
-        PuField("Your name / Company name", nick, "Nickname / Company name", 40) { nick = it }
-        PuField("Job title", title, "e.g. Cashier, Service Crew", 100) { title = it }
-        PuField("Location", loc, "e.g. Pangantucan, Bukidnon", 120) { loc = it }
-        PuField("Contact", contact, "Number, FB link or email", 120) { contact = it }
         Box(
             Modifier.fillMaxWidth().heightIn(min = 200.dp)
                 .clip(RoundedCornerShape(16.dp))
@@ -156,6 +152,11 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                 )
             }
         }
+        Spacer(Modifier.height(16.dp))
+        PuField("Your name / Company name", nick, "Nickname / Company name", 40) { nick = it }
+        PuField("Job title", title, "e.g. Cashier, Service Crew", 100) { title = it }
+        PuField("Location", loc, "e.g. Pangantucan, Bukidnon", 120) { loc = it }
+        PuField("Contact", contact, "Number, FB link or email", 120) { contact = it }
         Spacer(Modifier.height(20.dp))
         Box(
             Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))
