@@ -287,7 +287,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(p.nick, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                PingPongText(p.nick, modifier = Modifier.fillMaxWidth(0.72f), fontSize = 22.sp)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.width(48.dp).height(1.dp).background(Color.White))
                     Icon(Icons.Filled.Favorite, null, tint = Color(0xFF3D8BFF), modifier = Modifier.size(16.dp))
