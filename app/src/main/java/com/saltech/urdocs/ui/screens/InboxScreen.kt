@@ -132,20 +132,41 @@ fun InboxScreen(
 
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Spacer(Modifier.height(12.dp))
             StaggerIn(0) {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                    Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Outlined.ChatBubbleOutline, null, tint = Color(0xFF2E8BFF), modifier = Modifier.size(44.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Inbox", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                        Text("Activity on your posts", color = Color(0xFF8FA3C7), fontSize = 14.sp)
+                    Row(
+                        Modifier.weight(1f).height(52.dp)
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(Color(0xFF08122B))
+                            .border(1.dp, Color(0xFF16264A), RoundedCornerShape(26.dp))
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Outlined.Search, null, tint = Color(0xFF8FA3C7), modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(10.dp))
+                        BasicTextField(
+                            value = q, onValueChange = { q = it }, singleLine = true,
+                            textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
+                            cursorBrush = SolidColor(Color(0xFF2E8BFF)),
+                            modifier = Modifier.weight(1f),
+                            decorationBox = { inner ->
+                                Box {
+                                    if (q.isEmpty()) Text("Search notifications...", color = Color(0xFF55607A), fontSize = 16.sp)
+                                    inner()
+                                }
+                            }
+                        )
                     }
+                    Spacer(Modifier.width(10.dp))
                     if (selecting) {
-                        Text(if (picked.isEmpty()) "Select items" else "${picked.size} selected", color = Color(0xFF8FA3C7), fontSize = 13.sp)
-                        Spacer(Modifier.width(8.dp))
+                        if (picked.isNotEmpty()) {
+                            Text("${picked.size}", color = Color(0xFF8FA3C7), fontSize = 14.sp)
+                            Spacer(Modifier.width(8.dp))
+                        }
                         Icon(
                             Icons.Outlined.DeleteOutline, "Delete selected",
                             tint = if (picked.isEmpty()) Color(0xFF4A3A45) else Color(0xFFFF5A5F),
@@ -168,32 +189,6 @@ fun InboxScreen(
                             modifier = Modifier.size(28.dp).clip(CircleShape).clickable(enabled = all.isNotEmpty()) { selecting = true; picked.clear() }
                         )
                     }
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-            StaggerIn(80) {
-                Row(
-                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(52.dp)
-                        .clip(RoundedCornerShape(26.dp))
-                        .background(Color(0xFF08122B))
-                        .border(1.dp, Color(0xFF16264A), RoundedCornerShape(26.dp))
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Outlined.Search, null, tint = Color(0xFF8FA3C7), modifier = Modifier.size(22.dp))
-                    Spacer(Modifier.width(10.dp))
-                    BasicTextField(
-                        value = q, onValueChange = { q = it }, singleLine = true,
-                        textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
-                        cursorBrush = SolidColor(Color(0xFF2E8BFF)),
-                        modifier = Modifier.fillMaxWidth(),
-                        decorationBox = { inner ->
-                            Box {
-                                if (q.isEmpty()) Text("Search notifications...", color = Color(0xFF55607A), fontSize = 16.sp)
-                                inner()
-                            }
-                        }
-                    )
                 }
             }
             Spacer(Modifier.height(14.dp))
