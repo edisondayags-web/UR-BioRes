@@ -82,7 +82,7 @@ internal class JobCommentsState {
 }
 
 @Composable
-private fun CAvatar(name: String, size: Int) {
+private fun CAvatar(name: String, size: Int, photo: androidx.compose.ui.graphics.ImageBitmap? = null, mod: Modifier = Modifier) {
     val pal = listOf(
         Color(0xFF1E3A8A) to Color(0xFFB5D4F4),
         Color(0xFF0F5132) to Color(0xFF9FE1CB),
@@ -90,7 +90,8 @@ private fun CAvatar(name: String, size: Int) {
         Color(0xFF633806) to Color(0xFFFAC775)
     )
     val p = if (name == "You") CBlue to Color.White else pal[kotlin.math.abs(name.hashCode()) % pal.size]
-    Box(Modifier.size(size.dp).clip(CircleShape).background(p.first), contentAlignment = Alignment.Center) {
+    Box(mod.size(size.dp).clip(CircleShape).background(p.first), contentAlignment = Alignment.Center) {
+        if (photo != null) androidx.compose.foundation.Image(photo, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize()) else
         Text(name.take(2).uppercase(), color = p.second, fontSize = (size / 3).sp, fontWeight = FontWeight.Medium)
     }
 }
@@ -121,12 +122,16 @@ private fun CLike(c: JobComment) {
 
 @Composable
 private fun CItem(c: JobComment, reply: Boolean, onReply: () -> Unit) {
+    val info by rememberProfile(c.uid)
+    var showProfile by remember { mutableStateOf(false) }
+    val shownName = info?.nick?.takeIf { it.isNotBlank() } ?: c.name
+    if (showProfile) UserProfileDialog(c.uid, shownName) { showProfile = false }
     Row(Modifier.fillMaxWidth().padding(start = if (reply) 60.dp else 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
-        CAvatar(c.name, if (reply) 26 else 34)
+        CAvatar(shownName, if (reply) 26 else 34, info?.photo, Modifier.clickable { showProfile = true })
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(c.name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Text(shownName, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { showProfile = true })
                 Spacer(Modifier.width(6.dp))
                 Text("now", color = CMuted, fontSize = 12.sp)
             }
@@ -166,6 +171,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
     LaunchedEffect(Unit) { delay(900); settled = true }
     LaunchedEffect(jobId) { JobSocial.loadComments(jobId) { state.setAll(it) } }
     val ctx = LocalContext.current
+    LaunchedEffect(Unit) { JobSocial.syncMyProfile(ctx.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE)) }
 
     fun send() {
         val t = text.trim()
