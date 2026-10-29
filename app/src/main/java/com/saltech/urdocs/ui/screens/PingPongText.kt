@@ -1,6 +1,5 @@
 package com.saltech.urdocs.ui.screens
 
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -25,22 +24,26 @@ fun PingPongText(
     var boxW by remember { mutableStateOf(0) }
     var textW by remember { mutableStateOf(0) }
     val overflow = (textW - boxW).coerceAtLeast(0)
-    val dur = (2400 + overflow * 8).coerceAtMost(9000)
-    val p by rememberInfiniteTransition(label = "pp").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = keyframes {
-                durationMillis = dur
-                0f at 0
-                0f at 800
-                1f at dur - 800
-                1f at dur
-            },
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "ppv"
-    )
+    var p by remember { mutableStateOf(0f) }
+
+    // Manual frame timer: not affected by the system "Animator duration scale"
+    LaunchedEffect(overflow) {
+        if (overflow <= 0) { p = 0f; return@LaunchedEffect }
+        val pause = 800L
+        val move = (overflow * 8L + 1200L).coerceAtMost(6000L)
+        val cycle = 2 * pause + 2 * move
+        val start = withFrameNanos { it }
+        while (true) {
+            val t = ((withFrameNanos { it } - start) / 1_000_000L) % cycle
+            p = when {
+                t < pause -> 0f
+                t < pause + move -> (t - pause) / move.toFloat()
+                t < 2 * pause + move -> 1f
+                else -> 1f - (t - 2 * pause - move) / move.toFloat()
+            }
+        }
+    }
+
     Box(
         modifier.clipToBounds().onSizeChanged { boxW = it.width },
         contentAlignment = if (overflow > 0) Alignment.CenterStart else Alignment.Center
