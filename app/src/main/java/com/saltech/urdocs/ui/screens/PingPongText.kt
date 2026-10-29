@@ -51,9 +51,9 @@ fun PingPongText(
         Text(
             text, color = color, fontSize = fontSize, fontWeight = fontWeight,
             maxLines = 1, softWrap = false,
+            onTextLayout = { textW = it.size.width },
             modifier = Modifier
                 .wrapContentWidth(Alignment.Start, unbounded = true)
-                .onSizeChanged { textW = it.width }
                 .graphicsLayer { translationX = -overflow * p }
         )
     }
