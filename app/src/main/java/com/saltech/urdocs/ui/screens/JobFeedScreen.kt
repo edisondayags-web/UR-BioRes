@@ -312,6 +312,10 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            if (!isOwner && p.ownerUid.isNotBlank()) {
+                FeedOwnerAvatar(p.ownerUid, p.nick.ifBlank { "User" })
+                Spacer(Modifier.height(8.dp))
+            }
             FeedAction(Icons.Filled.Favorite, if (likeCount > 0) "$likeCount" else "Like", if (liked) Color(0xFF3D8BFF) else Color.White, heartScale, 0) {
                 if (JobSocial.uid() == null) {
                     Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()
@@ -334,12 +338,6 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 jobOpenContact(ctx, p.contact)
                 FeedRanker.bump(p.ownerUid, 3)
                 JobSocial.sendNotif(p.ownerUid, "contact", p.id, "contacted you about: ${p.title}")
-            }
-            var showOwnerProfile by remember { mutableStateOf(false) }
-            if (!isOwner && p.ownerUid.isNotBlank()) {
-                Box(Modifier.width(60.dp).height(1.dp).background(Color(0x80FFFFFF)))
-                FeedAction(Icons.Filled.Person, "Profile", index = 4) { showOwnerProfile = true }
-                if (showOwnerProfile) UserProfileFullDialog(p.ownerUid, p.nick.ifBlank { "User" }) { showOwnerProfile = false }
             }
             if (isOwner) {
                 Box(Modifier.width(60.dp).height(1.dp).background(Color(0x80FFFFFF)))
