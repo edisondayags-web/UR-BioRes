@@ -25,6 +25,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           cache-read-only: false
+          cache-disabled: true
       - name: Ensure Gradle Wrapper
         run: |
           if [ ! -f ./gradlew ]; then
@@ -68,7 +69,7 @@ jobs:
       - name: Print debug SHA-1
         run: keytool -list -v -keystore app/debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1|SHA256"
       - name: Build debug APK
-        run: ./gradlew assembleDebug --build-cache --build-cache
+        run: ./gradlew assembleDebug --build-cache
       - name: Create Release with APK
         uses: softprops/action-gh-release@v2
         with:
