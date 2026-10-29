@@ -130,6 +130,7 @@ fun MyProfileScreen(
     var posts by remember { mutableStateOf<List<JobPost>?>(null) }
     var likes by remember { mutableStateOf(0) }
     var comments by remember { mutableStateOf(0) }
+    var followers by remember { mutableStateOf(0) }
     var viewIndex by remember { mutableStateOf(-1) }
     var menu by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
@@ -171,6 +172,7 @@ fun MyProfileScreen(
         val db = FirebaseFirestore.getInstance()
         JobSocial.syncMyProfile(prefs)
         db.collection("users").document(uid).get().addOnSuccessListener { bio = it.getString("bio") ?: "" }
+        db.collection("users").document(uid).collection("followers").get().addOnSuccessListener { followers = it.size() }
         db.collection("jobs").whereEqualTo("ownerUid", uid).get()
             .addOnSuccessListener { snap ->
                 val now = System.currentTimeMillis()
@@ -254,6 +256,8 @@ fun MyProfileScreen(
                             Column(Modifier.fillMaxWidth()) {
                                 Box(Modifier.fillMaxWidth().height(0.5.dp).background(PfLine))
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    PfStat("Followers", followers, Modifier.weight(1f))
+                                    Box(Modifier.width(0.5.dp).height(36.dp).background(PfLine))
                                     PfStat("Posts", list.size, Modifier.weight(1f))
                                     Box(Modifier.width(0.5.dp).height(36.dp).background(PfLine))
                                     PfStat("Likes", likes, Modifier.weight(1f))

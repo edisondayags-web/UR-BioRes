@@ -1,0 +1,176 @@
+package com.saltech.urdocs.ui.screens
+
+import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.google.firebase.firestore.FirebaseFirestore
+
+@Composable
+internal fun UserProfileFullDialog(uid: String, fallbackName: String, onClose: () -> Unit) {
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        OtherProfileContent(uid, fallbackName, onClose)
+    }
+}
+
+@Composable
+private fun OpStat(label: String, value: Int, modifier: Modifier) {
+    Column(modifier.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value.toString(), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = Color(0xFF8FA3CC), fontSize = 13.sp)
+    }
+}
+
+@Composable
+private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    val db = remember { FirebaseFirestore.getInstance() }
+    val info by rememberProfile(uid)
+    val name = info?.nick?.takeIf { it.isNotBlank() } ?: fallbackName
+    val me = remember { JobSocial.uid() }
+    val isMe = me != null && me == uid
+    var followers by remember { mutableStateOf(0) }
+    var following by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var posts by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
+
+    LaunchedEffect(uid) {
+        db.collection("users").document(uid).collection("followers").get()
+            .addOnSuccessListener { sn ->
+                followers = sn.size()
+                following = me != null && sn.documents.any { it.id == me }
+            }
+        db.collection("jobs").whereEqualTo("ownerUid", uid).limit(30).get()
+            .addOnSuccessListener { sn ->
+                posts = sn.documents.filter { it.getBoolean("active") != false }.map { d ->
+                    (d.getString("title") ?: "Job post") to (d.getString("locationLabel") ?: d.getString("location") ?: d.getString("loc") ?: "")
+                }
+            }
+            .addOnFailureListener { posts = emptyList() }
+    }
+
+    fun toggleFollow() {
+        val m = me
+        if (m == null) { Toast.makeText(ctx, "Log in to follow", Toast.LENGTH_SHORT).show(); return }
+        if (busy) return
+        busy = true
+        val ref = db.collection("users").document(uid).collection("followers").document(m)
+        val was = following
+        following = !was
+        followers = (followers + if (was) -1 else 1).coerceAtLeast(0)
+        val task = if (was) ref.delete() else ref.set(mapOf("at" to System.currentTimeMillis()))
+        task.addOnSuccessListener { busy = false }
+            .addOnFailureListener {
+                following = was
+                followers = (followers + if (was) 1 else -1).coerceAtLeast(0)
+                busy = false
+                Toast.makeText(ctx, "Couldn't update follow. Try again.", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 72.dp, bottom = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            item {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        Modifier.size(88.dp).border(2.dp, Color(0xFF1A5CFF), CircleShape)
+                            .padding(5.dp).clip(CircleShape).background(Color(0xFF0A1D4A)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        val ph = info?.photo
+                        if (ph != null) Image(ph, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        else Text(name.take(2).uppercase(), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Medium)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text(name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(12.dp))
+                    Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x33FFFFFF)))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        OpStat("Followers", followers, Modifier.weight(1f))
+                        Box(Modifier.width(0.5.dp).height(36.dp).background(Color(0x33FFFFFF)))
+                        OpStat("Posts", posts?.size ?: 0, Modifier.weight(1f))
+                    }
+                    Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x33FFFFFF)))
+                    if (!isMe) {
+                        Spacer(Modifier.height(14.dp))
+                        if (following) {
+                            OutlinedButton(onClick = { toggleFollow() }, modifier = Modifier.fillMaxWidth(0.6f)) {
+                                Text("Following", color = Color.White)
+                            }
+                        } else {
+                            Button(
+                                onClick = { toggleFollow() },
+                                modifier = Modifier.fillMaxWidth(0.6f),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1A5CFF), contentColor = Color.White)
+                            ) { Text("Follow") }
+                        }
+                    }
+                    val bio = info?.bio ?: ""
+                    if (bio.isNotBlank()) {
+                        Spacer(Modifier.height(14.dp))
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF071533))
+                                .border(1.dp, Color(0xFF1D4FC4), RoundedCornerShape(16.dp)).padding(14.dp)
+                        ) {
+                            Text("Bio", color = Color(0xFF8FA3CC), fontSize = 11.sp)
+                            Spacer(Modifier.height(4.dp))
+                            Text(bio, color = Color.White, fontSize = 13.sp, lineHeight = 18.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Text("Posts", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.align(Alignment.Start))
+                    Spacer(Modifier.height(6.dp))
+                }
+            }
+            val pl = posts
+            if (pl == null) {
+                item { Text("Loading...", color = Color(0xFF8FA3CC), fontSize = 12.sp, modifier = Modifier.padding(20.dp)) }
+            } else if (pl.isEmpty()) {
+                item { Text("No posts yet.", color = Color(0xFF8FA3CC), fontSize = 12.sp, modifier = Modifier.padding(20.dp)) }
+            } else {
+                items(pl) { (t, l) ->
+                    Column(
+                        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp))
+                            .background(Color(0xFF071533)).padding(14.dp)
+                    ) {
+                        Text(t, color = Color.White, fontSize = 15.sp, maxLines = 2)
+                        if (l.isNotBlank()) Text(l, color = Color(0xFF8FA3CC), fontSize = 12.sp, maxLines = 1)
+                    }
+                }
+            }
+        }
+        IconButton(onClick = onBack, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(4.dp)) {
+            Icon(Icons.Filled.ArrowBack, "Back", tint = Color(0xFF8FA3CC))
+        }
+    }
+}

@@ -339,7 +339,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             if (!isOwner && p.ownerUid.isNotBlank()) {
                 Box(Modifier.width(60.dp).height(1.dp).background(Color(0x80FFFFFF)))
                 FeedAction(Icons.Filled.Person, "Profile", index = 4) { showOwnerProfile = true }
-                if (showOwnerProfile) UserProfileDialog(p.ownerUid, p.nick.ifBlank { "User" }) { showOwnerProfile = false }
+                if (showOwnerProfile) UserProfileFullDialog(p.ownerUid, p.nick.ifBlank { "User" }) { showOwnerProfile = false }
             }
             if (isOwner) {
                 Box(Modifier.width(60.dp).height(1.dp).background(Color(0x80FFFFFF)))
