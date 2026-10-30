@@ -138,6 +138,7 @@ fun MyProfileScreen(
     var photoVersion by remember { mutableStateOf(0) }
     var coverVersion by remember { mutableStateOf(0) }
     var coverVersion by remember { mutableStateOf(0) }
+    var coverVersion by remember { mutableStateOf(0) }
 
     val fx = rememberInfiniteTransition(label = "pf")
     val glowA by fx.animateFloat(0.3f, 1f, infiniteRepeatable(tween(2500), RepeatMode.Reverse), label = "glow")
@@ -165,6 +166,35 @@ fun MyProfileScreen(
     }
     val photoBitmap = remember(photoVersion) {
         prefs.getString("photo_path", null)?.let { path ->
+            try { android.graphics.BitmapFactory.decodeFile(path)?.asImageBitmap() } catch (e: Exception) { null }
+        }
+    }
+
+    val coverLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            try {
+                val o1 = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, o1) }
+                var ss = 1
+                while (o1.outWidth / ss > 2200 || o1.outHeight / ss > 2200) ss *= 2
+                val o2 = android.graphics.BitmapFactory.Options().apply { inSampleSize = ss }
+                val bmp = ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, o2) }
+                if (bmp != null) {
+                    val scale = minOf(1f, 1080f / maxOf(bmp.width, bmp.height))
+                    val out = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(
+                        bmp, (bmp.width * scale).toInt(), (bmp.height * scale).toInt(), true
+                    ) else bmp
+                    val f = java.io.File(ctx.filesDir, "profile_cover.jpg")
+                    java.io.FileOutputStream(f).use { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, it) }
+                    prefs.edit().putString("cover_path", f.absolutePath).apply()
+                    coverVersion += 1
+                }
+            } catch (e: Exception) {
+            }
+        }
+    }
+    val coverBitmap = remember(coverVersion) {
+        prefs.getString("cover_path", null)?.let { path ->
             try { android.graphics.BitmapFactory.decodeFile(path)?.asImageBitmap() } catch (e: Exception) { null }
         }
     }
@@ -269,6 +299,18 @@ fun MyProfileScreen(
             Modifier.fillMaxSize().graphicsLayer { alpha = glowA * 0.8f }
                 .background(Brush.radialGradient(listOf(Color(0x661A5CFF), Color.Transparent), center = Offset(500f, 0f), radius = 900f))
         )
+        if (loggedIn && coverBitmap != null) {
+            val coverA = remember(coverVersion) { androidx.compose.animation.core.Animatable(0f) }
+            LaunchedEffect(coverVersion) { coverA.animateTo(1f, androidx.compose.animation.core.tween(700)) }
+            Box(Modifier.fillMaxSize().graphicsLayer { alpha = coverA.value }) {
+                Image(bitmap = coverBitmap, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
+                Box(
+                    Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(colorStops = arrayOf(0f to Color(0x66030A1E), 0.4f to Color(0x99030A1E), 1f to Color(0xFF030A1E)))
+                    )
+                )
+            }
+        }
         if (loggedIn && coverBitmap != null) {
             val coverA = remember(coverVersion) { androidx.compose.animation.core.Animatable(0f) }
             LaunchedEffect(coverVersion) { coverA.animateTo(1f, androidx.compose.animation.core.tween(700)) }
@@ -441,6 +483,18 @@ fun MyProfileScreen(
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Menu", tint = PfMuted) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, modifier = Modifier.background(Color(0xFF071533))) {
                     DropdownMenuItem(text = { Text("Edit my info", color = Color.White) }, onClick = { menu = false; onEditInfo() })
+                    DropdownMenuItem(text = { Text(if (coverBitmap != null) "Change cover" else "Add cover", color = Color.White) }, onClick = { menu = false; coverLauncher.launch("image/*") })
+                    if (coverBitmap != null) {
+                        DropdownMenuItem(
+                            text = { Text("Remove cover", color = Color.White) },
+                            onClick = {
+                                menu = false
+                                prefs.edit().remove("cover_path").apply()
+                                java.io.File(ctx.filesDir, "profile_cover.jpg").delete()
+                                coverVersion += 1
+                            }
+                        )
+                    }
                     DropdownMenuItem(text = { Text(if (coverBitmap != null) "Change cover" else "Add cover", color = Color.White) }, onClick = { menu = false; coverLauncher.launch("image/*") })
                     if (coverBitmap != null) {
                         DropdownMenuItem(
