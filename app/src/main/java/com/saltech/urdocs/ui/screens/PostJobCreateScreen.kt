@@ -95,7 +95,7 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
             "body" to body.trim().take(500),
             "description" to body.trim().take(500),
             "bg" to bg.toLong(),
-            "nick" to nk.take(20),
+            "nick" to nk.take(35),
             "ownerUid" to (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: ""),
             "verified" to true,
             "active" to true,
@@ -149,7 +149,7 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
             )
         }
         Spacer(Modifier.height(16.dp))
-        CpField("Enter your name/company", nick, "e.g. Sal-Tech Jobs", 20) { nick = it }
+        CpField("Enter your name/company", nick, "e.g. Sal-Tech Jobs", 35) { nick = it }
 
         Box(
             Modifier.fillMaxWidth().heightIn(min = 220.dp).clip(RoundedCornerShape(16.dp))
