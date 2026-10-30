@@ -252,6 +252,14 @@ fun MyProfileScreen(
             }
         }
 
+        if (loggedIn) {
+            Box(
+                Modifier.fillMaxWidth().height(260.dp).clickable(
+                    indication = null,
+                    interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                ) { coverLauncher.launch("image/*") }
+            ) { val coverTap = 0 }
+        }
         if (!loggedIn) {
             Column(
                 Modifier.fillMaxSize().padding(32.dp),
