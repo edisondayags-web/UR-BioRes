@@ -26,7 +26,6 @@ fun PingPongText(
     val overflow = (textW - boxW).coerceAtLeast(0)
     var p by remember { mutableStateOf(0f) }
 
-    // Manual frame timer: not affected by the system "Animator duration scale"
     LaunchedEffect(overflow) {
         if (overflow <= 0) { p = 0f; return@LaunchedEffect }
         val pause = 800L
@@ -44,17 +43,20 @@ fun PingPongText(
         }
     }
 
-    Box(
-        modifier.clipToBounds().onSizeChanged { boxW = it.width },
-        contentAlignment = if (overflow > 0) Alignment.CenterStart else Alignment.Center
-    ) {
-        Text(
-            text, color = color, fontSize = fontSize, fontWeight = fontWeight,
-            maxLines = 1, softWrap = false,
-            onTextLayout = { textW = it.size.width },
-            modifier = Modifier
-                .wrapContentWidth(Alignment.Start, unbounded = true)
-                .graphicsLayer { translationX = -overflow * p }
-        )
+    Column(modifier) {
+        Box(
+            Modifier.fillMaxWidth().clipToBounds().onSizeChanged { boxW = it.width },
+            contentAlignment = if (overflow > 0) Alignment.CenterStart else Alignment.Center
+        ) {
+            Text(
+                text, color = color, fontSize = fontSize, fontWeight = fontWeight,
+                maxLines = 1, softWrap = false,
+                onTextLayout = { textW = it.size.width },
+                modifier = Modifier
+                    .wrapContentWidth(Alignment.Start, unbounded = true)
+                    .graphicsLayer { translationX = -overflow * p }
+            )
+        }
+        Text("box=$boxW text=$textW ov=$overflow p=${"%.2f".format(p)}", color = Color.Yellow, fontSize = 10.sp)
     }
 }
