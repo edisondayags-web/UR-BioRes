@@ -29,7 +29,7 @@ fun PingPongText(
         maxLines = 1,
         softWrap = false,
         textAlign = TextAlign.Center,
-        modifier = modifier.fillMaxWidth().drawWithContent { if (ready) drawContent() },
+        modifier = modifier.drawWithContent { if (ready) drawContent() },
         onTextLayout = { r ->
             if (r.didOverflowWidth && size.value > 12f) {
                 size = (size.value - 1f).sp

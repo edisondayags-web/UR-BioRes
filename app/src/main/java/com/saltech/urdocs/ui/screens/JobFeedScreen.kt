@@ -85,7 +85,7 @@ internal val JobBgColors = listOf(
 
 internal data class JobPost(
     val id: String, val title: String, val nick: String, val loc: String,
-    val contact: String, val body: String, val bg: Int, val daysLeft: Int, val ownerUid: String = "",
+    val contact: String, val body: String, val bg: Int, val daysLeft: Int, val ownerUid: String = "", val ownerBadge: Boolean = false,
     val likeCount: Int = 0, val commentCount: Int = 0, val shareCount: Int = 0, val postedMs: Long = 0L
 )
 
@@ -110,7 +110,7 @@ private fun loadJobPosts(onDone: (List<JobPost>?) -> Unit) {
                     contact = d.getString("contact") ?: d.getString("applyUrl") ?: "",
                     body = d.getString("body") ?: d.getString("description") ?: "",
                     bg = (d.getLong("bg") ?: 0L).toInt(),
-                    ownerUid = d.getString("ownerUid") ?: "",
+                    ownerUid = d.getString("ownerUid") ?: "", ownerBadge = d.getBoolean("ownerBadge") == true,
                     daysLeft = (((exp - now) / 86400000L).toInt() + 1).coerceAtLeast(1)
                 )
             }
@@ -134,7 +134,7 @@ private fun docToPost(d: DocumentSnapshot, now: Long): JobPost? {
         contact = d.getString("contact") ?: d.getString("applyUrl") ?: "",
         body = d.getString("body") ?: d.getString("description") ?: "",
         bg = (d.getLong("bg") ?: 0L).toInt(),
-        ownerUid = d.getString("ownerUid") ?: "",
+        ownerUid = d.getString("ownerUid") ?: "", ownerBadge = d.getBoolean("ownerBadge") == true,
         daysLeft = (((exp - now) / 86400000L).toInt() + 1).coerceAtLeast(1),
         likeCount = (d.getLong("likeCount") ?: 0L).toInt(),
         commentCount = (d.getLong("commentCount") ?: 0L).toInt(),
@@ -288,7 +288,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                PingPongText(p.nick, modifier = Modifier.fillMaxWidth(0.72f), fontSize = 22.sp)
+                Row(Modifier.fillMaxWidth(0.72f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) { PingPongText(p.nick, modifier = Modifier.weight(1f, fill = false), fontSize = 22.sp); if (p.ownerBadge) VerifiedBadge(22.dp) }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.width(48.dp).height(1.dp).background(Color.White))
                     Icon(Icons.Filled.Favorite, null, tint = Color(0xFF3D8BFF), modifier = Modifier.size(16.dp))
