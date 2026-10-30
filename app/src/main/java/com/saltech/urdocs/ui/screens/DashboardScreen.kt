@@ -1,5 +1,7 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -249,6 +251,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                     item { Text("Walang pending.", color = DashDim, fontSize = 13.sp) }
                 }
                 items(pending, key = { it.first }) { (id, d) ->
+                    val showView = remember { mutableStateOf(false) }
                     Column(
                         modifier = Modifier.fillMaxWidth()
                             .background(DashCard, RoundedCornerShape(10.dp))
@@ -261,16 +264,16 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                         Text("When to hire: " + ((d["whenToHire"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Box(
                                 modifier = Modifier.weight(1f)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFF2E7D32))
-                                    .clickable(enabled = !busy) { decide(id, d, true) }
+                                    .background(Color(0xFF1565C0))
+                                    .clickable(enabled = !busy) { showView.value = true }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
-                            ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                            ) { Text("View", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
                             Box(
                                 modifier = Modifier.weight(1f)
                                     .clip(RoundedCornerShape(8.dp))
@@ -279,6 +282,58 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) { Text("Decline", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                            Box(
+                                modifier = Modifier.weight(1f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0xFF2E7D32))
+                                    .clickable(enabled = !busy) { decide(id, d, true) }
+                                    .padding(vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                        }
+                        if (showView.value) {
+                            androidx.compose.ui.window.Dialog(onDismissRequest = { showView.value = false }) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth()
+                                        .heightIn(max = 560.dp)
+                                        .background(DashCard, RoundedCornerShape(14.dp))
+                                        .padding(16.dp)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.weight(1f, fill = false)
+                                            .verticalScroll(rememberScrollState())
+                                    ) {
+                                        d.entries.forEach { (k, v) ->
+                                            val s = v?.toString()?.trim().orEmpty()
+                                            if (s.isNotEmpty()) {
+                                                Text(k, color = DashDim, fontSize = 12.sp)
+                                                Text(s, color = DashWhite, fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
+                                            }
+                                        }
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                            Box(
+                                modifier = Modifier.weight(1f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0xFFC62828))
+                                    .clickable(enabled = !busy) { showView.value = false; decide(id, d, false) }
+                                    .padding(vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text("Decline", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                            Box(
+                                modifier = Modifier.weight(1f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0xFF2E7D32))
+                                    .clickable(enabled = !busy) { showView.value = false; decide(id, d, true) }
+                                    .padding(vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
