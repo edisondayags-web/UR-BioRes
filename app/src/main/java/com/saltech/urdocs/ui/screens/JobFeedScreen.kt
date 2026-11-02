@@ -260,6 +260,8 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xF
 
 @Composable
 internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Unit) {
+    var showOwner by remember { mutableStateOf(false) }
+    if (showOwner) UserProfileFullDialog(p.ownerUid, p.nick.ifBlank { "User" }) { showOwner = false }
     val ctx = LocalContext.current
     val myUid = FirebaseAuth.getInstance().currentUser?.uid
     val isOwner = !myUid.isNullOrBlank() && myUid == p.ownerUid
@@ -358,6 +360,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp)).background(Color(0xFF06122C))
                 .border(1.dp, Color(0xFF1D4FC4).copy(alpha = cardA), RoundedCornerShape(18.dp))
+                .clickable(enabled = p.ownerUid.isNotBlank()) { showOwner = true }
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
