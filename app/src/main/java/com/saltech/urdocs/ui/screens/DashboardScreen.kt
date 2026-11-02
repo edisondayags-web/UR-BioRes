@@ -20,6 +20,8 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.width
@@ -83,6 +85,38 @@ private fun dashB64(s: String?): androidx.compose.ui.graphics.ImageBitmap? {
     } catch (e: Exception) { null }
 }
 
+private data class ApRow(val id: String, val kind: String, val title: String, val sub: String, val ts: Long, val blob: String)
+
+@Composable
+private fun ApRowView(r: ApRow, selectMode: Boolean, checked: Boolean, onToggle: () -> Unit, onAction: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .background(DashCard, RoundedCornerShape(10.dp))
+            .clickable(enabled = selectMode && r.kind == "job") { onToggle() }
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (selectMode && r.kind == "job") {
+            Checkbox(checked = checked, onCheckedChange = { onToggle() })
+            Spacer(Modifier.width(8.dp))
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(r.title, color = DashWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(r.sub, color = DashDim, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        if (!selectMode) {
+            Box(
+                Modifier.clip(RoundedCornerShape(8.dp))
+                    .background(if (r.kind == "badge") Color(0xFFC62828) else Color(0xFF33405E))
+                    .clickable { onAction() }
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                Text(if (r.kind == "badge") "Revoke" else "Delete", color = DashWhite, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
 @Composable
 fun DashboardDialog(onDismiss: () -> Unit) {
     var feedback by remember { mutableStateOf<List<Map<String, Any?>>?>(null) }
@@ -96,6 +130,12 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     var live by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
     var selectMode by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var apQuery by remember { mutableStateOf("") }
+    var apSheet by remember { mutableStateOf("") }
+    var apShown by remember { mutableStateOf(10) }
+    var apBadges by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
+    var apBadgesLoaded by remember { mutableStateOf(false) }
+    var confirmAction by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
 
     var badgeReqs by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
@@ -196,6 +236,47 @@ fun DashboardDialog(onDismiss: () -> Unit) {
             }
     }
 
+    fun loadApBadges() {
+        if (apBadgesLoaded) return
+        apBadgesLoaded = true
+        FirebaseFirestore.getInstance().collection("badgeRequests")
+            .whereEqualTo("status", "approved").limit(30).get()
+            .addOnSuccessListener { sn ->
+                apBadges = sn.documents.map { dd ->
+                    dd.id to (dd.data ?: emptyMap<String, Any?>()).filterKeys { k -> k != "proofDoc" && k != "proofId" }
+                }
+            }
+            .addOnFailureListener { apBadgesLoaded = false; failed = true }
+    }
+
+    fun revokeBadge(uid: String) {
+        val db = FirebaseFirestore.getInstance()
+        val b = db.batch()
+        b.update(db.collection("badgeRequests").document(uid), mapOf<String, Any>("status" to "revoked", "reviewedAt" to Timestamp.now()))
+        b.set(db.collection("users").document(uid), mapOf<String, Any>("badge" to false), SetOptions.merge())
+        b.commit()
+            .addOnSuccessListener {
+                apBadges = apBadges.filter { it.first != uid }
+                Toast.makeText(ctx, "Badge revoked", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { Toast.makeText(ctx, "Failed, check rules/login", Toast.LENGTH_SHORT).show() }
+    }
+
+    fun deleteJob(id: String) {
+        FirebaseFirestore.getInstance().collection("jobs").document(id).delete()
+            .addOnSuccessListener {
+                live = live.filter { it.first != id }
+                Toast.makeText(ctx, "Post deleted", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { Toast.makeText(ctx, "Failed, check rules/login", Toast.LENGTH_SHORT).show() }
+    }
+
+    fun apAsk(r: ApRow) {
+        val msg = if (r.kind == "badge") "Bawiin ang blue badge ni " + r.title + "?" else "Burahin ang post na ito?"
+        val act: () -> Unit = { if (r.kind == "badge") revokeBadge(r.id) else deleteJob(r.id) }
+        confirmAction = Pair(msg, act)
+    }
+
     fun decideBadge(uid: String, approve: Boolean, why: String) {
         busy = true
         val db = FirebaseFirestore.getInstance()
@@ -250,6 +331,28 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     val comments = fb?.filter { ((it["text"] as? String) ?: "").isNotBlank() }?.take(6) ?: emptyList()
 
     val ratingNotes = rt?.filter { ((it["comment"] as? String) ?: "").isNotBlank() }?.take(6) ?: emptyList()
+    val apRows: List<ApRow> = run {
+        val nowS = System.currentTimeMillis() / 1000
+        val jobRows = live.map { (id, d) ->
+            val exp = (d["expiresAt"] as? Timestamp)?.seconds ?: 0L
+            val left = if (exp == 0L) "" else " \u2022 " + ((exp - nowS) / 86400L + 1) + " days left"
+            val nick = (d["nick"] as? String)?.takeIf { it.isNotBlank() } ?: "-"
+            val title = (d["title"] as? String) ?: "-"
+            ApRow(id, "job", title, nick + left, exp,
+                (title + " " + nick + " " + ((d["body"] as? String) ?: "") + " " + ((d["contact"] as? String) ?: "")).lowercase())
+        }
+        val badgeRows = apBadges.map { (id, d) ->
+            val company = (d["company"] as? String) ?: "-"
+            ApRow(id, "badge", company, "Blue badge \u2022 " + ((d["email"] as? String) ?: "-"),
+                (d["reviewedAt"] as? Timestamp)?.seconds ?: 0L,
+                (company + " " + ((d["email"] as? String) ?: "") + " " + ((d["contact"] as? String) ?: "")).lowercase())
+        }
+        jobRows + badgeRows
+    }
+    val apQ = apQuery.trim().lowercase()
+    LaunchedEffect(apSheet, apQuery) {
+        if (apSheet.isNotEmpty() || apQuery.isNotBlank()) loadApBadges()
+    }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         if (confirmDelete) {
             AlertDialog(
@@ -259,6 +362,78 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 confirmButton = { TextButton(onClick = { confirmDelete = false; deleteSelected() }) { Text("Okay") } },
                 dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
             )
+        }
+        confirmAction?.let { (msg, act) ->
+            AlertDialog(
+                onDismissRequest = { confirmAction = null },
+                title = { Text("Sigurado ka?") },
+                text = { Text(msg) },
+                confirmButton = { TextButton(onClick = { confirmAction = null; act() }) { Text("Oo") } },
+                dismissButton = { TextButton(onClick = { confirmAction = null }) { Text("Cancel") } }
+            )
+        }
+        if (apSheet.isNotEmpty()) {
+            val recent = apSheet == "recent"
+            val posts = apRows.filter { it.kind == "job" }.let { l -> if (recent) l.sortedByDescending { it.ts } else l.sortedBy { it.ts } }
+            val bdg = apRows.filter { it.kind == "badge" }.let { l -> if (recent) l.sortedByDescending { it.ts } else l.sortedBy { it.ts } }
+            val closeSheet = { apSheet = ""; selectMode = false; selected = emptySet() }
+            val src1 = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            val src2 = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            Dialog(onDismissRequest = { closeSheet() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+                Box(
+                    modifier = Modifier.fillMaxSize().background(Color(0x99000000))
+                        .clickable(interactionSource = src1, indication = null) { closeSheet() },
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().fillMaxHeight(0.75f)
+                            .background(DashBg, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                            .clickable(interactionSource = src2, indication = null) { }
+                            .padding(16.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(if (recent) "Recent approve" else "Old approve", color = DashWhite, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            IconButton(onClick = { selectMode = !selectMode; selected = emptySet() }) {
+                                Icon(Icons.Outlined.Edit, contentDescription = "Select", tint = if (selectMode) DashBlue else DashWhite)
+                            }
+                            IconButton(onClick = { closeSheet() }) {
+                                Icon(Icons.Outlined.Close, contentDescription = "Close", tint = DashWhite)
+                            }
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text("Posts (" + posts.size + ")", color = DashDim, fontSize = 13.sp)
+                            if (posts.isEmpty()) Text("Walang live posts.", color = DashDim, fontSize = 13.sp)
+                            posts.take(apShown).forEach { r ->
+                                ApRowView(r, selectMode, r.id in selected,
+                                    { selected = if (r.id in selected) selected - r.id else selected + r.id },
+                                    { apAsk(r) })
+                            }
+                            if (posts.size > apShown) {
+                                TextButton(onClick = { apShown += 10 }) { Text("Load more", color = DashBlue) }
+                            }
+                            Text("Badges (" + bdg.size + ")", color = DashDim, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                            if (!apBadgesLoaded) Text("Loading...", color = DashDim, fontSize = 13.sp)
+                            else if (bdg.isEmpty()) Text("Walang approved badge.", color = DashDim, fontSize = 13.sp)
+                            bdg.forEach { r ->
+                                ApRowView(r, false, false, { }, { apAsk(r) })
+                            }
+                        }
+                        if (selectMode && selected.isNotEmpty()) {
+                            Box(
+                                Modifier.fillMaxWidth().padding(top = 8.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(Color(0xFFC62828))
+                                    .clickable { confirmDelete = true }
+                                    .padding(vertical = 12.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text("Delete selected (" + selected.size + ")", color = DashWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+                        }
+                    }
+                }
+            }
         }
         Surface(modifier = Modifier.fillMaxSize(), color = DashBg) {
             LazyColumn(
@@ -348,7 +523,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                                 modifier = Modifier.weight(1f)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(Color(0xFF2E7D32))
-                                    .clickable(enabled = !busy) { decideBadge(bid, true, "") }
+                                    .clickable(enabled = !busy) { confirmAction = Pair("Aprubahan ang badge ni " + ((bd["company"] as? String) ?: "-") + "?", { decideBadge(bid, true, "") }) }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
@@ -397,7 +572,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                                 modifier = Modifier.weight(1f)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(Color(0xFF2E7D32))
-                                    .clickable(enabled = !busy) { decide(id, d, true) }
+                                    .clickable(enabled = !busy) { confirmAction = Pair("Aprubahan ang post na ito?", { decide(id, d, true) }) }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
@@ -438,7 +613,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                                 modifier = Modifier.weight(1f)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(Color(0xFF2E7D32))
-                                    .clickable(enabled = !busy) { showView.value = false; decide(id, d, true) }
+                                    .clickable(enabled = !busy) { showView.value = false; confirmAction = Pair("Aprubahan ang post na ito?", { decide(id, d, true) }) }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
@@ -448,44 +623,40 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                         }
                     }
                 }
+                item { Text("Approved", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                 item {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Live posts (" + live.size + ")", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        if (selectMode && live.isNotEmpty()) {
-                            TextButton(onClick = {
-                                selected = if (selected.size == live.size) emptySet() else live.map { it.first }.toSet()
-                            }) {
-                                Text(if (selected.size == live.size) "Clear" else "Select all", color = DashBlue, fontSize = 13.sp)
-                            }
-                        }
+                    androidx.compose.material3.OutlinedTextField(
+                        value = apQuery,
+                        onValueChange = { apQuery = it.take(60) },
+                        singleLine = true,
+                        placeholder = { Text("Search title, name, contact", color = DashDim, fontSize = 13.sp) },
+                        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = DashDim) },
+                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedTextColor = DashWhite, unfocusedTextColor = DashWhite),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                if (apQuery.isBlank()) {
+                    item { Text("Approved: " + live.size + " posts. Mag-search o pindutin ang Recent/Old sa baba.", color = DashDim, fontSize = 12.sp) }
+                } else {
+                    val res = apRows.filter { it.blob.contains(apQ) }.take(20)
+                    if (res.isEmpty()) {
+                        item { Text("Walang nahanap.", color = DashDim, fontSize = 13.sp) }
+                    }
+                    items(res, key = { "ap_" + it.kind + it.id }) { r ->
+                        ApRowView(r, false, false, { }, { apAsk(r) })
                     }
                 }
-                if (live.isEmpty()) {
-                    item { Text("Walang live posts.", color = DashDim, fontSize = 13.sp) }
-                }
-                items(live, key = { "live_" + it.first }) { (id, d) ->
-                    val on = id in selected
-                    val expSec = (d["expiresAt"] as? Timestamp)?.seconds
-                    val daysLeft = if (expSec == null) null else ((expSec - System.currentTimeMillis() / 1000) / 86400L + 1).toInt()
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .background(DashCard, RoundedCornerShape(10.dp))
-                            .clickable(enabled = selectMode) { selected = if (on) selected - id else selected + id }
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (selectMode) {
-                            Checkbox(checked = on, onCheckedChange = { selected = if (it) selected + id else selected - id })
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(((d["title"] as? String) ?: "-"), color = DashWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            val snip = ((d["body"] as? String)?.takeIf { it.isNotBlank() } ?: (d["description"] as? String) ?: "")
-                            if (snip.isNotBlank()) Text(snip, color = DashDim, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                ((d["nick"] as? String)?.takeIf { it.isNotBlank() } ?: "-") + (if (daysLeft != null) " \u2022 " + daysLeft + " days left" else ""),
-                                color = DashDim, fontSize = 11.sp
-                            )
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("recent" to "Recent approve", "old" to "Old approve").forEach { (k, label) ->
+                            Box(
+                                modifier = Modifier.weight(1f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(DashCard)
+                                    .clickable { apShown = 10; apSheet = k }
+                                    .padding(vertical = 12.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text(label, color = DashBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
                         }
                     }
                 }
