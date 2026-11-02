@@ -161,7 +161,14 @@ fun HomeDrawerContent(
                         fontWeight = FontWeight.Bold, letterSpacing = 3.sp,
                         modifier = Modifier.weight(1f)
                     )
-                    Text("New chat", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { onNewChat() })
+                    Row(
+                        modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(Color.White).clickable { onNewChat() }.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Add, null, tint = Color.Black, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("New chat", color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
                 }
                 if (chats.isEmpty()) {
                     Text("No chat yet luv", color = DDim.copy(alpha = 0.6f), fontSize = 12.sp,
