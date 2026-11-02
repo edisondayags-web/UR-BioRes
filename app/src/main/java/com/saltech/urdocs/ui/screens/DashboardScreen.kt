@@ -209,6 +209,13 @@ fun DashboardDialog(onDismiss: () -> Unit) {
         } else {
             batch.update(ref, mapOf<String, Any>("status" to "declined", "declineReason" to why.trim(), "reviewedAt" to now, "proofDeleteAt" to delAt))
         }
+        val adminUid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: ""
+        batch.set(db.collection("notifications").document(), hashMapOf<String, Any>(
+            "toUid" to uid, "fromUid" to adminUid, "fromName" to "Sal-Tech",
+            "type" to (if (approve) "badge_approved" else "badge_declined"),
+            "jobId" to "", "text" to (if (approve) "" else why.trim().take(200)),
+            "read" to false, "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
+        ))
         batch.commit()
             .addOnSuccessListener {
                 busy = false

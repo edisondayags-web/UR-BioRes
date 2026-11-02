@@ -45,6 +45,8 @@ private fun kindColor(k: String) = when (k) {
     "comment", "reply" -> Color(0xFF8E24AA)
     "share" -> Color(0xFF00796B)
     "contact" -> Color(0xFF2E7D32)
+    "badge_approved" -> Color(0xFF1A5CFF)
+    "badge_declined" -> Color(0xFFC62828)
     else -> Color(0xFF1E5BFF)
 }
 
@@ -53,6 +55,8 @@ private fun kindIcon(k: String): ImageVector = when (k) {
     "comment", "reply" -> Icons.Outlined.ChatBubbleOutline
     "share" -> Icons.Outlined.Share
     "contact" -> Icons.Outlined.Phone
+    "badge_approved" -> Icons.Outlined.CheckCircle
+    "badge_declined" -> Icons.Outlined.Warning
     else -> Icons.Outlined.Person
 }
 
@@ -110,7 +114,7 @@ fun InboxScreen(
         JobSocial.loadNotifs { list ->
             all.clear()
             all.addAll(list.map { n ->
-                val lbl = when (n.type) { "like" -> "Like"; "comment" -> "Comment"; "reply" -> "Reply"; "share" -> "Share"; "contact" -> "Contact"; else -> "" }
+                val lbl = when (n.type) { "like" -> "Like"; "comment" -> "Comment"; "reply" -> "Reply"; "share" -> "Share"; "contact" -> "Contact"; "badge_approved", "badge_declined" -> "Blue badge"; else -> "" }
                 InboxItem(n.id, n.type, n.fromName, n.text, lbl, JobSocial.ago(n.at), !n.read, n.jobId)
             })
             loaded = true
@@ -118,6 +122,8 @@ fun InboxScreen(
     }
     var tab by remember { mutableStateOf(0) }
     var q by remember { mutableStateOf("") }
+    var badgeMsg by remember { mutableStateOf<InboxItem?>(null) }
+    var showReapply by remember { mutableStateOf(false) }
     var selecting by remember { mutableStateOf(false) }
     val picked = remember { mutableStateListOf<String>() }
     BackHandler { if (selecting) { picked.clear(); selecting = false } else onHome() }
@@ -131,6 +137,27 @@ fun InboxScreen(
     }
 
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
+        badgeMsg?.let { bm ->
+            if (bm.kind == "badge_approved") {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { badgeMsg = null },
+                    containerColor = Color(0xFF0A1630),
+                    title = { Text("Congratulations", color = Color.White) },
+                    text = { Text("Your blue badge request has been approved.", color = Color(0xFFDCE6FA)) },
+                    confirmButton = { androidx.compose.material3.TextButton(onClick = { badgeMsg = null }) { Text("Got it", color = Color(0xFF1A5CFF)) } }
+                )
+            } else {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { badgeMsg = null },
+                    containerColor = Color(0xFF0A1630),
+                    title = { Text("SORRY", color = Color.White) },
+                    text = { Text("We were unable to approve your blue badge request due to: " + bm.line1 + ". You may correct it and reapply. Thank you!", color = Color(0xFFDCE6FA)) },
+                    confirmButton = { androidx.compose.material3.TextButton(onClick = { badgeMsg = null; showReapply = true }) { Text("Reapply", color = Color(0xFF1A5CFF)) } },
+                    dismissButton = { androidx.compose.material3.TextButton(onClick = { badgeMsg = null }) { Text("Close", color = Color(0xFF8FA3C7)) } }
+                )
+            }
+        }
+        if (showReapply) BadgeApplyDialog(onDismiss = { showReapply = false })
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Spacer(Modifier.height(12.dp))
             StaggerIn(0) {
@@ -241,7 +268,8 @@ fun InboxScreen(
                                             if (n.id in picked) picked.remove(n.id) else picked.add(n.id)
                                         } else {
                                             if (n.unread) { upd(n.id) { x -> x.copy(unread = false) }; JobSocial.markRead(n.id) }
-                                            if (n.jobId.isNotBlank()) onOpenPost(n.jobId)
+                                            if (n.kind == "badge_approved" || n.kind == "badge_declined") badgeMsg = n
+                                            else if (n.jobId.isNotBlank()) onOpenPost(n.jobId)
                                         }
                                     }
                                     .padding(14.dp),
@@ -270,7 +298,7 @@ fun InboxScreen(
                                             modifier = Modifier.weight(1f), maxLines = 1)
                                         Text(n.time, color = Color(0xFF8FA3C7), fontSize = 12.sp)
                                     }
-                                    Text(n.line1, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(when (n.kind) { "badge_approved" -> "Your blue badge request was approved"; "badge_declined" -> "Request declined. Tap to see why"; else -> n.line1 }, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(n.label, color = Color(0xFF6F8AC4), fontSize = 13.sp, maxLines = 1)
                                 }
                                 Spacer(Modifier.width(10.dp))

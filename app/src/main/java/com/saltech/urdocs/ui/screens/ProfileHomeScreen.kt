@@ -198,6 +198,11 @@ fun MyProfileScreen(
         }
     }
 
+    var myBadge by remember { mutableStateOf(false) }
+    LaunchedEffect(uid) {
+        if (uid != null) com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(uid).get()
+            .addOnSuccessListener { myBadge = it.getBoolean("badge") == true }
+    }
     LaunchedEffect(uid, loggedIn) {
         if (uid == null || !loggedIn) { posts = emptyList(); return@LaunchedEffect }
         val db = FirebaseFirestore.getInstance()
@@ -300,7 +305,7 @@ fun MyProfileScreen(
                             }
                         }
                         Spacer(Modifier.height(10.dp))
-                        PfStag(1) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Text(nickname, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium); if (user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) VerifiedBadge(22.dp) } }
+                        PfStag(1) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Text(nickname, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium); if (myBadge || user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) VerifiedBadge(22.dp) } }
                         PfStag(2) { Text(user?.email ?: "", color = PfMuted, fontSize = 12.sp) }
                         Spacer(Modifier.height(12.dp))
                         PfStag(3) {

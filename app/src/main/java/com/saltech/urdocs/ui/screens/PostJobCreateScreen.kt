@@ -71,6 +71,12 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
     var contact by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
     var bg by remember { mutableStateOf(0) }
+    var myBadge by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val u = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
+        if (u != null) com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(u).get()
+            .addOnSuccessListener { myBadge = it.getBoolean("badge") == true }
+    }
     var sending by remember { mutableStateOf(false) }
 
     fun submit() {
@@ -97,7 +103,7 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
             "bg" to bg.toLong(),
             "nick" to nk.take(35),
             "ownerUid" to (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: ""),
-            "ownerBadge" to (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email.equals("edisondayags@gmail.com", ignoreCase = true)),
+            "ownerBadge" to (myBadge || com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email.equals("edisondayags@gmail.com", ignoreCase = true)),
             "verified" to true,
             "active" to true,
             "source" to "manual",
