@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.animation.core.StartOffset
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
@@ -261,6 +262,10 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xF
 @Composable
 internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Unit) {
     var showOwner by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf(false) }
+    var editText by remember { mutableStateOf("") }
+    var shownBody by remember(p.id, p.body) { mutableStateOf(p.body) }
+    var ownerMenu by remember { mutableStateOf(false) }
     if (showOwner) UserProfileFullDialog(p.ownerUid, p.nick.ifBlank { "User" }) { showOwner = false }
     val ctx = LocalContext.current
     val myUid = FirebaseAuth.getInstance().currentUser?.uid
@@ -277,8 +282,8 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     }
     val heartScale by animateFloatAsState(if (liked) 1.25f else 1f, spring(dampingRatio = 0.35f), label = "heart")
     val colors = JobBgColors[p.bg.coerceIn(0, JobBgColors.lastIndex)]
-    val body = remember(p.body) { jobLinkify(p.body) }
-    val bodySize = when { p.body.length > 300 -> 15.sp; p.body.length > 140 -> 17.sp; else -> 20.sp }
+    val body = remember(shownBody) { jobLinkify(shownBody) }
+    val bodySize = when { shownBody.length > 300 -> 15.sp; shownBody.length > 140 -> 17.sp; else -> 20.sp }
     val fx = rememberInfiniteTransition(label = "feedFx")
     val glowA by fx.animateFloat(initialValue = 0.4f, targetValue = 0.4f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 4000; 0.4f at 0; 1f at 2000; 0.4f at 4000 }), label = "glowA")
     val cardA by fx.animateFloat(initialValue = 0.4f, targetValue = 0.4f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 2400; 0.4f at 0; 1f at 1200; 0.4f at 2400 }), label = "cardA")
@@ -298,7 +303,38 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 }
             }
         }
-        ClickableText(
+        if (editing) {
+            Column(
+                Modifier.align(Alignment.Center).padding(start = 70.dp, end = 70.dp, top = 110.dp, bottom = 190.dp).verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                androidx.compose.material3.OutlinedTextField(
+                    value = editText,
+                    onValueChange = { editText = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    textStyle = TextStyle(color = Color.White, fontSize = 16.sp, textAlign = TextAlign.Center),
+                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                        focusedBorderColor = Color(0xFF3D8BFF), unfocusedBorderColor = Color(0xFF14336E),
+                        cursorColor = Color(0xFF3D8BFF)
+                    )
+                )
+                Spacer(Modifier.height(10.dp))
+                androidx.compose.material3.Button(
+                    onClick = {
+                        val t = editText.trim()
+                        if (t.isBlank()) {
+                            Toast.makeText(ctx, "Post can't be empty", Toast.LENGTH_SHORT).show()
+                        } else {
+                            FirebaseFirestore.getInstance().collection("jobs").document(p.id).update("body", t)
+                                .addOnSuccessListener { shownBody = t; editing = false; Toast.makeText(ctx, "Post updated", Toast.LENGTH_SHORT).show() }
+                                .addOnFailureListener { Toast.makeText(ctx, "Couldn't save: ${it.message}", Toast.LENGTH_LONG).show() }
+                        }
+                    },
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF1A5CFF), contentColor = Color.White)
+                ) { Text("Done") }
+            }
+        } else ClickableText(
             text = body,
             style = TextStyle(
                 color = Color.White, fontSize = bodySize, lineHeight = bodySize * 1.4f,
@@ -343,7 +379,13 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             }
             if (isOwner) {
                 Box(Modifier.width(60.dp).height(1.dp).background(Color(0x80FFFFFF)))
-                FeedAction(Icons.Filled.Delete, "Delete", index = 4) {
+                Box {
+                    FeedAction(Icons.Filled.MoreVert, "More", index = 4) { ownerMenu = true }
+                    androidx.compose.material3.DropdownMenu(expanded = ownerMenu, onDismissRequest = { ownerMenu = false }, modifier = Modifier.background(Color(0xFF071533))) {
+                        androidx.compose.material3.DropdownMenuItem(text = { Text("Edit post", color = Color.White) }, onClick = { ownerMenu = false; editText = shownBody; editing = true })
+                        androidx.compose.material3.DropdownMenuItem(text = { Text("Delete post", color = Color(0xFFFF6B6B)) }, onClick = {
+                            ownerMenu = false
+                            
                     FirebaseFirestore.getInstance().collection("jobs").document(p.id).delete()
                         .addOnSuccessListener {
                             Toast.makeText(ctx, "Deleted luv", Toast.LENGTH_SHORT).show()
@@ -352,6 +394,8 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                         .addOnFailureListener {
                             Toast.makeText(ctx, "Delete failed: ${it.message}", Toast.LENGTH_LONG).show()
                         }
+                        })
+                    }
                 }
             }
         }
