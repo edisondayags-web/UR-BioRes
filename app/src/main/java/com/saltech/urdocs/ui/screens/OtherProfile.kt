@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -21,11 +22,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -58,7 +61,8 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
     var followers by remember { mutableStateOf(0) }
     var following by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
-    var posts by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
+    var likes by remember { mutableStateOf(0) }
+    var posts by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
 
     LaunchedEffect(uid) {
         db.collection("users").document(uid).collection("followers").get()
@@ -68,8 +72,9 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
             }
         db.collection("jobs").whereEqualTo("ownerUid", uid).limit(30).get()
             .addOnSuccessListener { sn ->
+                likes = sn.documents.filter { it.getBoolean("active") != false }.sumOf { (it.getLong("likeCount") ?: 0L).toInt() }
                 posts = sn.documents.filter { it.getBoolean("active") != false }.map { d ->
-                    (d.getString("title") ?: "Job post") to (d.getString("locationLabel") ?: d.getString("location") ?: d.getString("loc") ?: "")
+                    ((d.getString("description")?.takeIf { it.isNotBlank() } ?: d.getString("title") ?: "Job post") to (d.getLong("bg") ?: 0L).toInt())
                 }
             }
             .addOnFailureListener { posts = emptyList() }
@@ -94,9 +99,12 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
             }
     }
 
+    val listState = rememberLazyListState()
+    val collapsed by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
         LazyColumn(
             Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 72.dp, bottom = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -119,6 +127,8 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                         OpStat("Followers", followers, Modifier.weight(1f))
                         Box(Modifier.width(0.5.dp).height(36.dp).background(Color(0x33FFFFFF)))
                         OpStat("Posts", posts?.size ?: 0, Modifier.weight(1f))
+                        Box(Modifier.width(0.5.dp).height(36.dp).background(Color(0x33FFFFFF)))
+                        OpStat("Likes", likes, Modifier.weight(1f))
                     }
                     Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x33FFFFFF)))
                     if (!isMe) {
@@ -158,14 +168,40 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
             } else if (pl.isEmpty()) {
                 item { Text("No posts yet.", color = Color(0xFF8FA3CC), fontSize = 12.sp, modifier = Modifier.padding(20.dp)) }
             } else {
-                items(pl) { (t, l) ->
-                    Column(
-                        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF071533)).padding(14.dp)
-                    ) {
-                        Text(t, color = Color.White, fontSize = 15.sp, maxLines = 2)
-                        if (l.isNotBlank()) Text(l, color = Color(0xFF8FA3CC), fontSize = 12.sp, maxLines = 1)
+                items(pl.chunked(3)) { row ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        row.forEach { (t, b) ->
+                            Box(
+                                Modifier.weight(1f).aspectRatio(0.75f).clip(RoundedCornerShape(6.dp))
+                                    .background(Brush.linearGradient(JobBgColors[b.coerceIn(0, JobBgColors.lastIndex)]))
+                                    .padding(8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(t, color = Color.White, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 6, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
+                }
+            }
+        }
+        if (collapsed) {
+            Box(Modifier.fillMaxWidth().background(Color(0xFF030A1E)).statusBarsPadding().height(56.dp)) {
+                Box(
+                    Modifier.align(Alignment.Center).size(36.dp).clip(CircleShape).background(Color(0xFF0A1D4A)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val ph2 = info?.photo
+                    if (ph2 != null) Image(ph2, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    else Text(name.take(2).uppercase(), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                }
+                if (!isMe) {
+                    Button(
+                        onClick = { toggleFollow() },
+                        modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).height(36.dp),
+                        contentPadding = PaddingValues(horizontal = 18.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1A5CFF), contentColor = Color.White)
+                    ) { Text(if (following) "Following" else "Follow", fontSize = 13.sp) }
                 }
             }
         }
