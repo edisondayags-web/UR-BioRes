@@ -112,6 +112,7 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
     var idB64 by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
+    var showNotice by remember { mutableStateOf(true) }
 
     val docPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
@@ -223,5 +224,20 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                 }
             }
         }
+    }
+
+    if (showNotice && uid != null) {
+        AlertDialog(
+            onDismissRequest = { showNotice = false },
+            containerColor = BaCard,
+            title = { Text("Your privacy", color = Color.White) },
+            text = {
+                Text(
+                    "Your documents will be used for verification only. They will be permanently deleted 15 days after we review your request. Thank you for your cooperation.",
+                    color = Color(0xFFDCE6FA)
+                )
+            },
+            confirmButton = { TextButton(onClick = { showNotice = false }) { Text("I understand", color = BaBlue) } }
+        )
     }
 }
