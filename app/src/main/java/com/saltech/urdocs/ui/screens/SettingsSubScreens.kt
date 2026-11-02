@@ -199,6 +199,9 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
     val isLoggedIn = authState.value != null && authState.value?.isAnonymous == false
 
     var nickname by remember { mutableStateOf(prefs.getString("nickname", "") ?: "") }
+    var editing by remember { mutableStateOf(prefs.getLong("nickname_changed_at", 0L) == 0L) }
+    var showLock by remember { mutableStateOf(false) }
+    var lockDays by remember { mutableStateOf(0) }
     var photoVersion by remember { mutableStateOf(0) }
     val photoLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.GetContent()
@@ -251,7 +254,8 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
         Spacer(modifier = Modifier.height(16.dp))
         OutlinedTextField(
             value = nickname,
-            onValueChange = { nickname = it; prefs.edit().putString("nickname", it).apply() },
+            onValueChange = { if (editing) nickname = it.take(30) },
+            enabled = editing,
             label = { Text("What should we call you?") },
             modifier = Modifier.fillMaxWidth(), colors = fieldColors
         )
@@ -260,20 +264,6 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
         BodyHeading("Account")
         if (isLoggedIn) {
             BodyText("Naka-login bilang: ${authState.value?.email}")
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(
-                onClick = {
-                    val fa = com.google.firebase.auth.FirebaseAuth.getInstance()
-                    fa.signOut()
-                    fa.signInAnonymously()
-                    authState.value = null
-                },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = SettingsColors.NeonPink,
-                    contentColor = SettingsColors.TextWhite
-                )
-            ) { Text("Log out") }
         } else {
             BodyText("Guest ka pa. Mag-login para may sarili kang account.")
             Spacer(modifier = Modifier.height(8.dp))
@@ -288,53 +278,54 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
         }
         Spacer(modifier = Modifier.height(24.dp))
 
-        BodyHeading("Your Information")
-        BodyText("Fill this out once and it will be used to auto-fill your resumes, bio-data, and letters.")
-
-        Spacer(modifier = Modifier.height(16.dp))
-        OutlinedTextField(
-            value = fullName, onValueChange = { fullName = it },
-            label = { Text("Full Name") }, modifier = Modifier.fillMaxWidth(), colors = fieldColors
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        OutlinedTextField(
-            value = address, onValueChange = { address = it },
-            label = { Text("Address") }, modifier = Modifier.fillMaxWidth(), colors = fieldColors
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        OutlinedTextField(
-            value = age, onValueChange = { age = it },
-            label = { Text("Age") }, modifier = Modifier.fillMaxWidth(), colors = fieldColors
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        OutlinedTextField(
-            value = contactNumber, onValueChange = { contactNumber = it },
-            label = { Text("Contact Number") }, modifier = Modifier.fillMaxWidth(), colors = fieldColors
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        OutlinedTextField(
-            value = email, onValueChange = { email = it },
-            label = { Text("Email") }, modifier = Modifier.fillMaxWidth(), colors = fieldColors
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        Button(
-            onClick = {
-                prefs.edit()
-                    .putString("full_name", fullName)
-                    .putString("address", address)
-                    .putString("age", age)
-                    .putString("contact_number", contactNumber)
-                    .putString("email", email)
-                    .apply()
-                android.widget.Toast.makeText(context, "Profile saved!", android.widget.Toast.LENGTH_SHORT).show()
-            },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SettingsColors.NeonPink,
-                contentColor = SettingsColors.TextWhite
+        androidx.compose.foundation.layout.Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+            Button(
+                onClick = {
+                    val last = prefs.getLong("nickname_changed_at", 0L)
+                    val left = if (last == 0L) 0 else (30L - (System.currentTimeMillis() - last) / 86400000L).toInt()
+                    if (editing) {
+                        val nn = nickname.trim()
+                        if (nn.isBlank()) {
+                            android.widget.Toast.makeText(context, "Enter a name first", android.widget.Toast.LENGTH_SHORT).show()
+                        } else {
+                            val old = prefs.getString("nickname", "") ?: ""
+                            val ed = prefs.edit().putString("nickname", nn)
+                            if (nn != old) ed.putLong("nickname_changed_at", System.currentTimeMillis())
+                            ed.apply()
+                            nickname = nn
+                            editing = false
+                            android.widget.Toast.makeText(context, "Info saved", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    } else if (left > 0) {
+                        lockDays = left
+                        showLock = true
+                    } else {
+                        editing = true
+                    }
+                },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = SettingsColors.NeonPink, contentColor = SettingsColors.TextWhite)
+            ) { Text(if (editing) "Save Info" else "Edit") }
+            if (isLoggedIn) {
+                Button(
+                    onClick = {
+                        val fa = com.google.firebase.auth.FirebaseAuth.getInstance()
+                        fa.signOut()
+                        fa.signInAnonymously()
+                        authState.value = null
+                    },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(containerColor = SettingsColors.NeonPink, contentColor = SettingsColors.TextWhite)
+                ) { Text("Log out") }
+            }
+        }
+        if (showLock) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { showLock = false },
+                title = { Text("Name change locked") },
+                text = { Text("You can only change your name once every 30 days. Try again in " + lockDays + " day(s).") },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = { showLock = false }) { Text("Got it") } }
             )
-        ) {
-            Text("Save Profile")
         }
     }
 }
