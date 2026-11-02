@@ -253,7 +253,7 @@ fun MyProfileScreen(
                 Image(bitmap = coverBitmap, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
                 Box(
                     Modifier.fillMaxSize().background(
-                        Brush.verticalGradient(colorStops = arrayOf(0f to Color(0x33030A1E), 0.25f to Color(0x99030A1E), 0.5f to Color(0xFF030A1E)))
+                        Brush.verticalGradient(colorStops = arrayOf(0f to Color(0x26030A1E), 0.30f to Color(0x4D030A1E), 0.50f to Color(0xB3030A1E), 0.72f to Color(0xFF030A1E)))
                     )
                 )
             }
