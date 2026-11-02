@@ -18,6 +18,14 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.rotate as dsRotate
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
@@ -28,6 +36,7 @@ import kotlinx.coroutines.delay
 
 private val PtBlue = Color(0xFF4C8DFF)
 private val PtBlueDeep = Color(0xFF16255E)
+private val PtBase = Color(0xFF3A5FB0)
 
 /** Premium blue/black "thinking" indicator, ginagamit sa lahat ng chatbot screens. */
 @Composable
@@ -53,6 +62,12 @@ fun PremiumThinkingIndicator(modifier: Modifier = Modifier) {
         initialValue = 0.25f, targetValue = 0.65f,
         animationSpec = infiniteRepeatable(animation = tween(900, easing = FastOutSlowInEasing), repeatMode = RepeatMode.Reverse),
         label = "glow"
+    )
+
+    val sweep by transition.animateFloat(
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = infiniteRepeatable(animation = tween(1400, easing = LinearEasing)),
+        label = "sweep"
     )
 
     var dotCount by remember { mutableStateOf(0) }
@@ -83,7 +98,18 @@ fun PremiumThinkingIndicator(modifier: Modifier = Modifier) {
             Image(
                 painter = painterResource(R.drawable.ic_brain_thinking),
                 contentDescription = null,
+                colorFilter = ColorFilter.tint(PtBase),
                 modifier = Modifier.size(18.dp).scale(pulse)
+                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                    .drawWithContent {
+                        drawContent()
+                        dsRotate(sweep, pivot = center) {
+                            drawRect(
+                                brush = Brush.sweepGradient(0f to PtBase, 0.55f to PtBase, 0.85f to Color.White, 1f to PtBase, center = center),
+                                blendMode = BlendMode.SrcAtop
+                            )
+                        }
+                    }
             )
         }
         Spacer(Modifier.width(10.dp))
