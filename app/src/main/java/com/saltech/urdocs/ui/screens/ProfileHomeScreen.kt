@@ -122,6 +122,7 @@ fun MyProfileScreen(
 ) {
     val ctx = LocalContext.current
     val prefs = remember { ctx.getSharedPreferences("ur_profile", Context.MODE_PRIVATE) }
+    remember(FirebaseAuth.getInstance().currentUser?.uid) { ProfileSwap.ensureOwner(ctx, prefs) }
     var user by remember { mutableStateOf(FirebaseAuth.getInstance().currentUser) }
     val loggedIn = user != null && user?.isAnonymous == false
     val uid = user?.uid

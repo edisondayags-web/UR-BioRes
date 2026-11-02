@@ -73,7 +73,7 @@ fun HomeDrawerContent(
     val pfBmpState = androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, isOpen) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             try {
-                val path = pfCtx.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE).getString("photo_path", null)
+                val path = pfCtx.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE).also { ProfileSwap.ensureOwner(pfCtx, it) }.getString("photo_path", null)
                 if (path != null) {
                     val o = android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }
                     android.graphics.BitmapFactory.decodeFile(path, o)?.asImageBitmap()

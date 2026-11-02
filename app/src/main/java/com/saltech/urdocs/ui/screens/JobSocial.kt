@@ -177,7 +177,7 @@ internal object JobSocial {
         val sig = "$me|$nick|${photo.hashCode()}"
         if (prefs.getString("profile_sig", "") == sig) return
         db.collection("users").document(me)
-            .set(hashMapOf<String, Any>("nick" to nick, "photo" to photo), SetOptions.merge())
+            .set(hashMapOf<String, Any>("nick" to nick).also { if (photo.isNotEmpty()) it["photo"] = photo }, SetOptions.merge())
             .addOnSuccessListener { prefs.edit().putString("profile_sig", sig).apply() }
     }
 

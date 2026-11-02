@@ -171,7 +171,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
     LaunchedEffect(Unit) { delay(900); settled = true }
     LaunchedEffect(jobId) { JobSocial.loadComments(jobId) { state.setAll(it) } }
     val ctx = LocalContext.current
-    LaunchedEffect(Unit) { JobSocial.syncMyProfile(ctx.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE)) }
+    LaunchedEffect(Unit) { val pf = ctx.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE); ProfileSwap.ensureOwner(ctx, pf); JobSocial.syncMyProfile(pf) }
 
     fun send() {
         val t = text.trim()
