@@ -361,8 +361,21 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF1A5CFF)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.WorkOutline, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            if (p.ownerUid.isNotBlank()) {
+                val ownerInfo by rememberProfile(p.ownerUid)
+                val ownerPhoto = ownerInfo?.photo
+                Box(
+                    Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF0A1D4A))
+                        .border(2.dp, Color(0xFF1A5CFF), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (ownerPhoto != null) androidx.compose.foundation.Image(ownerPhoto, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    else Text((ownerInfo?.nick?.takeIf { it.isNotBlank() } ?: p.nick).take(2).uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                }
+            } else {
+                Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF1A5CFF)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.WorkOutline, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                }
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
