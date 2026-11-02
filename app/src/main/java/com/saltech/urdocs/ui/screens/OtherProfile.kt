@@ -1,6 +1,12 @@
 package com.saltech.urdocs.ui.screens
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -50,6 +56,7 @@ private fun OpStat(label: String, value: Int, modifier: Modifier) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () -> Unit) {
     val ctx = LocalContext.current
@@ -63,6 +70,8 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
     var busy by remember { mutableStateOf(false) }
     var likes by remember { mutableStateOf(0) }
     var posts by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
+    var jobs by remember { mutableStateOf<List<JobPost>>(emptyList()) }
+    var viewIndex by remember { mutableStateOf(-1) }
 
     LaunchedEffect(uid) {
         db.collection("users").document(uid).collection("followers").get()
@@ -73,6 +82,21 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
         db.collection("jobs").whereEqualTo("ownerUid", uid).limit(30).get()
             .addOnSuccessListener { sn ->
                 likes = sn.documents.filter { it.getBoolean("active") != false }.sumOf { (it.getLong("likeCount") ?: 0L).toInt() }
+                val nowMs = System.currentTimeMillis()
+                jobs = sn.documents.filter { it.getBoolean("active") != false }.map { d ->
+                    val exp = d.getTimestamp("expiresAt")?.toDate()?.time ?: 0L
+                    JobPost(
+                        id = d.id,
+                        title = d.getString("title") ?: "Job post",
+                        nick = d.getString("nick") ?: d.getString("company") ?: "",
+                        loc = d.getString("locationLabel") ?: d.getString("location") ?: "",
+                        contact = d.getString("contact") ?: d.getString("applyUrl") ?: "",
+                        body = d.getString("body") ?: d.getString("description") ?: "",
+                        bg = (d.getLong("bg") ?: 0L).toInt(),
+                        daysLeft = (((exp - nowMs) / 86400000L).toInt() + 1).coerceAtLeast(0),
+                        ownerUid = d.getString("ownerUid") ?: ""
+                    )
+                }
                 posts = sn.documents.filter { it.getBoolean("active") != false }.map { d ->
                     ((d.getString("description")?.takeIf { it.isNotBlank() } ?: d.getString("title") ?: "Job post") to (d.getLong("bg") ?: 0L).toInt())
                 }
@@ -168,12 +192,13 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
             } else if (pl.isEmpty()) {
                 item { Text("No posts yet.", color = Color(0xFF8FA3CC), fontSize = 12.sp, modifier = Modifier.padding(20.dp)) }
             } else {
-                items(pl.chunked(3)) { row ->
+                itemsIndexed(pl.chunked(3)) { ri, row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        row.forEach { (t, b) ->
+                        row.forEachIndexed { ci, (t, b) ->
                             Box(
                                 Modifier.weight(1f).aspectRatio(0.75f).clip(RoundedCornerShape(6.dp))
                                     .background(Brush.linearGradient(JobBgColors[b.coerceIn(0, JobBgColors.lastIndex)]))
+                                    .clickable { viewIndex = ri * 3 + ci }
                                     .padding(8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -207,6 +232,18 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
         }
         IconButton(onClick = onBack, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(4.dp)) {
             Icon(Icons.Filled.ArrowBack, "Back", tint = Color(0xFF8FA3CC))
+        }
+        if (viewIndex >= 0 && jobs.isNotEmpty()) {
+            BackHandler { viewIndex = -1 }
+            val pager = rememberPagerState(initialPage = viewIndex.coerceIn(0, jobs.lastIndex), pageCount = { jobs.size })
+            Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
+                VerticalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
+                    JobCard(jobs[page], onCreate = {}, onDeleted = { id -> jobs = jobs.filter { it.id != id }; viewIndex = -1 })
+                }
+                IconButton(onClick = { viewIndex = -1 }, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(4.dp)) {
+                    Icon(Icons.Filled.ArrowBack, "Back", tint = Color.White)
+                }
+            }
         }
     }
 }
