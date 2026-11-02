@@ -44,6 +44,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.SetOptions
+import androidx.compose.ui.graphics.asImageBitmap
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -73,6 +75,14 @@ private fun StatBox(label: String, value: String, modifier: Modifier) {
     }
 }
 
+private fun dashB64(s: String?): androidx.compose.ui.graphics.ImageBitmap? {
+    if (s.isNullOrBlank()) return null
+    return try {
+        val b = android.util.Base64.decode(s, android.util.Base64.NO_WRAP)
+        android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size)?.asImageBitmap()
+    } catch (e: Exception) { null }
+}
+
 @Composable
 fun DashboardDialog(onDismiss: () -> Unit) {
     var feedback by remember { mutableStateOf<List<Map<String, Any?>>?>(null) }
@@ -87,6 +97,17 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     var selectMode by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var confirmDelete by remember { mutableStateOf(false) }
+
+    var badgeReqs by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
+    DisposableEffect(Unit) {
+        val reg = FirebaseFirestore.getInstance().collection("badgeRequests")
+            .whereEqualTo("status", "pending")
+            .addSnapshotListener { snap, err ->
+                if (err != null) { failed = true; return@addSnapshotListener }
+                badgeReqs = (snap?.documents ?: emptyList()).map { it.id to (it.data ?: emptyMap()) }
+            }
+        onDispose { reg.remove() }
+    }
 
     DisposableEffect(Unit) {
         val reg = FirebaseFirestore.getInstance().collection("job_submissions")
@@ -175,6 +196,30 @@ fun DashboardDialog(onDismiss: () -> Unit) {
             }
     }
 
+    fun decideBadge(uid: String, approve: Boolean, why: String) {
+        busy = true
+        val db = FirebaseFirestore.getInstance()
+        val batch = db.batch()
+        val ref = db.collection("badgeRequests").document(uid)
+        val now = Timestamp.now()
+        val delAt = Timestamp(now.seconds + 15L * 24 * 3600, 0)
+        if (approve) {
+            batch.update(ref, mapOf<String, Any>("status" to "approved", "reviewedAt" to now, "proofDeleteAt" to delAt))
+            batch.set(db.collection("users").document(uid), mapOf<String, Any>("badge" to true), SetOptions.merge())
+        } else {
+            batch.update(ref, mapOf<String, Any>("status" to "declined", "declineReason" to why.trim(), "reviewedAt" to now, "proofDeleteAt" to delAt))
+        }
+        batch.commit()
+            .addOnSuccessListener {
+                busy = false
+                Toast.makeText(ctx, if (approve) "Badge approved" else "Badge declined", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener {
+                busy = false
+                Toast.makeText(ctx, "Failed, check rules/login", Toast.LENGTH_SHORT).show()
+            }
+    }
+
     LaunchedEffect(Unit) {
         val db = FirebaseFirestore.getInstance()
         fun load(col: String, set: (List<Map<String, Any?>>) -> Unit) {
@@ -243,6 +288,64 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                             color = Color(0xFFFF8A80),
                             fontSize = 13.sp
                         )
+                    }
+                }
+                item { Text("Badge requests (${badgeReqs.size})", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+                if (badgeReqs.isEmpty()) {
+                    item { Text("Walang badge requests.", color = DashDim, fontSize = 13.sp) }
+                }
+                items(badgeReqs, key = { "badge_" + it.first }) { (bid, bd) ->
+                    val why = remember { mutableStateOf("") }
+                    val docImg = remember(bid) { dashB64(bd["proofDoc"] as? String) }
+                    val idImg = remember(bid) { dashB64(bd["proofId"] as? String) }
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(DashCard, RoundedCornerShape(10.dp))
+                            .padding(12.dp)
+                    ) {
+                        Text((bd["company"] as? String) ?: "-", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text("Email: " + ((bd["email"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
+                        Text("Link: " + ((bd["link"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
+                        Text("Contact: " + ((bd["contact"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
+                        if (docImg != null) {
+                            Text("Business document", color = DashDim, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                            androidx.compose.foundation.Image(docImg, null, modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp).padding(top = 4.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                        }
+                        if (idImg != null) {
+                            Text("Valid ID", color = DashDim, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                            androidx.compose.foundation.Image(idImg, null, modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp).padding(top = 4.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                        }
+                        androidx.compose.material3.OutlinedTextField(
+                            value = why.value,
+                            onValueChange = { why.value = it.take(200) },
+                            placeholder = { Text("Decline reason (shown to applicant)", color = DashDim, fontSize = 13.sp) },
+                            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedTextColor = DashWhite, unfocusedTextColor = DashWhite),
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier.weight(1f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0xFFC62828))
+                                    .clickable(enabled = !busy) {
+                                        if (why.value.isBlank()) Toast.makeText(ctx, "Type the decline reason first", Toast.LENGTH_SHORT).show()
+                                        else decideBadge(bid, false, why.value)
+                                    }
+                                    .padding(vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text("Decline", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                            Box(
+                                modifier = Modifier.weight(1f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0xFF2E7D32))
+                                    .clickable(enabled = !busy) { decideBadge(bid, true, "") }
+                                    .padding(vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                        }
                     }
                 }
                 item {
