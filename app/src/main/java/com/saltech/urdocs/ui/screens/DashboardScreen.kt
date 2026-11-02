@@ -131,6 +131,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     var selectMode by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var apQuery by remember { mutableStateOf("") }
+    var apShowPending by remember { mutableStateOf(false) }
     var apSheet by remember { mutableStateOf("") }
     var apShown by remember { mutableStateOf(10) }
     var apBadges by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
@@ -472,6 +473,44 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                         )
                     }
                 }
+                item { Text("Approved", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+                item {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = apQuery,
+                        onValueChange = { apQuery = it.take(60) },
+                        singleLine = true,
+                        placeholder = { Text("Search title, name, contact", color = DashDim, fontSize = 13.sp) },
+                        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = DashDim) },
+                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedTextColor = DashWhite, unfocusedTextColor = DashWhite),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                if (apQuery.isBlank()) {
+                    item { Text("Approved: " + live.size + " posts. Mag-search, o pindutin ang Recent, Old, o Pending.", color = DashDim, fontSize = 12.sp) }
+                } else {
+                    val res = apRows.filter { it.blob.contains(apQ) }.take(20)
+                    if (res.isEmpty()) {
+                        item { Text("Walang nahanap.", color = DashDim, fontSize = 13.sp) }
+                    }
+                    items(res, key = { "ap_" + it.kind + it.id }) { r ->
+                        ApRowView(r, false, false, { }, { apAsk(r) })
+                    }
+                }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("recent" to "Recent", "old" to "Old", "pending" to ("Pending (" + (badgeReqs.size + pending.size) + ")")).forEach { (k, label) ->
+                            Box(
+                                modifier = Modifier.weight(1f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(DashCard)
+                                    .clickable { if (k == "pending") apShowPending = !apShowPending else { apShown = 10; apSheet = k } }
+                                    .padding(vertical = 12.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text(label, color = (if (k == "pending") (if (apShowPending) DashWhite else if (badgeReqs.size + pending.size > 0) Color(0xFFFFB74D) else DashBlue) else DashBlue), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        }
+                    }
+                }
+                if (apShowPending) {
                 item { Text("Badge requests (${badgeReqs.size})", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                 if (badgeReqs.isEmpty()) {
                     item { Text("Walang badge requests.", color = DashDim, fontSize = 13.sp) }
@@ -623,42 +662,6 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                         }
                     }
                 }
-                item { Text("Approved", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
-                item {
-                    androidx.compose.material3.OutlinedTextField(
-                        value = apQuery,
-                        onValueChange = { apQuery = it.take(60) },
-                        singleLine = true,
-                        placeholder = { Text("Search title, name, contact", color = DashDim, fontSize = 13.sp) },
-                        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = DashDim) },
-                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedTextColor = DashWhite, unfocusedTextColor = DashWhite),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                if (apQuery.isBlank()) {
-                    item { Text("Approved: " + live.size + " posts. Mag-search o pindutin ang Recent/Old sa baba.", color = DashDim, fontSize = 12.sp) }
-                } else {
-                    val res = apRows.filter { it.blob.contains(apQ) }.take(20)
-                    if (res.isEmpty()) {
-                        item { Text("Walang nahanap.", color = DashDim, fontSize = 13.sp) }
-                    }
-                    items(res, key = { "ap_" + it.kind + it.id }) { r ->
-                        ApRowView(r, false, false, { }, { apAsk(r) })
-                    }
-                }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("recent" to "Recent approve", "old" to "Old approve").forEach { (k, label) ->
-                            Box(
-                                modifier = Modifier.weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(DashCard)
-                                    .clickable { apShown = 10; apSheet = k }
-                                    .padding(vertical = 12.dp),
-                                contentAlignment = Alignment.Center
-                            ) { Text(label, color = DashBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-                        }
-                    }
                 }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
