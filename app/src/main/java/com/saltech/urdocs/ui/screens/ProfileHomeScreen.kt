@@ -1,6 +1,7 @@
 package com.saltech.urdocs.ui.screens
 
 import android.content.Context
+import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -23,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -30,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -240,6 +243,14 @@ fun MyProfileScreen(
 
     val list = posts ?: emptyList()
     val nickname = prefs.getString("nickname", "")?.takeIf { it.isNotBlank() } ?: JobSocial.myName()
+    val gridState = rememberLazyGridState()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val collapse by remember {
+        derivedStateOf {
+            if (gridState.firstVisibleItemIndex > 0) 1f
+            else (gridState.firstVisibleItemScrollOffset / with(density) { 200.dp.toPx() }).coerceIn(0f, 1f)
+        }
+    }
 
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
         Box(
@@ -283,6 +294,7 @@ fun MyProfileScreen(
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
+                state = gridState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 72.dp, bottom = 100.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -408,11 +420,40 @@ fun MyProfileScreen(
 
         if (viewIndex < 0) {
             if (showBadge) BadgeApplyDialog { showBadge = false }
-            IconButton(onClick = onBack, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(4.dp)) {
-                Icon(Icons.Filled.ArrowBack, "Back", tint = PfMuted)
+            Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().graphicsLayer { alpha = collapse }.background(Color(0xFF030A1E)).statusBarsPadding().height(56.dp))
+            if (collapse > 0.02f) {
+                Box(
+                    Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 10.dp)
+                        .graphicsLayer { alpha = collapse; scaleX = 0.6f + 0.4f * collapse; scaleY = 0.6f + 0.4f * collapse }
+                        .size(36.dp).border(1.5.dp, PfBlue, CircleShape).padding(3.dp).clip(CircleShape).background(Color(0xFF0A1D4A)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (photoBitmap != null) {
+                        Image(bitmap = photoBitmap, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    } else {
+                        Text(nickname.take(1).uppercase(), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
             }
             Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(4.dp)) {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Menu", tint = PfMuted) }
+                Box {
+                    IconButton(
+                        onClick = { menu = true },
+                        enabled = collapse < 0.5f,
+                        modifier = Modifier.graphicsLayer { alpha = 1f - collapse }
+                    ) { Icon(Icons.Filled.MoreVert, "Menu", tint = PfMuted) }
+                    IconButton(
+                        onClick = {
+                            val send = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, "Check out $nickname's profile on UR JobRes")
+                            }
+                            ctx.startActivity(Intent.createChooser(send, "Share profile").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        },
+                        enabled = collapse >= 0.5f,
+                        modifier = Modifier.graphicsLayer { alpha = collapse }
+                    ) { Icon(Icons.Filled.Share, "Share", tint = PfMuted) }
+                }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, modifier = Modifier.background(Color(0xFF071533))) {
                     DropdownMenuItem(text = { Text("Edit my info", color = Color.White) }, onClick = { menu = false; onEditInfo() })
                     DropdownMenuItem(text = { Text(if (coverBitmap != null) "Change cover" else "Add cover", color = Color.White) }, onClick = { menu = false; coverLauncher.launch("image/*") })
