@@ -63,6 +63,8 @@ private fun OpStat(label: String, value: Int, modifier: Modifier) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () -> Unit) {
+    var ob by remember(uid) { mutableStateOf(false) }
+    LaunchedEffect(uid) { com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(uid).get().addOnSuccessListener { ob = it.getBoolean("badge") == true } }
     val ctx = LocalContext.current
     val db = remember { FirebaseFirestore.getInstance() }
     val info by rememberProfile(uid)
@@ -165,7 +167,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                         else Text(name.take(2).uppercase(), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Medium)
                     }
                     Spacer(Modifier.height(10.dp))
-                    Text(name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { Text(name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center); if (ob) { Spacer(Modifier.width(6.dp)); VerifiedBadge(22.dp) } }
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth().statsGlass().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OpStat("Followers", followers, Modifier.weight(1f))
