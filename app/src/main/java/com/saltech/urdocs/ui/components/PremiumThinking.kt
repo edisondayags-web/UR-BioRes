@@ -95,6 +95,7 @@ fun PremiumThinkingIndicator(modifier: Modifier = Modifier) {
                 drawArc(color = PtBlue.copy(alpha = 0.5f), startAngle = 45f, sweepAngle = 90f, useCenter = false, style = Stroke(width = stroke, cap = StrokeCap.Round))
                 drawArc(color = PtBlue.copy(alpha = 0.5f), startAngle = 225f, sweepAngle = 90f, useCenter = false, style = Stroke(width = stroke, cap = StrokeCap.Round))
             }
+            Image(painter = painterResource(R.drawable.ic_brain_thinking), contentDescription = null, modifier = Modifier.size(20.dp).scale(pulse))
         }
         Spacer(Modifier.width(10.dp))
         Text(
