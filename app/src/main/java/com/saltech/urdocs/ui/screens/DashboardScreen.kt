@@ -140,6 +140,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     var confirmDelete by remember { mutableStateOf(false) }
 
     var badgeReqs by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { purgeExpiredBadgeProofs() }
     DisposableEffect(Unit) {
         val reg = FirebaseFirestore.getInstance().collection("badgeRequests")
             .whereEqualTo("status", "pending")
