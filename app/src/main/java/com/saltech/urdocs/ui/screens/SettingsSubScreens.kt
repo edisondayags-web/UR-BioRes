@@ -219,6 +219,7 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                     val f = java.io.File(context.filesDir, "profile_photo.jpg")
                     java.io.FileOutputStream(f).use { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, it) }
                     prefs.edit().putString("photo_path", f.absolutePath).apply()
+                    JobSocial.syncMyProfile(prefs)
                     photoVersion += 1
                 }
             } catch (e: Exception) {
