@@ -1,5 +1,18 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.graphics.SolidColor
+
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.animation.core.StartOffset
 import androidx.compose.animation.core.infiniteRepeatable
@@ -452,6 +465,14 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
     val pool = remember { mutableListOf<JobPost>() }
     var cursor by remember { mutableStateOf<DocumentSnapshot?>(null) }
     var ended by remember { mutableStateOf(false) }
+    var showSearch by remember { mutableStateOf(false) }
+    var jumpId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(jumpId, posts) {
+        val t = jumpId ?: return@LaunchedEffect
+        val l = posts ?: return@LaunchedEffect
+        val i = l.indexOfFirst { it.id == t }
+        if (i >= 0) { pager.scrollToPage(i); jumpId = null }
+    }
     var busy by remember { mutableStateOf(false) }
     fun reveal() {
         val cur = posts ?: emptyList()
@@ -510,6 +531,113 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
                 JobCard(list[page], onCreate = onCreate, onDeleted = { id -> posts = posts?.filter { it.id != id } })
             }
         }
+        Box(Modifier.align(Alignment.TopStart).size(46.dp).clickable { showSearch = true }, contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Search, contentDescription = "Search", tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(26.dp))
+        }
         AppBottomBar(selected = "home", transparent = true, onProfile = onProfile, modifier = Modifier.align(Alignment.BottomCenter), onChat = onChat, onPost = onPost, onInbox = onInbox)
+        androidx.compose.animation.AnimatedVisibility(
+            visible = showSearch,
+            enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(320)) { it },
+            exit = androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(250)) { it }
+        ) {
+            JobSearchOverlay(onClose = { showSearch = false }, onPick = { jp ->
+                if (posts?.none { it.id == jp.id } == true) posts = listOf(jp) + (posts ?: emptyList())
+                jumpId = jp.id
+                showSearch = false
+            })
+        }
+    }
+}
+
+
+@Composable
+internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit) {
+    BackHandler { onClose() }
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("ur_prefs", android.content.Context.MODE_PRIVATE) }
+    var hist by remember { mutableStateOf((prefs.getString("feed_search_history", "") ?: "").split("\n").filter { it.isNotBlank() }) }
+    var q by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<JobPost>?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    fun saveHist(l: List<String>) { hist = l; prefs.edit().putString("feed_search_history", l.joinToString("\n")).apply() }
+    fun runSearch(text: String) {
+        val raw = text.trim()
+        val toks = raw.lowercase().split(" ").filter { it.isNotBlank() }
+        if (toks.isEmpty()) return
+        saveHist((listOf(raw) + hist.filter { !it.equals(raw, true) }).take(8))
+        loading = true
+        FirebaseFirestore.getInstance().collection("jobs")
+            .whereGreaterThan("expiresAt", Timestamp.now())
+            .orderBy("expiresAt", Query.Direction.DESCENDING)
+            .limit(200)
+            .get()
+            .addOnSuccessListener { snap ->
+                val now = System.currentTimeMillis()
+                results = snap.documents.mapNotNull { docToPost(it, now) }.filter { p ->
+                    val hay = (p.title + " " + p.nick + " " + p.loc + " " + p.body).lowercase()
+                    toks.all { hay.contains(it) }
+                }
+                loading = false
+            }
+            .addOnFailureListener { results = emptyList(); loading = false }
+    }
+    Box(Modifier.fillMaxSize().background(Color(0xFF07102B)).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { }) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(40.dp).clickable { onClose() }, contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(6.dp))
+                Row(
+                    Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(21.dp)).background(Color(0xFF0F1B3D))
+                        .border(1.dp, Color(0xFF1D4FC4), RoundedCornerShape(21.dp)).padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Outlined.Search, contentDescription = null, tint = Color(0xFF8EA6D9), modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    BasicTextField(
+                        value = q,
+                        onValueChange = { q = it; if (it.isBlank()) results = null },
+                        singleLine = true,
+                        textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
+                        cursorBrush = SolidColor(Color(0xFF2E8BFF)),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { runSearch(q) }),
+                        decorationBox = { inner ->
+                            if (q.isEmpty()) Text("Search jobs or places", color = Color(0xFF6F86B8), fontSize = 15.sp)
+                            inner()
+                        }
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Text("Search", color = Color(0xFF2E8BFF), fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { runSearch(q) })
+            }
+            Spacer(Modifier.height(12.dp))
+            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
+                val rs = results
+                if (loading) {
+                    Text("Searching...", color = Color(0xFF8EA6D9), fontSize = 14.sp, modifier = Modifier.padding(8.dp))
+                } else if (rs != null) {
+                    if (rs.isEmpty()) Text("No posts found", color = Color(0xFF8EA6D9), fontSize = 14.sp, modifier = Modifier.padding(8.dp))
+                    else rs.forEach { p ->
+                        Column(Modifier.fillMaxWidth().clickable { onPick(p) }.padding(vertical = 10.dp, horizontal = 4.dp)) {
+                            Text(if (p.loc.isBlank()) p.title else "${p.title} \u2022 ${p.loc}", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(p.nick + " \u2022 Expires in ${p.daysLeft} days", color = Color(0xFF8FA3CC), fontSize = 12.sp)
+                        }
+                    }
+                } else {
+                    hist.forEach { h ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Color(0xFF6F86B8), modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(12.dp))
+                            Text(h, color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f).clickable { q = h; runSearch(h) }.padding(vertical = 12.dp))
+                            Box(Modifier.size(36.dp).clickable { saveHist(hist.filter { it != h }) }, contentAlignment = Alignment.Center) {
+                                Icon(Icons.Outlined.Close, contentDescription = "Remove", tint = Color(0xFF6F86B8), modifier = Modifier.size(18.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
