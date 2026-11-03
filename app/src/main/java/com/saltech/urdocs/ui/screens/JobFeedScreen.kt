@@ -295,7 +295,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Row(Modifier.fillMaxWidth(0.72f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) { PingPongText(p.nick, modifier = Modifier.weight(1f, fill = false), fontSize = 22.sp); if (p.ownerBadge) VerifiedBadge(22.dp) }
+                Row(Modifier.fillMaxWidth(0.72f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) { PingPongText(p.nick, modifier = Modifier.weight(1f, fill = false), fontSize = 22.sp) }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.width(48.dp).height(1.dp).background(Color.White))
                     Icon(Icons.Filled.Favorite, null, tint = Color(0xFF3D8BFF), modifier = Modifier.size(16.dp))
@@ -411,6 +411,12 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             if (p.ownerUid.isNotBlank()) {
                 val ownerInfo by rememberProfile(p.ownerUid)
                 val ownerPhoto = ownerInfo?.photo
+                var showBadge by remember(p.ownerUid) { mutableStateOf(p.ownerBadge) }
+                androidx.compose.runtime.LaunchedEffect(p.ownerUid) {
+                    com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(p.ownerUid).get()
+                        .addOnSuccessListener { if (it.getBoolean("badge") == true) showBadge = true }
+                }
+                Box(Modifier.size(44.dp)) {
                 Box(
                     Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF0A1D4A))
                         .border(2.dp, Color(0xFF1A5CFF), CircleShape),
@@ -418,6 +424,8 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 ) {
                     if (ownerPhoto != null) androidx.compose.foundation.Image(ownerPhoto, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     else Text((ownerInfo?.nick?.takeIf { it.isNotBlank() } ?: p.nick).take(2).uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                }
+                if (showBadge) Box(Modifier.align(Alignment.BottomCenter).offset(y = 7.dp).size(19.dp).clip(CircleShape).background(Color(0xFF06122C)), contentAlignment = Alignment.Center) { VerifiedBadge(17.dp) }
                 }
             } else {
                 Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF1A5CFF)), contentAlignment = Alignment.Center) {
