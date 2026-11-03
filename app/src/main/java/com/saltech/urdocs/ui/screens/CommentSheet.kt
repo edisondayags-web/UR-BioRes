@@ -33,6 +33,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -121,15 +122,23 @@ private fun CLike(c: JobComment) {
 }
 
 @Composable
-private fun CItem(c: JobComment, reply: Boolean, onReply: () -> Unit) {
+private fun CItem(c: JobComment, reply: Boolean, onReport: () -> Unit, onReply: () -> Unit) {
     val info by rememberProfile(c.uid)
     var showProfile by remember { mutableStateOf(false) }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val shownName = info?.nick?.takeIf { it.isNotBlank() } ?: c.name
-    if (showProfile) UserProfileDialog(c.uid, shownName) { showProfile = false }
+    if (showProfile) UserProfileFullDialog(c.uid, shownName) { showProfile = false }
     Row(Modifier.fillMaxWidth().padding(start = if (reply) 60.dp else 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
         CAvatar(shownName, if (reply) 26 else 34, info?.photo, Modifier.clickable { showProfile = true })
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).pointerInput(c.id) {
+            androidx.compose.foundation.gestures.detectTapGestures(onLongPress = {
+                if (c.uid.isNotBlank() && c.uid != JobSocial.uid()) {
+                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                    onReport()
+                }
+            })
+        }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(shownName, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { showProfile = true })
                 Spacer(Modifier.width(6.dp))
@@ -163,6 +172,7 @@ private fun CStagger(index: Int, settled: Boolean, content: @Composable () -> Un
 internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: String, postTitle: String, onClose: () -> Unit) {
     var text by remember { mutableStateOf("") }
     var replyTo by remember { mutableStateOf<JobComment?>(null) }
+    var reportTarget by remember { mutableStateOf<JobComment?>(null) }
     var settled by remember { mutableStateOf(false) }
     val vis = remember { MutableTransitionState(false).apply { targetState = true } }
     val listState = rememberLazyListState()
@@ -198,6 +208,8 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
         text = ""
         replyTo = null
     }
+
+    reportTarget?.let { rc -> ReportDialog("comment", rc.uid, rc.name, jobId, rc.id, rc.text) { reportTarget = null } }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
@@ -251,7 +263,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                         LazyColumn(Modifier.weight(1f), state = listState) {
                             itemsIndexed(state.items) { i, c ->
                                 Column {
-                                    CStagger(i, settled) { CItem(c, false) { replyTo = c } }
+                                    CStagger(i, settled) { CItem(c, false, { reportTarget = c }) { replyTo = c } }
                                     if (c.replies.isNotEmpty()) {
                                         Row(
                                             Modifier.padding(start = 60.dp, bottom = 4.dp)
@@ -271,7 +283,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                                             enter = expandVertically() + fadeIn(),
                                             exit = shrinkVertically() + fadeOut()
                                         ) {
-                                            Column { c.replies.forEach { r -> CItem(r, true) { } } }
+                                            Column { c.replies.forEach { r -> CItem(r, true, { reportTarget = r }) { } } }
                                         }
                                     }
                                 }

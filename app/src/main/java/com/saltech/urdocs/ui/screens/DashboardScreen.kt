@@ -139,6 +139,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     var apBadgesLoaded by remember { mutableStateOf(false) }
     var confirmAction by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var showReports by remember { mutableStateOf(false) }
 
     var badgeReqs by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
     androidx.compose.runtime.LaunchedEffect(Unit) { purgeExpiredBadgeProofs() }
@@ -367,6 +368,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
             )
         }
         if (showExpired) ExpiredPostsDialog(onClose = { showExpired = false })
+        if (showReports) ReportsDialog(onClose = { showReports = false })
         confirmAction?.let { (msg, act) ->
             AlertDialog(
                 onDismissRequest = { confirmAction = null },
@@ -512,6 +514,13 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                             ) { Text(label, color = (if (k == "pending") (if (apShowPending) DashWhite else if (badgeReqs.size + pending.size > 0) Color(0xFFFFB74D) else DashBlue) else DashBlue), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         }
                     }
+                }
+                item {
+                    Box(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(DashCard)
+                            .clickable { showReports = true }.padding(vertical = 12.dp),
+                        contentAlignment = Alignment.Center
+                    ) { Text("Reports (comments & accounts)", color = Color(0xFFFF8A80), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                 }
                 if (apShowPending) {
                 item { Text("Badge requests (${badgeReqs.size})", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }

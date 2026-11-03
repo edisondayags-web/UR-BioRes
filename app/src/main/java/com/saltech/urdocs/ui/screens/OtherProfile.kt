@@ -18,6 +18,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -72,6 +75,8 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
     var posts by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
     var jobs by remember { mutableStateOf<List<JobPost>>(emptyList()) }
     var viewIndex by remember { mutableStateOf(-1) }
+    var menuOpen by remember { mutableStateOf(false) }
+    var showReport by remember { mutableStateOf(false) }
 
     LaunchedEffect(uid) {
         db.collection("users").document(uid).collection("followers").get()
@@ -225,7 +230,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                 if (!isMe) {
                     Button(
                         onClick = { toggleFollow() },
-                        modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).height(36.dp),
+                        modifier = Modifier.align(Alignment.CenterEnd).padding(end = 56.dp).height(36.dp),
                         contentPadding = PaddingValues(horizontal = 18.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1A5CFF), contentColor = Color.White)
                     ) { Text(if (following) "Following" else "Follow", fontSize = 13.sp) }
@@ -235,6 +240,15 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
         IconButton(onClick = onBack, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(4.dp)) {
             Icon(Icons.Filled.ArrowBack, "Back", tint = Color(0xFF8FA3CC))
         }
+        if (!isMe) {
+            Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(4.dp)) {
+                IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, "Menu", tint = Color(0xFF8FA3CC)) }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, modifier = Modifier.background(Color(0xFF071533))) {
+                    DropdownMenuItem(text = { Text("Report account", color = Color(0xFFFF6B6B)) }, onClick = { menuOpen = false; showReport = true })
+                }
+            }
+        }
+        if (showReport) ReportDialog("account", uid, name, "", "", "") { showReport = false }
         if (viewIndex >= 0 && jobs.isNotEmpty()) {
             BackHandler { viewIndex = -1 }
             val pager = rememberPagerState(initialPage = viewIndex.coerceIn(0, jobs.lastIndex), pageCount = { jobs.size })
