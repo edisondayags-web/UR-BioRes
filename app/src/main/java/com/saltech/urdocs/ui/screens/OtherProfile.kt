@@ -81,7 +81,9 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
             }
         db.collection("jobs").whereEqualTo("ownerUid", uid).limit(30).get()
             .addOnSuccessListener { sn ->
-                likes = sn.documents.filter { it.getBoolean("active") != false }.sumOf { (it.getLong("likeCount") ?: 0L).toInt() }
+                val liveLikes = sn.documents.filter { it.getBoolean("active") != false }.sumOf { (it.getLong("likeCount") ?: 0L).toInt() }
+                likes = liveLikes
+                db.collection("users").document(uid).get().addOnSuccessListener { likes = liveLikes + (it.getLong("deletedLikes") ?: 0L).toInt() }
                 val nowMs = System.currentTimeMillis()
                 jobs = sn.documents.filter { it.getBoolean("active") != false }.map { d ->
                     val exp = d.getTimestamp("expiresAt")?.toDate()?.time ?: 0L

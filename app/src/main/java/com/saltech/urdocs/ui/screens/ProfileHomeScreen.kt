@@ -211,7 +211,11 @@ fun MyProfileScreen(
         if (uid == null || !loggedIn) { posts = emptyList(); return@LaunchedEffect }
         val db = FirebaseFirestore.getInstance()
         JobSocial.syncMyProfile(prefs)
-        db.collection("users").document(uid).get().addOnSuccessListener { bio = it.getString("bio") ?: "" }
+        db.collection("users").document(uid).get().addOnSuccessListener {
+            bio = it.getString("bio") ?: ""
+            likes += (it.getLong("deletedLikes") ?: 0L).toInt()
+            comments += (it.getLong("deletedComments") ?: 0L).toInt()
+        }
         db.collection("users").document(uid).collection("followers").get().addOnSuccessListener { followers = it.size() }
         db.collection("jobs").whereEqualTo("ownerUid", uid).get()
             .addOnSuccessListener { snap ->

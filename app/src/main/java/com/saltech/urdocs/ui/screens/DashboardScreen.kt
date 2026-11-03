@@ -128,6 +128,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     var pending by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
     var live by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
+    var showExpired by remember { mutableStateOf(false) }
     var selectMode by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var apQuery by remember { mutableStateOf("") }
@@ -365,6 +366,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
             )
         }
+        if (showExpired) ExpiredPostsDialog(onClose = { showExpired = false })
         confirmAction?.let { (msg, act) ->
             AlertDialog(
                 onDismissRequest = { confirmAction = null },
@@ -499,12 +501,12 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("recent" to "Recent", "old" to "Old", "pending" to ("Pending (" + (badgeReqs.size + pending.size) + ")")).forEach { (k, label) ->
+                        listOf("recent" to "Recent", "old" to "Old", "expired" to "Expired", "pending" to ("Pending (" + (badgeReqs.size + pending.size) + ")")).forEach { (k, label) ->
                             Box(
                                 modifier = Modifier.weight(1f)
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(DashCard)
-                                    .clickable { if (k == "pending") apShowPending = !apShowPending else { apShown = 10; apSheet = k } }
+                                    .clickable { if (k == "pending") apShowPending = !apShowPending else if (k == "expired") showExpired = true else { apShown = 10; apSheet = k } }
                                     .padding(vertical = 12.dp),
                                 contentAlignment = Alignment.Center
                             ) { Text(label, color = (if (k == "pending") (if (apShowPending) DashWhite else if (badgeReqs.size + pending.size > 0) Color(0xFFFFB74D) else DashBlue) else DashBlue), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
