@@ -45,8 +45,9 @@ class MainActivity : ComponentActivity() {
                 var resumeSelfie by remember { mutableStateOf<Bitmap?>(null) }
                 var biodataSelfie by remember { mutableStateOf<Bitmap?>(null) }
                 val isConnected by rememberConnectivityState()
-                val accountBlock by rememberAccountBlock()
-                val blk = accountBlock
+                val acct by rememberAccountState()
+                val blk = acct.block
+                acct.notice?.let { ModNoticeDialog(it) }
                 if (com.saltech.urdocs.ui.screens.ProGate.show.value) com.saltech.urdocs.ui.screens.UpgradeDialog(templateKey = com.saltech.urdocs.ui.screens.ProGate.templateKey.value) { com.saltech.urdocs.ui.screens.ProGate.show.value = false }
 
                 if (blk != null) {

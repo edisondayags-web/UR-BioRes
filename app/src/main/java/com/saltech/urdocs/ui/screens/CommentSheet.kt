@@ -185,6 +185,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
 
     fun send() {
         val t = text.trim()
+        if (ModState.muteUntil > System.currentTimeMillis()) { Toast.makeText(ctx, "Your comments are disabled for now. Try again later.", Toast.LENGTH_SHORT).show(); return }
         if (t.isEmpty()) return
         if (JobSocial.uid() == null) {
             Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()

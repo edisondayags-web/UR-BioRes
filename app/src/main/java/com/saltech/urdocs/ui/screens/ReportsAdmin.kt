@@ -13,17 +13,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -44,13 +50,15 @@ import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
-import com.google.firebase.firestore.WriteBatch
 
 private val RaBg = Color(0xFF0B1020)
 private val RaCard = Color(0xFF121A33)
 private val RaDim = Color(0xFF9AA4B2)
-private val RaBlue = Color(0xFF4C8DFF)
+private val RaBlue = Color(0xFF1A5CFF)
 private val RaRed = Color(0xFFC62828)
+private val RaOrange = Color(0xFFEF6C00)
+private val RaGray = Color(0xFF33405E)
+private val RaDurs = listOf("5H", "7H", "10H", "15H", "1D", "2D", "3D", "7D", "14D", "30D")
 
 private class RGroup(
     val key: String, val type: String, val targetUid: String, val name: String,
@@ -58,13 +66,126 @@ private class RGroup(
     val ids: List<String>, val reasons: List<Pair<String, Int>>, val notes: List<String>
 )
 
+private fun raSecs(d: String): Long {
+    val n = d.dropLast(1).toLongOrNull() ?: return 0L
+    return if (d.endsWith("D")) n * 86400L else n * 3600L
+}
+
 @Composable
-private fun RBtn(label: String, bg: Color, modifier: Modifier, enabled: Boolean, onClick: () -> Unit) {
+private fun RaChip(label: String, on: Boolean, modifier: Modifier, color: Color = RaBlue, onClick: () -> Unit) {
     Box(
-        modifier.clip(RoundedCornerShape(8.dp)).background(bg)
-            .clickable(enabled = enabled) { onClick() }.padding(vertical = 10.dp),
+        modifier.clip(RoundedCornerShape(8.dp)).background(if (on) color else RaCard)
+            .clickable { onClick() }.padding(vertical = 10.dp),
         contentAlignment = Alignment.Center
-    ) { Text(label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+    ) { Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+}
+
+@Composable
+private fun ModActionDialog(g: RGroup, onClose: () -> Unit, onApply: (String, String, String, Boolean) -> Unit) {
+    val ctx = LocalContext.current
+    var act by remember { mutableStateOf(if (g.type == "comment") "mute" else "hold") }
+    var dur by remember { mutableStateOf("10H") }
+    var cn by remember { mutableStateOf("") }
+    var cu by remember { mutableStateOf("H") }
+    var reason by remember { mutableStateOf("") }
+    var delC by remember { mutableStateOf(g.type == "comment") }
+    val timed = act == "mute" || act == "hold"
+    val tf = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
+
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(modifier = Modifier.fillMaxSize(), color = RaBg) {
+            Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
+                Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Take action", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, "Close", tint = Color.White) }
+                }
+                Column(Modifier.fillMaxWidth().background(RaCard, RoundedCornerShape(10.dp)).padding(10.dp)) {
+                    Row {
+                        Text(g.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text(g.ids.size.toString() + " report(s)", color = Color(0xFFFF8A80), fontSize = 12.sp)
+                    }
+                    if (g.type == "comment" && g.text.isNotBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(g.text, color = Color.White, fontSize = 13.sp)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    g.reasons.forEach { (r, n) -> Text(r + "  x" + n, color = RaDim, fontSize = 12.sp) }
+                }
+
+                Text("Action", color = RaDim, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    RaChip("Warning only", act == "warn", Modifier.weight(1f)) { act = "warn" }
+                    RaChip("Mute comments", act == "mute", Modifier.weight(1f)) { act = "mute" }
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    RaChip("Hold account", act == "hold", Modifier.weight(1f), RaOrange) { act = "hold" }
+                    RaChip("Disable forever", act == "off", Modifier.weight(1f), RaRed) { act = "off" }
+                }
+
+                if (timed) {
+                    Text("How long", color = RaDim, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+                    RaDurs.chunked(5).forEach { rowList ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            rowList.forEach { d -> RaChip(d, dur == d, Modifier.weight(1f)) { dur = d } }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(
+                            value = cn,
+                            onValueChange = { cn = it.filter { c -> c.isDigit() }.take(4) },
+                            singleLine = true,
+                            placeholder = { Text("Custom", color = RaDim, fontSize = 13.sp) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            colors = tf,
+                            modifier = Modifier.width(110.dp)
+                        )
+                        RaChip("Hours", cu == "H", Modifier.width(66.dp)) { cu = "H" }
+                        RaChip("Days", cu == "D", Modifier.width(60.dp)) { cu = "D" }
+                        RaChip("Set", false, Modifier.width(52.dp)) {
+                            val n = cn.toLongOrNull()
+                            if (n == null || n < 1) Toast.makeText(ctx, "Enter a number first", Toast.LENGTH_SHORT).show()
+                            else if (raSecs(n.toString() + cu) > 365L * 86400L) Toast.makeText(ctx, "Max is 365 days", Toast.LENGTH_SHORT).show()
+                            else dur = n.toString() + cu
+                        }
+                    }
+                    Text("Selected: " + dur, color = RaDim, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                }
+
+                Text("Reason (the user will see this)", color = RaDim, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+                OutlinedTextField(
+                    value = reason,
+                    onValueChange = { reason = it.take(120) },
+                    placeholder = { Text("e.g. Rude language in your comment", color = RaDim, fontSize = 13.sp) },
+                    colors = tf,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(reason.length.toString() + "/120", color = RaDim, fontSize = 11.sp, modifier = Modifier.align(Alignment.End))
+
+                if (g.type == "comment") {
+                    Row(
+                        Modifier.fillMaxWidth().clickable { delC = !delC },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(checked = delC, onCheckedChange = { delC = it })
+                        Text("Delete the comment too", color = Color.White, fontSize = 13.sp)
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+                RaChip("Apply and notify user", true, Modifier.fillMaxWidth()) {
+                    if (reason.isBlank()) {
+                        Toast.makeText(ctx, "Type a reason first", Toast.LENGTH_SHORT).show()
+                    } else {
+                        onApply(act, dur, reason.trim(), delC && g.type == "comment")
+                        onClose()
+                    }
+                }
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+    }
 }
 
 @Composable
@@ -75,7 +196,7 @@ internal fun ReportsDialog(onClose: () -> Unit) {
     var failed by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf("comment") }
     var busy by remember { mutableStateOf(false) }
-    var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
+    var acting by remember { mutableStateOf<RGroup?>(null) }
 
     DisposableEffect(Unit) {
         val reg = FirebaseFirestore.getInstance().collection("reports").whereEqualTo("status", "open")
@@ -104,45 +225,56 @@ internal fun ReportsDialog(onClose: () -> Unit) {
             )
         }.sortedByDescending { it.ids.size }
 
-    fun setStatus(b: WriteBatch, uid: String, status: String, secs: Long) {
-        if (uid.isBlank()) return
-        val m = hashMapOf<String, Any>("status" to status)
-        if (status == "held") m["heldUntil"] = Timestamp(Timestamp.now().seconds + secs, 0)
-        b.set(FirebaseFirestore.getInstance().collection("users").document(uid), m, SetOptions.merge())
-    }
-
-    fun resolve(g: RGroup, action: String, msg: String, extra: (WriteBatch) -> Unit, after: () -> Unit = {}) {
+    fun resolveOnly(g: RGroup) {
         busy = true
         val db = FirebaseFirestore.getInstance()
         val b = db.batch()
-        extra(b)
         g.ids.forEach { id ->
-            b.update(db.collection("reports").document(id), mapOf<String, Any>("status" to "resolved", "action" to action, "resolvedAt" to Timestamp.now()))
+            b.update(db.collection("reports").document(id), mapOf<String, Any>("status" to "resolved", "action" to "dismissed", "resolvedAt" to Timestamp.now()))
         }
         b.commit()
-            .addOnSuccessListener { busy = false; after(); Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show() }
+            .addOnSuccessListener { busy = false; Toast.makeText(ctx, "Dismissed", Toast.LENGTH_SHORT).show() }
             .addOnFailureListener { busy = false; Toast.makeText(ctx, "Failed, check rules/login", Toast.LENGTH_SHORT).show() }
     }
 
-    fun delComment(b: WriteBatch, g: RGroup) {
-        if (g.postId.isBlank() || g.commentId.isBlank()) return
-        b.delete(FirebaseFirestore.getInstance().collection("jobs").document(g.postId).collection("comments").document(g.commentId))
-    }
-
-    fun decCount(g: RGroup) {
-        if (g.postId.isBlank()) return
-        FirebaseFirestore.getInstance().collection("jobs").document(g.postId).update("commentCount", FieldValue.increment(-1))
+    fun apply(g: RGroup, act: String, dur: String, reason: String, delC: Boolean) {
+        busy = true
+        val db = FirebaseFirestore.getInstance()
+        val b = db.batch()
+        val until = Timestamp(Timestamp.now().seconds + raSecs(dur), 0)
+        if (g.targetUid.isNotBlank()) {
+            val m = hashMapOf<String, Any>(
+                "modAction" to act,
+                "modReason" to reason.take(120),
+                "modId" to System.currentTimeMillis().toString()
+            )
+            when (act) {
+                "mute" -> m["muteUntil"] = until
+                "hold" -> { m["status"] = "held"; m["heldUntil"] = until }
+                "off" -> m["status"] = "disabled"
+                else -> { }
+            }
+            b.set(db.collection("users").document(g.targetUid), m, SetOptions.merge())
+        }
+        val delDoc = delC && g.type == "comment" && g.postId.isNotBlank() && g.commentId.isNotBlank()
+        if (delDoc) {
+            b.delete(db.collection("jobs").document(g.postId).collection("comments").document(g.commentId))
+        }
+        g.ids.forEach { id ->
+            b.update(db.collection("reports").document(id), mapOf<String, Any>("status" to "resolved", "action" to act, "resolvedAt" to Timestamp.now()))
+        }
+        b.commit()
+            .addOnSuccessListener {
+                busy = false
+                if (delDoc) db.collection("jobs").document(g.postId).update("commentCount", FieldValue.increment(-1))
+                Toast.makeText(ctx, "Done", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { busy = false; Toast.makeText(ctx, "Failed, check rules/login", Toast.LENGTH_SHORT).show() }
     }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        confirm?.let { (msg, act) ->
-            AlertDialog(
-                onDismissRequest = { confirm = null },
-                title = { Text("Sigurado ka?") },
-                text = { Text(msg) },
-                confirmButton = { TextButton(onClick = { confirm = null; act() }) { Text("Oo") } },
-                dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } }
-            )
+        acting?.let { gg ->
+            ModActionDialog(gg, onClose = { acting = null }, onApply = { a, d, r, dc -> apply(gg, a, d, r, dc) })
         }
         Surface(modifier = Modifier.fillMaxSize(), color = RaBg) {
             Column(Modifier.fillMaxSize()) {
@@ -151,22 +283,13 @@ internal fun ReportsDialog(onClose: () -> Unit) {
                     IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, "Close", tint = Color.White) }
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("comment" to ("Comments (" + nComments + ")"), "account" to ("Accounts (" + nAccounts + ")")).forEach { (k, label) ->
-                        Box(
-                            Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                                .background(if (tab == k) RaBlue else RaCard)
-                                .clickable { tab = k }.padding(vertical = 10.dp),
-                            contentAlignment = Alignment.Center
-                        ) { Text(label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-                    }
+                    RaChip("Comments (" + nComments + ")", tab == "comment", Modifier.weight(1f)) { tab = "comment" }
+                    RaChip("Accounts (" + nAccounts + ")", tab == "account", Modifier.weight(1f)) { tab = "account" }
                 }
-                if (failed) Text("Hindi ma-load. Check ang Firestore rules.", color = Color(0xFFFF8A80), fontSize = 13.sp, modifier = Modifier.padding(16.dp))
-                LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
+                if (failed) Text("Couldn't load. Check the Firestore rules.", color = Color(0xFFFF8A80), fontSize = 13.sp, modifier = Modifier.padding(16.dp))
+                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (loaded && groups.isEmpty()) {
-                        item { Text("Walang open reports.", color = RaDim, fontSize = 13.sp) }
+                        item { Text("No open reports.", color = RaDim, fontSize = 13.sp) }
                     }
                     items(groups, key = { it.type + it.key }) { g ->
                         Column(Modifier.fillMaxWidth().background(RaCard, RoundedCornerShape(12.dp)).padding(12.dp)) {
@@ -182,43 +305,9 @@ internal fun ReportsDialog(onClose: () -> Unit) {
                             g.reasons.forEach { (r, n) -> Text(r + "  x" + n, color = RaDim, fontSize = 12.sp) }
                             g.notes.forEach { Text("Note: " + it, color = RaDim, fontSize = 12.sp) }
                             Spacer(Modifier.height(10.dp))
-                            if (g.type == "comment") {
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    RBtn("Delete", RaRed, Modifier.weight(1f), !busy) {
-                                        confirm = Pair("Burahin ang comment na ito?", {
-                                            resolve(g, "deleted", "Comment deleted", { b -> delComment(b, g) }, { decCount(g) })
-                                        })
-                                    }
-                                    RBtn("Delete + Hold 3d", Color(0xFFEF6C00), Modifier.weight(1f), !busy) {
-                                        confirm = Pair("Burahin ang comment at i-hold si " + g.name + " ng 3 araw?", {
-                                            resolve(g, "deleted_held", "Deleted and held", { b -> delComment(b, g); setStatus(b, g.targetUid, "held", 3L * 86400) }, { decCount(g) })
-                                        })
-                                    }
-                                    RBtn("Dismiss", Color(0xFF33405E), Modifier.weight(1f), !busy) {
-                                        resolve(g, "dismissed", "Dismissed", { })
-                                    }
-                                }
-                            } else {
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    listOf("24h" to 1L, "3d" to 3L, "7d" to 7L).forEach { (lb, days) ->
-                                        RBtn("Hold " + lb, Color(0xFFEF6C00), Modifier.weight(1f), !busy) {
-                                            confirm = Pair("I-hold si " + g.name + " ng " + lb + "?", {
-                                                resolve(g, "held_" + lb, "Held " + lb, { b -> setStatus(b, g.targetUid, "held", days * 86400) })
-                                            })
-                                        }
-                                    }
-                                }
-                                Spacer(Modifier.height(6.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    RBtn("Disable permanently", RaRed, Modifier.weight(1f), !busy) {
-                                        confirm = Pair("I-disable nang permanente si " + g.name + "?", {
-                                            resolve(g, "disabled", "Account disabled", { b -> setStatus(b, g.targetUid, "disabled", 0L) })
-                                        })
-                                    }
-                                    RBtn("Dismiss", Color(0xFF33405E), Modifier.weight(1f), !busy) {
-                                        resolve(g, "dismissed", "Dismissed", { })
-                                    }
-                                }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                RaChip("Take action", true, Modifier.weight(2f)) { if (!busy) acting = g }
+                                RaChip("Dismiss", false, Modifier.weight(1f)) { if (!busy) resolveOnly(g) }
                             }
                         }
                     }

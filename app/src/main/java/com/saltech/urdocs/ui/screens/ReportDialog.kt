@@ -55,17 +55,17 @@ internal fun ReportDialog(
     val ctx = LocalContext.current
     val isComment = type == "comment"
     val reasons = if (isComment) listOf(
-        "Spam o scam",
-        "Fake / panloloko na job post",
-        "Bastos o offensive",
-        "Harassment o pambu-bully",
-        "Iba pa"
+        "Spam or scam",
+        "Fake or misleading job post",
+        "Rude or offensive",
+        "Harassment or bullying",
+        "Other"
     ) else listOf(
-        "Spam o scam",
-        "Fake account o nagpapanggap",
-        "Panloloko sa mga job seeker",
-        "Bastos o harassment",
-        "Iba pa"
+        "Spam or scam",
+        "Fake account or impersonation",
+        "Scamming job seekers",
+        "Rude or harassment",
+        "Other"
     )
     var picked by remember { mutableStateOf(-1) }
     var note by remember { mutableStateOf("") }
@@ -114,8 +114,8 @@ internal fun ReportDialog(
             Text(if (isComment) "Report comment" else "Report account", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
             Text(
-                if (isComment) "Bakit mo nire-report ang comment na 'to? Hindi malalaman ng nag-comment na ikaw ang nag-report."
-                else "Bakit mo nire-report ang account na 'to? Hindi niya malalaman na ikaw ang nag-report.",
+                if (isComment) "Why are you reporting this comment? They won't know it was you."
+                else "Why are you reporting this account? They won't know it was you.",
                 color = RpMuted, fontSize = 13.sp, lineHeight = 18.sp
             )
             Spacer(Modifier.height(10.dp))
@@ -135,7 +135,7 @@ internal fun ReportDialog(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it.take(200) },
-                    placeholder = { Text("Ano ang nangyari?", color = RpMuted, fontSize = 13.sp) },
+                    placeholder = { Text("What happened?", color = RpMuted, fontSize = 13.sp) },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = Color.White, unfocusedTextColor = Color.White,
                         focusedBorderColor = RpBlue, unfocusedBorderColor = Color(0xFF14336E), cursorColor = RpBlue
