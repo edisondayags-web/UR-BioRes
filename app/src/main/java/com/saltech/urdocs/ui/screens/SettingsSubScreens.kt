@@ -263,7 +263,7 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
 
         BodyHeading("Account")
         if (isLoggedIn) {
-            BodyText("Naka-login bilang: ${authState.value?.email}")
+            BodyText("YOU'VE LOGGED IN AS: ${authState.value?.email}")
         } else {
             BodyText("Guest ka pa. Mag-login para may sarili kang account.")
             Spacer(modifier = Modifier.height(8.dp))
