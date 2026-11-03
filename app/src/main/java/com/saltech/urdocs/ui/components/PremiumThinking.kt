@@ -95,22 +95,6 @@ fun PremiumThinkingIndicator(modifier: Modifier = Modifier) {
                 drawArc(color = PtBlue.copy(alpha = 0.5f), startAngle = 45f, sweepAngle = 90f, useCenter = false, style = Stroke(width = stroke, cap = StrokeCap.Round))
                 drawArc(color = PtBlue.copy(alpha = 0.5f), startAngle = 225f, sweepAngle = 90f, useCenter = false, style = Stroke(width = stroke, cap = StrokeCap.Round))
             }
-            Image(
-                painter = painterResource(R.drawable.ic_brain_thinking),
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(PtBase),
-                modifier = Modifier.size(18.dp).scale(pulse)
-                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                    .drawWithContent {
-                        drawContent()
-                        dsRotate(sweep, pivot = center) {
-                            drawRect(
-                                brush = Brush.sweepGradient(0f to PtBase, 0.55f to PtBase, 0.85f to Color.White, 1f to PtBase, center = center),
-                                blendMode = BlendMode.SrcAtop
-                            )
-                        }
-                    }
-            )
         }
         Spacer(Modifier.width(10.dp))
         Text(
