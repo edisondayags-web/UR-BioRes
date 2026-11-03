@@ -174,10 +174,28 @@ internal object JobSocial {
                 }
             }
         } catch (_: Exception) {}
-        val sig = "$me|$nick|${photo.hashCode()}"
+        val coverSig = try { prefs.getString("cover_path", null)?.let { java.io.File(it) }?.takeIf { it.exists() }?.lastModified() ?: 0L } catch (_: Exception) { 0L }
+        val sig = "$me|$nick|${photo.hashCode()}|$coverSig"
         if (prefs.getString("profile_sig", "") == sig) return
+        var cover = ""
+        try {
+            val cp = prefs.getString("cover_path", null)
+            val cb = if (cp != null) android.graphics.BitmapFactory.decodeFile(cp) else null
+            if (cb != null) {
+                val cs = 480f / maxOf(cb.width, cb.height)
+                val ct = if (cs < 1f) android.graphics.Bitmap.createScaledBitmap(
+                    cb, (cb.width * cs).toInt().coerceAtLeast(1), (cb.height * cs).toInt().coerceAtLeast(1), true
+                ) else cb
+                for (q in intArrayOf(55, 40, 30)) {
+                    val bo = java.io.ByteArrayOutputStream()
+                    ct.compress(android.graphics.Bitmap.CompressFormat.JPEG, q, bo)
+                    val b64 = android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP)
+                    if (b64.length <= 55000) { cover = b64; break }
+                }
+            }
+        } catch (_: Exception) {}
         db.collection("users").document(me)
-            .set(hashMapOf<String, Any>("nick" to nick).also { if (photo.isNotEmpty()) it["photo"] = photo }, SetOptions.merge())
+            .set(hashMapOf<String, Any>("nick" to nick).also { if (photo.isNotEmpty()) it["photo"] = photo; it["cover"] = if (cover.isNotEmpty()) cover else FieldValue.delete() }, SetOptions.merge())
             .addOnSuccessListener { prefs.edit().putString("profile_sig", sig).apply() }
     }
 

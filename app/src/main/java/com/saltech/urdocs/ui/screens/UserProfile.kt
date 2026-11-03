@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.google.firebase.firestore.FirebaseFirestore
 
-internal class UserInfo(val nick: String, val photo: ImageBitmap?, val bio: String)
+internal class UserInfo(val nick: String, val photo: ImageBitmap?, val bio: String, val coverB64: String = "")
 
 internal object ProfileCache {
     private val cache = HashMap<String, UserInfo>()
@@ -50,7 +50,7 @@ internal object ProfileCache {
                             bmp = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
                         }
                     } catch (_: Exception) {}
-                    info = UserInfo(d.getString("nick") ?: "", bmp, d.getString("bio") ?: "")
+                    info = UserInfo(d.getString("nick") ?: "", bmp, d.getString("bio") ?: "", d.getString("cover") ?: "")
                     cache[uid] = info
                 }
                 pending.remove(uid)?.forEach { it(info) }

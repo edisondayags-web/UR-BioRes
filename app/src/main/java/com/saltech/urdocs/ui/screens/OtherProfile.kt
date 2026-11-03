@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -130,9 +131,22 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
             }
     }
 
+    val coverBmp = remember(info?.coverB64) {
+        val cs = info?.coverB64 ?: ""
+        if (cs.isEmpty()) null else try {
+            val cb = android.util.Base64.decode(cs, android.util.Base64.DEFAULT)
+            android.graphics.BitmapFactory.decodeByteArray(cb, 0, cb.size)?.asImageBitmap()
+        } catch (e: Exception) { null }
+    }
     val listState = rememberLazyListState()
     val collapsed by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
+        if (coverBmp != null) {
+            Box(Modifier.fillMaxSize()) {
+                Image(bitmap = coverBmp, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colorStops = arrayOf(0f to Color(0x26030A1E), 0.30f to Color(0x4D030A1E), 0.50f to Color(0xB3030A1E), 0.72f to Color(0xFF030A1E)))))
+            }
+        }
         LazyColumn(
             Modifier.fillMaxSize(),
             state = listState,

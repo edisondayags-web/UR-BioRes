@@ -192,6 +192,7 @@ fun MyProfileScreen(
                     val f = java.io.File(ctx.filesDir, "profile_cover.jpg")
                     java.io.FileOutputStream(f).use { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, it) }
                     prefs.edit().putString("cover_path", f.absolutePath).apply()
+                    JobSocial.syncMyProfile(prefs)
                     coverVersion += 1
                 }
             } catch (e: Exception) {
@@ -469,6 +470,7 @@ fun MyProfileScreen(
                             onClick = {
                                 menu = false
                                 prefs.edit().remove("cover_path").apply()
+                                JobSocial.syncMyProfile(prefs)
                                 java.io.File(ctx.filesDir, "profile_cover.jpg").delete()
                                 coverVersion += 1
                             }
