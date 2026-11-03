@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -132,7 +133,7 @@ private fun CItem(c: JobComment, reply: Boolean, onReport: () -> Unit, onReply: 
         CAvatar(shownName, if (reply) 26 else 34, info?.photo, Modifier.clickable { showProfile = true })
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f).pointerInput(c.id) {
-            androidx.compose.foundation.gestures.detectTapGestures(onLongPress = {
+            detectTapGestures(onLongPress = {
                 if (c.uid.isNotBlank() && c.uid != JobSocial.uid()) {
                     haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                     onReport()
