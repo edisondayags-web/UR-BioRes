@@ -119,7 +119,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
         }
         Spacer(Modifier.height(16.dp))
         Box(
-            Modifier.fillMaxWidth().heightIn(min = 200.dp)
+            Modifier.fillMaxWidth().height(200.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(Brush.linearGradient(PuColors[bg]))
                 .padding(18.dp),
@@ -131,7 +131,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                 textStyle = TextStyle(color = Color.White, fontSize = 20.sp,
                     fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
                 cursorBrush = SolidColor(Color.White),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 decorationBox = { inner ->
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         if (body.isEmpty()) Text("Description...",
