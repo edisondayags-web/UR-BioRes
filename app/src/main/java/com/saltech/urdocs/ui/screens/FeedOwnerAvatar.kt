@@ -31,6 +31,8 @@ internal fun FeedOwnerAvatar(uid: String, fallbackName: String) {
     val me = remember { JobSocial.uid() }
     var following by remember(uid) { mutableStateOf(false) }
     var show by remember { mutableStateOf(false) }
+    var badge by remember(uid) { mutableStateOf(false) }
+    LaunchedEffect(uid) { FirebaseFirestore.getInstance().collection("users").document(uid).get().addOnSuccessListener { badge = it.getBoolean("badge") == true } }
 
     LaunchedEffect(uid) {
         if (me != null) {
@@ -51,11 +53,11 @@ internal fun FeedOwnerAvatar(uid: String, fallbackName: String) {
             if (ph != null) Image(ph, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             else Text(name.take(2).uppercase(), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
         }
-        if (!following && me != uid) {
+        if (me != uid && (!following || badge)) {
             Box(
                 Modifier.align(Alignment.BottomCenter).size(22.dp).clip(CircleShape)
-                    .background(Color(0xFF1A5CFF))
-                    .clickable {
+                    .background(if (following) Color(0xFF06122C) else Color(0xFF1A5CFF))
+                    .clickable(enabled = !following) {
                         val m = me
                         if (m == null) {
                             Toast.makeText(ctx, "Log in to follow", Toast.LENGTH_SHORT).show()
@@ -72,7 +74,7 @@ internal fun FeedOwnerAvatar(uid: String, fallbackName: String) {
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Filled.Add, "Follow", tint = Color.White, modifier = Modifier.size(15.dp))
+                androidx.compose.animation.Crossfade(following, label = "fb") { f -> if (f) VerifiedBadge(20.dp) else Icon(Icons.Filled.Add, "Follow", tint = Color.White, modifier = Modifier.size(15.dp)) }
             }
         }
     }
