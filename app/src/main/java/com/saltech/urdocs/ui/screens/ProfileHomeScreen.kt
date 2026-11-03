@@ -93,7 +93,7 @@ private fun PfStat(label: String, value: Int, modifier: Modifier) {
 private fun PfPostCard(p: JobPost, onClick: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().height(138.dp)
-            .clip(RoundedCornerShape(14.dp)).background(PfCard)
+            .clip(RoundedCornerShape(14.dp)).background(Brush.verticalGradient(colorStops = arrayOf(0f to Color(0x142F6BFF), 0.5f to Color(0x142F6BFF), 1f to Color(0x992F6BFF))))
             .border(0.5.dp, PfLine, RoundedCornerShape(14.dp))
             .clickable { onClick() }.padding(10.dp),
         verticalArrangement = Arrangement.SpaceBetween
