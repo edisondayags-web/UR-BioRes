@@ -142,6 +142,8 @@ fun MyProfileScreen(
     var photoVersion by remember { mutableStateOf(0) }
     var coverVersion by remember { mutableStateOf(0) }
     var showBadge by remember { mutableStateOf(false) }
+    var showDash by remember { mutableStateOf(false) }
+    if (showDash) DashboardDialog(onDismiss = { showDash = false })
 
     val fx = rememberInfiniteTransition(label = "pf")
     val glowA by fx.animateFloat(0.3f, 1f, infiniteRepeatable(tween(2500), RepeatMode.Reverse), label = "glow")
@@ -472,6 +474,7 @@ fun MyProfileScreen(
                             }
                         )
                     }
+                    if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email.equals("edisondayags@gmail.com", ignoreCase = true)) DropdownMenuItem(text = { Text("Admin dashboard", color = Color.White) }, onClick = { menu = false; showDash = true })
                     DropdownMenuItem(text = { Text("Apply for blue badge", color = Color.White) }, onClick = { menu = false; showBadge = true })
                     DropdownMenuItem(text = { Text("Settings", color = Color.White) }, onClick = { menu = false; onSettings() })
                     if (loggedIn) {
