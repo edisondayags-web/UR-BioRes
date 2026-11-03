@@ -167,15 +167,13 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                     Spacer(Modifier.height(10.dp))
                     Text(name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(12.dp))
-                    Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x33FFFFFF)))
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().statsGlass().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OpStat("Followers", followers, Modifier.weight(1f))
                         Box(Modifier.width(0.5.dp).height(36.dp).background(Color(0x33FFFFFF)))
                         OpStat("Posts", posts?.size ?: 0, Modifier.weight(1f))
                         Box(Modifier.width(0.5.dp).height(36.dp).background(Color(0x33FFFFFF)))
                         OpStat("Likes", likes, Modifier.weight(1f))
                     }
-                    Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x33FFFFFF)))
                     if (!isMe) {
                         Spacer(Modifier.height(14.dp))
                         if (following) {

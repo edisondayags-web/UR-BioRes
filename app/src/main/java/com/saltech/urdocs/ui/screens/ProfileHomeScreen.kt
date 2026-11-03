@@ -329,8 +329,7 @@ fun MyProfileScreen(
                         Spacer(Modifier.height(12.dp))
                         PfStag(3) {
                             Column(Modifier.fillMaxWidth()) {
-                                Box(Modifier.fillMaxWidth().height(0.5.dp).background(PfLine))
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Row(Modifier.fillMaxWidth().statsGlass().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     PfStat("Followers", followers, Modifier.weight(1f))
                                     Box(Modifier.width(0.5.dp).height(36.dp).background(PfLine))
                                     PfStat("Posts", list.size, Modifier.weight(1f))
@@ -339,7 +338,6 @@ fun MyProfileScreen(
                                     Box(Modifier.width(0.5.dp).height(36.dp).background(PfLine))
                                     PfStat("Comments", comments, Modifier.weight(1f))
                                 }
-                                Box(Modifier.fillMaxWidth().height(0.5.dp).background(PfLine))
                             }
                         }
                         Spacer(Modifier.height(12.dp))
