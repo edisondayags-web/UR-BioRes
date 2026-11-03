@@ -446,10 +446,10 @@ fun MyProfileScreen(
                 Box {
                     IconButton(
                         onClick = { menu = true },
-                        enabled = collapse < 0.5f,
+                        enabled = true,
                         modifier = Modifier.graphicsLayer { alpha = 1f - collapse }
                     ) { Icon(Icons.Filled.MoreVert, "Menu", tint = PfMuted) }
-                    IconButton(
+                    if (collapse >= 0.5f) IconButton(
                         onClick = {
                             val send = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
