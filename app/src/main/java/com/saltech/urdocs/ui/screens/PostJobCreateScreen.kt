@@ -78,6 +78,14 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
             .addOnSuccessListener { myBadge = it.getBoolean("badge") == true }
     }
     var sending by remember { mutableStateOf(false) }
+    var showBad by remember { mutableStateOf(false) }
+    if (showBad) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { showBad = false },
+        containerColor = Color(0xFF0B1630),
+        title = { androidx.compose.material3.Text("Not allowed", color = Color.White) },
+        text = { androidx.compose.material3.Text("Sorry, love. Some words in your post aren't allowed in this app. Please edit it and try again. Thank you \uD83E\uDE75", color = Color(0xFFB8C7E8)) },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = { showBad = false }) { androidx.compose.material3.Text("OK", color = Color(0xFF2E8BFF)) } }
+    )
 
     fun submit() {
         if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser.let { it == null || it.isAnonymous }) {
@@ -88,6 +96,7 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
             Toast.makeText(ctx, "Fill in Title, Location, Contact and Details luv", Toast.LENGTH_SHORT).show()
             return
         }
+        if (BadWordFilter.hasBadWords(nick, title, loc, contact, body)) { showBad = true; return }
         sending = true
         val nk = nick.trim().ifBlank { "Sal-Tech" }
         prefs.edit().putString("post_nick", nk).apply()
