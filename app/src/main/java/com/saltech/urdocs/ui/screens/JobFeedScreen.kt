@@ -273,7 +273,7 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xF
 }
 
 @Composable
-internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Unit) {
+internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Unit, lowBar: Boolean = false) {
     var showOwner by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var editText by remember { mutableStateOf("") }
@@ -413,7 +413,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             }
         }
         Row(
-            Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 96.dp)
+            Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = if (lowBar) 28.dp else 96.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp)).background(Color(0xFF06122C))
                 .border(1.dp, Color(0xFF1D4FC4).copy(alpha = cardA), RoundedCornerShape(18.dp))

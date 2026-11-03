@@ -268,7 +268,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
             val pager = rememberPagerState(initialPage = viewIndex.coerceIn(0, jobs.lastIndex), pageCount = { jobs.size })
             Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
                 VerticalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
-                    JobCard(jobs[page], onCreate = {}, onDeleted = { id -> jobs = jobs.filter { it.id != id }; viewIndex = -1 })
+                    JobCard(jobs[page], onCreate = {}, lowBar = true, onDeleted = { id -> jobs = jobs.filter { it.id != id }; viewIndex = -1 })
                 }
                 IconButton(onClick = { viewIndex = -1 }, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(4.dp)) {
                     Icon(Icons.Filled.ArrowBack, "Back", tint = Color.White)
