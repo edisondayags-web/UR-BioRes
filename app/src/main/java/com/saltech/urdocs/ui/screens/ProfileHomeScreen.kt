@@ -90,7 +90,7 @@ private fun PfStat(label: String, value: Int, modifier: Modifier) {
 }
 
 @Composable
-private fun PfPostCard(p: JobPost, badge: Boolean = false, onClick: () -> Unit) {
+internal fun PfPostCard(p: JobPost, badge: Boolean = false, onClick: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().height(138.dp)
             .clip(RoundedCornerShape(14.dp)).background(Brush.verticalGradient(colorStops = arrayOf(0f to Color(0x142F6BFF), 0.5f to Color(0x142F6BFF), 1f to Color(0x992F6BFF))))

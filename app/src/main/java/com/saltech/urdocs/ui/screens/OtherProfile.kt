@@ -213,20 +213,12 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
             } else if (pl.isEmpty()) {
                 item { Text("No posts yet.", color = Color(0xFF8FA3CC), fontSize = 12.sp, modifier = Modifier.padding(20.dp)) }
             } else {
-                itemsIndexed(pl.chunked(3)) { ri, row ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        row.forEachIndexed { ci, (t, b) ->
-                            Box(
-                                Modifier.weight(1f).aspectRatio(0.75f).clip(RoundedCornerShape(14.dp))
-                                    .background(Brush.verticalGradient(colorStops = arrayOf(0f to Color(0x142F6BFF), 0.5f to Color(0x142F6BFF), 1f to Color(0x992F6BFF))))
-                                    .clickable { viewIndex = ri * 3 + ci }
-                                    .padding(8.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(t, color = Color.White, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 6, overflow = TextOverflow.Ellipsis)
-                            }
+                itemsIndexed(jobs.chunked(2)) { ri, row ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEachIndexed { ci, jp ->
+                            Box(Modifier.weight(1f)) { PfPostCard(jp, badge = ob) { viewIndex = ri * 2 + ci } }
                         }
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                        repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
