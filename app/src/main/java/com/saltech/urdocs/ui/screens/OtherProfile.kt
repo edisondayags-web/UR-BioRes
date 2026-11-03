@@ -217,8 +217,8 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         row.forEachIndexed { ci, (t, b) ->
                             Box(
-                                Modifier.weight(1f).aspectRatio(0.75f).clip(RoundedCornerShape(6.dp))
-                                    .background(Brush.linearGradient(JobBgColors[b.coerceIn(0, JobBgColors.lastIndex)]))
+                                Modifier.weight(1f).aspectRatio(0.75f).clip(RoundedCornerShape(14.dp))
+                                    .background(Brush.verticalGradient(colorStops = arrayOf(0f to Color(0x142F6BFF), 0.5f to Color(0x142F6BFF), 1f to Color(0x992F6BFF))))
                                     .clickable { viewIndex = ri * 3 + ci }
                                     .padding(8.dp),
                                 contentAlignment = Alignment.Center
