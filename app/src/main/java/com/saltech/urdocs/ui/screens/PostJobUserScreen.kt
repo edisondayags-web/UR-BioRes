@@ -273,20 +273,51 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
         if (cur.length() > 0) cur.remove(0)
         prefs.edit().putString(PQ_KEY, cur.toString()).apply()
     }
-    com.google.firebase.firestore.FirebaseFirestore.getInstance()
-        .collection("job_submissions").document(o.getString("id")).set(sub)
-        .addOnSuccessListener {
-            dropFirst()
-            Toast.makeText(app, "Post sent luv, waiting for approval", Toast.LENGTH_SHORT).show()
-            puSendNext(app, prefs, uid)
-        }
-        .addOnFailureListener { e ->
-            val code = (e as? com.google.firebase.firestore.FirebaseFirestoreException)?.code
-            if (code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+    val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+    val pid = o.getString("id")
+    db.collection("users").document(uid).get().addOnCompleteListener { t ->
+        val live = t.isSuccessful && t.result?.getBoolean("badge") == true
+        val now = com.google.firebase.Timestamp.now()
+        val data: Map<String, Any> = if (!live) sub else hashMapOf<String, Any>(
+            "title" to o.getString("title"),
+            "company" to "",
+            "location" to o.getString("loc").lowercase(),
+            "salary" to "",
+            "description" to o.getString("body"),
+            "body" to o.getString("body"),
+            "bg" to o.getInt("bg").toLong(),
+            "nick" to o.getString("nick"),
+            "requirements" to "",
+            "contact" to o.getString("contact"),
+            "applyUrl" to "",
+            "ownerUid" to uid,
+            "ownerBadge" to true,
+            "createdAt" to now,
+            "source" to "user-post",
+            "linkType" to "post",
+            "dateKnown" to true,
+            "verified" to true,
+            "walkIn" to true,
+            "postedDate" to java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()),
+            "lastConfirmed" to "",
+            "active" to true,
+            "expiresAt" to com.google.firebase.Timestamp(now.seconds + 10L * 24 * 3600, 0)
+        )
+        db.collection(if (live) "jobs" else "job_submissions").document(pid).set(data)
+            .addOnSuccessListener {
                 dropFirst()
+                Toast.makeText(app, if (live) "Post is live luv" else "Post sent luv, waiting for approval", Toast.LENGTH_SHORT).show()
                 puSendNext(app, prefs, uid)
-            } else {
-                puFlushing = false
             }
-        }
+            .addOnFailureListener { e ->
+                val code = (e as? com.google.firebase.firestore.FirebaseFirestoreException)?.code
+                if (code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                    dropFirst()
+                    puSendNext(app, prefs, uid)
+                } else {
+                    puFlushing = false
+                }
+            }
+    }
 }
+
