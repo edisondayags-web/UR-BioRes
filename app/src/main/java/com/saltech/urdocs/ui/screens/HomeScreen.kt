@@ -48,6 +48,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.saltech.urdocs.data.GeminiRepository
 import com.saltech.urdocs.model.LetterType
 import com.saltech.urdocs.ui.components.PremiumThinkingIndicator
+import com.saltech.urdocs.ui.components.centerScanLine
 import kotlinx.coroutines.launch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -409,6 +410,7 @@ fun HomeScreen(
                     .clip(RoundedCornerShape(28.dp))
                     .background(HcInputBg)
                     .border(1.2.dp, Brush.horizontalGradient(listOf(HcBlue, HcBlueDeep)), RoundedCornerShape(28.dp))
+                    .centerScanLine()
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
