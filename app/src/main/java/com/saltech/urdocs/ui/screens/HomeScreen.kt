@@ -88,7 +88,6 @@ fun HomeScreen(
     var history by remember { mutableStateOf(listOf<Pair<String, String>>()) }
     var inputText by remember { mutableStateOf("") }
     var isTyping by remember { mutableStateOf(false) }
-    var showComingSoon by remember { mutableStateOf(false) }
     var showUpgrade by remember { mutableStateOf(false) }
     var showFeedback by remember { mutableStateOf(false) }
     val resumeCtx = androidx.compose.ui.platform.LocalContext.current
@@ -462,14 +461,6 @@ fun HomeScreen(
                 }
             }
 
-            if (showComingSoon) {
-                AlertDialog(
-                    onDismissRequest = { showComingSoon = false },
-                    title = { Text("Coming Soon pato Luv❤️🩵") },
-                    text = { Text("under maintenance pa luv sorry") },
-                    confirmButton = { TextButton(onClick = { showComingSoon = false }) { Text("OK") } }
-                )
-            }
         }
     }
 }
