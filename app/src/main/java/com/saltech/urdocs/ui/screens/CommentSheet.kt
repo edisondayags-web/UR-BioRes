@@ -76,9 +76,12 @@ internal class JobCommentsState {
             val c = JobComment(r.name, r.text, r.id, r.uid)
             items.add(c)
             byId[r.id] = c
+            JobSocial.loadCommentLikes(r.jobId, r.id) { n, m -> c.likes = n; c.liked = m }
         }
         rows.filter { it.parentId.isNotEmpty() }.forEach { r ->
-            byId[r.parentId]?.replies?.add(JobComment(r.name, r.text, r.id, r.uid))
+            val rc = JobComment(r.name, r.text, r.id, r.uid)
+            byId[r.parentId]?.replies?.add(rc)
+            JobSocial.loadCommentLikes(r.jobId, r.id) { n, m -> rc.likes = n; rc.liked = m }
         }
     }
 }
@@ -99,20 +102,20 @@ private fun CAvatar(name: String, size: Int, photo: androidx.compose.ui.graphics
 }
 
 @Composable
-private fun CLike(c: JobComment) {
+private fun CLike(c: JobComment, jobId: String) {
     val sc by animateFloatAsState(if (c.liked) 1.25f else 1f, spring(dampingRatio = 0.35f), label = "cl")
-    val col = if (c.liked) Color.White else CMuted
+    val col = if (c.liked) CBlue else CMuted
     Row(
         Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
             c.liked = !c.liked
             c.likes += if (c.liked) 1 else -1
+            if (c.id.isNotBlank()) JobSocial.setCommentLike(jobId, c.id, c.liked) { c.liked = !c.liked; c.likes += if (c.liked) 1 else -1 }
         }.padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(18.dp).graphicsLayer(scaleX = sc, scaleY = sc), contentAlignment = Alignment.Center) {
             if (c.liked) {
-                Icon(Icons.Filled.Favorite, "Like", tint = Color.White, modifier = Modifier.size(18.dp))
-                Icon(Icons.Filled.Favorite, null, tint = Color.Black, modifier = Modifier.size(14.dp))
+                Icon(Icons.Filled.Favorite, "Like", tint = CBlue, modifier = Modifier.size(18.dp))
             } else {
                 Icon(Icons.Outlined.FavoriteBorder, "Like", tint = col, modifier = Modifier.size(18.dp))
             }
@@ -123,7 +126,7 @@ private fun CLike(c: JobComment) {
 }
 
 @Composable
-private fun CItem(c: JobComment, reply: Boolean, onReport: () -> Unit, onReply: () -> Unit) {
+private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> Unit, onReply: () -> Unit) {
     val info by rememberProfile(c.uid)
     var showProfile by remember { mutableStateOf(false) }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -147,11 +150,17 @@ private fun CItem(c: JobComment, reply: Boolean, onReport: () -> Unit, onReply: 
             }
             Text(c.text, color = CText, fontSize = 14.sp, lineHeight = 20.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                CLike(c)
+                CLike(c, jobId)
                 if (!reply) {
                     Text(
                         "Reply", color = CMuted, fontSize = 12.sp,
                         modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onReply() }.padding(vertical = 6.dp)
+                    )
+                }
+                if (c.uid.isNotBlank() && c.uid != JobSocial.uid()) {
+                    Text(
+                        "Report", color = CMuted, fontSize = 12.sp,
+                        modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onReport() }.padding(vertical = 6.dp)
                     )
                 }
             }
@@ -265,7 +274,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                         LazyColumn(Modifier.weight(1f), state = listState) {
                             itemsIndexed(state.items) { i, c ->
                                 Column {
-                                    CStagger(i, settled) { CItem(c, false, { reportTarget = c }) { replyTo = c } }
+                                    CStagger(i, settled) { CItem(c, false, jobId, { reportTarget = c }) { replyTo = c } }
                                     if (c.replies.isNotEmpty()) {
                                         Row(
                                             Modifier.padding(start = 60.dp, bottom = 4.dp)
@@ -285,7 +294,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                                             enter = expandVertically() + fadeIn(),
                                             exit = shrinkVertically() + fadeOut()
                                         ) {
-                                            Column { c.replies.forEach { r -> CItem(r, true, { reportTarget = r }) { } } }
+                                            Column { c.replies.forEach { r -> CItem(r, true, jobId, { reportTarget = r }) { } } }
                                         }
                                     }
                                 }

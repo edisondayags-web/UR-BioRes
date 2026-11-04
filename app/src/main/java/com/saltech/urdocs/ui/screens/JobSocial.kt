@@ -11,7 +11,7 @@ internal object JobSocial {
     private val lastSent = HashMap<String, Long>()
     var pendingJobId: String? = null
 
-    class CommentRow(val id: String, val uid: String, val name: String, val text: String, val parentId: String, val at: Long)
+    class CommentRow(val id: String, val uid: String, val name: String, val text: String, val parentId: String, val at: Long, val jobId: String = "")
     class Notif(val id: String, val type: String, val fromName: String, val text: String, val at: Long, val read: Boolean, val jobId: String = "")
 
     fun uid(): String? = FirebaseAuth.getInstance().currentUser?.takeIf { !it.isAnonymous }?.uid
@@ -97,7 +97,7 @@ internal object JobSocial {
                     CommentRow(
                         d.id, d.getString("uid") ?: "", d.getString("name") ?: "User",
                         d.getString("text") ?: "", d.getString("parentId") ?: "",
-                        d.getTimestamp("createdAt")?.toDate()?.time ?: 0L
+                        d.getTimestamp("createdAt")?.toDate()?.time ?: 0L, jobId
                     )
                 }.sortedBy { it.at })
             }
@@ -200,6 +200,21 @@ internal object JobSocial {
     }
 
     fun markRead(id: String) { db.collection("notifications").document(id).update("read", true) }
+
+    fun setCommentLike(jobId: String, commentId: String, like: Boolean, onFail: () -> Unit) {
+        val me = uid()
+        if (me == null) { onFail(); return }
+        val ref = db.collection("jobs").document(jobId).collection("comments").document(commentId).collection("likes").document(me)
+        if (like) ref.set(hashMapOf<String, Any>("uid" to me, "createdAt" to FieldValue.serverTimestamp())).addOnFailureListener { onFail() }
+        else ref.delete().addOnFailureListener { onFail() }
+    }
+
+    fun loadCommentLikes(jobId: String, commentId: String, onDone: (Int, Boolean) -> Unit) {
+        if (jobId.isBlank() || commentId.isBlank()) return
+        val me = uid()
+        db.collection("jobs").document(jobId).collection("comments").document(commentId).collection("likes").get()
+            .addOnSuccessListener { s -> onDone(s.size(), me != null && s.documents.any { it.id == me }) }
+    }
 
     fun deleteNotif(id: String) { db.collection("notifications").document(id).delete() }
 
