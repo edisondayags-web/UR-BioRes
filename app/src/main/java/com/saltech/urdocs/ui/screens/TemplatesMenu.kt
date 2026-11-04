@@ -29,7 +29,7 @@ object BarNav { var go: (String) -> Unit = {} }
 private class TplItem(val label: String, val route: String, val icon: ImageVector, val color: Color)
 
 @Composable
-fun TemplatesMenu(onDismiss: () -> Unit, onPick: (String) -> Unit) {
+fun TemplatesMenu(onDismiss: () -> Unit, onPick: (String) -> Unit, bar: @Composable () -> Unit = {}) {
     val items = listOf(
         TplItem("Interview", "interview", Icons.Outlined.Mic, Color(0xFF4C7DFF)),
         TplItem("Make a resume", "resume", Icons.Outlined.Description, Color(0xFF6B6CF5)),
@@ -72,6 +72,7 @@ fun TemplatesMenu(onDismiss: () -> Unit, onPick: (String) -> Unit) {
                     Spacer(Modifier.height(26.dp))
                 }
             }
+            Box(Modifier.align(Alignment.BottomCenter)) { bar() }
         }
     }
 }

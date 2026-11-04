@@ -70,7 +70,16 @@ fun AppBottomBar(
         val reg = JobSocial.listenUnread { unread = it }
         onDispose { reg?.remove() }
     }
-    if (showTpl) TemplatesMenu(onDismiss = { showTpl = false }, onPick = { r -> showTpl = false; BarNav.go(r) })
+    if (showTpl) TemplatesMenu(onDismiss = { showTpl = false }, onPick = { r -> showTpl = false; BarNav.go(r) }, bar = {
+        AppBottomBar(
+            selected = "templates",
+            onPost = { showTpl = false; onPost() },
+            onChat = { showTpl = false; onChat() },
+            onHome = { showTpl = false; onHome() },
+            onInbox = { showTpl = false; onInbox() },
+            onProfile = { showTpl = false; onProfile() }
+        )
+    })
     Row(
         modifier.fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
@@ -99,7 +108,7 @@ fun AppBottomBar(
                         "search" -> { SearchTrigger.pending = true; if (selected != "home") onHome() }
                         "chat" -> onChat()
                         "home" -> onHome()
-                        "templates" -> showTpl = true
+                        "templates" -> if (selected != "templates") showTpl = true
                         "inbox" -> onInbox()
                         else -> onProfile()
                     }
