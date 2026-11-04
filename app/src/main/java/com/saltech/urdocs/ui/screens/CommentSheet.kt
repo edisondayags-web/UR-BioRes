@@ -60,6 +60,7 @@ private val CBar = Color(0xFF111111)
 private val CSoft = Color(0xFFE8D5C4)
 
 internal class JobComment(val name: String, val text: String, val id: String = "", val uid: String = "") {
+    var at = 0L
     var liked by mutableStateOf(false)
     var likes by mutableStateOf(0)
     var open by mutableStateOf(false)
@@ -76,10 +77,12 @@ internal class JobCommentsState {
             val c = JobComment(r.name, r.text, r.id, r.uid)
             items.add(c)
             byId[r.id] = c
+            c.at = r.at
             JobSocial.loadCommentLikes(r.jobId, r.id) { n, m -> c.likes = n; c.liked = m }
         }
         rows.filter { it.parentId.isNotEmpty() }.forEach { r ->
             val rc = JobComment(r.name, r.text, r.id, r.uid)
+            rc.at = r.at
             byId[r.parentId]?.replies?.add(rc)
             JobSocial.loadCommentLikes(r.jobId, r.id) { n, m -> rc.likes = n; rc.liked = m }
         }
@@ -126,9 +129,14 @@ private fun CLike(c: JobComment, jobId: String) {
 }
 
 @Composable
-private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> Unit, onReply: () -> Unit) {
+private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> Unit, onDelete: () -> Unit, onReply: () -> Unit) {
     val info by rememberProfile(c.uid)
     var showProfile by remember { mutableStateOf(false) }
+    var hasBadge by remember(c.uid) { mutableStateOf(false) }
+    LaunchedEffect(c.uid) {
+        if (c.uid.isNotBlank()) com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(c.uid).get()
+            .addOnSuccessListener { hasBadge = it.getBoolean("badge") == true }
+    }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val shownName = info?.nick?.takeIf { it.isNotBlank() } ?: c.name
     if (showProfile) UserProfileFullDialog(c.uid, shownName) { showProfile = false }
@@ -144,9 +152,13 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
             })
         }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(shownName, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { showProfile = true })
+                Text(shownName, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { showProfile = true })
+                if (hasBadge || (c.uid.isNotBlank() && c.uid == JobSocial.uid() && isJobAdmin())) {
+                    Spacer(Modifier.width(4.dp))
+                    VerifiedBadge(13.dp)
+                }
                 Spacer(Modifier.width(6.dp))
-                Text("now", color = CMuted, fontSize = 12.sp)
+                Text(JobSocial.ago(c.at), color = CMuted, fontSize = 11.sp)
             }
             Text(c.text, color = CText, fontSize = 14.sp, lineHeight = 20.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -161,6 +173,12 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
                     Text(
                         "Report", color = CMuted, fontSize = 12.sp,
                         modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onReport() }.padding(vertical = 6.dp)
+                    )
+                }
+                if (c.uid.isNotBlank() && c.uid == JobSocial.uid()) {
+                    Text(
+                        "Delete", color = CMuted, fontSize = 12.sp,
+                        modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDelete() }.padding(vertical = 6.dp)
                     )
                 }
             }
@@ -183,6 +201,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
     var text by remember { mutableStateOf("") }
     var replyTo by remember { mutableStateOf<JobComment?>(null) }
     var reportTarget by remember { mutableStateOf<JobComment?>(null) }
+    var deleteTarget by remember { mutableStateOf<JobComment?>(null) }
     var settled by remember { mutableStateOf(false) }
     val vis = remember { MutableTransitionState(false).apply { targetState = true } }
     val listState = rememberLazyListState()
@@ -207,6 +226,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                 Toast.makeText(ctx, "Failed to send luv", Toast.LENGTH_SHORT).show()
             } else {
                 val c = JobComment(JobSocial.myName(), t, newId, JobSocial.uid() ?: "")
+                c.at = System.currentTimeMillis()
                 if (r == null) {
                     state.items.add(c)
                     scope.launch { listState.animateScrollToItem(state.items.lastIndex) }
@@ -221,6 +241,24 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
     }
 
     reportTarget?.let { rc -> ReportDialog("comment", rc.uid, rc.name, jobId, rc.id, rc.text) { reportTarget = null } }
+    deleteTarget?.let { dc ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            containerColor = Color(0xFF111111),
+            title = { Text("Delete comment?", color = Color.White) },
+            text = { Text("This can't be undone.", color = CMuted) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    deleteTarget = null
+                    JobSocial.deleteComment(jobId, dc.id) { ok ->
+                        if (ok) { if (!state.items.remove(dc)) state.items.forEach { p -> p.replies.remove(dc) } }
+                        else Toast.makeText(ctx, "Couldn't delete luv", Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text("Delete", color = Color(0xFFFF6B6B)) }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { deleteTarget = null }) { Text("Cancel", color = CMuted) } }
+        )
+    }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
@@ -274,7 +312,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                         LazyColumn(Modifier.weight(1f), state = listState) {
                             itemsIndexed(state.items) { i, c ->
                                 Column {
-                                    CStagger(i, settled) { CItem(c, false, jobId, { reportTarget = c }) { replyTo = c } }
+                                    CStagger(i, settled) { CItem(c, false, jobId, { reportTarget = c }, { deleteTarget = c }) { replyTo = c } }
                                     if (c.replies.isNotEmpty()) {
                                         Row(
                                             Modifier.padding(start = 60.dp, bottom = 4.dp)
@@ -294,7 +332,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                                             enter = expandVertically() + fadeIn(),
                                             exit = shrinkVertically() + fadeOut()
                                         ) {
-                                            Column { c.replies.forEach { r -> CItem(r, true, jobId, { reportTarget = r }) { } } }
+                                            Column { c.replies.forEach { r -> CItem(r, true, jobId, { reportTarget = r }, { deleteTarget = r }) { } } }
                                         }
                                     }
                                 }

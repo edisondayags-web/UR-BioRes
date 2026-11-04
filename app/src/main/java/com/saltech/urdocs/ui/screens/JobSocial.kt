@@ -201,6 +201,13 @@ internal object JobSocial {
 
     fun markRead(id: String) { db.collection("notifications").document(id).update("read", true) }
 
+    fun deleteComment(jobId: String, commentId: String, onDone: (Boolean) -> Unit) {
+        if (uid() == null || jobId.isBlank() || commentId.isBlank()) { onDone(false); return }
+        db.collection("jobs").document(jobId).collection("comments").document(commentId).delete()
+            .addOnSuccessListener { bumpCount(jobId, "commentCount", -1); onDone(true) }
+            .addOnFailureListener { onDone(false) }
+    }
+
     fun setCommentLike(jobId: String, commentId: String, like: Boolean, onFail: () -> Unit) {
         val me = uid()
         if (me == null) { onFail(); return }
