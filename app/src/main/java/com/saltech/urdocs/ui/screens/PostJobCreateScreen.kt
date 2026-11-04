@@ -70,7 +70,7 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
     var loc by remember { mutableStateOf("") }
     var contact by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
-    var bg by remember { mutableStateOf(0) }
+    val bg = 3
     var myBadge by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val u = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
@@ -191,16 +191,6 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
         }
         Text("${body.length}/500", color = Color(0xFF55607A), fontSize = 12.sp, modifier = Modifier.align(Alignment.End))
         Spacer(Modifier.height(8.dp))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            itemsIndexed(JobBgColors) { i, c ->
-                Box(
-                    Modifier.size(44.dp).clip(RoundedCornerShape(10.dp))
-                        .background(Brush.linearGradient(c))
-                        .border(if (i == bg) 3.dp else 1.dp, if (i == bg) Color.White else Color(0x33FFFFFF), RoundedCornerShape(10.dp))
-                        .clickable { bg = i }
-                )
-            }
-        }
         Spacer(Modifier.height(18.dp))
         CpField("Job title", title, "e.g. Cashier", 100) { title = it }
         CpField("Location", loc, "e.g. Valencia City, Bukidnon", 120) { loc = it }
