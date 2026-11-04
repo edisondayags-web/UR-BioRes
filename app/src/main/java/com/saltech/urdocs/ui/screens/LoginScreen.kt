@@ -62,7 +62,7 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
                 if (cred is CustomCredential && cred.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                     val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
                     auth.signInWithGoogleIdToken(token)
-                    android.widget.Toast.makeText(context, "You're already logged in luv", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context, "You're already logged in mylove", android.widget.Toast.LENGTH_SHORT).show()
                     onDone()
                 } else {
                     message = "Failed."
@@ -70,7 +70,7 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
             } catch (e: GetCredentialCancellationException) {
                 // kinansel ng user
             } catch (e: NoCredentialException) {
-                message = "Add Google Account."
+                message = "Slow or No internet Mylove."
             } catch (e: Exception) {
                 message = "FAILED: ${e.localizedMessage ?: "subukan ulit"}"
             }
