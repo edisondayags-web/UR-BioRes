@@ -57,7 +57,7 @@ fun AppBottomBar(
     val scanPhase by rememberInfiniteTransition(label = "scan").animateFloat(0f, 1f, infiniteRepeatable(tween(5200, easing = LinearEasing)), label = "phase")
     val tabs = listOf(
         BarTab("home", "Home", Icons.Outlined.Home, Icons.Filled.Home),
-        BarTab("chat", "Chat AI", Icons.Outlined.ChatBubbleOutline, Icons.Filled.ChatBubble),
+        BarTab("chat", "Chat AI", Icons.Outlined.Sms, Icons.Filled.Sms),
         BarTab("post", "Post a Job", Icons.Outlined.WorkOutline, Icons.Filled.Work),
         BarTab("templates", "Templates", Icons.Outlined.Layers, Icons.Filled.Layers),
         BarTab("inbox", "Inbox", Icons.Outlined.Notifications, Icons.Filled.Notifications),
@@ -109,6 +109,18 @@ fun AppBottomBar(
             ) {
                 Box(Modifier.graphicsLayer(scaleX = pp, scaleY = pp)) {
                     Icon(if (on) t.iconOn else t.icon, null, tint = c, modifier = Modifier.size(24.dp))
+                    if (t.key == "chat") {
+                        val tw by rememberInfiniteTransition(label = "tw").animateFloat(
+                            0.55f, 1f,
+                            infiniteRepeatable(tween(1100, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+                            label = "twk"
+                        )
+                        Icon(
+                            Icons.Filled.AutoAwesome, null, tint = c,
+                            modifier = Modifier.align(Alignment.TopEnd).offset(x = 7.dp, y = (-6).dp).size(12.dp)
+                                .graphicsLayer(scaleX = tw, scaleY = tw, alpha = tw)
+                        )
+                    }
                     if (t.key == "inbox" && unread > 0) {
                         Box(
                             Modifier.align(Alignment.TopEnd)
