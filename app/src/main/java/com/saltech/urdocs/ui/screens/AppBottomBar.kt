@@ -7,13 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Work
-import androidx.compose.material.icons.filled.Sms
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Inbox
-import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,12 +56,12 @@ fun AppBottomBar(
     val barBg = if (transparent) Color.Transparent else Color(0xFF030A1E)
     val scanPhase by rememberInfiniteTransition(label = "scan").animateFloat(0f, 1f, infiniteRepeatable(tween(5200, easing = LinearEasing)), label = "phase")
     val tabs = listOf(
-        BarTab("post", "Post a Job", Icons.Outlined.WorkOutline, Icons.Filled.Work),
-        BarTab("chat", "Chat AI", Icons.Outlined.Sms, Icons.Filled.Sms),
         BarTab("home", "Home", Icons.Outlined.Home, Icons.Filled.Home),
-        BarTab("templates", "Templates", Icons.Outlined.GridView, Icons.Filled.GridView),
-        BarTab("inbox", "Inbox", Icons.Outlined.Inbox, Icons.Filled.Inbox),
-        BarTab("profile", "Profile", Icons.Outlined.Person, Icons.Filled.Person)
+        BarTab("chat", "Chat AI", Icons.Outlined.ChatBubbleOutline, Icons.Filled.ChatBubble),
+        BarTab("post", "Post a Job", Icons.Outlined.WorkOutline, Icons.Filled.Work),
+        BarTab("templates", "Templates", Icons.Outlined.Layers, Icons.Filled.Layers),
+        BarTab("inbox", "Inbox", Icons.Outlined.Notifications, Icons.Filled.Notifications),
+        BarTab("profile", "Profile", Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle)
     )
     var showTpl by remember { mutableStateOf(false) }
     var unread by remember { mutableStateOf(0) }
@@ -89,7 +83,7 @@ fun AppBottomBar(
     ) {
         tabs.forEach { t ->
             val on = t.key == selected
-            val c by animateColorAsState(if (on) Color.White else Color(0xFF8FA3C7), tween(200), label = "tabc")
+            val c by animateColorAsState(if (on) Color(0xFF3D8BFF) else Color(0xFFB8C4DC), tween(200), label = "tabc")
             var pop by remember { mutableStateOf(false) }
             LaunchedEffect(on) { if (on) { pop = true; delay(130); pop = false } }
             val pp by animateFloatAsState(if (pop) 1.3f else 1f, spring(dampingRatio = 0.4f, stiffness = 500f), label = "pop")
@@ -114,13 +108,7 @@ fun AppBottomBar(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(Modifier.graphicsLayer(scaleX = pp, scaleY = pp)) {
-                    Icon(if (on) t.iconOn else t.icon, null, tint = c, modifier = Modifier.size(22.dp))
-                    if (t.key == "chat") {
-                        Icon(
-                            Icons.Filled.AutoAwesome, null, tint = c,
-                            modifier = Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-5).dp).size(11.dp)
-                        )
-                    }
+                    Icon(if (on) t.iconOn else t.icon, null, tint = c, modifier = Modifier.size(24.dp))
                     if (t.key == "inbox" && unread > 0) {
                         Box(
                             Modifier.align(Alignment.TopEnd)

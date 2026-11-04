@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.material.icons.outlined.Reply
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Close
@@ -237,7 +238,7 @@ private fun JobCenterMsg(t: String) {
 }
 
 @Composable
-private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xFF3D8BFF), scale: Float = 1f, index: Int = 0, outlined: Boolean = false, onClick: () -> Unit) {
+private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xFF3D8BFF), scale: Float = 1f, index: Int = 0, outlined: Boolean = false, mirror: Boolean = false, divider: Boolean = true, onClick: () -> Unit) {
     val pump by rememberInfiniteTransition(label = "pump").animateFloat(
         initialValue = 1f,
         targetValue = 1f,
@@ -254,21 +255,24 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xF
         ),
         label = "pumpScale"
     )
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .graphicsLayer { scaleX = pump; scaleY = pump }
-            .width(64.dp).clip(CircleShape).clickable { onClick() }.padding(vertical = 8.dp)
-    ) {
-        if (outlined) {
-            Box(Modifier.size(26.dp).graphicsLayer(scaleX = scale, scaleY = scale), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = Color.White, modifier = Modifier.size(26.dp))
-                Icon(icon, label, tint = Color.Black, modifier = Modifier.size(20.dp))
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .graphicsLayer { scaleX = pump; scaleY = pump }
+                .width(64.dp).clip(CircleShape).clickable { onClick() }.padding(vertical = 8.dp)
+        ) {
+            if (outlined) {
+                Box(Modifier.size(26.dp).graphicsLayer(scaleX = scale, scaleY = scale), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = Color.White, modifier = Modifier.size(26.dp))
+                    Icon(icon, label, tint = Color.Black, modifier = Modifier.size(20.dp))
+                }
+            } else {
+                Icon(icon, label, tint = tint, modifier = Modifier.size(26.dp).graphicsLayer(scaleX = if (mirror) -scale else scale, scaleY = scale))
             }
-        } else {
-            Icon(icon, label, tint = tint, modifier = Modifier.size(24.dp).graphicsLayer(scaleX = scale, scaleY = scale))
+            Text(label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
         }
-        Text(label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        if (divider) Box(Modifier.size(width = 36.dp, height = 1.dp).background(Color(0xFF2563EB)))
     }
 }
 
@@ -376,16 +380,16 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                     JobSocial.setLike(p.id, p.ownerUid, p.title, liked)
                 }
             }
-            FeedAction(Icons.Filled.ChatBubble, if (maxOf(p.commentCount, cs.total()) > 0) "${maxOf(p.commentCount, cs.total())}" else "Comment", tint = Color.White, index = 1) { showComments = true; JobSocial.loadComments(p.id) { cs.setAll(it) } }
+            FeedAction(Icons.Outlined.ChatBubbleOutline, if (maxOf(p.commentCount, cs.total()) > 0) "${maxOf(p.commentCount, cs.total())}" else "Comment", tint = Color.White, index = 1) { showComments = true; JobSocial.loadComments(p.id) { cs.setAll(it) } }
             if (showComments) JobCommentSheet(cs, p.id, p.ownerUid, p.title) { showComments = false }
-            FeedAction(Icons.Filled.Share, if (shareCount > 0) "$shareCount" else "Share", tint = Color.White, index = 2) {
+            FeedAction(Icons.Outlined.Reply, if (shareCount > 0) "$shareCount" else "Share", tint = Color.White, index = 2, mirror = true) {
                 jobShare(ctx, p)
                 if (JobSocial.uid() != null) {
                     JobSocial.addShare(p.id) { JobSocial.shareCountOf(p.id) { shareCount = it } }
                     JobSocial.sendNotif(p.ownerUid, "share", p.id, "shared your post: ${p.title}")
                 }
             }
-            FeedAction(Icons.Filled.Phone, "Contact", tint = Color.White, index = 3) {
+            FeedAction(Icons.Outlined.Phone, "Contact", tint = Color.White, index = 3) {
                 jobOpenContact(ctx, p.contact)
                 FeedRanker.bump(p.ownerUid, 3)
                 JobSocial.sendNotif(p.ownerUid, "contact", p.id, "contacted you about: ${p.title}")
@@ -393,7 +397,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             if (isOwner) {
                 Box(Modifier.width(60.dp).height(1.dp).background(Color(0x80FFFFFF)))
                 Box {
-                    FeedAction(Icons.Filled.MoreVert, "More", index = 4) { ownerMenu = true }
+                    FeedAction(Icons.Filled.MoreVert, "More", index = 4, divider = false) { ownerMenu = true }
                     androidx.compose.material3.DropdownMenu(expanded = ownerMenu, onDismissRequest = { ownerMenu = false }, modifier = Modifier.background(Color(0xFF071533))) {
                         androidx.compose.material3.DropdownMenuItem(text = { Text("Edit post", color = Color.White) }, onClick = { ownerMenu = false; editText = shownBody; editing = true })
                         androidx.compose.material3.DropdownMenuItem(text = { Text("Delete post", color = Color(0xFFFF6B6B)) }, onClick = {
