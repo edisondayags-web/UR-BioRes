@@ -531,8 +531,8 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
                 JobCard(list[page], onCreate = onCreate, onDeleted = { id -> posts = posts?.filter { it.id != id } })
             }
         }
-        Box(Modifier.align(Alignment.TopStart).size(46.dp).clickable { showSearch = true }, contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Search, contentDescription = "Search", tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(26.dp))
+        Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 8.dp, end = 8.dp).size(46.dp).clickable { showSearch = true }, contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Search, contentDescription = "Search", tint = Color.White, modifier = Modifier.size(34.dp))
         }
         AppBottomBar(selected = "home", transparent = true, onProfile = onProfile, modifier = Modifier.align(Alignment.BottomCenter), onChat = onChat, onPost = onPost, onInbox = onInbox)
         androidx.compose.animation.AnimatedVisibility(
