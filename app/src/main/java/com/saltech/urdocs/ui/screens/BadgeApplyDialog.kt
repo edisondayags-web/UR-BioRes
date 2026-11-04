@@ -190,7 +190,7 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                     IconButton(onClick = onDismiss) { Icon(Icons.Outlined.Close, "Close", tint = Color.White) }
                 }
                 Text(
-                    "For real companies that post jobs. An admin will review your request.",
+                    "For real companies that post jobs. An admin will review your request once you approve you can post anytime with/out admin approval.",
                     color = BaMuted, fontSize = 13.sp
                 )
                 if (loading) {
@@ -204,13 +204,13 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                         Text("Declined. Fix the problem and reapply.", color = Color(0xFFF7C1C1), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         if (reason.isNotBlank()) Text("Your request was declined because " + reason, color = Color(0xFFDCE6FA), fontSize = 13.sp)
                     }
-                    BaField("Company name", company, !locked, "Your company or business name") { company = it.take(100) }
+                    BaField("Company name or store", company, !locked, "Your company or business name") { company = it.take(100) }
                     BaField("Social media or website link", link, !locked, "Facebook, TikTok, Instagram, or website") { link = it.take(300) }
                     BaField("Contact", contact, !locked, "Phone or email") { contact = it.take(200) }
                     if (locked) {
                         Text("Documents submitted. This request is locked and can no longer be edited.", color = BaMuted, fontSize = 13.sp)
                     } else {
-                        BaUpload("Business document (DTI, SEC, or permit)", docB64 != null, true) { docPicker.launch("image/*") }
+                        BaUpload("Business document (DTI, SEC, or permit etc.)", docB64 != null, true) { docPicker.launch("image/*") }
                         BaUpload("Valid ID (any government-issued ID)", idB64 != null, true) { idPicker.launch("image/*") }
                         if (error.isNotBlank()) Text(error, color = Color(0xFFFF8A80), fontSize = 13.sp)
                         Button(
@@ -233,7 +233,7 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
             title = { Text("Your privacy", color = Color.White) },
             text = {
                 Text(
-                    "Your documents will be used for verification only. They will be permanently deleted 15 days after we review your request. Thank you for your cooperation.",
+                    "Your documents will be used for verification only. They will be permanently deleted 15 days after we review your request. if you approve you can post anytime you want without admin checking so it will be automatically display Thank you for your cooperation.",
                     color = Color(0xFFDCE6FA)
                 )
             },
