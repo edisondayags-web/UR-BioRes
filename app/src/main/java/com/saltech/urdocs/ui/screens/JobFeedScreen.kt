@@ -312,7 +312,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Row(Modifier.fillMaxWidth(0.72f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) { PingPongText(p.nick, modifier = Modifier.weight(1f, fill = false), fontSize = 22.sp); var nb by remember(p.ownerUid) { mutableStateOf(p.ownerBadge) }; androidx.compose.runtime.LaunchedEffect(p.ownerUid) { if (p.ownerUid.isNotBlank()) com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(p.ownerUid).get().addOnSuccessListener { nb = it.getBoolean("badge") == true } }; if (nb) VerifiedBadge(22.dp) }
+                Row(Modifier.fillMaxWidth(0.86f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) { PingPongText(p.nick, modifier = Modifier.weight(1f, fill = false), fontSize = 22.sp); var nb by remember(p.ownerUid) { mutableStateOf(p.ownerBadge) }; androidx.compose.runtime.LaunchedEffect(p.ownerUid) { if (p.ownerUid.isNotBlank()) com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(p.ownerUid).get().addOnSuccessListener { nb = it.getBoolean("badge") == true } }; if (nb) VerifiedBadge(22.dp) }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.width(48.dp).height(1.dp).background(Color.White))
                     Icon(Icons.Filled.Favorite, null, tint = Color(0xFF3D8BFF), modifier = Modifier.size(16.dp))
@@ -535,9 +535,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
                 JobCard(list[page], onCreate = onCreate, onDeleted = { id -> posts = posts?.filter { it.id != id } })
             }
         }
-        Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 8.dp, end = 8.dp).size(46.dp).clickable { showSearch = true }, contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Search, contentDescription = "Search", tint = Color.White, modifier = Modifier.size(34.dp))
-        }
+        androidx.compose.runtime.LaunchedEffect(SearchTrigger.pending) { if (SearchTrigger.pending) { showSearch = true; SearchTrigger.pending = false } }
         AppBottomBar(selected = "home", transparent = true, onProfile = onProfile, modifier = Modifier.align(Alignment.BottomCenter), onChat = onChat, onPost = onPost, onInbox = onInbox)
         androidx.compose.animation.AnimatedVisibility(
             visible = showSearch,

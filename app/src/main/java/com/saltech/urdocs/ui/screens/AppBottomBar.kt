@@ -58,7 +58,7 @@ fun AppBottomBar(
     val tabs = listOf(
         BarTab("home", "Home", Icons.Outlined.Home, Icons.Filled.Home),
         BarTab("chat", "Chat AI", Icons.Outlined.Sms, Icons.Filled.Sms),
-        BarTab("post", "Post a Job", Icons.Outlined.WorkOutline, Icons.Filled.Work),
+        BarTab("search", "Search", Icons.Outlined.Search, Icons.Filled.Search),
         BarTab("templates", "Templates", Icons.Outlined.Layers, Icons.Filled.Layers),
         BarTab("inbox", "Inbox", Icons.Outlined.Notifications, Icons.Filled.Notifications),
         BarTab("profile", "Profile", Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle)
@@ -96,7 +96,7 @@ fun AppBottomBar(
                     indication = LocalIndication.current
                 ) {
                     when (t.key) {
-                        "post" -> onPost()
+                        "search" -> { SearchTrigger.pending = true; if (selected != "home") onHome() }
                         "chat" -> onChat()
                         "home" -> onHome()
                         "templates" -> showTpl = true
@@ -188,4 +188,8 @@ private fun Modifier.navScanLine(phase: () -> Float): Modifier = drawWithCache {
                 style = Stroke(width = sw * (0.5f + 0.9f * k), cap = StrokeCap.Butt))
         }
     }
+}
+
+object SearchTrigger {
+    var pending by mutableStateOf(false)
 }
