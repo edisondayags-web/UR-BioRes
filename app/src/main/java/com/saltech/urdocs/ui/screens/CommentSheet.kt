@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -139,6 +140,10 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
     }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val shownName = info?.nick?.takeIf { it.isNotBlank() } ?: c.name
+    val ctxC = androidx.compose.ui.platform.LocalContext.current
+    val hidePrefs = remember { ctxC.getSharedPreferences("ur_prefs", android.content.Context.MODE_PRIVATE) }
+    var hidden by remember(c.id) { mutableStateOf(c.id.isNotBlank() && (hidePrefs.getStringSet("hidden_comments", emptySet()) ?: emptySet()).contains(c.id)) }
+    if (hidden) return
     if (showProfile) UserProfileFullDialog(c.uid, shownName) { showProfile = false }
     Row(Modifier.fillMaxWidth().padding(start = if (reply) 60.dp else 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
         CAvatar(shownName, if (reply) 26 else 34, info?.photo, Modifier.clickable { showProfile = true })
@@ -169,17 +174,38 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
                         modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onReply() }.padding(vertical = 6.dp)
                     )
                 }
-                if (c.uid.isNotBlank() && c.uid != JobSocial.uid()) {
-                    Text(
-                        "Report", color = CMuted, fontSize = 12.sp,
-                        modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onReport() }.padding(vertical = 6.dp)
+                var menu by remember { mutableStateOf(false) }
+                val mine = c.uid.isNotBlank() && c.uid == JobSocial.uid()
+                Box {
+                    Icon(
+                        Icons.Filled.MoreVert, "More", tint = CMuted,
+                        modifier = Modifier.size(20.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { menu = true }
                     )
-                }
-                if (c.uid.isNotBlank() && c.uid == JobSocial.uid()) {
-                    Text(
-                        "Delete", color = CMuted, fontSize = 12.sp,
-                        modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDelete() }.padding(vertical = 6.dp)
-                    )
+                    androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, modifier = Modifier.background(Color(0xFF1C1C1C))) {
+                        androidx.compose.material3.DropdownMenuItem(text = { Text("Share comment", color = Color.White) }, onClick = {
+                            menu = false
+                            val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(android.content.Intent.EXTRA_TEXT, "$shownName: ${c.text}\n\nvia UR JobRes")
+                            }
+                            ctxC.startActivity(android.content.Intent.createChooser(send, "Share comment").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                        })
+                        if (!mine && c.uid.isNotBlank()) {
+                            androidx.compose.material3.DropdownMenuItem(text = { Text("Report comment", color = Color.White) }, onClick = { menu = false; onReport() })
+                        }
+                        if (mine || isJobAdmin()) {
+                            androidx.compose.material3.DropdownMenuItem(text = { Text("Delete comment", color = Color(0xFFFF6B6B)) }, onClick = { menu = false; onDelete() })
+                        }
+                        if (!mine) {
+                            androidx.compose.material3.DropdownMenuItem(text = { Text("Hide comment", color = Color.White) }, onClick = {
+                                menu = false
+                                val s = (hidePrefs.getStringSet("hidden_comments", emptySet()) ?: emptySet()).toMutableSet()
+                                s.add(c.id)
+                                hidePrefs.edit().putStringSet("hidden_comments", s).apply()
+                                hidden = true
+                            })
+                        }
+                    }
                 }
             }
         }
