@@ -76,7 +76,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
     var loc by remember { mutableStateOf("") }
     var contact by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
-    var bg by remember { mutableStateOf(0) }
+    var bg by remember { mutableStateOf(3) }
     var sending by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { flushPostQueue(ctx) }
@@ -140,17 +140,6 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                     }
                 }
             )
-        }
-        Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PuColors.forEachIndexed { i, c ->
-                Box(
-                    Modifier.size(36.dp).clip(RoundedCornerShape(10.dp))
-                        .background(Brush.linearGradient(c))
-                        .then(if (i == bg) Modifier.border(3.dp, Color.White, RoundedCornerShape(10.dp)) else Modifier)
-                        .clickable { bg = i }
-                )
-            }
         }
         Spacer(Modifier.height(16.dp))
         PuField("Your name / Company name", nick, "Nickname / Company name", 40) { nick = it }
