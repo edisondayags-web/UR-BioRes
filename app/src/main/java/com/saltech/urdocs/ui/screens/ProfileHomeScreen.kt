@@ -64,6 +64,14 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.delay
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.foundation.Canvas
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.WorkOutline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 
 private val PfBlue = Color(0xFF3D8BFF)
 private val PfMuted = Color(0xFF8FA3CC)
@@ -490,6 +498,7 @@ fun MyProfileScreen(
                     }
                 }
             }
+            ProfilePostFab(showHints = posts?.isEmpty() == true, onClick = onCreate, modifier = Modifier.align(Alignment.BottomEnd))
             AppBottomBar(
                 selected = "profile",
                 modifier = Modifier.align(Alignment.BottomCenter),
@@ -511,6 +520,96 @@ fun MyProfileScreen(
                 IconButton(onClick = { viewIndex = -1 }, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(4.dp)) {
                     Icon(Icons.Filled.ArrowBack, "Back", tint = Color.White)
                 }
+            }
+        }
+    }
+}
+
+private fun pfSeg(t: Float, a: Float, b: Float): Float = ((t - a) / (b - a)).coerceIn(0f, 1f)
+
+@Composable
+private fun PfRing(r: Float, on: Boolean) {
+    if (on) {
+        Box(
+            Modifier.size(64.dp)
+                .graphicsLayer { val k = 1f + 0.9f * r; scaleX = k; scaleY = k; alpha = 0.6f * (1f - r) }
+                .border(2.dp, Color(0xFF60A5FF), CircleShape)
+        )
+    }
+}
+
+@Composable
+private fun ProfilePostFab(showHints: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val t = remember { Animatable(0f) }
+    var hintsOn by remember { mutableStateOf(false) }
+    LaunchedEffect(showHints) {
+        if (showHints) {
+            hintsOn = true
+            repeat(3) {
+                t.snapTo(0f)
+                t.animateTo(1f, tween(6000, easing = LinearEasing))
+            }
+            hintsOn = false
+        } else {
+            hintsOn = false
+        }
+    }
+    val bob by rememberInfiniteTransition(label = "pfBob").animateFloat(
+        0f, -5f,
+        infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "pfBobV"
+    )
+    val p = if (hintsOn) t.value else 0f
+    val out = 1f - pfSeg(p, 0.68f, 0.80f)
+    val labelA = if (hintsOn) pfSeg(p, 0.08f, 0.16f) * out else 0f
+    val arrowA = if (hintsOn) pfSeg(p, 0.12f, 0.20f) * out else 0f
+    val pump = when {
+        p < 0.12f -> 1f
+        p < 0.18f -> 1f + 0.18f * pfSeg(p, 0.12f, 0.18f)
+        p < 0.24f -> 1.18f - 0.22f * pfSeg(p, 0.18f, 0.24f)
+        p < 0.30f -> 0.96f + 0.14f * pfSeg(p, 0.24f, 0.30f)
+        p < 0.36f -> 1.10f - 0.10f * pfSeg(p, 0.30f, 0.36f)
+        else -> 1f
+    }
+    val fabA = if (hintsOn) 0.8f + 0.2f * pfSeg(p, 0f, 0.12f) - 0.2f * pfSeg(p, 0.70f, 0.85f) else 1f
+    Column(
+        modifier.navigationBarsPadding().padding(end = 18.dp, bottom = 70.dp).offset(y = bob.dp),
+        horizontalAlignment = Alignment.End
+    ) {
+        Box(
+            Modifier.graphicsLayer { alpha = labelA }
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color(0xFF0A1A4A))
+                .border(1.dp, Color(0xFF2563EB), RoundedCornerShape(12.dp))
+                .padding(horizontal = 14.dp, vertical = 7.dp)
+        ) {
+            Text("Post a Job", color = Color.White, fontSize = 14.sp)
+        }
+        Canvas(Modifier.padding(end = 15.dp).size(34.dp, 44.dp).graphicsLayer { alpha = arrowA }) {
+            val sx = size.width / 34f
+            val path = Path().apply {
+                moveTo(8f * sx, 4f * sx)
+                cubicTo(22f * sx, 10f * sx, 24f * sx, 22f * sx, 20f * sx, 34f * sx)
+                moveTo(12f * sx, 30f * sx)
+                lineTo(20f * sx, 36f * sx)
+                lineTo(26f * sx, 27f * sx)
+            }
+            drawPath(path, Color.White, style = Stroke(width = 2.2f * sx, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+        Box(contentAlignment = Alignment.Center) {
+            PfRing(pfSeg(p, 0.18f, 0.50f), hintsOn && p >= 0.18f && p <= 0.50f)
+            PfRing(pfSeg(p, 0.33f, 0.65f), hintsOn && p >= 0.33f && p <= 0.65f)
+            Box(
+                Modifier.size(64.dp)
+                    .graphicsLayer { scaleX = pump; scaleY = pump; alpha = fabA }
+                    .clip(CircleShape)
+                    .background(Color(0xFF2547D9))
+                    .border(2.dp, Color(0xFFA855F7), CircleShape)
+                    .clickable { onClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Outlined.WorkOutline, "Post a Job", tint = Color.White, modifier = Modifier.size(28.dp))
+                Icon(Icons.Filled.Add, null, tint = Color.White, modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp).size(14.dp))
             }
         }
     }
