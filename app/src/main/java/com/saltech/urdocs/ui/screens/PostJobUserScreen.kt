@@ -185,7 +185,7 @@ private fun puEnqueue(
     val now = System.currentTimeMillis()
     val o = org.json.JSONObject()
     o.put("id", java.util.UUID.randomUUID().toString())
-    o.put("nick", nick.take(20))
+    o.put("nick", nick.take(40))
     o.put("title", title.take(100))
     o.put("loc", loc.take(120))
     o.put("contact", contact.take(120))
