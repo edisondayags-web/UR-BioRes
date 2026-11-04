@@ -238,7 +238,7 @@ private fun JobCenterMsg(t: String) {
 }
 
 @Composable
-private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xFF3D8BFF), scale: Float = 1f, index: Int = 0, outlined: Boolean = false, mirror: Boolean = false, divider: Boolean = true, onClick: () -> Unit) {
+private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xFF3D8BFF), scale: Float = 1f, index: Int = 0, outlined: Boolean = false, mirror: Boolean = false, divider: Boolean = false, onClick: () -> Unit) {
     val pump by rememberInfiniteTransition(label = "pump").animateFloat(
         initialValue = 1f,
         targetValue = 1f,
@@ -381,7 +381,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                     JobSocial.setLike(p.id, p.ownerUid, p.title, liked)
                 }
             }
-            FeedAction(Icons.Outlined.ChatBubbleOutline, if (maxOf(p.commentCount, cs.total()) > 0) "${maxOf(p.commentCount, cs.total())}" else "Comment", tint = Color.White, index = 1) { showComments = true; JobSocial.loadComments(p.id) { cs.setAll(it) } }
+            FeedAction(RoundIcons.Bubble, if (maxOf(p.commentCount, cs.total()) > 0) "${maxOf(p.commentCount, cs.total())}" else "Comment", tint = Color.White, index = 1) { showComments = true; JobSocial.loadComments(p.id) { cs.setAll(it) } }
             if (showComments) JobCommentSheet(cs, p.id, p.ownerUid, p.title) { showComments = false }
             FeedAction(Icons.Outlined.Reply, if (shareCount > 0) "$shareCount" else "Share", tint = Color.White, index = 2, mirror = true) {
                 jobShare(ctx, p)

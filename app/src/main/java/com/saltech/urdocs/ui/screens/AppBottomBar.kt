@@ -57,9 +57,9 @@ fun AppBottomBar(
     val scanPhase by rememberInfiniteTransition(label = "scan").animateFloat(0f, 1f, infiniteRepeatable(tween(5200, easing = LinearEasing)), label = "phase")
     val tabs = listOf(
         BarTab("home", "Home", Icons.Outlined.Home, Icons.Filled.Home),
-        BarTab("chat", "Chat AI", Icons.Outlined.Sms, Icons.Filled.Sms),
+        BarTab("chat", "Chat AI", RoundIcons.Bubble, RoundIcons.BubbleFilled),
         BarTab("search", "Search", Icons.Outlined.Search, Icons.Filled.Search),
-        BarTab("templates", "Templates", Icons.Outlined.Layers, Icons.Filled.Layers),
+        BarTab("templates", "Templates", RoundIcons.Layers4, RoundIcons.Layers4),
         BarTab("inbox", "Inbox", Icons.Outlined.Notifications, Icons.Filled.Notifications),
         BarTab("profile", "Profile", Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle)
     )
