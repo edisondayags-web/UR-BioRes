@@ -56,4 +56,16 @@ object BadWordFilter {
     }
 
     fun hasBadWords(vararg texts: String): Boolean = texts.any { bad(it) }
+
+    private val chatInsults = listOf(
+        "bahog", "bilat", "walang kwenta ka", "wala kang kwenta", "walang kuwenta ka", "wala kang kuwenta",
+        "basura ka", "inutil", "engot", "shunga", "bwisit ka", "pakyu", "pakshet", "lintik", "stupid", "idiot",
+        "useless ka", "moron", "fuck you", "hayop ka", "animal ka"
+    )
+
+    fun hasChatInsult(text: String): Boolean {
+        val low = text.lowercase()
+        if (chatInsults.any { low.contains(it) }) return true
+        return bad(Regex("\\bsex\\b", RegexOption.IGNORE_CASE).replace(text, " "))
+    }
 }

@@ -195,6 +195,14 @@ fun HomeScreen(
             }
             return
         }
+        if (BadWordFilter.hasChatInsult(clean)) {
+            val warnNo = messages.count { !it.isUser && it.text.endsWith(abuseTag) } + 1
+            messages = messages + ChatMessage("Warning $warnNo/3: Bawal ang bastos, mura at insulto dito. Sa pangatlo, ila-lock ang chat na ito. Dito tayo para sa tulong." + abuseTag, false)
+            if (warnNo >= 3) {
+                messages = messages + ChatMessage("Naka-lock na ang chat na ito luv dahil sa paulit-ulit na bastos na mensahe. Mag-New chat ka kung gusto mo pang makipag-usap.", false)
+            }
+            return
+        }
         history = history + ("user" to (if (clean.isBlank()) "(nagpadala ako ng picture)" else clean))
         scope.launch {
             isTyping = true
