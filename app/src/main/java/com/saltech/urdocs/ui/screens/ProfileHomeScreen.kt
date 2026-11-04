@@ -498,7 +498,7 @@ fun MyProfileScreen(
                     }
                 }
             }
-            ProfilePostFab(showHints = posts?.isEmpty() == true, onClick = onCreate, modifier = Modifier.align(Alignment.BottomEnd))
+            ProfilePostFab(showHints = true, onClick = onCreate, modifier = Modifier.align(Alignment.BottomEnd))
             AppBottomBar(
                 selected = "profile",
                 modifier = Modifier.align(Alignment.BottomCenter),
