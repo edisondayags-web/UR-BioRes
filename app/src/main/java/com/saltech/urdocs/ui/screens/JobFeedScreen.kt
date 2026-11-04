@@ -367,7 +367,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 FeedOwnerAvatar(p.ownerUid, p.nick.ifBlank { "User" })
                 Spacer(Modifier.height(8.dp))
             }
-            FeedAction(Icons.Filled.Favorite, if (likeCount > 0) "$likeCount" else "Like", if (liked) Color(0xFF3D8BFF) else Color.White, heartScale, 0) {
+            FeedAction(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, if (likeCount > 0) "$likeCount" else "Like", if (liked) Color(0xFF3D8BFF) else Color.White, heartScale, 0) {
                 if (JobSocial.uid() == null) {
                     Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()
                 } else {
