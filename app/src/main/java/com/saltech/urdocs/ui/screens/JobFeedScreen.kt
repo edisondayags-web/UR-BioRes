@@ -290,6 +290,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     var liked by remember { mutableStateOf(false) }
     var showComments by remember { mutableStateOf(false) }
     val cs = remember { JobCommentsState() }
+    LaunchedEffect(p.id) { if (JobSocial.pendingCommentJobId == p.id) { JobSocial.pendingCommentJobId = null; showComments = true; JobSocial.loadComments(p.id) { cs.setAll(it) } } }
     var likeCount by remember(p.id) { mutableStateOf(p.likeCount) }
     var shareCount by remember(p.id) { mutableStateOf(p.shareCount) }
     LaunchedEffect(p.id) {

@@ -270,7 +270,7 @@ fun InboxScreen(
                                         } else {
                                             if (n.unread) { upd(n.id) { x -> x.copy(unread = false) }; JobSocial.markRead(n.id) }
                                             if (n.kind == "badge_approved" || n.kind == "badge_declined") badgeMsg = n
-                                            else if (n.jobId.isNotBlank()) onOpenPost(n.jobId)
+                                            else if (n.jobId.isNotBlank()) { if (n.type == "comment" || n.type == "reply") JobSocial.pendingCommentJobId = n.jobId; onOpenPost(n.jobId) }
                                         }
                                     }
                                     .padding(14.dp),

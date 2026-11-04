@@ -370,20 +370,6 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                     }
 
                     val rt = replyTo
-                    if (rt != null) {
-                        Row(
-                            Modifier.fillMaxWidth().background(CBar).padding(horizontal = 16.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("Reply to ${rt.name}", color = CSoft, fontSize = 13.sp)
-                            Icon(
-                                Icons.Filled.Close, "Cancel", tint = CSoft,
-                                modifier = Modifier.size(16.dp)
-                                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { replyTo = null }
-                            )
-                        }
-                    }
                     Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x1AFFFFFF)))
                     Row(
                         Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 14.dp),
