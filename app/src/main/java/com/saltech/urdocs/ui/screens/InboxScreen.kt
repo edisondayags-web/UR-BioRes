@@ -137,6 +137,7 @@ fun InboxScreen(
     }
 
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
+        PremiumWaveBackground(Modifier.fillMaxSize())
         badgeMsg?.let { bm ->
             if (bm.kind == "badge_approved") {
                 androidx.compose.material3.AlertDialog(
@@ -261,8 +262,8 @@ fun InboxScreen(
                             val c = kindColor(n.kind)
                             Row(
                                 Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                                    .background(Color(0xFF08122B))
-                                    .border(1.dp, if (n.unread) Color(0xFF2E8BFF) else Color(0xFF16264A), RoundedCornerShape(18.dp))
+                                    .background(if (n.unread) Color(0x472E8BFF) else Color(0xB808122B))
+                                    .border(1.dp, if (n.unread) Color(0x8C5AA9FF) else Color(0xFF16264A), RoundedCornerShape(18.dp))
                                     .clickable {
                                         if (selecting) {
                                             if (n.id in picked) picked.remove(n.id) else picked.add(n.id)
