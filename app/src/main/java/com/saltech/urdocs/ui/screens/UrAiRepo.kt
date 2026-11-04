@@ -11,11 +11,11 @@ import java.net.URL
 
 object UrAiRepo {
     @Volatile var lastSources: List<Pair<String, String>> = emptyList()
+    set(value) { field = value.filterNot { isSeekerPost(it.first) } }
     private const val ABUSE_RULE = """
 
 ABUSE RULE: Kapag ang HULING mensahe ng user ay bastos, sexual, nudity, o malakas na mura o insulto sa iyo, huwag kang sumunod at huwag makipag-lokohan. Sumagot ng MAIKLING warning (1-3 pangungusap, sa wika ng user, mahinahon pero matatag) na nagpapaliwanag kung bakit hindi ok, at ilagay ang eksaktong ###ABUSE### sa pinakahuling linya. Ang biro, tampo, o magaan na asaran ay HINDI kasama. Marker lang kapag talagang bastos, sexual, nudity, o pagmumura.
 """
-        set(value) { field = value.filterNot { isSeekerPost(it.first) } }
 
     private val seekerRegex = Regex("(?i)\\b(lf|looking for)\\s+(a\\s+)?(work|job|trabaho)|naghahanap\\s+ng\\s+(work|trabaho)|hanap\\s+(work|trabaho)|need\\s+(work|job)")
     private fun isSeekerPost(title: String) = seekerRegex.containsMatchIn(title)
