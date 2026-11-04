@@ -144,6 +144,9 @@ fun HomeScreen(
     }
     LaunchedEffect(chats) { if (chatUid != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { persistChats(chatCtx, chatUid, chats) } }
 
+    val abuseTag = "\u200B"
+    val chatLocked = messages.count { !it.isUser && it.text.endsWith(abuseTag) } >= 3
+
     fun newChat() {
         if (isTyping) return
         stash()
@@ -171,6 +174,7 @@ fun HomeScreen(
         val img = attached
         if ((text.isBlank() && img == null) || isTyping) return
         val clean = text.trim()
+        if (chatLocked) return
         messages = messages + ChatMessage(clean, true, imageUri = img?.toString())
         attached = null
         inputText = ""
@@ -209,8 +213,13 @@ fun HomeScreen(
                 .replace("###LETTER_START###", "")
                 .replace("###LETTER_END###", "")
                 .replace("###ASK_LANGUAGE###", "")
+                .replace("###ABUSE###", "")
                 .trim()
-            messages = messages + ChatMessage(if (shown.isBlank()) "..." else shown, false, sources = UrAiRepo.lastSources)
+            val abusive = reply.contains("###ABUSE###")
+            messages = messages + ChatMessage((if (shown.isBlank()) "..." else shown) + (if (abusive) abuseTag else ""), false, sources = UrAiRepo.lastSources)
+            if (abusive && messages.count { !it.isUser && it.text.endsWith(abuseTag) } >= 3) {
+                messages = messages + ChatMessage("Naka-lock na ang chat na ito luv dahil sa paulit-ulit na bastos na mensahe. Mag-New chat ka kung gusto mo pang makipag-usap.", false)
+            }
             ResumeFillStore.takeReady(resumeCtx.assets.list("templates")?.toSet() ?: emptySet())?.let { f ->
                 kotlinx.coroutines.delay(900)
                 onNavigate(if (f.startsWith("route:")) f.removePrefix("route:") else "ai_template/$f")
@@ -416,14 +425,14 @@ fun HomeScreen(
             ) {
                 Icon(
                     Icons.Filled.Add, contentDescription = "Attach photo", tint = HcBlue,
-                    modifier = Modifier.size(28.dp).clip(CircleShape).clickable(enabled = !isTyping) { picker.launch("image/*") }
+                    modifier = Modifier.size(28.dp).clip(CircleShape).clickable(enabled = !isTyping && !chatLocked) { picker.launch("image/*") }
                 )
                 Spacer(Modifier.width(8.dp))
                 TextField(
                     value = inputText,
                     onValueChange = { inputText = it },
-                    placeholder = { Text("Type your message...", color = HcGray, fontSize = 13.sp) },
-                    modifier = Modifier.weight(1f),
+                    placeholder = { Text(if (chatLocked) "Chat locked. Start a new chat." else "Type your message...", color = HcGray, fontSize = 13.sp) },
+                    modifier = Modifier.weight(1f), enabled = !chatLocked,
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color.Transparent,
                         unfocusedContainerColor = Color.Transparent,
@@ -441,12 +450,12 @@ fun HomeScreen(
                         .size(38.dp)
                         .clip(CircleShape)
                         .background(
-                            if ((inputText.isNotBlank() || attached != null) && !isTyping)
+                            if ((inputText.isNotBlank() || attached != null) && !isTyping && !chatLocked)
                                 Brush.verticalGradient(listOf(HcBlue, Color(0xFF1E4FD6)))
                             else
                                 Brush.verticalGradient(listOf(Color(0xFF2A2A2A), Color(0xFF2A2A2A)))
                         )
-                        .clickable(enabled = (inputText.isNotBlank() || attached != null) && !isTyping) { send(inputText) },
+                        .clickable(enabled = (inputText.isNotBlank() || attached != null) && !isTyping && !chatLocked) { send(inputText) },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Filled.Send, contentDescription = "Send", tint = Color.White, modifier = Modifier.size(18.dp))
