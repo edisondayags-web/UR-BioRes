@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -226,6 +227,8 @@ private fun CStagger(index: Int, settled: Boolean, content: @Composable () -> Un
 internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: String, postTitle: String, onClose: () -> Unit) {
     var text by remember { mutableStateOf("") }
     var replyTo by remember { mutableStateOf<JobComment?>(null) }
+    val replyFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(replyTo) { if (replyTo != null) { kotlinx.coroutines.delay(100); try { replyFocus.requestFocus() } catch (e: Exception) {} } }
     var reportTarget by remember { mutableStateOf<JobComment?>(null) }
     var deleteTarget by remember { mutableStateOf<JobComment?>(null) }
     var settled by remember { mutableStateOf(false) }
@@ -390,7 +393,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                         Spacer(Modifier.width(10.dp))
                         BasicTextField(
                             value = text, onValueChange = { text = it },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).focusRequester(replyFocus),
                             textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
                             cursorBrush = SolidColor(CBlue),
                             maxLines = 4,
