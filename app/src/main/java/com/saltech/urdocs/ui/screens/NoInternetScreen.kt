@@ -21,25 +21,29 @@ fun NoInternetScreen(onRetry: () -> Unit) {
         PremiumWaveBackground()
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(15.dp),
             modifier = Modifier.padding(24.dp)
         ) {
             Text(text = "🤦", fontSize = 48.sp)
             Text(
-                text = "luv wala kang Internet🩵",
+                text = "Oww Mylove",
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
             Text(
-                text = "need mo internet luv🩵.",
+                text = "You dont have or You lost an internet connection 💙",
                 color = Color.Gray,
                 fontSize = 14.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
             Button(onClick = onRetry) {
-                Text("Try Again Luv")
+                Text(
+                    text = "Okay I Connect",
+                    color = Color.Black,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }
