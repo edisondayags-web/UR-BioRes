@@ -277,7 +277,7 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xF
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .graphicsLayer { scaleX = pump; scaleY = pump }
+                
                 .width(64.dp).clip(CircleShape).clickable { onClick() }.padding(vertical = 8.dp)
         ) {
             if (outlined) {
