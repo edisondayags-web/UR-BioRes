@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -285,9 +286,9 @@ internal fun DsTitleBlock(onExport: () -> Unit) {
 @Composable
 private fun DsStat(
     label: String, dot: Color, glyph: String, value: String, unit: String, caption: String,
-    modifier: Modifier, bottom: (@Composable () -> Unit)? = null
+    modifier: Modifier, onClick: (() -> Unit)? = null, bottom: (@Composable () -> Unit)? = null
 ) {
-    DsCard(modifier) {
+    DsCard(modifier, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             DsDot(dot)
             Spacer(Modifier.width(8.dp))
@@ -311,7 +312,7 @@ private fun DsStat(
 }
 
 @Composable
-internal fun DsStatGrid(approved: Int, days: List<Int>, rating: Double?, aiPct: Int?, feedback: Int, withComments: Int) {
+internal fun DsStatGrid(approved: Int, days: List<Int>, rating: Double?, aiPct: Int?, feedback: Int, withComments: Int, onFeedback: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             DsStat("APPROVED", DsGreen, "\u2713", "$approved", "", "posts \u00B7 live", Modifier.weight(1f)) {
@@ -334,7 +335,7 @@ internal fun DsStatGrid(approved: Int, days: List<Int>, rating: Double?, aiPct: 
             ) {
                 DsBar((aiPct ?: 0) / 100f, DsBlue)
             }
-            DsStat("FEEDBACK", DsPurple, "\u2709", "$feedback", "", "total responses", Modifier.weight(1f)) {
+            DsStat("FEEDBACK", DsPurple, "\u2709", "$feedback", "", "total responses", Modifier.weight(1f), onClick = onFeedback) {
                 Row { DsChip("$withComments with comments", DsDim) }
             }
         }
@@ -471,3 +472,59 @@ internal fun DsMissCard(entries: List<Pair<String, Int>>, searches: Int) {
         }
     }
 }
+
+
+@Composable
+internal fun DsFeedbackDialog(items: List<Map<String, Any?>>, onClose: () -> Unit) {
+    val fmt = remember { java.text.SimpleDateFormat("MMM d, yyyy h:mm a", java.util.Locale.US) }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
+        Column(
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(DsCardBg, RoundedCornerShape(24.dp))
+                .border(BorderStroke(1.dp, DsBorder), RoundedCornerShape(24.dp))
+                .padding(20.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Feedback (" + items.size + ")", color = DsText, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("Close", color = DsBlue, fontSize = 15.sp, modifier = Modifier.clickable { onClose() })
+            }
+            Spacer(Modifier.height(12.dp))
+            Column(
+                Modifier.weight(1f, fill = false)
+                    .androidx_heightIn()
+                    .androidx_scroll(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (items.isEmpty()) Text("Wala pa.", color = DsDim, fontSize = 14.sp)
+                items.forEach { m ->
+                    val n = ((m["stars"] as? Number)?.toInt() ?: 0).coerceIn(0, 5)
+                    val tsv = m["ts"]
+                    val date = when (tsv) {
+                        is Timestamp -> tsv.toDate()
+                        is Number -> java.util.Date(tsv.toLong())
+                        else -> null
+                    }
+                    val txt = ((m["text"] as? String) ?: "").trim()
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(DsInner, RoundedCornerShape(16.dp))
+                            .border(BorderStroke(1.dp, DsBorder), RoundedCornerShape(16.dp))
+                            .padding(14.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("\u2605".repeat(n) + "\u2606".repeat(5 - n), color = Color(0xFFFFC107), fontSize = 15.sp, modifier = Modifier.weight(1f))
+                            if (date != null) Text(fmt.format(date), color = DsDim, fontSize = 11.sp, fontFamily = Mono)
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(if (txt.isEmpty()) "(no comment)" else txt, color = if (txt.isEmpty()) DsDim else DsText, fontSize = 14.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun Modifier.androidx_heightIn(): Modifier = this.then(Modifier.heightIn(max = 520.dp))
+private fun Modifier.androidx_scroll(): Modifier = this

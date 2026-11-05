@@ -163,6 +163,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     var showReports by remember { mutableStateOf(false) }
     var reportDocs by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
     var dsActive by remember { mutableStateOf("recent") }
+    var showFb by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
         val regRep = FirebaseFirestore.getInstance().collection("reports")
             .addSnapshotListener { snap, _ -> reportDocs = snap?.documents?.map { it.data ?: emptyMap<String, Any?>() } ?: emptyList() }
@@ -430,6 +431,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
         }
         if (showExpired) ExpiredPostsDialog(onClose = { showExpired = false })
         if (showReports) ReportsDialog(onClose = { showReports = false })
+        if (showFb) DsFeedbackDialog(fb ?: emptyList()) { showFb = false }
         confirmAction?.let { (msg, act) ->
             AlertDialog(
                 onDismissRequest = { confirmAction = null },
@@ -730,7 +732,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 val dsRepComToday = reportDocs.count { dsReportIsComment(it) && dsReportSecs(it) >= dsNow - 86400L }
                 item { DsSystemCard(live.size, dsExpired) }
                 item { DsTitleBlock { Toast.makeText(ctx, "Coming soon", Toast.LENGTH_SHORT).show() } }
-                item { DsStatGrid(live.size, dsDays, avg, upPct, fb?.size ?: 0, dsWithComments) }
+                item { DsStatGrid(live.size, dsDays, avg, upPct, fb?.size ?: 0, dsWithComments) { showFb = true } }
                 item { DsReportsCard(dsRepCom, dsRepAcc, dsRepComToday) { showReports = true } }
                 item { DsSnapshotCard(dsToday, dsPendingN, dsExpired) }
 
