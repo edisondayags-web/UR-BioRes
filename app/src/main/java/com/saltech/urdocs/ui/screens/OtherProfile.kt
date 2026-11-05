@@ -199,7 +199,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                         ) {
                             Text("Bio", color = Color(0xFF8FA3CC), fontSize = 11.sp)
                             Spacer(Modifier.height(4.dp))
-                            Text(bio, color = Color.White, fontSize = 13.sp, lineHeight = 18.sp)
+                            BioText(bio, Color.White)
                         }
                     }
                     Spacer(Modifier.height(16.dp))

@@ -363,10 +363,10 @@ fun MyProfileScreen(
                                 }
                                 Spacer(Modifier.height(4.dp))
                                 if (!editing) {
-                                    Text(
+                                    BioText(
                                         if (bio.isBlank()) "Tap here to add your bio" else bio,
-                                        color = if (bio.isBlank()) Color(0xFF6F86B3) else Color.White,
-                                        fontSize = 13.sp, lineHeight = 18.sp
+                                        if (bio.isBlank()) Color(0xFF6F86B3) else Color.White,
+                                        onOtherTap = { draft = bio; editing = true }
                                     )
                                 } else {
                                     OutlinedTextField(
