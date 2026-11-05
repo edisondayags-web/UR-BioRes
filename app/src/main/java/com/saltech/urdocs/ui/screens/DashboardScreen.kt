@@ -152,6 +152,8 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var apQuery by remember { mutableStateOf("") }
     var apShowPending by remember { mutableStateOf(false) }
+    var revokeAsk by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var revokeWhy by remember { mutableStateOf("") }
     var apSheet by remember { mutableStateOf("") }
     var apShown by remember { mutableStateOf(10) }
     var apBadges by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
@@ -272,11 +274,18 @@ fun DashboardDialog(onDismiss: () -> Unit) {
             .addOnFailureListener { apBadgesLoaded = false; failed = true }
     }
 
-    fun revokeBadge(uid: String) {
+    fun revokeBadge(uid: String, why: String) {
         val db = FirebaseFirestore.getInstance()
         val b = db.batch()
-        b.update(db.collection("badgeRequests").document(uid), mapOf<String, Any>("status" to "revoked", "reviewedAt" to Timestamp.now()))
+        b.update(db.collection("badgeRequests").document(uid), mapOf<String, Any>("status" to "revoked", "revokeReason" to why.trim(), "reviewedAt" to Timestamp.now()))
         b.set(db.collection("users").document(uid), mapOf<String, Any>("badge" to false), SetOptions.merge())
+        val adminUid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: ""
+        b.set(db.collection("notifications").document(), hashMapOf<String, Any>(
+            "toUid" to uid, "fromUid" to adminUid, "fromName" to "Sal-Tech",
+            "type" to "badge_revoked",
+            "jobId" to "", "text" to why.trim().take(200),
+            "read" to false, "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
+        ))
         b.commit()
             .addOnSuccessListener {
                 apBadges = apBadges.filter { it.first != uid }
@@ -296,8 +305,8 @@ fun DashboardDialog(onDismiss: () -> Unit) {
 
     fun apAsk(r: ApRow) {
         val msg = if (r.kind == "badge") "Bawiin ang blue badge ni " + r.title + "?" else "Burahin ang post na ito?"
-        val act: () -> Unit = { if (r.kind == "badge") revokeBadge(r.id) else deleteJob(r.id) }
-        confirmAction = Pair(msg, act)
+        val act: () -> Unit = { if (r.kind == "badge") revokeBadge(r.id, "") else deleteJob(r.id) }
+        if (r.kind == "badge") { revokeWhy = ""; revokeAsk = Pair(r.id, r.title) } else confirmAction = Pair(msg, act)
     }
 
     fun decideBadge(uid: String, approve: Boolean, why: String) {
@@ -382,6 +391,26 @@ fun DashboardDialog(onDismiss: () -> Unit) {
         }
         DashView.badgeId?.let { bid ->
             BadgeViewDialog(bid, onClose = { DashView.badgeId = null }, onRevoke = { name -> DashView.badgeId = null; apAsk(ApRow(bid, "badge", name, "", 0L, "")) })
+        }
+        revokeAsk?.let { (rid, rname) ->
+            AlertDialog(
+                onDismissRequest = { revokeAsk = null },
+                containerColor = DashCard,
+                title = { Text("Revoke " + rname + "'s badge?", color = DashWhite, fontWeight = FontWeight.Bold) },
+                text = {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = revokeWhy, onValueChange = { revokeWhy = it.take(200) },
+                        placeholder = { Text("Reason (the user will see this)", color = DashDim, fontSize = 13.sp) },
+                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedTextColor = DashWhite, unfocusedTextColor = DashWhite),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                },
+                confirmButton = { TextButton(onClick = {
+                    if (revokeWhy.isBlank()) Toast.makeText(ctx, "Type the reason first", Toast.LENGTH_SHORT).show()
+                    else { revokeBadge(rid, revokeWhy); revokeAsk = null }
+                }) { Text("Revoke", color = Color(0xFFFF8A80)) } },
+                dismissButton = { TextButton(onClick = { revokeAsk = null }) { Text("Cancel") } }
+            )
         }
         if (confirmDelete) {
             AlertDialog(

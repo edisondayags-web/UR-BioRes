@@ -46,7 +46,7 @@ private fun kindColor(k: String) = when (k) {
     "share" -> Color(0xFF00796B)
     "contact" -> Color(0xFF2E7D32)
     "badge_approved" -> Color(0xFF1A5CFF)
-    "badge_declined" -> Color(0xFFE53935)
+    "badge_declined", "badge_revoked" -> Color(0xFFE53935)
     else -> Color(0xFF1E5BFF)
 }
 
@@ -56,7 +56,7 @@ private fun kindIcon(k: String): ImageVector = when (k) {
     "share" -> Icons.Outlined.Share
     "contact" -> Icons.Outlined.Phone
     "badge_approved" -> Icons.Outlined.CheckCircle
-    "badge_declined" -> Icons.Outlined.Warning
+    "badge_declined", "badge_revoked" -> Icons.Outlined.Warning
     else -> Icons.Outlined.Person
 }
 
@@ -114,7 +114,7 @@ fun InboxScreen(
         JobSocial.loadNotifs { list ->
             all.clear()
             all.addAll(list.map { n ->
-                val lbl = when (n.type) { "like" -> "Like"; "comment" -> "Comment"; "reply" -> "Reply"; "share" -> "Share"; "contact" -> "Contact"; "badge_approved", "badge_declined" -> "Blue badge"; else -> "" }
+                val lbl = when (n.type) { "like" -> "Like"; "comment" -> "Comment"; "reply" -> "Reply"; "share" -> "Share"; "contact" -> "Contact"; "badge_approved", "badge_declined", "badge_revoked" -> "Blue badge"; else -> "" }
                 InboxItem(n.id, n.type, n.fromName, n.text, lbl, JobSocial.ago(n.at), !n.read, n.jobId)
             })
             loaded = true
@@ -151,9 +151,9 @@ fun InboxScreen(
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = { badgeMsg = null },
                     containerColor = Color(0xFF0A1630),
-                    title = { Text("SORRY", color = Color.White) },
-                    text = { Text("We were unable to approve your blue badge request due to: " + bm.line1 + ". You may correct it and reapply. Thank you!", color = Color(0xFFDCE6FA)) },
-                    confirmButton = { androidx.compose.material3.TextButton(onClick = { badgeMsg = null; showReapply = true }) { Text("Reapply", color = Color(0xFF1A5CFF)) } },
+                    title = { Text(if (bm.kind == "badge_revoked") "Badge revoked" else "SORRY", color = Color.White) },
+                    text = { Text(if (bm.kind == "badge_revoked") "Your blue badge was removed due to: " + bm.line1 + "." else "We were unable to approve your blue badge request due to: " + bm.line1 + ". You may correct it and reapply. Thank you!", color = Color(0xFFDCE6FA)) },
+                    confirmButton = { androidx.compose.material3.TextButton(onClick = { badgeMsg = null; if (bm.kind != "badge_revoked") showReapply = true }) { Text(if (bm.kind == "badge_revoked") "Got it" else "Reapply", color = Color(0xFF1A5CFF)) } },
                     dismissButton = { androidx.compose.material3.TextButton(onClick = { badgeMsg = null }) { Text("Close", color = Color(0xFF8FA3C7)) } }
                 )
             }
@@ -269,7 +269,7 @@ fun InboxScreen(
                                             if (n.id in picked) picked.remove(n.id) else picked.add(n.id)
                                         } else {
                                             if (n.unread) { upd(n.id) { x -> x.copy(unread = false) }; JobSocial.markRead(n.id) }
-                                            if (n.kind == "badge_approved" || n.kind == "badge_declined") badgeMsg = n
+                                            if (n.kind == "badge_approved" || n.kind == "badge_declined" || n.kind == "badge_revoked") badgeMsg = n
                                             else if (n.jobId.isNotBlank()) { if (n.kind == "comment" || n.kind == "reply") JobSocial.pendingCommentJobId = n.jobId; onOpenPost(n.jobId) }
                                         }
                                     }
@@ -298,7 +298,7 @@ fun InboxScreen(
                                             modifier = Modifier.weight(1f), maxLines = 1)
                                         Text(n.time, color = Color(0xFF8FA3C7), fontSize = 12.sp)
                                     }
-                                    Text(when (n.kind) { "badge_approved" -> "Your blue badge request was approved"; "badge_declined" -> "Request declined. Tap to see why"; else -> n.line1 }, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(when (n.kind) { "badge_approved" -> "Your blue badge request was approved"; "badge_declined" -> "Request declined. Tap to see why"; "badge_revoked" -> "Your blue badge was revoked. Tap to see why"; else -> n.line1 }, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(n.label, color = Color(0xFF6F8AC4), fontSize = 13.sp, maxLines = 1)
                                 }
                                 Spacer(Modifier.width(10.dp))
