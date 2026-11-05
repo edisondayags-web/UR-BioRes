@@ -59,6 +59,18 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.layout.ColumnScope
+import kotlinx.coroutines.delay
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -153,6 +165,7 @@ private fun loadJobPosts(onDone: (List<JobPost>?) -> Unit) {
 private fun docToPost(d: DocumentSnapshot, now: Long): JobPost? {
     if (d.getBoolean("verified") != true) return null
     if (d.getBoolean("active") == false) return null
+    if (HiddenPosts.has(d.id)) return null
     val title = d.getString("title") ?: return null
     val exp = d.getTimestamp("expiresAt")?.toDate()?.time ?: return null
     if (exp < now) return null
@@ -175,6 +188,21 @@ private fun docToPost(d: DocumentSnapshot, now: Long): JobPost? {
 }
 
 internal object FeedRefreshTrigger { var tick by mutableStateOf(0) }
+
+internal object AutoScroll { var on by mutableStateOf(false) }
+
+internal object HiddenPosts {
+    private var set = mutableSetOf<String>()
+    private var prefs: android.content.SharedPreferences? = null
+    fun init(c: Context) {
+        if (prefs == null) {
+            prefs = c.getSharedPreferences("hidden_posts", Context.MODE_PRIVATE)
+            set = (prefs!!.getStringSet("ids", emptySet()) ?: emptySet()).toMutableSet()
+        }
+    }
+    fun has(id: String) = set.contains(id)
+    fun add(id: String) { set.add(id); prefs?.edit()?.putStringSet("ids", HashSet(set))?.apply() }
+}
 
 private class JobPage(val posts: List<JobPost>, val last: DocumentSnapshot?, val end: Boolean)
 
@@ -295,12 +323,14 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xF
 }
 
 @Composable
-internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Unit, lowBar: Boolean = false) {
+internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Unit, lowBar: Boolean = false, autoScrollOk: Boolean = false) {
     var showOwner by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var editText by remember { mutableStateOf("") }
     var shownBody by remember(p.id, p.body) { mutableStateOf(p.body) }
     var ownerMenu by remember { mutableStateOf(false) }
+    var showOpts by remember { mutableStateOf(false) }
+    var clearMode by remember { mutableStateOf(false) }
     if (showOwner) UserProfileFullDialog(p.ownerUid, p.nick.ifBlank { "User" }) { showOwner = false }
     val ctx = LocalContext.current
     val myUid = FirebaseAuth.getInstance().currentUser?.uid
@@ -324,11 +354,59 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     val glowA by fx.animateFloat(initialValue = 0.4f, targetValue = 0.4f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 4000; 0.4f at 0; 1f at 2000; 0.4f at 4000 }), label = "glowA")
     val cardA by fx.animateFloat(initialValue = 0.4f, targetValue = 0.4f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 2400; 0.4f at 0; 1f at 1200; 0.4f at 2400 }), label = "cardA")
     val nudge by fx.animateFloat(initialValue = 0f, targetValue = 0f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 1200; 0f at 0; 5f at 600; 0f at 1200 }), label = "nudge")
-    Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF030A1E)).pointerInput(p.id) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            if (clearMode) down.consume()
+            var longPressed = false
+            var tapped = false
+            try {
+                withTimeout(viewConfiguration.longPressTimeoutMillis) {
+                    while (true) {
+                        val ev = awaitPointerEvent(PointerEventPass.Initial)
+                        val ch = ev.changes.firstOrNull { it.id == down.id } ?: return@withTimeout
+                        if (!ch.pressed) { tapped = true; return@withTimeout }
+                        if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop) return@withTimeout
+                    }
+                }
+            } catch (e: PointerEventTimeoutCancellationException) { longPressed = true }
+            if (longPressed) {
+                if (!editing && !clearMode) showOpts = true
+                do {
+                    val ev = awaitPointerEvent(PointerEventPass.Initial)
+                    ev.changes.forEach { it.consume() }
+                } while (ev.changes.any { it.pressed })
+            } else if (tapped && clearMode) clearMode = false
+        }
+    }) {
+        if (showOpts) PostOptionsSheet(
+            showMine = isOwner, canAuto = autoScrollOk, autoOn = AutoScroll.on,
+            onDismiss = { showOpts = false },
+            onNotInterested = {
+                showOpts = false
+                HiddenPosts.add(p.id)
+                Toast.makeText(ctx, "Got it. We'll hide this post.", Toast.LENGTH_SHORT).show()
+                onDeleted(p.id)
+            },
+            onReport = {
+                showOpts = false
+                val u = FirebaseAuth.getInstance().currentUser
+                if (u == null || u.isAnonymous) {
+                    Toast.makeText(ctx, "Please log in first", Toast.LENGTH_SHORT).show()
+                } else {
+                    FirebaseFirestore.getInstance().collection("post_reports").document("${p.id}_${u.uid}")
+                        .set(hashMapOf("jobId" to p.id, "ownerUid" to p.ownerUid, "reporterUid" to u.uid, "title" to p.title, "createdAt" to Timestamp.now()))
+                        .addOnSuccessListener { Toast.makeText(ctx, "Thanks, we'll review this post.", Toast.LENGTH_SHORT).show() }
+                        .addOnFailureListener { Toast.makeText(ctx, "You already reported this post, or it failed.", Toast.LENGTH_SHORT).show() }
+                }
+            },
+            onClear = { showOpts = false; clearMode = true },
+            onAuto = { AutoScroll.on = !AutoScroll.on; showOpts = false; Toast.makeText(ctx, if (AutoScroll.on) "Auto scroll on" else "Auto scroll off", Toast.LENGTH_SHORT).show() }
+        )
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = glowA }.background(Brush.radialGradient(listOf(Color(0x661A5CFF), Color.Transparent), center = Offset(0f, 0f), radius = 900f)))
         if (p.nick.isNotBlank()) {
             Column(
-                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp),
+                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Row(Modifier.fillMaxWidth(0.86f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) { PingPongText(p.nick, modifier = Modifier.weight(1f, fill = false), fontSize = 22.sp); var nb by remember(p.ownerUid) { mutableStateOf(p.ownerBadge) }; androidx.compose.runtime.LaunchedEffect(p.ownerUid) { if (p.ownerUid.isNotBlank()) com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(p.ownerUid).get().addOnSuccessListener { nb = it.getBoolean("badge") == true } }; if (nb) VerifiedBadge(22.dp) }
@@ -382,7 +460,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             }
         )
         Column(
-            Modifier.align(Alignment.CenterEnd).padding(end = 2.dp),
+            Modifier.align(Alignment.CenterEnd).padding(end = 2.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f },
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -436,7 +514,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             }
         }
         Row(
-            Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = if (lowBar) 28.dp else 96.dp)
+            Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = if (lowBar) 28.dp else 96.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f }
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp)).background(Color(0xFF06122C))
                 .border(1.dp, Color(0xFF1D4FC4).copy(alpha = cardA), RoundedCornerShape(18.dp))
@@ -574,12 +652,20 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
         if (FeedRefreshTrigger.tick != seenTick) { seenTick = FeedRefreshTrigger.tick; refresh() }
     }
     LaunchedEffect(scrollTop) { if (scrollTop > 0) pager.scrollToPage(0) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { AutoScroll.on = false } }
+    LaunchedEffect(AutoScroll.on, pager.currentPage) {
+        if (AutoScroll.on) {
+            delay(8000)
+            val n = posts?.size ?: 0
+            if (pager.currentPage < n - 1) pager.animateScrollToPage(pager.currentPage + 1) else AutoScroll.on = false
+        }
+    }
     LaunchedEffect(pager.currentPage, posts?.size) {
         val n = posts?.size ?: return@LaunchedEffect
         if (n > 0 && n - pager.currentPage <= 2) more()
     }
     LaunchedEffect(Unit) {
-        FeedRanker.init(ctx.applicationContext)
+        FeedRanker.init(ctx.applicationContext); HiddenPosts.init(ctx.applicationContext)
         more()
     }
     val list = posts
@@ -608,7 +694,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
         } else {
             
             VerticalPager(state = pager, modifier = Modifier.fillMaxSize().nestedScroll(refreshConn)) { page ->
-                JobCard(list[page], onCreate = onCreate, onDeleted = { id -> posts = posts?.filter { it.id != id } })
+                JobCard(list[page], onCreate = onCreate, onDeleted = { id -> posts = posts?.filter { it.id != id } }, autoScrollOk = true)
             }
         }
         if (refreshing || pullPx > 0f) {
@@ -726,6 +812,69 @@ internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit) {
                                 Icon(Icons.Outlined.Close, contentDescription = "Remove", tint = Color(0xFF6F86B8), modifier = Modifier.size(18.dp))
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun OptGroup(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color(0xFF141414)), content = content)
+}
+
+@Composable
+private fun OptRow(icon: ImageVector, label: String, tint: Color = Color.White, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable { onClick() }.padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(16.dp))
+        Text(label, color = tint, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        if (trailing != null) trailing()
+    }
+}
+
+@Composable
+private fun PostOptionsSheet(
+    showMine: Boolean, canAuto: Boolean, autoOn: Boolean,
+    onDismiss: () -> Unit, onNotInterested: () -> Unit, onReport: () -> Unit, onClear: () -> Unit, onAuto: () -> Unit
+) {
+    val vis = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { onDismiss() }) {
+            androidx.compose.animation.AnimatedVisibility(
+                visibleState = vis,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(320)) { it } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween<Float>(320))
+            ) {
+                Column(
+                    Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color.Black)
+                        .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { }
+                        .navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF3A3A3A)))
+                    Spacer(Modifier.height(12.dp))
+                    if (!showMine) {
+                        OptGroup {
+                            OptRow(Icons.Outlined.VisibilityOff, "Not interested", onClick = onNotInterested)
+                            OptRow(Icons.Outlined.Flag, "Report", tint = Color(0xFFFF6B6B), onClick = onReport)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                    }
+                    OptGroup {
+                        OptRow(Icons.Outlined.Fullscreen, "Clear display", onClick = onClear)
+                        if (canAuto) OptRow(Icons.Filled.KeyboardArrowDown, "Auto scroll", trailing = {
+                            androidx.compose.material3.Switch(
+                                checked = autoOn, onCheckedChange = { onAuto() },
+                                colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = Color(0xFF1A5CFF), checkedThumbColor = Color.White)
+                            )
+                        }, onClick = onAuto)
                     }
                 }
             }
