@@ -59,6 +59,22 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -157,6 +173,8 @@ private fun docToPost(d: DocumentSnapshot, now: Long): JobPost? {
         postedMs = created
     )
 }
+
+internal object FeedRefreshTrigger { var tick by mutableStateOf(0) }
 
 private class JobPage(val posts: List<JobPost>, val last: DocumentSnapshot?, val end: Boolean)
 
@@ -499,6 +517,63 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
             reveal()
         }
     }
+    var refreshing by remember { mutableStateOf(false) }
+    var pullPx by remember { mutableStateOf(0f) }
+    var scrollTop by remember { mutableStateOf(0) }
+    val refreshThresholdPx = with(LocalDensity.current) { 80.dp.toPx() }
+    fun refresh() {
+        if (refreshing) return
+        refreshing = true
+        pullPx = 0f
+        val t0 = System.currentTimeMillis()
+        loadJobPage(null) { r ->
+            val wait = (900L - (System.currentTimeMillis() - t0)).coerceAtLeast(0L)
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                refreshing = false
+                if (r == null) {
+                    Toast.makeText(ctx, "No connection luv. Try again.", Toast.LENGTH_SHORT).show()
+                } else {
+                    pool.clear()
+                    cursor = r.last
+                    ended = r.end
+                    busy = false
+                    pool.addAll(r.posts)
+                    val first = FeedRanker.pick(pool, emptyList(), FeedRanker.PAGE)
+                    posts = first
+                    failed = false
+                    scrollTop += 1
+                }
+            }, wait)
+        }
+    }
+    val refreshConn = remember {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (pullPx > 0f && available.y < 0f && !refreshing) {
+                    val d = maxOf(available.y, -pullPx)
+                    pullPx += d
+                    return Offset(0f, d)
+                }
+                return Offset.Zero
+            }
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.Drag && available.y > 0f && !refreshing && pager.currentPage == 0) {
+                    pullPx = (pullPx + available.y * 0.5f).coerceAtMost(refreshThresholdPx * 1.5f)
+                    return Offset(0f, available.y)
+                }
+                return Offset.Zero
+            }
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                if (!refreshing) { if (pullPx >= refreshThresholdPx) refresh() else pullPx = 0f }
+                return Velocity.Zero
+            }
+        }
+    }
+    var seenTick by remember { mutableStateOf(FeedRefreshTrigger.tick) }
+    LaunchedEffect(FeedRefreshTrigger.tick) {
+        if (FeedRefreshTrigger.tick != seenTick) { seenTick = FeedRefreshTrigger.tick; refresh() }
+    }
+    LaunchedEffect(scrollTop) { if (scrollTop > 0) pager.scrollToPage(0) }
     LaunchedEffect(pager.currentPage, posts?.size) {
         val n = posts?.size ?: return@LaunchedEffect
         if (n > 0 && n - pager.currentPage <= 2) more()
@@ -532,8 +607,21 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
             JobCenterMsg("Wala pang posts luv. Balik ka mamaya.")
         } else {
             
-            VerticalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
+            VerticalPager(state = pager, modifier = Modifier.fillMaxSize().nestedScroll(refreshConn)) { page ->
                 JobCard(list[page], onCreate = onCreate, onDeleted = { id -> posts = posts?.filter { it.id != id } })
+            }
+        }
+        if (refreshing || pullPx > 0f) {
+            val shown = if (refreshing) refreshThresholdPx else pullPx
+            Box(
+                Modifier.align(Alignment.TopCenter)
+                    .padding(top = 48.dp)
+                    .offset { IntOffset(0, (shown * 0.5f).toInt()) }
+                    .size(40.dp).clip(CircleShape).background(Color(0xFF0B1B3F)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (refreshing) CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+                else Text("↻", color = Color.White, fontSize = 22.sp, modifier = Modifier.graphicsLayer { rotationZ = (pullPx / refreshThresholdPx).coerceAtMost(1f) * 270f })
             }
         }
         androidx.compose.runtime.LaunchedEffect(SearchTrigger.pending) { if (SearchTrigger.pending) { showSearch = true; SearchTrigger.pending = false } }
