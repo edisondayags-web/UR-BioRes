@@ -161,6 +161,12 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     var confirmAction by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var showReports by remember { mutableStateOf(false) }
+    var reportCount by remember { mutableStateOf(0) }
+    DisposableEffect(Unit) {
+        val regRep = FirebaseFirestore.getInstance().collection("reports")
+            .addSnapshotListener { snap, _ -> reportCount = snap?.size() ?: 0 }
+        onDispose { regRep.remove() }
+    }
 
     var badgeReqs by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
     androidx.compose.runtime.LaunchedEffect(Unit) { purgeExpiredBadgeProofs() }
@@ -532,21 +538,8 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                         )
                     }
                 }
-                item { Text("Approved", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
-                item {
-                    androidx.compose.material3.OutlinedTextField(
-                        value = apQuery,
-                        onValueChange = { apQuery = it.take(60) },
-                        singleLine = true,
-                        placeholder = { Text("Search title, name, contact", color = DashDim, fontSize = 13.sp) },
-                        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = DashDim) },
-                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedTextColor = DashWhite, unfocusedTextColor = DashWhite),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                if (apQuery.isBlank()) {
-                    item { Text("Approved: " + live.size + " posts. Mag-search, o pindutin ang Recent, Old, o Pending.", color = DashDim, fontSize = 12.sp) }
-                } else {
+                item { DsSearchCard(apQuery) { apQuery = it.take(60) } }
+                if (apQuery.isNotBlank()) {
                     val res = apRows.filter { it.blob.contains(apQ) }.take(20)
                     if (res.isEmpty()) {
                         item { Text("Walang nahanap.", color = DashDim, fontSize = 13.sp) }
@@ -555,26 +548,21 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                         ApRowView(r, false, false, { }, { apAsk(r) })
                     }
                 }
+                val dsNow = System.currentTimeMillis() / 1000
+                val dsRecent = live.count { ((it.second["createdAt"] as? Timestamp)?.seconds ?: 0L) >= dsNow - 7L * 86400L }
+                val dsOld = live.count { val c = ((it.second["createdAt"] as? Timestamp)?.seconds ?: 0L); c in 1L until (dsNow - 30L * 86400L) }
+                val dsExpired = live.count { val e = ((it.second["expiresAt"] as? Timestamp)?.seconds ?: 0L); e in 1L until dsNow }
+                val dsToday = live.count { ((it.second["createdAt"] as? Timestamp)?.seconds ?: 0L) >= dsNow - 86400L }
+                val dsPendingN = badgeReqs.size + pending.size
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("recent" to "Recent", "old" to "Old", "expired" to "Expired", "pending" to ("Pending (" + (badgeReqs.size + pending.size) + ")")).forEach { (k, label) ->
-                            Box(
-                                modifier = Modifier.weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(DashCard)
-                                    .clickable { if (k == "pending") apShowPending = !apShowPending else if (k == "expired") showExpired = true else { apShown = 10; apSheet = k } }
-                                    .padding(vertical = 12.dp),
-                                contentAlignment = Alignment.Center
-                            ) { Text(label, color = (if (k == "pending") (if (apShowPending) DashWhite else if (badgeReqs.size + pending.size > 0) Color(0xFFFFB74D) else DashBlue) else DashBlue), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
-                        }
-                    }
-                }
-                item {
-                    Box(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(DashCard)
-                            .clickable { showReports = true }.padding(vertical = 12.dp),
-                        contentAlignment = Alignment.Center
-                    ) { Text("Reports (comments & accounts)", color = Color(0xFFFF8A80), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                    DsFiltersCard(
+                        recent = dsRecent, old = dsOld, expired = dsExpired, pending = dsPendingN, pendingOpen = apShowPending,
+                        onRecent = { apShown = 10; apSheet = "recent" },
+                        onOld = { apShown = 10; apSheet = "old" },
+                        onExpired = { showExpired = true },
+                        onPending = { apShowPending = !apShowPending },
+                        onClear = { apQuery = ""; apShowPending = false }
+                    )
                 }
                 if (apShowPending) {
                 item { Text("Badge requests (${badgeReqs.size})", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
@@ -729,15 +717,12 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                     }
                 }
                 }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        StatBox("App rating", if (avg == null) "-" else String.format("%.1f / 5", avg), Modifier.weight(1f))
-                        StatBox("AI replies liked", if (upPct == null) "-" else "$upPct%", Modifier.weight(1f))
-                    }
-                }
-                item { StatBox("Total feedback", "${fb?.size ?: 0}", Modifier.fillMaxWidth()) }
+                item { DsSystemCard(live.size, dsExpired) }
+                item { DsStatGrid(live.size, avg, upPct, fb?.size ?: 0) }
+                item { DsReportsCard(reportCount) { showReports = true } }
+                item { DsSnapshotCard(dsToday, dsPendingN, live.size) }
 
-                item { Text("Hinanap pero walang jobs", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+                item { DsMissHeader(topMisses.size, ms?.size ?: 0) }
                 if (topMisses.isEmpty()) {
                     item { Text("Wala pa.", color = DashDim, fontSize = 13.sp) }
                 }
