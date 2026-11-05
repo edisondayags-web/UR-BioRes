@@ -91,7 +91,7 @@ private fun dashB64(s: String?): androidx.compose.ui.graphics.ImageBitmap? {
     } catch (e: Exception) { null }
 }
 
-internal object DashView { var id by mutableStateOf<String?>(null) }
+internal object DashView { var id by mutableStateOf<String?>(null); var badgeId by mutableStateOf<String?>(null) }
 
 private data class ApRow(val id: String, val kind: String, val title: String, val sub: String, val ts: Long, val blob: String)
 
@@ -112,11 +112,11 @@ private fun ApRowView(r: ApRow, selectMode: Boolean, checked: Boolean, onToggle:
             Text(r.title, color = DashWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(r.sub, color = DashDim, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        if (!selectMode && r.kind == "job") {
+        if (!selectMode) {
             Box(
                 Modifier.clip(RoundedCornerShape(8.dp))
                     .background(Color(0xFF1A5CFF))
-                    .clickable { DashView.id = r.id }
+                    .clickable { if (r.kind == "badge") DashView.badgeId = r.id else DashView.id = r.id }
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Text("View", color = DashWhite, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -379,6 +379,9 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         DashView.id?.let { vid ->
             JobViewDialog(vid, onClose = { DashView.id = null }, onDelete = { DashView.id = null; apAsk(ApRow(vid, "job", "", "", 0L, "")) })
+        }
+        DashView.badgeId?.let { bid ->
+            BadgeViewDialog(bid, onClose = { DashView.badgeId = null }, onRevoke = { name -> DashView.badgeId = null; apAsk(ApRow(bid, "badge", name, "", 0L, "")) })
         }
         if (confirmDelete) {
             AlertDialog(
@@ -802,5 +805,54 @@ private fun JobViewDialog(id: String, onClose: () -> Unit, onDelete: () -> Unit)
         },
         confirmButton = { TextButton(onClick = onClose) { Text("Close") } },
         dismissButton = { TextButton(onClick = onDelete) { Text("Delete", color = Color(0xFFFF8A80)) } }
+    )
+}
+
+
+@Composable
+private fun BadgeViewDialog(id: String, onClose: () -> Unit, onRevoke: (String) -> Unit) {
+    var d by remember(id) { mutableStateOf<Map<String, Any?>?>(null) }
+    var err by remember(id) { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(id) {
+        FirebaseFirestore.getInstance().collection("badgeRequests").document(id).get()
+            .addOnSuccessListener { if (it.exists()) d = it.data else err = true }
+            .addOnFailureListener { err = true }
+    }
+    val m = d
+    val docImg = remember(m) { dashB64(m?.get("proofDoc") as? String) }
+    val idImg = remember(m) { dashB64(m?.get("proofId") as? String) }
+    val name = (m?.get("company") as? String) ?: "-"
+    AlertDialog(
+        onDismissRequest = onClose,
+        containerColor = DashCard,
+        title = { Text("Badge request", color = DashWhite, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
+                if (err) Text("Couldn't load this request.", color = DashDim)
+                else if (m == null) Text("Loading...", color = DashDim)
+                else {
+                    m.entries.filter { it.key != "proofDoc" && it.key != "proofId" }.sortedBy { it.key }.forEach { (k, v) ->
+                        val txt = when (v) { is String -> v; is Number -> v.toString(); is Boolean -> v.toString(); is Timestamp -> v.toDate().toString(); else -> null }
+                        if (!txt.isNullOrBlank()) {
+                            Text(k, color = DashDim, fontSize = 11.sp)
+                            Text(txt, color = DashWhite, fontSize = 14.sp)
+                            Spacer(Modifier.height(8.dp))
+                        }
+                    }
+                    if (docImg == null && idImg == null) Text("Proof was already deleted (removed 15 days after the decision).", color = DashDim, fontSize = 12.sp)
+                    docImg?.let {
+                        Text("Document", color = DashDim, fontSize = 11.sp)
+                        androidx.compose.foundation.Image(bitmap = it, contentDescription = null, modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp))
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    idImg?.let {
+                        Text("ID", color = DashDim, fontSize = 11.sp)
+                        androidx.compose.foundation.Image(bitmap = it, contentDescription = null, modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp))
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("Close") } },
+        dismissButton = { TextButton(onClick = { onRevoke(name) }) { Text("Revoke", color = Color(0xFFFF8A80)) } }
     )
 }
