@@ -42,11 +42,11 @@ private data class InboxItem(
 
 private fun kindColor(k: String) = when (k) {
     "like" -> Color(0xFFD50032)
-    "comment", "reply" -> Color(0xFF8E24AA)
+    "comment", "reply" -> Color(0xFF9C27B0)
     "share" -> Color(0xFF00796B)
     "contact" -> Color(0xFF2E7D32)
     "badge_approved" -> Color(0xFF1A5CFF)
-    "badge_declined" -> Color(0xFFC62828)
+    "badge_declined" -> Color(0xFFE53935)
     else -> Color(0xFF1E5BFF)
 }
 
@@ -288,8 +288,7 @@ fun InboxScreen(
                                 }
                                 Box(
                                     Modifier.size(54.dp).clip(CircleShape)
-                                        .background(c.copy(alpha = 0.25f))
-                                        .border(2.dp, c, CircleShape),
+                                        .background(c),
                                     contentAlignment = Alignment.Center
                                 ) { Icon(kindIcon(n.kind), null, tint = Color.White, modifier = Modifier.size(26.dp)) }
                                 Spacer(Modifier.width(14.dp))
