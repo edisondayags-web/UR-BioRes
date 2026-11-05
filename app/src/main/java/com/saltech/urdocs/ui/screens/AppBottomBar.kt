@@ -99,6 +99,8 @@ fun AppBottomBar(
             val src = remember { MutableInteractionSource() }
             val pressed by src.collectIsPressedAsState()
             val sc by animateFloatAsState(if (pressed) 0.88f else 1f, spring(dampingRatio = 0.4f, stiffness = 500f), label = "tab")
+            var spinTarget by remember { mutableStateOf(0f) }
+            val spinRot by animateFloatAsState(spinTarget, tween(600, easing = FastOutSlowInEasing), label = "spin")
             Column(
                 Modifier.weight(1f).fillMaxHeight().graphicsLayer(scaleX = sc, scaleY = sc).clickable(
                     interactionSource = src,
@@ -107,7 +109,7 @@ fun AppBottomBar(
                     when (t.key) {
                         "search" -> { SearchTrigger.pending = true; if (selected != "home") onHome() }
                         "chat" -> onChat()
-                        "home" -> onHome()
+                        "home" -> if (selected == "home") { spinTarget += 360f; FeedRefreshTrigger.tick++ } else onHome()
                         "templates" -> if (selected != "templates") showTpl = true
                         "inbox" -> onInbox()
                         else -> onProfile()
@@ -117,7 +119,7 @@ fun AppBottomBar(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(Modifier.graphicsLayer(scaleX = pp, scaleY = pp)) {
-                    Icon(if (on) t.iconOn else t.icon, null, tint = c, modifier = Modifier.size(24.dp))
+                    Icon(if (on) t.iconOn else t.icon, null, tint = c, modifier = Modifier.size(24.dp).graphicsLayer(rotationZ = if (t.key == "home") spinRot else 0f))
                     if (t.key == "chat") {
                         val tw by rememberInfiniteTransition(label = "tw").animateFloat(
                             0.55f, 1f,
