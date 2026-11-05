@@ -22,7 +22,7 @@ internal fun bioLinkify(text: String): AnnotatedString = buildAnnotatedString {
         val raw = m.value
         val url = raw.trimEnd('.', ',', ')', '!', '?', ';')
         pushStringAnnotation("URL", if (url.startsWith("http", true)) url else "https://$url")
-        withStyle(SpanStyle(color = Color(0xFF5AA9FF), textDecoration = TextDecoration.Underline)) { append(url) }
+        withStyle(SpanStyle(color = Color(0xFFFF6B6B), textDecoration = TextDecoration.Underline)) { append(url) }
         pop()
         append(raw.substring(url.length))
         last = m.range.last + 1
