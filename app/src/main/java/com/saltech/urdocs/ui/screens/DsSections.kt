@@ -24,25 +24,44 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.firebase.Timestamp
 
-private val DsCardBg = Color(0xFF121A33)
-private val DsBorder = Color(0xFF26324F)
+private val DsCardBg = Color(0xFF131316)
+private val DsInner = Color(0xFF1F1F23)
+private val DsBorder = Color(0xFF2E2E33)
 private val DsText = Color.White
-private val DsDim = Color(0xFF9AA4B2)
+private val DsDim = Color(0xFF9A9AA2)
 private val DsBlue = Color(0xFF4C8DFF)
 private val DsGreen = Color(0xFF22C55E)
 private val DsAmber = Color(0xFFF59E0B)
 private val DsRed = Color(0xFFEF4444)
 private val DsPurple = Color(0xFF8B5CF6)
 private val DsGray = Color(0xFF8A94A6)
+private val Mono = FontFamily.Monospace
 
+// ---------- helpers para sa Reports ----------
+internal fun dsReportIsComment(d: Map<String, Any?>): Boolean {
+    val t = ((d["type"] ?: d["kind"] ?: d["targetType"]) as? String)?.lowercase() ?: ""
+    if (t.isNotEmpty()) return t.contains("comment")
+    return d.containsKey("commentId") || d.containsKey("commentText")
+}
+
+internal fun dsReportSecs(d: Map<String, Any?>): Long =
+    ((d["createdAt"] ?: d["ts"]) as? Timestamp)?.seconds ?: 0L
+
+// ---------- base pieces ----------
 @Composable
 private fun DsCard(
     modifier: Modifier = Modifier,
@@ -50,27 +69,88 @@ private fun DsCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(24.dp)
     var m = modifier.clip(shape).background(DsCardBg, shape).border(BorderStroke(1.dp, borderColor), shape)
     if (onClick != null) m = m.clickable { onClick() }
-    Column(m.padding(16.dp), content = content)
+    Column(m.padding(20.dp), content = content)
 }
 
 @Composable
 private fun DsLabel(text: String) {
-    Text(text, color = DsDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp)
+    Text(text, color = DsDim, fontSize = 12.sp, fontFamily = Mono, fontWeight = FontWeight.Medium, letterSpacing = 1.5.sp)
 }
 
 @Composable
 private fun DsDot(c: Color) {
-    Box(Modifier.size(8.dp).clip(CircleShape).background(c))
+    Box(Modifier.size(9.dp).clip(CircleShape).background(c))
+}
+
+@Composable
+private fun DsDivider() {
+    Box(Modifier.fillMaxWidth().height(1.dp).background(DsBorder))
 }
 
 @Composable
 private fun DsBar(fraction: Float, color: Color) {
-    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(DsBorder)) {
-        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(6.dp).background(color))
+    Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(DsBorder)) {
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(5.dp).background(color))
     }
+}
+
+@Composable
+private fun DsSegments(filled: Int, color: Color) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+        for (i in 1..5) {
+            Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (i <= filled) color else DsBorder))
+        }
+    }
+}
+
+@Composable
+private fun DsMiniBars(days: List<Int>) {
+    val mx = (days.maxOrNull() ?: 0).coerceAtLeast(1)
+    Row(
+        Modifier.fillMaxWidth().height(44.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        days.forEachIndexed { i, v ->
+            val h = 6 + (38 * v / mx)
+            Box(Modifier.weight(1f).height(h.dp).clip(RoundedCornerShape(3.dp)).background(DsGray.copy(alpha = 0.25f + 0.6f * i / 6f)))
+        }
+    }
+}
+
+@Composable
+private fun DsChip(text: String, color: Color) {
+    Box(
+        Modifier.clip(RoundedCornerShape(50))
+            .background(color.copy(alpha = 0.12f))
+            .border(BorderStroke(1.dp, color.copy(alpha = 0.5f)), RoundedCornerShape(50))
+            .padding(horizontal = 12.dp, vertical = 5.dp)
+    ) { Text(text, color = color, fontSize = 12.sp, fontFamily = Mono) }
+}
+
+// ---------- TOP BAR ----------
+@Composable
+internal fun DsBrand(name: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black),
+            contentAlignment = Alignment.Center
+        ) { Text(name.take(1), color = DsText, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+        Spacer(Modifier.width(12.dp))
+        Text(name, color = DsText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+internal fun DsAdminTag() {
+    Box(
+        Modifier.clip(RoundedCornerShape(50))
+            .border(BorderStroke(1.dp, DsBorder), RoundedCornerShape(50))
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+    ) { Text("AD", color = DsText, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
 }
 
 // ---------- SEARCH ----------
@@ -78,16 +158,17 @@ private fun DsBar(fraction: Float, color: Color) {
 internal fun DsSearchCard(query: String, onChange: (String) -> Unit) {
     DsCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Search, contentDescription = null, tint = DsDim, modifier = Modifier.size(16.dp))
+            Icon(Icons.Outlined.Search, contentDescription = null, tint = DsDim, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             DsLabel("SEARCH")
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = query,
             onValueChange = onChange,
             singleLine = true,
-            placeholder = { Text("Search title, name, contact", color = DsDim, fontSize = 13.sp) },
+            shape = RoundedCornerShape(16.dp),
+            placeholder = { Text("Search title, name, contact", color = DsDim, fontSize = 15.sp) },
             colors = OutlinedTextFieldDefaults.colors(focusedTextColor = DsText, unfocusedTextColor = DsText),
             modifier = Modifier.fillMaxWidth()
         )
@@ -97,180 +178,296 @@ internal fun DsSearchCard(query: String, onChange: (String) -> Unit) {
 // ---------- FILTERS ----------
 @Composable
 private fun DsFilterRow(dot: Color, title: String, sub: String, count: Int, active: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(18.dp)
     Row(
         modifier = Modifier.fillMaxWidth()
             .clip(shape)
-            .background(Color(0xFF0E1530), shape)
-            .border(BorderStroke(1.dp, if (active) DsBlue else DsBorder), shape)
+            .background(if (active) Color.Black else DsInner, shape)
+            .border(BorderStroke(if (active) 1.5.dp else 1.dp, if (active) Color(0x99FFFFFF) else DsBorder), shape)
             .clickable { onClick() }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         DsDot(dot)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = DsText, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Text(sub, color = DsDim, fontSize = 12.sp)
+            Text(title, color = DsText, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+            Text(sub, color = DsDim, fontSize = 13.sp, fontFamily = Mono)
         }
-        Text("$count", color = DsText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Box(
+            Modifier.clip(RoundedCornerShape(50)).background(Color.Black)
+                .border(BorderStroke(1.dp, DsBorder), RoundedCornerShape(50))
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+        ) { Text("$count", color = if (count == 0) DsDim else DsText, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
     }
 }
 
 @Composable
 internal fun DsFiltersCard(
-    recent: Int, old: Int, expired: Int, pending: Int, pendingOpen: Boolean,
+    recent: Int, old: Int, expired: Int, pending: Int, active: String,
     onRecent: () -> Unit, onOld: () -> Unit, onExpired: () -> Unit,
     onPending: () -> Unit, onClear: () -> Unit
 ) {
     DsCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { DsLabel("FILTERS") }
-            Text("Clear", color = DsText, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+            Text("Clear", color = DsText, fontSize = 15.sp, fontWeight = FontWeight.Medium,
                 modifier = Modifier.clickable { onClear() })
         }
-        Spacer(Modifier.height(10.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            DsFilterRow(DsBlue, "Recent", "Last 7 days", recent, false, onRecent)
-            DsFilterRow(DsGray, "Old", "Over 30 days", old, false, onOld)
-            DsFilterRow(DsRed, "Expired", "Past due", expired, false, onExpired)
-            DsFilterRow(DsAmber, "Pending", "Needs approval", pending, pendingOpen, onPending)
+        Spacer(Modifier.height(12.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            DsFilterRow(DsBlue, "Recent", "Last 7 days", recent, active == "recent", onRecent)
+            DsFilterRow(DsGray, "Old", "> 30 days", old, active == "old", onOld)
+            DsFilterRow(DsRed, "Expired", "Past due", expired, active == "expired", onExpired)
+            DsFilterRow(DsAmber, "Pending", "Needs approval", pending, active == "pending", onPending)
         }
+        Spacer(Modifier.height(14.dp))
+        DsDivider()
+        Spacer(Modifier.height(12.dp))
+        Text(
+            "\u2261  4 filters \u00B7 " + (if (active.isEmpty()) 0 else 1) + " active",
+            color = DsDim, fontSize = 14.sp, fontFamily = Mono
+        )
     }
 }
 
 // ---------- SYSTEM ----------
 @Composable
 internal fun DsSystemCard(live: Int, expired: Int) {
+    val activeN = (live - expired).coerceAtLeast(0)
+    val pct = if (live == 0) 0 else activeN * 100 / live
     DsCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { DsLabel("SYSTEM") }
             DsDot(DsGreen)
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Approved posts", color = DsText, fontSize = 15.sp, modifier = Modifier.weight(1f))
-            Text("$live", color = DsText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("Approved posts", color = DsText, fontSize = 18.sp, modifier = Modifier.weight(1f))
+            Text("$live", color = DsText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
-        Spacer(Modifier.height(10.dp))
-        val active = (live - expired).coerceAtLeast(0)
-        DsBar(if (live == 0) 0f else active.toFloat() / live, DsGreen)
-        Spacer(Modifier.height(10.dp))
-        Text("$active live \u00B7 $expired expired", color = DsDim, fontSize = 12.sp)
+        Spacer(Modifier.height(12.dp))
+        DsBar(pct / 100f, DsGreen)
+        Spacer(Modifier.height(12.dp))
+        Text("$pct% active \u00B7 $expired expired", color = DsDim, fontSize = 14.sp, fontFamily = Mono)
+    }
+}
+
+// ---------- TITLE + CHIPS ----------
+@Composable
+internal fun DsTitleBlock(onExport: () -> Unit) {
+    Column {
+        Text("Dashboard", color = DsText, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Text("Monitoring approvals, feedback and empty queries.", color = DsDim, fontSize = 17.sp)
+        Spacer(Modifier.height(16.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.clip(RoundedCornerShape(50))
+                    .border(BorderStroke(1.dp, DsBorder), RoundedCornerShape(50))
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DsDot(DsGreen)
+                Spacer(Modifier.width(8.dp))
+                Text("Live \u00B7 Recent", color = DsText, fontSize = 16.sp)
+            }
+            Box(
+                Modifier.clip(RoundedCornerShape(50)).background(Color.Black)
+                    .clickable { onExport() }
+                    .padding(horizontal = 18.dp, vertical = 10.dp)
+            ) { Text("Export CSV \u2197", color = DsText, fontSize = 16.sp) }
+        }
     }
 }
 
 // ---------- 2x2 STATS ----------
 @Composable
 private fun DsStat(
-    label: String, dot: Color, value: String, unit: String, caption: String,
-    bar: Float?, modifier: Modifier
+    label: String, dot: Color, glyph: String, value: String, unit: String, caption: String,
+    modifier: Modifier, bottom: (@Composable () -> Unit)? = null
 ) {
     DsCard(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             DsDot(dot)
             Spacer(Modifier.width(8.dp))
-            DsLabel(label)
+            Box(Modifier.weight(1f)) { DsLabel(label) }
+            Text(glyph, color = dot, fontSize = 16.sp)
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(value, color = DsText, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            Text(value, color = DsText, fontSize = 42.sp, fontWeight = FontWeight.Bold)
             if (unit.isNotEmpty()) {
                 Spacer(Modifier.width(4.dp))
-                Text(unit, color = DsDim, fontSize = 13.sp, modifier = Modifier.padding(bottom = 5.dp))
+                Text(unit, color = DsDim, fontSize = 16.sp, modifier = Modifier.padding(bottom = 8.dp))
             }
         }
-        Text(caption, color = DsDim, fontSize = 12.sp)
-        if (bar != null) {
-            Spacer(Modifier.height(10.dp))
-            DsBar(bar, dot)
+        Text(caption, color = DsDim, fontSize = 14.sp)
+        if (bottom != null) {
+            Spacer(Modifier.height(12.dp))
+            bottom()
         }
     }
 }
 
 @Composable
-internal fun DsStatGrid(approved: Int, rating: Double?, aiPct: Int?, feedback: Int) {
+internal fun DsStatGrid(approved: Int, days: List<Int>, rating: Double?, aiPct: Int?, feedback: Int, withComments: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            DsStat("APPROVED", DsGreen, "$approved", "", "posts live", null, Modifier.weight(1f))
+            DsStat("APPROVED", DsGreen, "\u2713", "$approved", "", "posts \u00B7 live", Modifier.weight(1f)) {
+                DsMiniBars(days)
+            }
             DsStat(
-                "APP RATING", DsAmber,
+                "APP RATING", DsAmber, "\u2605",
                 if (rating == null) "-" else String.format("%.1f", rating), "/5",
-                if (rating == null) "no ratings yet" else if (rating < 3.0) "needs attention" else "good",
-                if (rating == null) 0f else (rating / 5.0).toFloat(), Modifier.weight(1f)
-            )
+                if (rating == null) "no ratings yet" else if (rating < 3.0) "Needs attention \u00B7 low" else "Looking good",
+                Modifier.weight(1f)
+            ) {
+                DsSegments(if (rating == null) 0 else Math.round(rating).toInt(), DsAmber)
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             DsStat(
-                "AI REPLIES", DsBlue,
+                "AI REPLIES", DsBlue, "\u2726",
                 if (aiPct == null) "-" else "$aiPct", "%", "liked by users",
-                if (aiPct == null) 0f else aiPct / 100f, Modifier.weight(1f)
-            )
-            DsStat("FEEDBACK", DsPurple, "$feedback", "", "total responses", null, Modifier.weight(1f))
+                Modifier.weight(1f)
+            ) {
+                DsBar((aiPct ?: 0) / 100f, DsBlue)
+            }
+            DsStat("FEEDBACK", DsPurple, "\u2709", "$feedback", "", "total responses", Modifier.weight(1f)) {
+                Row { DsChip("$withComments with comments", DsDim) }
+            }
         }
     }
 }
 
 // ---------- REPORTS ----------
 @Composable
-internal fun DsReportsCard(total: Int, onOpen: () -> Unit) {
-    DsCard(
-        Modifier.fillMaxWidth(),
-        borderColor = if (total > 0) DsRed.copy(alpha = 0.6f) else DsBorder,
-        onClick = onOpen
+private fun DsTile(
+    modifier: Modifier, title: String, count: Int, chip: String?, chipColor: Color,
+    caption: String, onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        modifier.clip(shape).background(DsInner, shape)
+            .border(BorderStroke(1.dp, DsBorder), shape)
+            .clickable { onClick() }
+            .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Reports", color = DsText, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Text("$total total", color = DsDim, fontSize = 12.sp)
+            Text(title, color = DsText, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            Text("\u22EF", color = DsDim, fontSize = 18.sp)
         }
-        Spacer(Modifier.height(6.dp))
-        Text("Comments & accounts \u00B7 tap to review", color = DsDim, fontSize = 13.sp)
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("$count", color = DsText, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            if (chip != null) {
+                Spacer(Modifier.width(8.dp))
+                DsChip(chip, chipColor)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(caption, color = DsDim, fontSize = 13.sp, fontFamily = Mono)
+    }
+}
+
+@Composable
+internal fun DsReportsCard(comments: Int, accounts: Int, todayComments: Int, onOpen: () -> Unit) {
+    DsCard(
+        Modifier.fillMaxWidth(),
+        borderColor = if (comments + accounts > 0) DsRed.copy(alpha = 0.5f) else DsBorder
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("\uD83D\uDCAC  Reports", color = DsText, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("2 types \u00B7 " + (comments + accounts) + " total", color = DsDim, fontSize = 13.sp, fontFamily = Mono)
+        }
+        Spacer(Modifier.height(14.dp))
+        DsDivider()
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            DsTile(
+                Modifier.weight(1f), "Comments", comments,
+                if (todayComments > 0) "+$todayComments today" else null, DsRed,
+                "Needs review", onOpen
+            )
+            DsTile(
+                Modifier.weight(1f), "Accounts", accounts,
+                if (accounts > 0) "pending" else null, DsAmber,
+                "Needs review", onOpen
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        DsDivider()
+        Spacer(Modifier.height(12.dp))
+        Text("\u26A0  No auto-ban \u00B7 manual review only", color = DsDim, fontSize = 13.sp, fontFamily = Mono)
     }
 }
 
 // ---------- QUICK SNAPSHOT ----------
 @Composable
 private fun DsSnapRow(dot: Color, label: String, value: String) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = Modifier.fillMaxWidth()
-            .clip(shape)
-            .background(Color(0xFF0E1530), shape)
+            .clip(shape).background(DsInner, shape)
             .border(BorderStroke(1.dp, DsBorder), shape)
-            .padding(horizontal = 14.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         DsDot(dot)
-        Spacer(Modifier.width(12.dp))
-        Text(label, color = DsText, fontSize = 14.sp, modifier = Modifier.weight(1f))
-        Text(value, color = DsText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(14.dp))
+        Text(label, color = DsText, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(value, color = DsText, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Mono)
     }
 }
 
 @Composable
-internal fun DsSnapshotCard(today: Int, pending: Int, live: Int) {
+internal fun DsSnapshotCard(today: Int, pending: Int, expired: Int) {
     DsCard(Modifier.fillMaxWidth()) {
-        Text("Quick snapshot", color = DsText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(10.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            DsSnapRow(DsGreen, "Approved (last 24h)", "$today posts")
-            DsSnapRow(DsBlue, "Live posts", "$live")
+        Text("\uD83D\uDD52  Quick snapshot", color = DsText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(14.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            DsSnapRow(DsGreen, "Approved posts today", "$today posts")
+            DsSnapRow(DsRed, "Expired posts", "$expired")
             DsSnapRow(DsGray, "Pending queue", if (pending == 0) "0 \u00B7 clear" else "$pending")
         }
     }
 }
 
-// ---------- HINANAP PERO WALANG JOBS (header lang; yung rows existing pa rin) ----------
+// ---------- HINANAP PERO WALANG JOBS ----------
 @Composable
-internal fun DsMissHeader(queries: Int, searches: Int) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Hinanap pero walang jobs", color = DsText, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+internal fun DsMissCard(entries: List<Pair<String, Int>>, searches: Int) {
+    var desc by remember { mutableStateOf(true) }
+    val sorted = if (desc) entries.sortedByDescending { it.second } else entries.sortedBy { it.second }
+    DsCard(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Hinanap pero walang jobs", color = DsText, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Box(
+                Modifier.clip(RoundedCornerShape(50))
+                    .border(BorderStroke(1.dp, DsBorder), RoundedCornerShape(50))
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            ) { Text(entries.size.toString() + " queries \u00B7 " + searches + " searches", color = DsDim, fontSize = 12.sp, fontFamily = Mono) }
+        }
+        Spacer(Modifier.height(12.dp))
         Box(
             Modifier.clip(RoundedCornerShape(50))
                 .border(BorderStroke(1.dp, DsBorder), RoundedCornerShape(50))
-                .padding(horizontal = 12.dp, vertical = 6.dp)
-        ) {
-            Text("$queries queries \u00B7 $searches searches", color = DsDim, fontSize = 11.sp)
+                .clickable { desc = !desc }
+                .padding(horizontal = 18.dp, vertical = 10.dp)
+        ) { Text("Count " + (if (desc) "\u2193" else "\u2191"), color = DsText, fontSize = 16.sp) }
+        Spacer(Modifier.height(14.dp))
+        DsDivider()
+        if (sorted.isEmpty()) {
+            Spacer(Modifier.height(14.dp))
+            Text("Wala pa.", color = DsDim, fontSize = 14.sp)
+        }
+        sorted.forEach { (q, c) ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(q, color = DsText, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(12.dp))
+                Text("$c", color = DsBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            }
+            DsDivider()
         }
     }
 }

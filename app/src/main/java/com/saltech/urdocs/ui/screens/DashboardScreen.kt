@@ -69,8 +69,8 @@ object AdminConfig {
     const val EMAIL = "edisondayags@gmail.com"
 }
 
-private val DashBg = Color(0xFF0B1020)
-private val DashCard = Color(0xFF121A33)
+private val DashBg = Color(0xFF1B1B1D)
+private val DashCard = Color(0xFF131316)
 private val DashWhite = Color.White
 private val DashDim = Color(0xFF9AA4B2)
 private val DashBlue = Color(0xFF4C8DFF)
@@ -161,10 +161,11 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     var confirmAction by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var showReports by remember { mutableStateOf(false) }
-    var reportCount by remember { mutableStateOf(0) }
+    var reportDocs by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
+    var dsActive by remember { mutableStateOf("recent") }
     DisposableEffect(Unit) {
         val regRep = FirebaseFirestore.getInstance().collection("reports")
-            .addSnapshotListener { snap, _ -> reportCount = snap?.size() ?: 0 }
+            .addSnapshotListener { snap, _ -> reportDocs = snap?.documents?.map { it.data ?: emptyMap<String, Any?>() } ?: emptyList() }
         onDispose { regRep.remove() }
     }
 
@@ -511,7 +512,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                         modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Dashboard", color = DashWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        DsBrand("UR JobRes")
                         Spacer(Modifier.weight(1f))
                         if (selectMode && selected.isNotEmpty()) {
                             IconButton(onClick = { confirmDelete = true }) {
@@ -524,7 +525,8 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                         IconButton(onClick = { selectMode = !selectMode; selected = emptySet() }) {
                             Icon(Icons.Outlined.Edit, contentDescription = "Select", tint = if (selectMode) DashBlue else DashWhite)
                         }
-                        IconButton(onClick = onDismiss) {
+                        DsAdminTag()
+                    IconButton(onClick = onDismiss) {
                             Icon(Icons.Outlined.Close, contentDescription = "Close", tint = DashWhite)
                         }
                     }
@@ -556,12 +558,12 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 val dsPendingN = badgeReqs.size + pending.size
                 item {
                     DsFiltersCard(
-                        recent = dsRecent, old = dsOld, expired = dsExpired, pending = dsPendingN, pendingOpen = apShowPending,
-                        onRecent = { apShown = 10; apSheet = "recent" },
-                        onOld = { apShown = 10; apSheet = "old" },
-                        onExpired = { showExpired = true },
-                        onPending = { apShowPending = !apShowPending },
-                        onClear = { apQuery = ""; apShowPending = false }
+                        recent = dsRecent, old = dsOld, expired = dsExpired, pending = dsPendingN, active = dsActive,
+                        onRecent = { dsActive = "recent"; apShown = 10; apSheet = "recent" },
+                        onOld = { dsActive = "old"; apShown = 10; apSheet = "old" },
+                        onExpired = { dsActive = "expired"; showExpired = true },
+                        onPending = { dsActive = "pending"; apShowPending = !apShowPending },
+                        onClear = { dsActive = ""; apQuery = ""; apShowPending = false }
                     )
                 }
                 if (apShowPending) {
@@ -717,26 +719,22 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                     }
                 }
                 }
+                val dsDays = (6 downTo 0).map { d ->
+                    val lo = dsNow - (d + 1) * 86400L
+                    val hi = dsNow - d * 86400L
+                    live.count { val c = ((it.second["createdAt"] as? Timestamp)?.seconds ?: 0L); c >= lo && c < hi }
+                }
+                val dsWithComments = fb?.count { ((it["text"] as? String) ?: "").isNotBlank() } ?: 0
+                val dsRepCom = reportDocs.count { dsReportIsComment(it) }
+                val dsRepAcc = reportDocs.size - dsRepCom
+                val dsRepComToday = reportDocs.count { dsReportIsComment(it) && dsReportSecs(it) >= dsNow - 86400L }
                 item { DsSystemCard(live.size, dsExpired) }
-                item { DsStatGrid(live.size, avg, upPct, fb?.size ?: 0) }
-                item { DsReportsCard(reportCount) { showReports = true } }
-                item { DsSnapshotCard(dsToday, dsPendingN, live.size) }
+                item { DsTitleBlock { Toast.makeText(ctx, "Coming soon", Toast.LENGTH_SHORT).show() } }
+                item { DsStatGrid(live.size, dsDays, avg, upPct, fb?.size ?: 0, dsWithComments) }
+                item { DsReportsCard(dsRepCom, dsRepAcc, dsRepComToday) { showReports = true } }
+                item { DsSnapshotCard(dsToday, dsPendingN, dsExpired) }
 
-                item { DsMissHeader(topMisses.size, ms?.size ?: 0) }
-                if (topMisses.isEmpty()) {
-                    item { Text("Wala pa.", color = DashDim, fontSize = 13.sp) }
-                }
-                items(topMisses) { e ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .background(DashCard, RoundedCornerShape(10.dp))
-                            .padding(horizontal = 12.dp, vertical = 10.dp)
-                    ) {
-                        Text(e.key.ifBlank { "-" }, color = DashWhite, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                        Text("${e.value}", color = DashBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-
+                item { DsMissCard(topMisses.map { it.key.ifBlank { "-" } to it.value }, ms?.size ?: 0) }
                 item { Text("Comment sa AI replies", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                 if (ratingNotes.isEmpty()) {
                     item { Text("Wala pa.", color = DashDim, fontSize = 13.sp) }
