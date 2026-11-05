@@ -20,6 +20,12 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.Checkbox
@@ -85,6 +91,8 @@ private fun dashB64(s: String?): androidx.compose.ui.graphics.ImageBitmap? {
     } catch (e: Exception) { null }
 }
 
+internal object DashView { var id by mutableStateOf<String?>(null) }
+
 private data class ApRow(val id: String, val kind: String, val title: String, val sub: String, val ts: Long, val blob: String)
 
 @Composable
@@ -103,6 +111,17 @@ private fun ApRowView(r: ApRow, selectMode: Boolean, checked: Boolean, onToggle:
         Column(modifier = Modifier.weight(1f)) {
             Text(r.title, color = DashWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(r.sub, color = DashDim, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        if (!selectMode && r.kind == "job") {
+            Box(
+                Modifier.clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFF1A5CFF))
+                    .clickable { DashView.id = r.id }
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                Text("View", color = DashWhite, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(8.dp))
         }
         if (!selectMode) {
             Box(
@@ -358,6 +377,9 @@ fun DashboardDialog(onDismiss: () -> Unit) {
         if (apSheet.isNotEmpty() || apQuery.isNotBlank()) loadApBadges()
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        DashView.id?.let { vid ->
+            JobViewDialog(vid, onClose = { DashView.id = null }, onDelete = { DashView.id = null; apAsk(ApRow(vid, "job", "", "", 0L, "")) })
+        }
         if (confirmDelete) {
             AlertDialog(
                 onDismissRequest = { confirmDelete = false },
@@ -736,4 +758,49 @@ fun DashboardDialog(onDismiss: () -> Unit) {
             }
         }
     }
+}
+
+
+@Composable
+private fun JobViewDialog(id: String, onClose: () -> Unit, onDelete: () -> Unit) {
+    var d by remember(id) { mutableStateOf<Map<String, Any?>?>(null) }
+    var err by remember(id) { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(id) {
+        FirebaseFirestore.getInstance().collection("jobs").document(id).get()
+            .addOnSuccessListener { if (it.exists()) d = it.data else err = true }
+            .addOnFailureListener { err = true }
+    }
+    fun f(vararg keys: String): String {
+        for (k in keys) { val v = (d?.get(k) as? String)?.trim(); if (!v.isNullOrBlank()) return v }
+        return "-"
+    }
+    val exp = (d?.get("expiresAt") as? com.google.firebase.Timestamp)?.toDate()?.toString() ?: "-"
+    AlertDialog(
+        onDismissRequest = onClose,
+        containerColor = DashCard,
+        title = { Text("Post details", color = DashWhite, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                if (err) Text("Couldn't load this post.", color = DashDim)
+                else if (d == null) Text("Loading...", color = DashDim)
+                else {
+                    @Composable fun row(label: String, value: String) {
+                        Text(label, color = DashDim, fontSize = 11.sp)
+                        Text(value, color = DashWhite, fontSize = 14.sp)
+                        Spacer(Modifier.height(10.dp))
+                    }
+                    row("Title", f("title"))
+                    row("Nick / company", f("nick", "company"))
+                    row("Location", f("locationLabel", "location"))
+                    row("Contact", f("contact", "applyUrl"))
+                    row("Body", f("body", "description"))
+                    row("Source", f("source"))
+                    row("Owner ID", f("ownerUid"))
+                    row("Expires", exp)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("Close") } },
+        dismissButton = { TextButton(onClick = onDelete) { Text("Delete", color = Color(0xFFFF8A80)) } }
+    )
 }
