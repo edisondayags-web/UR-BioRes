@@ -315,7 +315,8 @@ fun LeaveLetterScreen(onBack: () -> Unit = {}) {
                     val activity = context as? android.app.Activity
                     fun proceedDownload() {
                         coroutineScope.launch {
-                            delay(100)
+                            llHideLines = true
+                            delay(400)
                             val bitmap = Bitmap.createBitmap(
                                 picture.width.coerceAtLeast(1),
                                 picture.height.coerceAtLeast(1),
@@ -325,6 +326,7 @@ fun LeaveLetterScreen(onBack: () -> Unit = {}) {
                             canvas.drawColor(android.graphics.Color.WHITE)
                             canvas.drawPicture(picture)
                             saveLeaveLetterToGallery(context, bitmap)
+                            llHideLines = false
                         }
                     }
                     if (ProGate.allowTemplate(context, "letter_leave")) { proceedDownload() }
@@ -475,7 +477,7 @@ private fun LLInlineField(
                 onDrawWithContent {
                     drawContent()
                     val y = size.height - 2.dp.toPx()
-                    drawLine(color, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+                    if (!llHideLines) drawLine(color, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
                 }
             }
     ) {
@@ -493,6 +495,8 @@ private fun LLInlineField(
         )
     }
 }
+
+private var llHideLines by mutableStateOf(false)
 
 @Composable
 private fun LLUnderline(
@@ -521,7 +525,7 @@ private fun LLUnderline(
                 onDrawWithContent {
                     drawContent()
                     val y = size.height - 2.dp.toPx()
-                    drawLine(color, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+                    if (!llHideLines) drawLine(color, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
                 }
             }
     )
