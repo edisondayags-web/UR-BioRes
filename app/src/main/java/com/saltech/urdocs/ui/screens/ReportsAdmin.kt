@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -88,7 +89,7 @@ private fun ModActionDialog(g: RGroup, onClose: () -> Unit, onApply: (String, St
     var cn by remember { mutableStateOf("") }
     var cu by remember { mutableStateOf("H") }
     var reason by remember { mutableStateOf("") }
-    var delC by remember { mutableStateOf(g.type == "comment") }
+    var delC by remember { mutableStateOf(false) }
     val timed = act == "mute" || act == "hold"
     val tf = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
 
@@ -168,8 +169,8 @@ private fun ModActionDialog(g: RGroup, onClose: () -> Unit, onApply: (String, St
                         Modifier.fillMaxWidth().clickable { delC = !delC },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Checkbox(checked = delC, onCheckedChange = { delC = it })
-                        Text("Delete the comment too", color = Color.White, fontSize = 13.sp)
+                        Checkbox(checked = delC, onCheckedChange = { delC = it }, colors = CheckboxDefaults.colors(checkedColor = RaRed, checkmarkColor = Color.White, uncheckedColor = RaDim))
+                        Text("Delete the comment too", color = if (delC) Color(0xFFFF5252) else Color.White, fontSize = 13.sp, fontWeight = if (delC) FontWeight.Bold else FontWeight.Normal)
                     }
                 }
 
@@ -189,6 +190,71 @@ private fun ModActionDialog(g: RGroup, onClose: () -> Unit, onApply: (String, St
 }
 
 @Composable
+private fun ReportViewDialog(g: RGroup, onClose: () -> Unit, onTake: () -> Unit, onDismissReport: () -> Unit, onProfile: () -> Unit) {
+    var post by remember { mutableStateOf<Map<String, Any?>?>(null) }
+    var postDone by remember { mutableStateOf(false) }
+    var cText by remember { mutableStateOf<String?>(null) }
+    var cGone by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(g.postId, g.commentId) {
+        if (g.postId.isBlank()) { postDone = true; return@LaunchedEffect }
+        val db = FirebaseFirestore.getInstance()
+        db.collection("jobs").document(g.postId).get()
+            .addOnSuccessListener { post = it.data; postDone = true }
+            .addOnFailureListener { postDone = true }
+        if (g.commentId.isNotBlank()) {
+            db.collection("jobs").document(g.postId).collection("comments").document(g.commentId).get()
+                .addOnSuccessListener { if (it.exists()) cText = it.getString("text") else cGone = true }
+        }
+    }
+    fun pf(vararg keys: String): String =
+        keys.firstNotNullOfOrNull { k -> (post?.get(k) as? String)?.takeIf { it.isNotBlank() } } ?: "-"
+
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(modifier = Modifier.fillMaxSize(), color = RaBg) {
+            Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
+                Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Report details", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, "Close", tint = Color.White) }
+                }
+                Text("Reported comment", color = RaDim, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
+                Column(Modifier.fillMaxWidth().background(RaCard, RoundedCornerShape(10.dp)).padding(12.dp)) {
+                    Row {
+                        Text(g.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text(g.ids.size.toString() + " report(s)", color = Color(0xFFFF8A80), fontSize = 12.sp)
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    if (cGone) Text("This comment was already deleted.", color = Color(0xFFFF8A80), fontSize = 13.sp)
+                    else Text(cText ?: g.text, color = Color.White, fontSize = 15.sp)
+                    Spacer(Modifier.height(8.dp))
+                    g.reasons.forEach { (r, n) -> Text(r + "  x" + n, color = RaDim, fontSize = 12.sp) }
+                    g.notes.forEach { Text("Note: " + it, color = RaDim, fontSize = 12.sp) }
+                }
+                Text("Post", color = RaDim, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+                Column(Modifier.fillMaxWidth().background(RaCard, RoundedCornerShape(10.dp)).padding(12.dp)) {
+                    if (!postDone) Text("Loading...", color = RaDim, fontSize = 13.sp)
+                    else if (post == null) Text("Post not found or already deleted.", color = Color(0xFFFF8A80), fontSize = 13.sp)
+                    else {
+                        Text(pf("title"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(4.dp))
+                        Text("By " + pf("nick", "name", "company", "posterName"), color = RaDim, fontSize = 12.sp)
+                        Text("Location: " + pf("location"), color = RaDim, fontSize = 12.sp)
+                        Spacer(Modifier.height(8.dp))
+                        Text(pf("description", "text", "body"), color = Color.White, fontSize = 13.sp)
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    RaChip("Take action", true, Modifier.weight(2f)) { onTake() }
+                    RaChip("Dismiss", false, Modifier.weight(1f)) { onDismissReport() }
+                    RaChip("Profile", false, Modifier.weight(1f)) { onProfile() }
+                }
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+    }
+}
+
+@Composable
 internal fun ReportsDialog(onClose: () -> Unit) {
     val ctx = LocalContext.current
     var rows by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
@@ -198,6 +264,7 @@ internal fun ReportsDialog(onClose: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var acting by remember { mutableStateOf<RGroup?>(null) }
     var viewUid by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var viewing by remember { mutableStateOf<RGroup?>(null) }
 
     DisposableEffect(Unit) {
         val reg = FirebaseFirestore.getInstance().collection("reports").whereEqualTo("status", "open")
@@ -275,6 +342,12 @@ internal fun ReportsDialog(onClose: () -> Unit) {
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         viewUid?.let { (vu, vn) -> UserProfileFullDialog(vu, vn, onClose = { viewUid = null }) }
+        viewing?.let { vg ->
+            ReportViewDialog(vg, onClose = { viewing = null },
+                onTake = { viewing = null; acting = vg },
+                onDismissReport = { viewing = null; resolveOnly(vg) },
+                onProfile = { if (vg.targetUid.isNotBlank()) viewUid = Pair(vg.targetUid, vg.name) })
+        }
         acting?.let { gg ->
             ModActionDialog(gg, onClose = { acting = null }, onApply = { a, d, r, dc -> apply(gg, a, d, r, dc) })
         }
@@ -308,9 +381,9 @@ internal fun ReportsDialog(onClose: () -> Unit) {
                             g.notes.forEach { Text("Note: " + it, color = RaDim, fontSize = 12.sp) }
                             Spacer(Modifier.height(10.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                RaChip("View", false, Modifier.weight(1f)) { if (g.targetUid.isNotBlank()) viewUid = Pair(g.targetUid, g.name) }
                                 RaChip("Take action", true, Modifier.weight(2f)) { if (!busy) acting = g }
                                 RaChip("Dismiss", false, Modifier.weight(1f)) { if (!busy) resolveOnly(g) }
+                                RaChip("View", false, Modifier.weight(1f)) { if (g.type == "comment") viewing = g else if (g.targetUid.isNotBlank()) viewUid = Pair(g.targetUid, g.name) }
                             }
                         }
                     }
