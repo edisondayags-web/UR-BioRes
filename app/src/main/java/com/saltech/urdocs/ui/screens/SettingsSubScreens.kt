@@ -118,7 +118,8 @@ fun PrivacyPolicyScreen(onBack: () -> Unit) {
         BodyText("Email us from the email you used to log in and we will delete your account and data. Contact: edisondayags@gmail.com")
 
         BodyHeading("Full policy")
-        BodyText("https://sites.google.com/view/ur-jobres-privacy-policy")
+        val ppCtx = LocalContext.current
+        Button(onClick = { ppCtx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://sites.google.com/view/ur-jobres-privacy-policy"))) }, modifier = Modifier.fillMaxWidth()) { Text("Open full policy online") }
     }
 }
 
