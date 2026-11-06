@@ -400,7 +400,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
             JobViewDialog(vid, onClose = { DashView.id = null }, onDelete = { DashView.id = null; apAsk(ApRow(vid, "job", "", "", 0L, "")) })
         }
         DashView.badgeId?.let { bid ->
-            BadgeViewDialog(bid, onClose = { DashView.badgeId = null }, onRevoke = { name -> DashView.badgeId = null; apAsk(ApRow(bid, "badge", name, "", 0L, "")) })
+            UserProfileFullDialog(bid, (apBadges.firstOrNull { it.first == bid }?.second?.get("company") as? String) ?: "", onClose = { DashView.badgeId = null }, onRevoke = { DashView.badgeId = null; apAsk(ApRow(bid, "badge", (apBadges.firstOrNull { it.first == bid }?.second?.get("company") as? String) ?: "", "", 0L, "")) })
         }
         revokeAsk?.let { (rid, rname) ->
             AlertDialog(
@@ -444,8 +444,8 @@ fun DashboardDialog(onDismiss: () -> Unit) {
             )
         }
         if (apSheet.isNotEmpty()) {
-            val recent = apSheet == "recent"
-            val posts = apRows.filter { it.kind == "job" }.let { l -> if (recent) l.sortedByDescending { it.ts } else l.sortedBy { it.ts } }
+            val recent = apSheet != "old"
+            val posts = apRows.filter { it.kind == "job" && apSheet != "badges" }.let { l -> if (recent) l.sortedByDescending { it.ts } else l.sortedBy { it.ts } }
             val bdg = apRows.filter { it.kind == "badge" }.let { l -> if (recent) l.sortedByDescending { it.ts } else l.sortedBy { it.ts } }
             val closeSheet = { apSheet = ""; selectMode = false; selected = emptySet() }
             val src1 = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
@@ -463,7 +463,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                             .padding(16.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (recent) "Recent approve" else "Old approve", color = DashWhite, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text(if (apSheet == "badges") "Approved badges" else if (recent) "Recent approve" else "Old approve", color = DashWhite, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             IconButton(onClick = { selectMode = !selectMode; selected = emptySet() }) {
                                 Icon(Icons.Outlined.Edit, contentDescription = "Select", tint = if (selectMode) DashBlue else DashWhite)
                             }
@@ -475,8 +475,8 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("Posts (" + posts.size + ")", color = DashDim, fontSize = 13.sp)
-                            if (posts.isEmpty()) Text("Walang live posts.", color = DashDim, fontSize = 13.sp)
+                            if (apSheet != "badges") Text("Posts (" + posts.size + ")", color = DashDim, fontSize = 13.sp)
+                            if (posts.isEmpty() && apSheet != "badges") Text("Walang live posts.", color = DashDim, fontSize = 13.sp)
                             posts.take(apShown).forEach { r ->
                                 ApRowView(r, selectMode, r.id in selected,
                                     { selected = if (r.id in selected) selected - r.id else selected + r.id },
@@ -734,7 +734,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 val dsRepComToday = reportDocs.count { dsReportIsComment(it) && dsReportSecs(it) >= dsNow - 86400L }
                 item { DsSystemCard(live.size, dsExpired) }
                 item { DsTitleBlock { Toast.makeText(ctx, "Coming soon", Toast.LENGTH_SHORT).show() } }
-                item { DsStatGrid(live.size, dsDays, avg, upPct, fb?.size ?: 0, dsWithComments) { showFb = true } }
+                item { DsStatGrid(live.size, dsDays, avg, upPct, fb?.size ?: 0, dsWithComments, onApproved = { apShown = 10; apSheet = "badges" }) { showFb = true } }
                 item { DsReportsCard(dsRepCom, dsRepAcc, dsRepComToday) { showReports = true } }
                 item { DsSnapshotCard(dsToday, dsPendingN, dsExpired) }
 

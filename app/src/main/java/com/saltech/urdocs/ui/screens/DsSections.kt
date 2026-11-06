@@ -312,10 +312,10 @@ private fun DsStat(
 }
 
 @Composable
-internal fun DsStatGrid(approved: Int, days: List<Int>, rating: Double?, aiPct: Int?, feedback: Int, withComments: Int, onFeedback: () -> Unit) {
+internal fun DsStatGrid(approved: Int, days: List<Int>, rating: Double?, aiPct: Int?, feedback: Int, withComments: Int, onApproved: () -> Unit = {}, onFeedback: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            DsStat("APPROVED", DsGreen, "\u2713", "$approved", "", "posts \u00B7 live", Modifier.weight(1f)) {
+            DsStat("APPROVED", DsGreen, "\u2713", "$approved", "", "posts \u00B7 live", Modifier.weight(1f), onClick = onApproved) {
                 DsMiniBars(days)
             }
             DsStat(

@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -46,9 +47,9 @@ import androidx.compose.ui.window.DialogProperties
 import com.google.firebase.firestore.FirebaseFirestore
 
 @Composable
-internal fun UserProfileFullDialog(uid: String, fallbackName: String, onClose: () -> Unit) {
+internal fun UserProfileFullDialog(uid: String, fallbackName: String, onClose: () -> Unit, onRevoke: (() -> Unit)? = null) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        OtherProfileContent(uid, fallbackName, onClose)
+        OtherProfileContent(uid, fallbackName, onClose, onRevoke)
     }
 }
 
@@ -62,7 +63,7 @@ private fun OpStat(label: String, value: Int, modifier: Modifier) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () -> Unit) {
+private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () -> Unit, onRevoke: (() -> Unit)? = null) {
     var ob by remember(uid) { mutableStateOf(false) }
     LaunchedEffect(uid) { com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(uid).get().addOnSuccessListener { ob = it.getBoolean("badge") == true } }
     val ctx = LocalContext.current
@@ -252,6 +253,13 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
         }
         IconButton(onClick = onBack, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(4.dp)) {
             Icon(Icons.Filled.ArrowBack, "Back", tint = Color(0xFF8FA3CC))
+        }
+        if (onRevoke != null) {
+            Button(
+                onClick = onRevoke,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 28.dp).fillMaxWidth().height(46.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828), contentColor = Color.White)
+            ) { Text("Revoke badge", fontSize = 14.sp) }
         }
         if (!isMe) {
             Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(4.dp)) {
