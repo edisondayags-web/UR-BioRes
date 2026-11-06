@@ -133,13 +133,20 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
             }
     }
 
-    val coverBmp = remember(info?.coverB64) {
+    val coverBmp = androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, info?.coverB64) {
         val cs = info?.coverB64 ?: ""
-        if (cs.isEmpty()) null else try {
-            val cb = android.util.Base64.decode(cs, android.util.Base64.DEFAULT)
-            android.graphics.BitmapFactory.decodeByteArray(cb, 0, cb.size)?.asImageBitmap()
-        } catch (e: Exception) { null }
-    }
+        value = if (cs.isEmpty()) null else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            try {
+                val cb = android.util.Base64.decode(cs, android.util.Base64.DEFAULT)
+                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeByteArray(cb, 0, cb.size, o)
+                var s = 1
+                while (o.outWidth / (s * 2) >= 1080) s *= 2
+                val o2 = android.graphics.BitmapFactory.Options().apply { inSampleSize = s }
+                android.graphics.BitmapFactory.decodeByteArray(cb, 0, cb.size, o2)?.asImageBitmap()
+            } catch (e: Exception) { null }
+        }
+    }.value
     val listState = rememberLazyListState()
     val collapsed by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
