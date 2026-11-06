@@ -31,12 +31,12 @@ internal fun bioLinkify(text: String): AnnotatedString = buildAnnotatedString {
 }
 
 @Composable
-internal fun BioText(text: String, color: Color, modifier: Modifier = Modifier, onOtherTap: (() -> Unit)? = null) {
+internal fun BioText(text: String, color: Color, modifier: Modifier = Modifier, onOtherTap: (() -> Unit)? = null, fontSize: androidx.compose.ui.unit.TextUnit = 13.sp, lineHeight: androidx.compose.ui.unit.TextUnit = 18.sp) {
     val ctx = LocalContext.current
     val annotated = remember(text) { bioLinkify(text) }
     ClickableText(
         text = annotated,
-        style = TextStyle(color = color, fontSize = 13.sp, lineHeight = 18.sp),
+        style = TextStyle(color = color, fontSize = fontSize, lineHeight = lineHeight),
         modifier = modifier,
         onClick = { off ->
             val a = annotated.getStringAnnotations("URL", off, off).firstOrNull()

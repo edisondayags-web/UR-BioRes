@@ -166,7 +166,7 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
                 Spacer(Modifier.width(6.dp))
                 Text(JobSocial.ago(c.at), color = CMuted, fontSize = 11.sp)
             }
-            Text(c.text, color = CText, fontSize = 14.sp, lineHeight = 20.sp)
+            BioText(c.text, CText, fontSize = 14.sp, lineHeight = 20.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
                 CLike(c, jobId)
                 if (!reply) {
