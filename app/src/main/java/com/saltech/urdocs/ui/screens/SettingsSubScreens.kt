@@ -333,6 +333,56 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                 ) { Text("Log out") }
             }
         }
+        var showDel by remember { mutableStateOf(false) }
+        var delMsg by remember { mutableStateOf("") }
+        if (isLoggedIn) {
+            Spacer(Modifier.height(12.dp))
+            Button(
+                onClick = { delMsg = ""; showDel = true },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD50032), contentColor = Color.White)
+            ) { Text("Delete my account") }
+        }
+        if (showDel) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { showDel = false },
+                title = { Text("Delete account?") },
+                text = { Text(if (delMsg.isNotBlank()) delMsg else "Delete your account and all your data? This cannot be undone.") },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { showDel = false }) { Text("Cancel") } },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = {
+                        val fa = com.google.firebase.auth.FirebaseAuth.getInstance()
+                        val u = fa.currentUser
+                        if (u == null) {
+                            showDel = false
+                        } else if (System.currentTimeMillis() - (u.metadata?.lastSignInTimestamp ?: 0L) > 5 * 60 * 1000L) {
+                            delMsg = "Please log out and log in again, then try deleting again."
+                        } else {
+                            val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                            val uid = u.uid
+                            db.collection("jobs").whereEqualTo("ownerUid", uid).get().addOnSuccessListener { snap ->
+                                val batch = db.batch()
+                                snap.documents.forEach { batch.delete(it.reference) }
+                                batch.delete(db.collection("users").document(uid))
+                                batch.commit().addOnSuccessListener {
+                                    u.delete().addOnSuccessListener {
+                                        fa.signInAnonymously()
+                                        authState.value = null
+                                        showDel = false
+                                    }.addOnFailureListener {
+                                        delMsg = "Could not delete your account. Please log out, log in again, and retry."
+                                    }
+                                }.addOnFailureListener {
+                                    delMsg = "Could not delete your data. Please try again."
+                                }
+                            }.addOnFailureListener {
+                                delMsg = "Could not reach the server. Please try again."
+                            }
+                        }
+                    }) { Text("Delete", color = Color(0xFFD50032)) }
+                }
+            )
+        }
         if (showLock) {
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { showLock = false },
