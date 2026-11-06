@@ -67,6 +67,17 @@ private class RGroup(
     val ids: List<String>, val reasons: List<Pair<String, Int>>, val notes: List<String>
 )
 
+private class RUser(val uid: String, val nick: String, val kind: String, val until: Long, val reason: String)
+
+private fun raLeft(ms: Long): String {
+    if (ms <= 0L) return "Ended"
+    val m = ms / 60000L
+    val d = m / 1440L
+    val h = (m % 1440L) / 60L
+    val mm = m % 60L
+    return if (d > 0L) d.toString() + "d " + h + "h left" else if (h > 0L) h.toString() + "h " + mm + "m left" else mm.toString() + "m left"
+}
+
 private fun raSecs(d: String): Long {
     val n = d.dropLast(1).toLongOrNull() ?: return 0L
     return if (d.endsWith("D")) n * 86400L else n * 3600L
@@ -276,6 +287,47 @@ internal fun ReportsDialog(onClose: () -> Unit) {
         onDispose { reg.remove() }
     }
 
+    var held by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
+    var muted by remember { mutableStateOf<List<Pair<String, Map<String, Any?>>>>(emptyList()) }
+    DisposableEffect(Unit) {
+        val udb = FirebaseFirestore.getInstance()
+        val r1 = udb.collection("users").whereIn("status", listOf("held", "disabled"))
+            .addSnapshotListener { snap, err ->
+                if (err == null) held = (snap?.documents ?: emptyList()).map { it.id to (it.data ?: emptyMap<String, Any?>()) }
+            }
+        val r2 = udb.collection("users").whereGreaterThan("muteUntil", Timestamp.now())
+            .addSnapshotListener { snap, err ->
+                if (err == null) muted = (snap?.documents ?: emptyList()).map { it.id to (it.data ?: emptyMap<String, Any?>()) }
+            }
+        onDispose { r1.remove(); r2.remove() }
+    }
+    val nowMs = System.currentTimeMillis()
+    val restr = (held.map { (id, d) ->
+        val st = (d["status"] as? String) ?: "held"
+        RUser(
+            id, (d["nick"] as? String)?.takeIf { it.isNotBlank() } ?: id.take(6),
+            if (st == "disabled") "off" else "hold",
+            if (st == "disabled") 0L else ((d["heldUntil"] as? Timestamp)?.toDate()?.time ?: 0L),
+            (d["modReason"] as? String) ?: ""
+        )
+    } + muted.mapNotNull { (id, d) ->
+        val u = (d["muteUntil"] as? Timestamp)?.toDate()?.time ?: 0L
+        if (u > nowMs) RUser(id, (d["nick"] as? String)?.takeIf { it.isNotBlank() } ?: id.take(6), "mute", u, (d["modReason"] as? String) ?: "") else null
+    }).sortedBy { it.kind }
+
+    fun lift(u: RUser) {
+        busy = true
+        val m = hashMapOf<String, Any>()
+        when (u.kind) {
+            "mute" -> m["muteUntil"] = FieldValue.delete()
+            "hold" -> { m["status"] = FieldValue.delete(); m["heldUntil"] = FieldValue.delete() }
+            else -> m["status"] = FieldValue.delete()
+        }
+        FirebaseFirestore.getInstance().collection("users").document(u.uid).set(m, SetOptions.merge())
+            .addOnSuccessListener { busy = false; Toast.makeText(ctx, "Restriction lifted", Toast.LENGTH_SHORT).show() }
+            .addOnFailureListener { busy = false; Toast.makeText(ctx, "Failed, check rules/login", Toast.LENGTH_SHORT).show() }
+    }
+
     val nComments = rows.count { (it.second["type"] as? String) == "comment" }
     val nAccounts = rows.count { (it.second["type"] as? String) == "account" }
     val groups = rows.filter { (it.second["type"] as? String) == tab }
@@ -360,13 +412,40 @@ internal fun ReportsDialog(onClose: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RaChip("Comments (" + nComments + ")", tab == "comment", Modifier.weight(1f)) { tab = "comment" }
                     RaChip("Accounts (" + nAccounts + ")", tab == "account", Modifier.weight(1f)) { tab = "account" }
+                    RaChip("Restricted (" + restr.size + ")", tab == "restricted", Modifier.weight(1f), RaOrange) { tab = "restricted" }
                 }
                 if (failed) Text("Couldn't load. Check the Firestore rules.", color = Color(0xFFFF8A80), fontSize = 13.sp, modifier = Modifier.padding(16.dp))
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (loaded && groups.isEmpty()) {
+                    if (tab == "restricted") {
+                        if (restr.isEmpty()) item { Text("No restricted users.", color = RaDim, fontSize = 13.sp) }
+                        items(restr, key = { it.kind + it.uid }) { u ->
+                            Column(Modifier.fillMaxWidth().background(RaCard, RoundedCornerShape(12.dp)).padding(12.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(u.nick, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                    Text(
+                                        when (u.kind) { "mute" -> "Muted"; "hold" -> "Held"; else -> "Disabled" },
+                                        color = if (u.kind == "off") Color(0xFFFF8A80) else Color(0xFFFFB74D),
+                                        fontSize = 12.sp, fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                Spacer(Modifier.height(4.dp))
+                                Text(if (u.kind == "off") "Permanent" else raLeft(u.until - nowMs), color = RaDim, fontSize = 12.sp)
+                                if (u.reason.isNotBlank()) Text("Reason: " + u.reason, color = RaDim, fontSize = 12.sp)
+                                Spacer(Modifier.height(10.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    RaChip(
+                                        when (u.kind) { "mute" -> "Unmute"; "hold" -> "Unhold"; else -> "Enable account" },
+                                        true, Modifier.weight(2f)
+                                    ) { if (!busy) lift(u) }
+                                    RaChip("Profile", false, Modifier.weight(1f)) { viewUid = Pair(u.uid, u.nick) }
+                                }
+                            }
+                        }
+                    }
+                    if (tab != "restricted" && loaded && groups.isEmpty()) {
                         item { Text("No open reports.", color = RaDim, fontSize = 13.sp) }
                     }
-                    items(groups, key = { it.type + it.key }) { g ->
+                    items(if (tab == "restricted") emptyList<RGroup>() else groups, key = { it.type + it.key }) { g ->
                         Column(Modifier.fillMaxWidth().background(RaCard, RoundedCornerShape(12.dp)).padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(g.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
