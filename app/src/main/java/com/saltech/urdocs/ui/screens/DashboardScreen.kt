@@ -167,7 +167,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     var dsActive by remember { mutableStateOf("recent") }
     var showFb by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
-        val regRep = FirebaseFirestore.getInstance().collection("reports")
+        val regRep = FirebaseFirestore.getInstance().collection("reports").whereEqualTo("status", "open")
             .addSnapshotListener { snap, _ -> reportDocs = snap?.documents?.map { it.data ?: emptyMap<String, Any?>() } ?: emptyList() }
         onDispose { regRep.remove() }
     }
