@@ -205,6 +205,20 @@ internal object JobSocial {
         db.collection("users").document(me)
             .set(hashMapOf<String, Any>("nick" to nick).also { if (photo.isNotEmpty()) it["photo"] = photo; it["cover"] = if (cover.isNotEmpty()) cover else FieldValue.delete() }, SetOptions.merge())
             .addOnSuccessListener { prefs.edit().putString("profile_sig", sig).apply() }
+        try {
+            val pp = prefs.getString("photo_path", null)
+            val bb = if (pp != null) android.graphics.BitmapFactory.decodeFile(pp) else null
+            if (bb != null) {
+                val bsc = 512f / maxOf(bb.width, bb.height)
+                val btt = if (bsc < 1f) android.graphics.Bitmap.createScaledBitmap(
+                    bb, (bb.width * bsc).toInt().coerceAtLeast(1), (bb.height * bsc).toInt().coerceAtLeast(1), true
+                ) else bb
+                val bbo = java.io.ByteArrayOutputStream()
+                btt.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, bbo)
+                val big = android.util.Base64.encodeToString(bbo.toByteArray(), android.util.Base64.NO_WRAP)
+                if (big.length <= 300000) db.collection("user_photos").document(me).set(hashMapOf<String, Any>("photo" to big))
+            }
+        } catch (_: Exception) {}
     }
 
     fun markRead(id: String) { db.collection("notifications").document(id).update("read", true) }

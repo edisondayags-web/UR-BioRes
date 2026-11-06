@@ -166,6 +166,21 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
             item {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     val photoOpen = remember { mutableStateOf(false) }
+                    val bigPhoto = remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+                    androidx.compose.runtime.LaunchedEffect(photoOpen.value) {
+                        if (photoOpen.value && bigPhoto.value == null) {
+                            com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("user_photos").document(uid).get()
+                                .addOnSuccessListener { d ->
+                                    try {
+                                        val b = d.getString("photo") ?: ""
+                                        if (b.isNotEmpty()) {
+                                            val by = android.util.Base64.decode(b, android.util.Base64.DEFAULT)
+                                            bigPhoto.value = android.graphics.BitmapFactory.decodeByteArray(by, 0, by.size)?.asImageBitmap()
+                                        }
+                                    } catch (_: Exception) {}
+                                }
+                        }
+                    }
                     Box(
                         Modifier.size(88.dp).border(2.dp, Color(0xFF1A5CFF), CircleShape)
                             .padding(5.dp).clip(CircleShape).background(Color(0xFF0A1D4A))
@@ -181,7 +196,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                                 Modifier.fillMaxSize().background(Color(0xE6000000)).clickable { photoOpen.value = false },
                                 contentAlignment = Alignment.Center
                             ) {
-                                Image(ph, null, contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = Modifier.fillMaxWidth().padding(16.dp))
+                                Image(bigPhoto.value ?: ph, null, contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = Modifier.fillMaxWidth().padding(16.dp))
                             }
                         }
                         if (ph != null) Image(ph, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
