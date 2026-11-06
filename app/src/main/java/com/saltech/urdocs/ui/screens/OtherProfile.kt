@@ -165,12 +165,25 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
         ) {
             item {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    val photoOpen = remember { mutableStateOf(false) }
                     Box(
                         Modifier.size(88.dp).border(2.dp, Color(0xFF1A5CFF), CircleShape)
-                            .padding(5.dp).clip(CircleShape).background(Color(0xFF0A1D4A)),
+                            .padding(5.dp).clip(CircleShape).background(Color(0xFF0A1D4A))
+                            .clickable(enabled = info?.photo != null) { photoOpen.value = true },
                         contentAlignment = Alignment.Center
                     ) {
                         val ph = info?.photo
+                        if (ph != null && photoOpen.value) androidx.compose.ui.window.Dialog(
+                            onDismissRequest = { photoOpen.value = false },
+                            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+                        ) {
+                            Box(
+                                Modifier.fillMaxSize().background(Color(0xE6000000)).clickable { photoOpen.value = false },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Image(ph, null, contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = Modifier.fillMaxWidth().padding(16.dp))
+                            }
+                        }
                         if (ph != null) Image(ph, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                         else Text(name.take(2).uppercase(), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Medium)
                     }

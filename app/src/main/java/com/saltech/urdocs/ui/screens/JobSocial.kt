@@ -165,13 +165,20 @@ internal object JobSocial {
             if (path != null) {
                 val bmp = android.graphics.BitmapFactory.decodeFile(path)
                 if (bmp != null) {
-                    val sc = 96f / maxOf(bmp.width, bmp.height)
-                    val t = if (sc < 1f) android.graphics.Bitmap.createScaledBitmap(
-                        bmp, (bmp.width * sc).toInt().coerceAtLeast(1), (bmp.height * sc).toInt().coerceAtLeast(1), true
-                    ) else bmp
-                    val bo = java.io.ByteArrayOutputStream()
-                    t.compress(android.graphics.Bitmap.CompressFormat.JPEG, 70, bo)
-                    photo = android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP)
+                    for (px in intArrayOf(256, 200, 160, 128)) {
+                        val sc = px.toFloat() / maxOf(bmp.width, bmp.height)
+                        val t = if (sc < 1f) android.graphics.Bitmap.createScaledBitmap(
+                            bmp, (bmp.width * sc).toInt().coerceAtLeast(1), (bmp.height * sc).toInt().coerceAtLeast(1), true
+                        ) else bmp
+                        var done = false
+                        for (q in intArrayOf(80, 70, 60, 50)) {
+                            val bo = java.io.ByteArrayOutputStream()
+                            t.compress(android.graphics.Bitmap.CompressFormat.JPEG, q, bo)
+                            val b64 = android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP)
+                            if (b64.length <= 19000) { photo = b64; done = true; break }
+                        }
+                        if (done) break
+                    }
                 }
             }
         } catch (_: Exception) {}
