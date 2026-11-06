@@ -97,25 +97,31 @@ private fun BodyHeading(text: String) {
 fun PrivacyPolicyScreen(onBack: () -> Unit) {
     DetailScreenScaffold(title = "Privacy Policy", onBack = onBack) {
         BodyHeading("What we collect")
-        BodyText("If you log in: your email and a user ID (Firebase). Your nickname, bio and profile photo if you add them. The job posts, comments, likes, shares and follows you make. The messages you send to the AI assistant and job search, and feedback you choose to send. A device identifier used for unlock codes, usage limits and ads.")
+        BodyText("Email and user ID (login via Firebase). Nickname, bio and profile photo. Your job posts, comments, likes, shares and follows. Messages to the AI assistant and job search. Feedback and reports you send. Email and company name for Blue badge requests. Device ID (Android ID) for unlock codes and usage limits. Crash reports and usage stats (Firebase Crashlytics and Analytics).")
+
+        BodyHeading("Microphone")
+        BodyText("Interview practice records your voice on your device so you can play it back. The recording is not uploaded.")
+
+        BodyHeading("AI features")
+        BodyText("The text and photos you provide in AI chat, job search or AI-assisted writing are sent to our AI and search providers (Google Gemini, OpenRouter, Serper, Tavily) to produce a reply. Please do not enter sensitive information you do not want processed.")
 
         BodyHeading("Your documents")
         BodyText("Resumes, bio-data and letters are made and saved on your device. They are not uploaded unless you choose to share them.")
 
-        BodyHeading("AI features")
-        BodyText("When you use AI chat, job search or AI-assisted writing, the text and photos you provide are sent to our AI and search providers to produce a reply. Please do not enter sensitive information you do not want processed.")
-
         BodyHeading("Public content")
         BodyText("Your nickname, photo, bio, job posts and comments can be seen by other users.")
 
-        BodyHeading("Third parties")
-        BodyText("Google Firebase (login, database), Google AdMob (ads), and AI and search providers (Google Gemini, OpenRouter, Serper, Tavily). We do not sell your personal information.")
+        BodyHeading("Ads")
+        BodyText("The feed shows ads labeled \"Sponsored\" (Google AdMob or direct sponsors). We do not give sponsors your personal information.")
 
-        BodyHeading("Photos and storage")
-        BodyText("We ask for access only so you can choose a photo and save your finished document to your gallery.")
+        BodyHeading("Third parties")
+        BodyText("Google Firebase, Google AdMob, and the AI and search providers above. We do not sell your personal information.")
 
         BodyHeading("Deleting your data")
         BodyText("Email us from the email you used to log in and we will delete your account and data. Contact: edisondayags@gmail.com")
+
+        BodyHeading("Children")
+        BodyText("The app is not for children under 13.")
 
         BodyHeading("Full policy")
         val ppCtx = LocalContext.current
@@ -135,6 +141,9 @@ fun TermsConditionsScreen(onBack: () -> Unit) {
         BodyHeading("Availability")
         BodyText("Because UR JobRes is a product of Sal-Tech, an upcoming startup, there may be downtime, updates, or feature changes as it continues to be developed.")
 
+        BodyHeading("Ads and Sponsors")
+        BodyText("Sponsored posts are always labeled \"Sponsored\". We may decline any sponsored ad for any reason, including ads from competing job platforms.")
+
         BodyHeading("Limitation of Liability")
         BodyText("Sal-Tech and the developer are not liable for any issues that may arise from the use of documents generated using the app (for example, an employer or agency rejecting a submitted document).")
     }
@@ -149,11 +158,14 @@ fun DataPermissionsScreen(onBack: () -> Unit) {
         BodyHeading("💾 Storage")
         BodyText("Used to save the final resume/bio-data/letter as an image file on your device, inside the Pictures/URDocs folder.")
 
+        BodyHeading("🎤 Microphone")
+        BodyText("Used for interview practice. Your voice is recorded and played back on your device only. It is not uploaded.")
+
         BodyHeading("🌐 Internet")
-        BodyText("Used only for future app updates; it is not used to upload the personal details you enter into the forms.")
+        BodyText("Used for login, the job feed, AI features, ads and crash reports. The resumes and letters you make are not uploaded.")
 
         BodyHeading("Why we ask for these")
-        BodyText("UR JobRes is designed to keep your data local to your device. The permissions requested are only for the app's core function: creating and saving your document.")
+        BodyText("The permissions are only for the app's features: creating and saving your documents, interview practice, and connecting to online features.")
     }
 }
 
