@@ -299,7 +299,7 @@ fun InboxScreen(
                                         Text(n.time, color = Color(0xFF8FA3C7), fontSize = 12.sp)
                                     }
                                     Text(when (n.kind) { "badge_approved" -> "Your blue badge request was approved"; "badge_declined" -> "Request declined. Tap to see why"; "badge_revoked" -> "Your blue badge was revoked. Tap to see why"; else -> n.line1 }, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(n.label, color = Color(0xFF6F8AC4), fontSize = 13.sp, maxLines = 1)
+                                    if (n.label.isNotBlank()) Box(Modifier.padding(top = 4.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(kindColor(n.kind).copy(alpha = 0.35f)).padding(horizontal = 12.dp, vertical = 4.dp)) { Text(n.label, color = Color.White, fontSize = 13.sp, maxLines = 1) }
                                 }
                                 Spacer(Modifier.width(10.dp))
                                 if (n.unread) {
