@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBackIosNew
@@ -40,8 +41,17 @@ private val PuColors = listOf(
 )
 
 @Composable
-private fun PuField(label: String, value: String, hint: String, maxLen: Int, onChange: (String) -> Unit) {
-    Column {
+private fun PuField(label: String, value: String, hint: String, maxLen: Int, badTick: Int = 0, onChange: (String) -> Unit) {
+    val sx = remember { androidx.compose.animation.core.Animatable(0f) }
+    var flash by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(badTick) {
+        if (badTick > 0) {
+            flash = true
+            for (v in floatArrayOf(-12f, 10f, -8f, 6f, -3f, 0f)) sx.animateTo(v, androidx.compose.animation.core.tween<Float>(55))
+            flash = false
+        }
+    }
+    Column(Modifier.graphicsLayer { translationX = sx.value }) {
         Text(label, color = Color(0xFF7F8AA3), fontSize = 12.sp)
         Spacer(Modifier.height(4.dp))
         BasicTextField(
@@ -53,7 +63,7 @@ private fun PuField(label: String, value: String, hint: String, maxLen: Int, onC
             modifier = Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
                 .background(Color(0xFF08122B))
-                .border(1.dp, Color(0xFF1E2A4A), RoundedCornerShape(12.dp))
+                .border(1.dp, if (flash) Color(0xFFFF3B30) else Color(0xFF1E2A4A), RoundedCornerShape(12.dp))
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             decorationBox = { inner ->
                 Box {
@@ -76,6 +86,20 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
     var loc by remember { mutableStateOf("") }
     var contact by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
+    var tickNick by remember { mutableStateOf(0) }
+    var tickTitle by remember { mutableStateOf(0) }
+    var tickLoc by remember { mutableStateOf(0) }
+    var tickContact by remember { mutableStateOf(0) }
+    var tickBody by remember { mutableStateOf(0) }
+    var bodyFlash by remember { mutableStateOf(false) }
+    val bodyX = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(tickBody) {
+        if (tickBody > 0) {
+            bodyFlash = true
+            for (v in floatArrayOf(-12f, 10f, -8f, 6f, -3f, 0f)) bodyX.animateTo(v, androidx.compose.animation.core.tween<Float>(55))
+            bodyFlash = false
+        }
+    }
     var bg by remember { mutableStateOf(3) }
     var sending by remember { mutableStateOf(false) }
 
@@ -92,11 +116,15 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
             Toast.makeText(ctx, "Fill in Title, Location, Contact and Details luv", Toast.LENGTH_SHORT).show()
             return
         }
-        for (f in listOf(title, loc, contact, body, nick)) {
-            if (ContentFilter.check(f).level == ContentFilter.Level.BLOCK) {
-                Toast.makeText(ctx, "Please remove inappropriate words from your post.", Toast.LENGTH_LONG).show()
-                return
-            }
+        var badAny = false
+        if (ContentFilter.check(nick).level == ContentFilter.Level.BLOCK) { tickNick++; badAny = true }
+        if (ContentFilter.check(title).level == ContentFilter.Level.BLOCK) { tickTitle++; badAny = true }
+        if (ContentFilter.check(loc).level == ContentFilter.Level.BLOCK) { tickLoc++; badAny = true }
+        if (ContentFilter.check(contact).level == ContentFilter.Level.BLOCK) { tickContact++; badAny = true }
+        if (ContentFilter.check(body).level == ContentFilter.Level.BLOCK) { tickBody++; badAny = true }
+        if (badAny) {
+            Toast.makeText(ctx, "Please remove inappropriate words from your post.", Toast.LENGTH_LONG).show()
+            return
         }
         val nk = nick.trim().ifBlank { "Anonymous" }
         prefs.edit().putString("post_nick", nk).apply()
@@ -125,9 +153,10 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
         }
         Spacer(Modifier.height(16.dp))
         Box(
-            Modifier.fillMaxWidth().height(200.dp)
+            Modifier.fillMaxWidth().height(200.dp).graphicsLayer { translationX = bodyX.value }
                 .clip(RoundedCornerShape(16.dp))
                 .background(Brush.linearGradient(PuColors[bg]))
+                .then(if (bodyFlash) Modifier.border(2.dp, Color(0xFFFF3B30), RoundedCornerShape(16.dp)) else Modifier)
                 .padding(18.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -148,10 +177,10 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
             )
         }
         Spacer(Modifier.height(16.dp))
-        PuField("Your name / Company name", nick, "Nickname / Company name", 40) { nick = it }
-        PuField("Job title", title, "e.g. Cashier, Service Crew", 100) { title = it }
-        PuField("Location", loc, "e.g. Pangantucan, Bukidnon", 120) { loc = it }
-        PuField("Contact", contact, "Number, FB link or email", 120) { contact = it }
+        PuField("Your name / Company name", nick, "Nickname / Company name", 40, badTick = tickNick) { nick = it }
+        PuField("Job title", title, "e.g. Cashier, Service Crew", 100, badTick = tickTitle) { title = it }
+        PuField("Location", loc, "e.g. Pangantucan, Bukidnon", 120, badTick = tickLoc) { loc = it }
+        PuField("Contact", contact, "Number, FB link or email", 120, badTick = tickContact) { contact = it }
         Spacer(Modifier.height(20.dp))
         Box(
             Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))

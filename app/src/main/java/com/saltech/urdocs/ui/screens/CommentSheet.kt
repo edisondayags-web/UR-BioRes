@@ -226,6 +226,8 @@ private fun CStagger(index: Int, settled: Boolean, content: @Composable () -> Un
 @Composable
 internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: String, postTitle: String, onClose: () -> Unit) {
     var text by remember { mutableStateOf("") }
+    val shakeX = remember { androidx.compose.animation.core.Animatable(0f) }
+    var badFlash by remember { mutableStateOf(false) }
     var replyTo by remember { mutableStateOf<JobComment?>(null) }
     val replyFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(replyTo) { if (replyTo != null) { kotlinx.coroutines.delay(100); try { replyFocus.requestFocus() } catch (e: Exception) {} } }
@@ -241,11 +243,19 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { val pf = ctx.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE); ProfileSwap.ensureOwner(ctx, pf); JobSocial.syncMyProfile(pf) }
 
+    fun shakeNow() {
+        badFlash = true
+        scope.launch {
+            for (v in floatArrayOf(-12f, 10f, -8f, 6f, -3f, 0f)) shakeX.animateTo(v, androidx.compose.animation.core.tween<Float>(55))
+            badFlash = false
+        }
+    }
+
     fun send() {
         val t = text.trim()
         if (ModState.muteUntil > System.currentTimeMillis()) { Toast.makeText(ctx, "Your comments are disabled for now. Try again later.", Toast.LENGTH_SHORT).show(); return }
         if (t.isEmpty()) return
-        if (ContentFilter.check(t).level == ContentFilter.Level.BLOCK) { Toast.makeText(ctx, "Please keep it respectful.", Toast.LENGTH_SHORT).show(); return }
+        if (ContentFilter.check(t).level == ContentFilter.Level.BLOCK) { shakeNow(); Toast.makeText(ctx, "Please keep it respectful.", Toast.LENGTH_SHORT).show(); return }
         if (JobSocial.uid() == null) {
             Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()
             return
@@ -373,7 +383,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                     val rt = replyTo
                     Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x1AFFFFFF)))
                     Row(
-                        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 14.dp),
+                        Modifier.fillMaxWidth().graphicsLayer { translationX = shakeX.value }.then(if (badFlash) Modifier.background(Color(0x33FF3B30)) else Modifier).padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         run { val myInfo by rememberProfile(JobSocial.uid() ?: ""); CAvatar(myInfo?.nick?.takeIf { it.isNotBlank() } ?: "You", 32, myInfo?.photo) }
