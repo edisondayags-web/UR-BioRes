@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.outlined.Reply
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Schedule
@@ -515,7 +516,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = if (lowBar) 28.dp else 96.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f }
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp)).background(Color(0xFF06122C))
-                .border(1.dp, Color(0xFF1D4FC4).copy(alpha = cardA), RoundedCornerShape(18.dp))
+                .drawBehind { drawRoundRect(Color(0xFF1D4FC4).copy(alpha = cardA), cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx())) }
                 .clickable(enabled = p.ownerUid.isNotBlank()) { showOwner = true }
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
