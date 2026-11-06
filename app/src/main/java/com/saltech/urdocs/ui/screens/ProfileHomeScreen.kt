@@ -376,7 +376,7 @@ fun MyProfileScreen(
                                         placeholder = { Text("Tell people who you are and what you're looking for", color = Color(0xFF6F86B3), fontSize = 13.sp) },
                                         colors = OutlinedTextFieldDefaults.colors(
                                             focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-                                            focusedBorderColor = PfBlue, unfocusedBorderColor = PfLine,
+                                            focusedBorderColor = Color.Transparent, unfocusedBorderColor = Color.Transparent,
                                             cursorColor = PfBlue
                                         )
                                     )
