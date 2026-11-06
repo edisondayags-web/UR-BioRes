@@ -197,6 +197,7 @@ internal fun ReportsDialog(onClose: () -> Unit) {
     var tab by remember { mutableStateOf("comment") }
     var busy by remember { mutableStateOf(false) }
     var acting by remember { mutableStateOf<RGroup?>(null) }
+    var viewUid by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     DisposableEffect(Unit) {
         val reg = FirebaseFirestore.getInstance().collection("reports").whereEqualTo("status", "open")
@@ -273,6 +274,7 @@ internal fun ReportsDialog(onClose: () -> Unit) {
     }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        viewUid?.let { (vu, vn) -> UserProfileFullDialog(vu, vn, onClose = { viewUid = null }) }
         acting?.let { gg ->
             ModActionDialog(gg, onClose = { acting = null }, onApply = { a, d, r, dc -> apply(gg, a, d, r, dc) })
         }
@@ -306,6 +308,7 @@ internal fun ReportsDialog(onClose: () -> Unit) {
                             g.notes.forEach { Text("Note: " + it, color = RaDim, fontSize = 12.sp) }
                             Spacer(Modifier.height(10.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                RaChip("View", false, Modifier.weight(1f)) { if (g.targetUid.isNotBlank()) viewUid = Pair(g.targetUid, g.name) }
                                 RaChip("Take action", true, Modifier.weight(2f)) { if (!busy) acting = g }
                                 RaChip("Dismiss", false, Modifier.weight(1f)) { if (!busy) resolveOnly(g) }
                             }
