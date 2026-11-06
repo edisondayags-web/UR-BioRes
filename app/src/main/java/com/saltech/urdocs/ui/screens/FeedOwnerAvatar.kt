@@ -78,5 +78,5 @@ internal fun FeedOwnerAvatar(uid: String, fallbackName: String) {
             }
         }
     }
-    if (show) UserProfileFullDialog(uid, fallbackName) { show = false }
+    if (show) UserProfileFullDialog(uid, fallbackName, onClose = { show = false })
 }

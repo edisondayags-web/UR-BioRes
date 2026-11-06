@@ -330,7 +330,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     var ownerMenu by remember { mutableStateOf(false) }
     var showOpts by remember { mutableStateOf(false) }
     var clearMode by remember { mutableStateOf(false) }
-    if (showOwner) UserProfileFullDialog(p.ownerUid, p.nick.ifBlank { "User" }) { showOwner = false }
+    if (showOwner) UserProfileFullDialog(p.ownerUid, p.nick.ifBlank { "User" }, onClose = { showOwner = false })
     val ctx = LocalContext.current
     val myUid = FirebaseAuth.getInstance().currentUser?.uid
     val isOwner = !myUid.isNullOrBlank() && myUid == p.ownerUid

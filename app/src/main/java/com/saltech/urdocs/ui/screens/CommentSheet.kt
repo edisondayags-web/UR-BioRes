@@ -145,7 +145,7 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
     val hidePrefs = remember { ctxC.getSharedPreferences("ur_prefs", android.content.Context.MODE_PRIVATE) }
     var hidden by remember(c.id) { mutableStateOf(c.id.isNotBlank() && (hidePrefs.getStringSet("hidden_comments", emptySet()) ?: emptySet()).contains(c.id)) }
     if (hidden) return
-    if (showProfile) UserProfileFullDialog(c.uid, shownName) { showProfile = false }
+    if (showProfile) UserProfileFullDialog(c.uid, shownName, onClose = { showProfile = false })
     Row(Modifier.fillMaxWidth().padding(start = if (reply) 60.dp else 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
         CAvatar(shownName, if (reply) 26 else 34, info?.photo, Modifier.clickable { showProfile = true })
         Spacer(Modifier.width(10.dp))
