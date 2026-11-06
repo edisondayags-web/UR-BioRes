@@ -92,6 +92,12 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
             Toast.makeText(ctx, "Fill in Title, Location, Contact and Details luv", Toast.LENGTH_SHORT).show()
             return
         }
+        for (f in listOf(title, loc, contact, body, nick)) {
+            if (ContentFilter.check(f).level == ContentFilter.Level.BLOCK) {
+                Toast.makeText(ctx, "Please remove inappropriate words from your post.", Toast.LENGTH_LONG).show()
+                return
+            }
+        }
         val nk = nick.trim().ifBlank { "Anonymous" }
         prefs.edit().putString("post_nick", nk).apply()
         if (!puEnqueue(ctx, nk, title.trim(), loc.trim(), contact.trim(), body.trim(), bg)) {
