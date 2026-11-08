@@ -230,11 +230,6 @@ private fun PlansDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
                     }) { onPick("BUNDLE") }
 
                 Spacer(Modifier.height(22.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ShieldIcon(Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Bayad via GCash", color = Color.White, fontSize = 13.sp)
-                }
                 Spacer(Modifier.height(10.dp))
             }
         }
