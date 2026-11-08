@@ -217,8 +217,8 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
 private fun CStagger(index: Int, settled: Boolean, content: @Composable () -> Unit) {
     val a = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        delay(if (settled) 0L else 180L + index * 90L)
-        a.animateTo(1f, tween(450, easing = FastOutSlowInEasing))
+        delay(if (settled) 0L else minOf(index, 5) * 40L)
+        a.animateTo(1f, tween(250, easing = FastOutSlowInEasing))
     }
     Box(Modifier.graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 48f }) { content() }
 }
