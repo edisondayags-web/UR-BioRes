@@ -692,7 +692,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
             JobCenterMsg("Wala pang posts luv. Balik ka mamaya.")
         } else {
             
-            VerticalPager(state = pager, modifier = Modifier.fillMaxSize().nestedScroll(refreshConn)) { page ->
+            VerticalPager(state = pager, modifier = Modifier.fillMaxSize().nestedScroll(refreshConn), flingBehavior = androidx.compose.foundation.pager.PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = androidx.compose.animation.core.spring(dampingRatio = androidx.compose.animation.core.Spring.DampingRatioLowBouncy, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))) { page ->
                 JobCard(list[page], onCreate = onCreate, onDeleted = { id -> posts = posts?.filter { it.id != id } }, autoScrollOk = true)
             }
         }
