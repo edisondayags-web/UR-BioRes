@@ -125,7 +125,7 @@ fun PrivacyPolicyScreen(onBack: () -> Unit) {
 
         BodyHeading("Full policy")
         val ppCtx = LocalContext.current
-        Button(onClick = { ppCtx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://sites.google.com/view/ur-jobres-privacy-policy"))) }, modifier = Modifier.fillMaxWidth()) { Text("Open full policy online") }
+        Button(onClick = { ppCtx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://sites.google.com/view/ur-jobres-privacy-policy"))) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)) { Text("Open full policy online") }
     }
 }
 
