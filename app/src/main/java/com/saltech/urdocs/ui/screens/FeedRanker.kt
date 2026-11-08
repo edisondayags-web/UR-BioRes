@@ -6,7 +6,7 @@ import kotlin.math.ln
 import kotlin.math.min
 
 internal object FeedRanker {
-    const val BATCH = 15
+    const val BATCH = 5
     const val PAGE = 5
 
     private const val W_FRESH = 40.0
