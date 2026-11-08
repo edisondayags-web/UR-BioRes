@@ -203,7 +203,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                         else Text(name.take(2).uppercase(), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Medium)
                     }
                     Spacer(Modifier.height(10.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { Text(name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center); if (ob) { Spacer(Modifier.width(6.dp)); VerifiedBadge(22.dp) } }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { Text(name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center); if (ob) { Spacer(Modifier.width(6.dp)); VerifiedBadge(22.dp, gold = rememberIsGold(uid)) } }
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth().statsGlass().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OpStat("Followers", followers, Modifier.weight(1f))
@@ -252,7 +252,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                 itemsIndexed(jobs.chunked(2)) { ri, row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEachIndexed { ci, jp ->
-                            Box(Modifier.weight(1f)) { PfPostCard(jp, badge = ob) { viewIndex = ri * 2 + ci } }
+                            Box(Modifier.weight(1f)) { PfPostCard(jp, badge = ob, gold = rememberIsGold(uid)) { viewIndex = ri * 2 + ci } }
                         }
                         repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
                     }

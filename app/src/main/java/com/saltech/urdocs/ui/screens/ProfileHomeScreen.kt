@@ -98,14 +98,14 @@ private fun PfStat(label: String, value: Int, modifier: Modifier) {
 }
 
 @Composable
-internal fun PfPostCard(p: JobPost, badge: Boolean = false, onClick: () -> Unit) {
+internal fun PfPostCard(p: JobPost, badge: Boolean = false, gold: Boolean = false, onClick: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().height(138.dp)
             .clip(RoundedCornerShape(14.dp)).background(Brush.verticalGradient(colorStops = arrayOf(0f to Color(0x142F6BFF), 0.5f to Color(0x142F6BFF), 1f to Color(0x992F6BFF))))
             .clickable { onClick() }.padding(10.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Text(p.title, color = PfBlue, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)); if (badge) VerifiedBadge(12.dp) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Text(p.title, color = PfBlue, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)); if (badge) VerifiedBadge(12.dp, gold = gold) }
         Text(
             p.body, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium,
             maxLines = 4, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
@@ -332,7 +332,7 @@ fun MyProfileScreen(
                             }
                         }
                         Spacer(Modifier.height(10.dp))
-                        PfStag(1) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Text(nickname, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium); if (myBadge || user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) VerifiedBadge(22.dp) } }
+                        PfStag(1) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Text(nickname, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium); if (myBadge || user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) VerifiedBadge(22.dp, gold = user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) } }
                         
                         Spacer(Modifier.height(12.dp))
                         PfStag(3) {
@@ -424,7 +424,7 @@ fun MyProfileScreen(
                     }
                 } else {
                     itemsIndexed(list) { idx, p ->
-                        PfStag(if (idx < 6) 6 + idx else 0) { PfPostCard(p, badge = myBadge || user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) { viewIndex = idx } }
+                        PfStag(if (idx < 6) 6 + idx else 0) { PfPostCard(p, badge = myBadge || user?.email.equals("edisondayags@gmail.com", ignoreCase = true), gold = user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) { viewIndex = idx } }
                     }
                 }
             }
