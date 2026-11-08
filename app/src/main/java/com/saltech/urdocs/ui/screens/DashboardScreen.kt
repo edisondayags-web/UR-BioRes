@@ -85,11 +85,20 @@ private fun StatBox(label: String, value: String, modifier: Modifier) {
     }
 }
 
+private val dashImgCache = android.util.LruCache<Int, androidx.compose.ui.graphics.ImageBitmap>(6)
+
 private fun dashB64(s: String?): androidx.compose.ui.graphics.ImageBitmap? {
     if (s.isNullOrBlank()) return null
+    val key = s.hashCode() * 31 + s.length
+    dashImgCache.get(key)?.let { return it }
     return try {
         val b = android.util.Base64.decode(s, android.util.Base64.NO_WRAP)
-        android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size)?.asImageBitmap()
+        val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size, o)
+        var sample = 1
+        while (o.outWidth / sample > 1100) sample *= 2
+        val o2 = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+        android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size, o2)?.asImageBitmap()?.also { dashImgCache.put(key, it) }
     } catch (e: Exception) { null }
 }
 
