@@ -196,7 +196,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                                 Modifier.fillMaxSize().background(Color(0xE6000000)).clickable { photoOpen.value = false },
                                 contentAlignment = Alignment.Center
                             ) {
-                                Image(bigPhoto.value ?: ph, null, contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = Modifier.fillMaxWidth().padding(16.dp))
+                                Image(bigPhoto.value ?: ph, null, contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = Modifier.fillMaxSize(0.85f))
                             }
                         }
                         if (ph != null) Image(ph, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
