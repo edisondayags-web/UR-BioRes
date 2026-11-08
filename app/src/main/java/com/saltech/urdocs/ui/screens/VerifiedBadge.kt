@@ -16,7 +16,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -84,23 +86,57 @@ private fun GoldVerifiedBadge(badgeSize: Dp, modifier: Modifier) {
     Canvas(modifier.size(badgeSize)) {
         val s = this.size.minDimension
         val flash = (1f - kotlin.math.abs(p - 0.7f) / 0.18f).coerceIn(0f, 1f)
-        val body = lerp(Color(0xFFF5B301), Color(0xFFFFD54F), flash * 0.7f)
         val c = Offset(s / 2f, s / 2f)
-        drawCircle(body, radius = s * 0.342f, center = c)
         val bump = s * 0.15f
         val ring = s * 0.317f
+        drawCircle(
+            Brush.radialGradient(listOf(Color(0x77FFB300), Color.Transparent), center = c, radius = s * 0.62f),
+            radius = s * 0.62f, center = c
+        )
+        val rim = Color(0xFF8F6100)
+        drawCircle(rim, radius = s * 0.342f, center = c)
         for (i in 0 until 8) {
-            val a = Math.toRadians(i * 45.0 - 90.0)
+            val a2 = Math.toRadians(i * 45.0 - 90.0)
             drawCircle(
-                body, radius = bump,
-                center = Offset(c.x + (ring * Math.cos(a)).toFloat(), c.y + (ring * Math.sin(a)).toFloat())
+                rim, radius = bump,
+                center = Offset(c.x + (ring * Math.cos(a2)).toFloat(), c.y + (ring * Math.sin(a2)).toFloat())
             )
         }
+        val gold = Brush.linearGradient(
+            listOf(lerp(Color(0xFFFFE27A), Color.White, flash * 0.5f), Color(0xFFF5B301), Color(0xFFB07A08)),
+            start = Offset(s * 0.2f, s * 0.1f), end = Offset(s * 0.8f, s * 0.95f)
+        )
+        scale(0.9f, 0.9f, c) {
+            drawCircle(gold, radius = s * 0.342f, center = c)
+            for (i in 0 until 8) {
+                val a2 = Math.toRadians(i * 45.0 - 90.0)
+                drawCircle(
+                    gold, radius = bump,
+                    center = Offset(c.x + (ring * Math.cos(a2)).toFloat(), c.y + (ring * Math.sin(a2)).toFloat())
+                )
+            }
+        }
+        drawArc(
+            color = Color(0xFFFFF8CC).copy(alpha = 0.85f),
+            startAngle = 200f, sweepAngle = 70f, useCenter = false,
+            topLeft = Offset(c.x - s * 0.27f, c.y - s * 0.27f),
+            size = Size(s * 0.54f, s * 0.54f),
+            style = Stroke(width = s * 0.04f, cap = StrokeCap.Round)
+        )
         val check = Path().apply {
             moveTo(s * 0.32f, s * 0.512f)
             lineTo(s * 0.446f, s * 0.638f)
             lineTo(s * 0.677f, s * 0.388f)
         }
+        val shadow = Path().apply {
+            moveTo(s * 0.32f, s * 0.537f)
+            lineTo(s * 0.446f, s * 0.663f)
+            lineTo(s * 0.677f, s * 0.413f)
+        }
+        drawPath(
+            shadow, Color(0xFF7A4F00).copy(alpha = 0.7f),
+            style = Stroke(width = s * 0.1f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
         if (flash > 0f) {
             drawPath(
                 check, Color(0xFFFFF3B0).copy(alpha = 0.85f * flash),
