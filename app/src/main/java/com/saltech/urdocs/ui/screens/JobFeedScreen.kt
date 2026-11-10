@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Person
 
 import android.content.Context
 import androidx.compose.foundation.border
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.filled.Bookmark
@@ -411,6 +412,12 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 FirebaseFirestore.getInstance().collection("jobs").document(p.id).delete()
                     .addOnSuccessListener { Toast.makeText(ctx, "Deleted luv", Toast.LENGTH_SHORT).show(); onDeleted(p.id) }
                     .addOnFailureListener { Toast.makeText(ctx, "Delete failed: ${it.message}", Toast.LENGTH_LONG).show() }
+            },
+            onCopy = {
+                showOpts = false
+                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("post", "${p.title} - ${p.loc}\n${p.body}\n\nvia UR JobRes"))
+                Toast.makeText(ctx, "Link copied", Toast.LENGTH_SHORT).show()
             },
             onClear = { showOpts = false; clearMode = true },
             onAuto = { AutoScroll.on = !AutoScroll.on; showOpts = false; Toast.makeText(ctx, if (AutoScroll.on) "Auto scroll on" else "Auto scroll off", Toast.LENGTH_SHORT).show() }
@@ -845,7 +852,7 @@ private fun OptRow(icon: ImageVector, label: String, tint: Color = Color.White, 
 private fun PostOptionsSheet(
     showMine: Boolean, canAuto: Boolean, autoOn: Boolean,
     onDismiss: () -> Unit, onNotInterested: () -> Unit, onReport: () -> Unit, onClear: () -> Unit, onAuto: () -> Unit,
-    onEdit: () -> Unit = {}, onDelete: () -> Unit = {}
+    onEdit: () -> Unit = {}, onDelete: () -> Unit = {}, onCopy: (() -> Unit)? = null
 ) {
     val vis = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
@@ -886,6 +893,7 @@ private fun PostOptionsSheet(
                                 colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = Color(0xFF1A5CFF), checkedThumbColor = Color.White)
                             )
                         }, onClick = onAuto)
+                        if (onCopy != null) OptRow(Icons.Outlined.Link, "Copy link", onClick = onCopy)
                     }
                 }
             }
