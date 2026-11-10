@@ -96,6 +96,23 @@ private fun BaUpload(label: String, added: Boolean, enabled: Boolean, onClick: (
 }
 
 @Composable
+private fun BaPlanCard(title: String, price: String, tag: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth()
+            .background(if (selected) Color(0xFF0E2250) else BaCard, RoundedCornerShape(14.dp))
+            .border(if (selected) 2.dp else 1.dp, if (selected) BaBlue else BaLine, RoundedCornerShape(14.dp))
+            .clickable { onClick() }.padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(price, color = BaMuted, fontSize = 13.sp)
+        }
+        if (tag.isNotBlank()) Text(tag, color = Color.White, fontSize = 11.sp, modifier = Modifier.background(BaBlue, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))
+    }
+}
+
+@Composable
 fun BadgeApplyDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val user = FirebaseAuth.getInstance().currentUser
@@ -113,6 +130,9 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
     var error by remember { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
     var showNotice by remember { mutableStateOf(true) }
+    var showPlans by remember { mutableStateOf(false) }
+    var yearly by remember { mutableStateOf(true) }
+    var autoRenew by remember { mutableStateOf(true) }
 
     val docPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
@@ -220,10 +240,67 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = BaBlue, contentColor = Color.White)
                         ) { Text(if (sending) "Sending…" else if (status == "declined") "Reapply" else "Submit request") }
+
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f).height(1.dp).background(BaLine))
+                            Text("OR", color = BaMuted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 10.dp))
+                            Box(Modifier.weight(1f).height(1.dp).background(BaLine))
+                        }
+                        OutlinedButton(
+                            onClick = { showPlans = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, BaBlue),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF7FB0FF))
+                        ) { Text("Buy badge") }
                     }
                 }
             }
         }
+    }
+
+    if (showPlans) {
+        AlertDialog(
+            onDismissRequest = { showPlans = false },
+            containerColor = BaCard,
+            title = { Text("Buy blue badge", color = Color.White) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BaPlanCard("Monthly", "\$3 per month", "", !yearly) { yearly = false }
+                    BaPlanCard("Yearly", "\$20 per year", "Save 44%", yearly) { yearly = true }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Auto-renew", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                if (autoRenew) "Renews until you cancel in Google Play." else "Pay once. Ends on the expiry date.",
+                                color = BaMuted, fontSize = 12.sp
+                            )
+                        }
+                        Switch(
+                            checked = autoRenew,
+                            onCheckedChange = { autoRenew = it },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White, checkedTrackColor = BaBlue,
+                                uncheckedThumbColor = BaMuted, uncheckedTrackColor = BaCard, uncheckedBorderColor = BaLine
+                            )
+                        )
+                    }
+                    Text(
+                        "While your badge is active, your job posts go live right away. When it expires, your posts go back to admin review.",
+                        color = Color(0xFFDCE6FA), fontSize = 12.sp
+                    )
+                    Text("Payments are handled by Google Play.", color = BaMuted, fontSize = 11.sp)
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { Toast.makeText(ctx, "Coming soon", Toast.LENGTH_SHORT).show() },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = BaBlue, contentColor = Color.White)
+                ) { Text("Subscribe") }
+            },
+            dismissButton = { TextButton(onClick = { showPlans = false }) { Text("Close", color = BaMuted) } }
+        )
     }
 
     if (showNotice && uid != null) {
