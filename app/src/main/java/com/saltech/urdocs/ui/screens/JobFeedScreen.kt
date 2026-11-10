@@ -664,9 +664,12 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
     }
     LaunchedEffect(scrollTop) { if (scrollTop > 0) pager.scrollToPage(0) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { AutoScroll.on = false } }
-    LaunchedEffect(AutoScroll.on, pager.currentPage) {
-        if (AutoScroll.on) {
+    LaunchedEffect(AutoScroll.on) {
+        while (AutoScroll.on) {
+            val start = pager.currentPage
             delay(8000)
+            if (!AutoScroll.on) break
+            if (pager.currentPage != start) continue
             val n = posts?.size ?: 0
             if (pager.currentPage < n - 1) pager.animateScrollToPage(pager.currentPage + 1) else AutoScroll.on = false
         }
