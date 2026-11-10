@@ -11,13 +11,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.ListAlt
 import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.Reply
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -50,6 +52,13 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
                 Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFF0A1A4A))
                     .border(1.dp, Color(0xFF2563EB), RoundedCornerShape(16.dp)).padding(vertical = 6.dp)
             ) {
+                IfmItem(Icons.Outlined.BookmarkBorder, "Favorites") { open = false; page = "favorites" }
+                IfmItem(Icons.Outlined.PersonAdd, "Following") { open = false; page = "following" }
+                IfmItem(Icons.Outlined.People, "Followers") { open = false; page = "followers" }
+                IfmItem(Icons.Outlined.FavoriteBorder, "Liked posts") { open = false; page = "liked" }
+                IfmItem(Icons.Outlined.Reply, "Shared posts") { open = false; page = "shared" }
+                IfmItem(Icons.Outlined.VisibilityOff, "Not interested") { open = false; page = "hidden" }
+                IfmItem(Icons.Outlined.ListAlt, "My posts") { open = false; page = "posts" }
                 IfmItem(Icons.Outlined.Share, "Share profile") {
                     open = false
                     val send = Intent(Intent.ACTION_SEND).apply {
@@ -58,11 +67,6 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
                     }
                     ctx.startActivity(Intent.createChooser(send, "Share profile").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
-                IfmItem(Icons.Outlined.Person, "My profile") { open = false; onProfile() }
-                IfmItem(Icons.Outlined.WorkOutline, "Post a job") { open = false; onPost() }
-                IfmItem(Icons.Outlined.People, "Followers") { open = false; page = "followers" }
-                IfmItem(Icons.Outlined.ListAlt, "Manage posts") { open = false; page = "posts" }
-                IfmItem(Icons.Outlined.VisibilityOff, "Not interested") { open = false; page = "hidden" }
             }
             Spacer(Modifier.height(10.dp))
         }
@@ -74,9 +78,17 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
             Icon(if (open) Icons.Outlined.Close else Icons.Filled.Add, "Menu", tint = Color.White, modifier = Modifier.size(28.dp))
         }
     }
-    if (page == "followers") IfmFollowers { page = "" }
-    if (page == "posts") IfmMyPosts(onClose = { page = "" }, onOpen = { id -> page = ""; onOpenPost(id) })
-    if (page == "hidden") IfmHidden { page = "" }
+    val close = { page = "" }
+    val openIt = { id: String -> page = ""; onOpenPost(id) }
+    when (page) {
+        "favorites" -> IfmAct("Favorites", "favorites", "Remove", true, close, openIt)
+        "following" -> IfmAct("Following", "following", "Unfollow", false, close, openIt)
+        "liked" -> IfmAct("Liked posts", "liked", null, true, close, openIt)
+        "shared" -> IfmAct("Shared posts", "shared", null, true, close, openIt)
+        "followers" -> IfmFollowers(close)
+        "posts" -> IfmMyPosts(close, openIt)
+        "hidden" -> IfmHidden(close)
+    }
 }
 
 @Composable
@@ -133,6 +145,39 @@ private fun IfmRowView(r: IfmRow, action: String?, onTap: (() -> Unit)?, onActio
 }
 
 @Composable
+private fun IfmAct(title: String, col: String, action: String?, openable: Boolean, onClose: () -> Unit, onOpen: (String) -> Unit) {
+    val rows = remember { mutableStateListOf<IfmRow>() }
+    var loading by remember { mutableStateOf(true) }
+    LaunchedEffect(col) {
+        UserActivity.list(col) { list ->
+            rows.clear()
+            list.forEach { rows.add(IfmRow(it.id, it.title, it.sub)) }
+            loading = false
+            rows.toList().filter { it.title.isBlank() }.forEach { r ->
+                FirebaseFirestore.getInstance().collection("users").document(r.id).get().addOnSuccessListener { d ->
+                    val nm = d.getString("nick") ?: d.getString("name") ?: d.getString("displayName") ?: "User"
+                    val i = rows.indexOfFirst { x -> x.id == r.id }
+                    if (i >= 0) rows[i] = IfmRow(r.id, nm, "")
+                }
+            }
+        }
+    }
+    IfmDialog(title, onClose) {
+        if (loading) IfmNote("Loading...")
+        else if (rows.isEmpty()) IfmNote("Nothing here yet")
+        else rows.toList().forEach { r ->
+            IfmRowView(r, action, if (openable) ({ onOpen(r.id) }) else null) {
+                if (col == "following") {
+                    JobSocial.uid()?.let { me -> FirebaseFirestore.getInstance().collection("users").document(r.id).collection("followers").document(me).delete() }
+                }
+                UserActivity.remove(col, r.id)
+                rows.remove(r)
+            }
+        }
+    }
+}
+
+@Composable
 private fun IfmFollowers(onClose: () -> Unit) {
     var rows by remember { mutableStateOf<List<IfmRow>?>(null) }
     LaunchedEffect(Unit) {
@@ -180,7 +225,7 @@ private fun IfmMyPosts(onClose: () -> Unit, onOpen: (String) -> Unit) {
             }
             .addOnFailureListener { rows = emptyList() }
     }
-    IfmDialog("Manage posts", onClose) {
+    IfmDialog("My posts", onClose) {
         val r = rows
         if (r == null) IfmNote("Loading...")
         else if (r.isEmpty()) IfmNote("No posts yet")

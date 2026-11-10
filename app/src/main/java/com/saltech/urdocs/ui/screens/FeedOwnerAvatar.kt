@@ -63,6 +63,7 @@ internal fun FeedOwnerAvatar(uid: String, fallbackName: String) {
                             Toast.makeText(ctx, "Log in to follow", Toast.LENGTH_SHORT).show()
                         } else {
                             following = true
+                            UserActivity.add("following", uid, "")
                             FirebaseFirestore.getInstance().collection("users").document(uid)
                                 .collection("followers").document(m)
                                 .set(mapOf("at" to System.currentTimeMillis()))

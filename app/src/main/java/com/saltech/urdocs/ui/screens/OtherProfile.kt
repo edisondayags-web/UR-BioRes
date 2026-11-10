@@ -123,6 +123,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
         val ref = db.collection("users").document(uid).collection("followers").document(m)
         val was = following
         following = !was
+        if (!was) UserActivity.add("following", uid, "") else UserActivity.remove("following", uid)
         followers = (followers + if (was) -1 else 1).coerceAtLeast(0)
         val task = if (was) ref.delete() else ref.set(mapOf("at" to System.currentTimeMillis()))
         task.addOnSuccessListener { busy = false }
