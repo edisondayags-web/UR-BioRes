@@ -88,7 +88,6 @@ fun HomeScreen(
     var history by remember { mutableStateOf(listOf<Pair<String, String>>()) }
     var inputText by remember { mutableStateOf("") }
     var isTyping by remember { mutableStateOf(false) }
-    var showUpgrade by remember { mutableStateOf(false) }
     var showFeedback by remember { mutableStateOf(false) }
     val resumeCtx = androidx.compose.ui.platform.LocalContext.current
     var showDashboard by remember { mutableStateOf(false) }
@@ -239,16 +238,7 @@ fun HomeScreen(
         if (last >= 0) listState.animateScrollToItem(last)
     }
 
-    var limitTick by remember { mutableStateOf(0) }
-    var bannerDismissed by remember { mutableStateOf(false) }
-    LaunchedEffect(messages.size) { bannerDismissed = false }
-    val limitHit = remember(limitTick, messages.size, isTyping) { !JrStore.canSearch(chatCtx) }
-    val showLimitBanner = limitHit && !bannerDismissed && !isTyping && (messages.lastOrNull()?.let { !it.isUser && it.text.contains("Limit reach", ignoreCase = true) } == true)
-    LaunchedEffect(limitHit) {
-        while (limitHit) { kotlinx.coroutines.delay(30000); limitTick++ }
-    }
 
-    if (showUpgrade) PlansFlow(onDismiss = { showUpgrade = false })
     if (showFeedback) FeedbackDialog(onDismiss = { showFeedback = false })
     if (showDashboard) DashboardDialog(onDismiss = { showDashboard = false })
 
@@ -264,10 +254,6 @@ fun HomeScreen(
                 onNavigate = { go(it) },
                 onNewChat = { newChat() },
                 onOpenChat = { openChat(it) },
-                onUpgrade = {
-                    scope.launch { drawerState.close() }
-                    showUpgrade = true
-                },
                 onDashboard = {
                     scope.launch { drawerState.close() }
                     showDashboard = true
@@ -391,29 +377,6 @@ fun HomeScreen(
                             .clickable { attached = null },
                         contentAlignment = Alignment.Center
                     ) { Icon(Icons.Filled.Close, contentDescription = "Remove", tint = Color.White, modifier = Modifier.size(14.dp)) }
-                }
-            }
-
-            if (showLimitBanner) {
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .padding(start = 14.dp, end = 14.dp, bottom = 88.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFF0A1A3E))
-                        .border(1.dp, HcBlue, RoundedCornerShape(14.dp))
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Limit reach", color = Color.White, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
-                        Text("Wait in " + JrStore.resetText(chatCtx) + " to refresh", color = Color(0xFF9FB8E8), fontSize = 12.sp)
-                    }
-                    Box(
-                        Modifier.padding(start = 8.dp).size(26.dp).clip(CircleShape).clickable { bannerDismissed = true },
-                        contentAlignment = Alignment.Center
-                    ) { Icon(Icons.Filled.Close, contentDescription = "Close", tint = Color.White, modifier = Modifier.size(16.dp)) }
                 }
             }
 

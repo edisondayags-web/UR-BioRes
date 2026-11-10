@@ -82,8 +82,6 @@ fun TemplateExportMenu(
     }
 
     Box(modifier) {
-        val showUpgrade = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-        if (showUpgrade.value) com.saltech.urdocs.ui.screens.UpgradeDialog(templateKey = templateKeyOf(resumeName)) { showUpgrade.value = false }
         Box(
             modifier = Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.Black.copy(alpha = 0.55f)),
             contentAlignment = androidx.compose.ui.Alignment.Center
@@ -95,34 +93,26 @@ fun TemplateExportMenu(
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(text = { Text("Download") }, onClick = {
                 expanded = false
-                if (isTemplateUnlocked(context, resumeName)) {
-                    scope.launch {
-                        val bmp = captureBitmap()
-                        saveBitmapToGallery(context, bmp, resumeName)
-                    }
-                } else {
-                    scope.launch {
-                        showUpgrade.value = true
-                    }
+                scope.launch {
+                    val bmp = captureBitmap()
+                    saveBitmapToGallery(context, bmp, resumeName)
                 }
             })
             DropdownMenuItem(text = { Text("Send To") }, onClick = {
                 expanded = false
-                if (isTemplateUnlocked(context, resumeName)) {
-                    scope.launch {
-                        val bmp = captureBitmap()
-                        val uri = saveBitmapToCache(context, bmp, resumeName)
-                        shareImageUri(context, uri)
-                    }
-                } else showUpgrade.value = true
+                scope.launch {
+                    val bmp = captureBitmap()
+                    val uri = saveBitmapToCache(context, bmp, resumeName)
+                    shareImageUri(context, uri)
+                }
             })
             DropdownMenuItem(text = { Text("Convert to QR Code") }, onClick = {
                 expanded = false
-                if (isTemplateUnlocked(context, resumeName)) showQr = true else showUpgrade.value = true
+                showQr = true
             })
             DropdownMenuItem(text = { Text("Convert to Barcode") }, onClick = {
                 expanded = false
-                if (isTemplateUnlocked(context, resumeName)) showBarcode = true else showUpgrade.value = true
+                showBarcode = true
             })
             DropdownMenuItem(text = { Text("Home") }, onClick = {
                 expanded = false

@@ -1,6 +1,5 @@
 package com.saltech.urdocs.ui.screens
 
-import com.saltech.urdocs.util.SecureScreen
 import android.content.ContentValues
 import android.graphics.Bitmap
 import android.graphics.Picture
@@ -67,7 +66,6 @@ private const val DEFAULT_BODY_TEXT =
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ResignationLetterScreen(onBack: () -> Unit = {}) {
-    SecureScreen()
     val paperWidthDp = 850.dp
     val paperHeightDp = 1250.dp
     val context = LocalContext.current
@@ -336,7 +334,7 @@ fun ResignationLetterScreen(onBack: () -> Unit = {}) {
                                 saveResignationToGallery(context, bitmap)
                             }
                         }
-                        if (ProGate.allowTemplate(context, "letter_resignation")) { proceedDownload() }
+                        proceedDownload()
                     },
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),

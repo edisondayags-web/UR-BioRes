@@ -1,5 +1,4 @@
 package com.saltech.urdocs.ui.screens
-import com.saltech.urdocs.util.SecureScreen
 
 import android.content.ContentValues
 import android.graphics.Bitmap
@@ -118,7 +117,6 @@ data class ChronologicalResumeFields3(
 
 @Composable
 fun ChronologicalResumeScreen3() {
-    SecureScreen()
     val paperWidthDp = 850.dp
     val paperHeightDp = 1500.dp
 
@@ -296,7 +294,7 @@ fun ChronologicalResumeScreen3() {
                             val canvas = android.graphics.Canvas(bitmap)
                             canvas.drawColor(android.graphics.Color.WHITE)
                             canvas.drawPicture(picture)
-                            if (ProGate.allowTemplate(context, "chrono_resume_3")) saveBitmapToGalleryChrono(context, bitmap)
+                            saveBitmapToGalleryChrono(context, bitmap)
                         }
                     }
                     val activity = context as? android.app.Activity

@@ -64,7 +64,6 @@ fun HomeDrawerContent(
     onNavigate: (String) -> Unit,
     onNewChat: () -> Unit,
     onOpenChat: (Long) -> Unit,
-    onUpgrade: () -> Unit,
     onFeedback: () -> Unit = {},
     onDashboard: () -> Unit = {},
     onLogout: () -> Unit
@@ -203,20 +202,6 @@ fun HomeDrawerContent(
                 Icon(Icons.AutoMirrored.Outlined.Logout, null, tint = DDim, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(if (loggedIn) "Log Out" else "Log in", color = DDim, fontSize = 11.sp)
-            }
-
-            // ---- Upgrade (fixed, may umiikot na scan line) ----
-            ScanBorderCard(isOpen = isOpen, enter = enterCard, onClick = onUpgrade) {
-                Box(
-                    Modifier.size(36.dp).border(1.5.dp, DBlue, RoundedCornerShape(10.dp)),
-                    contentAlignment = Alignment.Center
-                ) { Icon(Icons.Outlined.Star, null, tint = DBlue, modifier = Modifier.size(24.dp)) }
-                Spacer(Modifier.width(12.dp))
-                Column {
-                    Text("Upgrade to Pro", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("Unlock templates like resume ✦ biodata ✦ letter ✦ etc",
-                        color = Color.White, fontSize = 10.sp, lineHeight = 13.sp)
-                }
             }
 
             // ---- Footer: Terms / Privacy / Restore, version, developer ----

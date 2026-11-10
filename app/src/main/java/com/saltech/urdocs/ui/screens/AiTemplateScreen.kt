@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.saltech.urdocs.ml.BackgroundHelper
 import com.saltech.urdocs.ml.FaceCropHelper
-import com.saltech.urdocs.util.SecureScreen
 import com.saltech.urdocs.ui.templates.saveBitmapToGallery
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -371,7 +370,6 @@ private fun shrinkToA4(source: Bitmap): Bitmap {
 
 @Composable
 fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
-    SecureScreen()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
@@ -379,7 +377,6 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
     var isDownloading by remember { mutableStateOf(false) }
     var topShift by remember { mutableStateOf(0f) }
     var showHint by remember { mutableStateOf(true) }
-    var showUpgrade by remember { mutableStateOf(false) }
     var showPhotoTip by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(5000); showHint = false }
 
@@ -525,9 +522,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
             Button(
                 onClick = {
                     val wv = webViewRef
-                    if (!ProStore.isUnlocked(context, htmlFileName.removeSuffix(".html"))) {
-                        showUpgrade = true
-                    } else if (wv != null && wv.width > 0 && !isDownloading) {
+                    if (wv != null && wv.width > 0 && !isDownloading) {
                         isDownloading = true
                         scope.launch {
                             try {
@@ -552,7 +547,6 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
         }
     }
     if (showHint) { PinchZoomHint(Modifier.align(Alignment.Center)) }
-    if (showUpgrade) UpgradeDialog(templateKey = htmlFileName.removeSuffix(".html")) { showUpgrade = false }
 
     if (showPhotoTip) {
         androidx.compose.material3.AlertDialog(

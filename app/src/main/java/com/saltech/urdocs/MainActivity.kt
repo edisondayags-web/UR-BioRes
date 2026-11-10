@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        com.saltech.urdocs.ui.screens.JrStore.sync(this)
+        com.google.firebase.auth.FirebaseAuth.getInstance().let { if (it.currentUser == null) it.signInAnonymously() }
         Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
             val trace = android.util.Log.getStackTraceString(throwable)
             val intent = android.content.Intent(this, CrashActivity::class.java).apply {
@@ -48,7 +48,6 @@ class MainActivity : ComponentActivity() {
                 val acct by rememberAccountState()
                 val blk = acct.block
                 acct.notice?.let { ModNoticeDialog(it) }
-                if (com.saltech.urdocs.ui.screens.ProGate.show.value) com.saltech.urdocs.ui.screens.UpgradeDialog(templateKey = com.saltech.urdocs.ui.screens.ProGate.templateKey.value) { com.saltech.urdocs.ui.screens.ProGate.show.value = false }
 
                 if (blk != null) {
                     BlockedScreen(blk)

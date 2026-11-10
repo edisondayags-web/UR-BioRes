@@ -1,5 +1,4 @@
 package com.saltech.urdocs.ui.screens
-import com.saltech.urdocs.util.SecureScreen
 
 import android.content.ContentValues
 import android.graphics.Bitmap
@@ -92,7 +91,6 @@ data class BioDataFields(
 fun BioDataScreen(
     processedSelfie: android.graphics.Bitmap? = null
 ) {
-    SecureScreen()
     val paperWidthDp = 850.dp
     val paperHeightDp = 1250.dp
 
@@ -507,7 +505,7 @@ fun BioDataScreen(
                                 val canvas = android.graphics.Canvas(bitmap)
                                 canvas.drawColor(android.graphics.Color.WHITE)
                                 canvas.drawPicture(picture)
-                                if (ProGate.allowTemplate(context, "biodata_classic")) saveBitmapToGallery(context, bitmap)
+                                saveBitmapToGallery(context, bitmap)
                             }
                         }
                         val activity = context as? android.app.Activity

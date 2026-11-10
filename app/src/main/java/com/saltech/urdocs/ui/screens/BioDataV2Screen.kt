@@ -317,7 +317,7 @@ fun BioDataV2Screen(
                                 val canvas = android.graphics.Canvas(bitmap)
                                 canvas.drawColor(android.graphics.Color.WHITE)
                                 canvas.drawPicture(picture)
-                                if (ProGate.allowTemplate(context, if (isBlack) "biodata_black" else "biodata_blue")) saveBioDataV2ToGallery(context, bitmap, if (isBlack) "BioDataBlack" else "BioDataBlue")
+                                saveBioDataV2ToGallery(context, bitmap, if (isBlack) "BioDataBlack" else "BioDataBlue")
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),

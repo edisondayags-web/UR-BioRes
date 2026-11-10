@@ -192,8 +192,8 @@ CLARIFICATIONS:
     // Blocking call. Run it on Dispatchers.IO.
     fun ask(history: List<Pair<String, String>>, image: Pair<String, String>? = null, ctx: android.content.Context? = null): String {
         lastSources = emptyList()
-        val exhausted = ctx != null && !JrStore.canSearch(ctx)
-        val resetIn = if (ctx != null) JrStore.resetText(ctx) else ""
+        val exhausted = false
+        val resetIn = ""
         val resume = false
         val biodata = false
         val recent = history.filter { it.first == "user" }.takeLast(3).joinToString(" ") { it.second }
@@ -215,14 +215,7 @@ CLARIFICATIONS:
             else -> ""
         }
         val searchQuery = if (rawQuery.isBlank()) "" else cleanQuery(history, rawQuery, needJobSearch)
-        if (exhausted && !resume && !biodata && image == null && JOB_WORDS.any { lastUser.lowercase().contains(it) }) {
-            return "Limit reach na ang job search mo luv \uD83E\uDE75 Mag-refresh yan in " + resetIn + ". Pero tuloy lang ang kwentuhan natin, ikaw pa ba!"
-        }
         val jrLast = lastUser.lowercase()
-        if (ctx != null && image == null && isJobAsk &&
-            (jobs.isNotEmpty() || (needJobSearch && searchQuery.isNotBlank())) && !JrStore.tryConsume(ctx)) {
-            return "Limit reach na ang job search mo luv \uD83E\uDE75 Mag-refresh yan in " + resetIn + ". Pero tuloy lang ang kwentuhan natin, ikaw pa ba!"
-        }
         val hits = if (searchQuery.isNotBlank()) SearchRepo.search(searchQuery, needJobSearch) else emptyList()
         lastSources = hits.map { Pair(it.title.ifBlank { it.url }, it.url) }.distinctBy { it.first }.take(6)
         val searchBlock = when {

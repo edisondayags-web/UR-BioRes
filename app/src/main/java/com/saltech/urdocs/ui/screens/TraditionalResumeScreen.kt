@@ -1,5 +1,4 @@
 package com.saltech.urdocs.ui.screens
-import com.saltech.urdocs.util.SecureScreen
 
 import android.content.ContentValues
 import android.graphics.Bitmap
@@ -92,7 +91,6 @@ fun TraditionalResumeScreen(
     processedSelfie: Bitmap? = null,
     onBack: () -> Unit = {}
 ) {
-    SecureScreen()
     val paperWidthDp = 850.dp
     val paperHeightDp = 1250.dp
     val clipboardManager = LocalClipboardManager.current
@@ -450,7 +448,7 @@ fun TraditionalResumeScreen(
                             val canvas = android.graphics.Canvas(bitmap)
                             canvas.drawColor(android.graphics.Color.WHITE)
                             canvas.drawPicture(picture)
-                            if (ProGate.allowTemplate(context, "traditional_resume")) saveBitmapToGalleryTraditional(context, bitmap)
+                            saveBitmapToGalleryTraditional(context, bitmap)
                         }
                     }
                     val activity = context as? android.app.Activity
