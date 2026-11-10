@@ -120,6 +120,7 @@ internal object JobSocial {
                 onResult(r.id)
                 bumpCount(jobId, "commentCount", 1)
                 FeedRanker.bump(ownerUid, 2)
+                notifyMentions(jobId, text, "comment")
                 if (parentId.isEmpty()) {
                     sendNotif(ownerUid, "comment", jobId, "commented: $text")
                 } else {
@@ -128,6 +129,28 @@ internal object JobSocial {
                 }
             }
             .addOnFailureListener { onResult(null) }
+    }
+
+    private fun mentionSlot(): Boolean {
+        val c = com.google.firebase.FirebaseApp.getInstance().applicationContext
+        val sp = c.getSharedPreferences("mention_limit", android.content.Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val kept = (sp.getString("t", "") ?: "").split(",").mapNotNull { it.toLongOrNull() }.filter { now - it < 86400000L }
+        if (kept.size >= 5) return false
+        sp.edit().putString("t", (kept + now).joinToString(",")).apply()
+        return true
+    }
+
+    fun notifyMentions(jobId: String, text: String, where: String) {
+        val me = uid() ?: return
+        val keys = Regex("@([A-Za-z0-9_.-]{2,30})").findAll(text).map { it.groupValues[1].lowercase().trimEnd('.', '-') }.filter { it.length >= 2 }.distinct().take(3).toList()
+        keys.forEach { k ->
+            db.collection("users").whereGreaterThanOrEqualTo("nickKey", k).whereLessThan("nickKey", k + "\uf8ff").limit(2).get()
+                .addOnSuccessListener { sn ->
+                    val d = sn.documents
+                    if (d.size == 1 && d[0].id != me && mentionSlot()) sendNotif(d[0].id, "mention", jobId, "mentioned you in a $where")
+                }
+        }
     }
 
     fun loadNotifs(onDone: (List<Notif>) -> Unit) {
@@ -159,6 +182,11 @@ internal object JobSocial {
     fun syncMyProfile(prefs: android.content.SharedPreferences) {
         val me = uid() ?: return
         val nick = (prefs.getString("nickname", "")?.takeIf { it.isNotBlank() } ?: myName()).take(30)
+        val nk = nick.lowercase().filter { it.isLetterOrDigit() || it == '_' || it == '.' || it == '-' }
+        if (nk.isNotEmpty() && prefs.getString("nickkey_done", "") != "$me|$nk") {
+            db.collection("users").document(me).set(hashMapOf<String, Any>("nickKey" to nk), com.google.firebase.firestore.SetOptions.merge())
+                .addOnSuccessListener { prefs.edit().putString("nickkey_done", "$me|$nk").apply() }
+        }
         var photo = ""
         try {
             val path = prefs.getString("photo_path", null)

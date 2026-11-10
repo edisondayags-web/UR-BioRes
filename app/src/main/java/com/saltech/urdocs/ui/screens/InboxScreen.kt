@@ -6,6 +6,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,6 +46,7 @@ private fun kindColor(k: String) = when (k) {
     "comment", "reply" -> Color(0xFF9C27B0)
     "share" -> Color(0xFF00796B)
     "contact" -> Color(0xFF2E7D32)
+    "mention" -> Color(0xFFEF6C00)
     "badge_approved" -> Color(0xFF1A5CFF)
     "badge_declined", "badge_revoked" -> Color(0xFFE53935)
     else -> Color(0xFF1E5BFF)
@@ -55,6 +57,7 @@ private fun kindIcon(k: String): ImageVector = when (k) {
     "comment", "reply" -> Icons.Outlined.ChatBubbleOutline
     "share" -> Icons.Outlined.Share
     "contact" -> Icons.Outlined.Phone
+    "mention" -> Icons.Outlined.AlternateEmail
     "badge_approved" -> Icons.Outlined.CheckCircle
     "badge_declined", "badge_revoked" -> Icons.Outlined.Warning
     else -> Icons.Outlined.Person
@@ -114,7 +117,7 @@ fun InboxScreen(
         JobSocial.loadNotifs { list ->
             all.clear()
             all.addAll(list.map { n ->
-                val lbl = when (n.type) { "like" -> "Like"; "comment" -> "Comment"; "reply" -> "Reply"; "share" -> "Share"; "contact" -> "Contact"; "badge_approved", "badge_declined", "badge_revoked" -> "Blue badge"; else -> "" }
+                val lbl = when (n.type) { "like" -> "Like"; "comment" -> "Comment"; "reply" -> "Reply"; "share" -> "Share"; "contact" -> "Contact"; "mention" -> "Mention"; "badge_approved", "badge_declined", "badge_revoked" -> "Blue badge"; else -> "" }
                 InboxItem(n.id, n.type, n.fromName, n.text, lbl, JobSocial.ago(n.at), !n.read, n.jobId)
             })
             loaded = true

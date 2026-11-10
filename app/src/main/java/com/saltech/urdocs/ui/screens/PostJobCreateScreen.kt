@@ -130,7 +130,7 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
                     sending = false
                     Toast.makeText(ctx, "You've reached the daily post limit.", Toast.LENGTH_LONG).show()
                 } else {
-                    db.collection("jobs").add(doc)
+                    db.collection("jobs").add(doc).addOnSuccessListener { r -> JobSocial.notifyMentions(r.id, (doc["body"] as? String).orEmpty(), "post") }
                         .addOnSuccessListener {
                             Toast.makeText(ctx, "Posted luv!", Toast.LENGTH_SHORT).show()
                             onBack()
