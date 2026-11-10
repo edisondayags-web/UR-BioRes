@@ -483,22 +483,22 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             }
             FeedAction(RoundIcons.Bubble, if (maxOf(p.commentCount, cs.total()) > 0) "${maxOf(p.commentCount, cs.total())}" else "Comment", tint = Color.White, index = 1) { showComments = true; JobSocial.loadComments(p.id) { cs.setAll(it) } }
             if (showComments) JobCommentSheet(cs, p.id, p.ownerUid, p.title) { showComments = false }
-            var fav by remember(p.id) { mutableStateOf(false) }
-            androidx.compose.runtime.LaunchedEffect(p.id) { UserActivity.has("favorites", p.id) { fav = it } }
-            FeedAction(if (fav) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, "Favorite", tint = Color.White, index = 2) {
-                if (JobSocial.uid() == null) {
-                    Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()
-                } else {
-                    fav = !fav
-                    if (fav) UserActivity.add("favorites", p.id, p.title, p.nick) else UserActivity.remove("favorites", p.id)
-                }
-            }
             FeedAction(Icons.Outlined.Reply, if (shareCount > 0) "$shareCount" else "Share", tint = Color.White, index = 2, mirror = true) {
                 jobShare(ctx, p)
                 if (JobSocial.uid() != null) {
                     JobSocial.addShare(p.id) { JobSocial.shareCountOf(p.id) { shareCount = it } }
                     UserActivity.add("shared", p.id, p.title, p.nick)
                     JobSocial.sendNotif(p.ownerUid, "share", p.id, "shared your post: ${p.title}")
+                }
+            }
+            var fav by remember(p.id) { mutableStateOf(false) }
+            androidx.compose.runtime.LaunchedEffect(p.id) { UserActivity.has("favorites", p.id) { fav = it } }
+            FeedAction(if (fav) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, "Favorite", tint = if (fav) Color(0xFF3D8BFF) else Color.White, index = 3) {
+                if (JobSocial.uid() == null) {
+                    Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()
+                } else {
+                    fav = !fav
+                    if (fav) UserActivity.add("favorites", p.id, p.title, p.nick) else UserActivity.remove("favorites", p.id)
                 }
             }
             FeedAction(Icons.Outlined.Phone, "Contact", tint = Color.White, index = 3) {
