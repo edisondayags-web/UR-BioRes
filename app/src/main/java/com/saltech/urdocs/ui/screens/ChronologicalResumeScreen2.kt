@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import com.saltech.urdocs.util.SecureScreen
 import android.content.ContentValues
 import android.graphics.Bitmap
 import android.graphics.Picture
@@ -117,6 +118,7 @@ data class ChronologicalResumeFields2(
 
 @Composable
 fun ChronologicalResumeScreen2() {
+    SecureScreen()
     val paperWidthDp = 850.dp
     val paperHeightDp = 1500.dp
 

@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import com.saltech.urdocs.util.SecureScreen
 import android.content.ContentValues
 import android.graphics.Bitmap
 import android.graphics.Picture
@@ -91,6 +92,7 @@ data class BioDataFields(
 fun BioDataScreen(
     processedSelfie: android.graphics.Bitmap? = null
 ) {
+    SecureScreen()
     val paperWidthDp = 850.dp
     val paperHeightDp = 1250.dp
 

@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import com.saltech.urdocs.util.SecureScreen
 import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.compose.foundation.Image
@@ -47,6 +48,7 @@ private class Row4(val a: MutableState<String>, val b: MutableState<String>, val
 fun ResumeScreen(
     processedSelfie: Bitmap? = null
 ) {
+    SecureScreen()
     val context = LocalContext.current
 
     var fullName by remember { mutableStateOf("") }

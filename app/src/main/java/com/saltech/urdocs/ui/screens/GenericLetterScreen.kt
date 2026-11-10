@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import com.saltech.urdocs.util.SecureScreen
 import android.content.ContentValues
 import android.graphics.Bitmap
 import android.graphics.Picture
@@ -665,6 +666,7 @@ private fun contentFor(type: LetterType): LetterContent = when (type) {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun GenericLetterScreen(letterType: LetterType, onBack: () -> Unit = {}) {
+    SecureScreen()
     val content = remember(letterType) { contentFor(letterType) }
     val paperWidthDp = 850.dp
     val paperHeightDp = 1250.dp

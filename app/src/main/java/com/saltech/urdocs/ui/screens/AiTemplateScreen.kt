@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import com.saltech.urdocs.util.SecureScreen
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -370,6 +371,7 @@ private fun shrinkToA4(source: Bitmap): Bitmap {
 
 @Composable
 fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
+    SecureScreen()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
