@@ -148,7 +148,10 @@ internal object JobSocial {
             db.collection("users").whereGreaterThanOrEqualTo("nickKey", k).whereLessThan("nickKey", k + "\uf8ff").limit(2).get()
                 .addOnSuccessListener { sn ->
                     val d = sn.documents
-                    if (d.size == 1 && d[0].id != me && mentionSlot()) sendNotif(d[0].id, "mention", jobId, "mentioned you in a $where")
+                    if (d.size == 1 && d[0].id != me) {
+                        if (mentionSlot()) sendNotif(d[0].id, "mention", jobId, "mentioned you in a $where")
+                        else android.widget.Toast.makeText(com.google.firebase.FirebaseApp.getInstance().applicationContext, "You've reached the limit of 5 mentions per day. Try again later.", android.widget.Toast.LENGTH_LONG).show()
+                    }
                 }
         }
     }
