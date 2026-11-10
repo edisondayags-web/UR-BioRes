@@ -532,7 +532,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 Box(Modifier.size(44.dp)) {
                 Box(
                     Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF0A1D4A))
-                        .border(2.dp, Color(0xFF1A5CFF), CircleShape),
+                        .border(2.dp, Color.White, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     if (ownerPhoto != null) androidx.compose.foundation.Image(ownerPhoto, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())

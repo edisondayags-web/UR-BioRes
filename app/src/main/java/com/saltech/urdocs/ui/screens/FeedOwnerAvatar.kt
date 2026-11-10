@@ -45,7 +45,7 @@ internal fun FeedOwnerAvatar(uid: String, fallbackName: String) {
     Box(Modifier.width(56.dp).height(66.dp), contentAlignment = Alignment.TopCenter) {
         Box(
             Modifier.size(52.dp).clip(CircleShape).background(Color(0xFF0A1D4A))
-                .border(2.dp, Color(0xFF1A5CFF), CircleShape)
+                .border(2.dp, Color.White, CircleShape)
                 .clickable { show = true },
             contentAlignment = Alignment.Center
         ) {
@@ -56,7 +56,7 @@ internal fun FeedOwnerAvatar(uid: String, fallbackName: String) {
         if (me != uid && (!following || badge)) {
             Box(
                 Modifier.align(Alignment.BottomCenter).size(22.dp).clip(CircleShape)
-                    .background(if (following) Color(0xFF06122C) else Color(0xFF1A5CFF))
+                    .background(if (following) Color(0xFF06122C) else Color(0xFF06122C))
                     .clickable(enabled = !following) {
                         val m = me
                         if (m == null) {

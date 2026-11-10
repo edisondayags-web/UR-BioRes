@@ -182,7 +182,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                         }
                     }
                     Box(
-                        Modifier.size(88.dp).border(2.dp, Color(0xFF1A5CFF), CircleShape)
+                        Modifier.size(88.dp).border(2.dp, Color.White, CircleShape)
                             .padding(5.dp).clip(CircleShape).background(Color(0xFF0A1D4A))
                             .clickable(enabled = info?.photo != null) { photoOpen.value = true },
                         contentAlignment = Alignment.Center

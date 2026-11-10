@@ -319,7 +319,7 @@ fun MyProfileScreen(
                         PfStag(0) {
                             Box(
                                 Modifier.size(88.dp)
-                                    .border(2.dp, PfBlue.copy(alpha = glowA), CircleShape)
+                                    .border(2.dp, Color.White.copy(alpha = glowA), CircleShape)
                                     .padding(5.dp).clip(CircleShape).background(Color(0xFF0A1D4A))
                                     .clickable { photoLauncher.launch("image/*") },
                                 contentAlignment = Alignment.Center
@@ -437,7 +437,7 @@ fun MyProfileScreen(
                 Box(
                     Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 10.dp)
                         .graphicsLayer { alpha = collapse; scaleX = 0.6f + 0.4f * collapse; scaleY = 0.6f + 0.4f * collapse }
-                        .size(36.dp).border(1.5.dp, PfBlue, CircleShape).padding(3.dp).clip(CircleShape).background(Color(0xFF0A1D4A)),
+                        .size(36.dp).border(1.5.dp, Color.White, CircleShape).padding(3.dp).clip(CircleShape).background(Color(0xFF0A1D4A)),
                     contentAlignment = Alignment.Center
                 ) {
                     if (photoBitmap != null) {
