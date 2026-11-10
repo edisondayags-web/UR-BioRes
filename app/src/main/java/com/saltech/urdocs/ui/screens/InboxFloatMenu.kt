@@ -1,0 +1,218 @@
+package com.saltech.urdocs.ui.screens
+
+import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ListAlt
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.WorkOutline
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import com.google.firebase.firestore.FirebaseFirestore
+
+private data class IfmRow(val id: String, val title: String, val sub: String)
+
+@Composable
+fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () -> Unit, onProfile: () -> Unit) {
+    val ctx = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf("") }
+    Column(
+        modifier.zIndex(10f).navigationBarsPadding().padding(end = 18.dp, bottom = 80.dp),
+        horizontalAlignment = Alignment.End
+    ) {
+        if (open) {
+            Column(
+                Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFF0A1A4A))
+                    .border(1.dp, Color(0xFF2563EB), RoundedCornerShape(16.dp)).padding(vertical = 6.dp)
+            ) {
+                IfmItem(Icons.Outlined.Share, "Share profile") {
+                    open = false
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, "Check out " + JobSocial.myName() + " on UR JobRes")
+                    }
+                    ctx.startActivity(Intent.createChooser(send, "Share profile").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+                IfmItem(Icons.Outlined.Person, "My profile") { open = false; onProfile() }
+                IfmItem(Icons.Outlined.WorkOutline, "Post a job") { open = false; onPost() }
+                IfmItem(Icons.Outlined.People, "Followers") { open = false; page = "followers" }
+                IfmItem(Icons.Outlined.ListAlt, "Manage posts") { open = false; page = "posts" }
+                IfmItem(Icons.Outlined.VisibilityOff, "Not interested") { open = false; page = "hidden" }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+        Box(
+            Modifier.size(56.dp).clip(CircleShape).background(Color(0xFF06122C))
+                .border(2.dp, Color.White, CircleShape).clickable { open = !open },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(if (open) Icons.Outlined.Close else Icons.Filled.Add, "Menu", tint = Color.White, modifier = Modifier.size(28.dp))
+        }
+    }
+    if (page == "followers") IfmFollowers { page = "" }
+    if (page == "posts") IfmMyPosts(onClose = { page = "" }, onOpen = { id -> page = ""; onOpenPost(id) })
+    if (page == "hidden") IfmHidden { page = "" }
+}
+
+@Composable
+private fun IfmItem(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Row(
+        Modifier.clickable { onClick() }.padding(horizontal = 16.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(label, color = Color.White, fontSize = 15.sp)
+    }
+}
+
+@Composable
+private fun IfmDialog(title: String, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onClose,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(Modifier.fillMaxSize().background(Color(0xFF030A1E)).statusBarsPadding().navigationBarsPadding()) {
+            Column(Modifier.fillMaxSize().padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                    Icon(Icons.Outlined.Close, "Close", tint = Color.White, modifier = Modifier.size(28.dp).clip(CircleShape).clickable { onClose() })
+                }
+                Spacer(Modifier.height(12.dp))
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) { content() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IfmNote(t: String) {
+    Text(t, color = Color(0xFF8FA3C7), fontSize = 14.sp, modifier = Modifier.padding(8.dp))
+}
+
+@Composable
+private fun IfmRowView(r: IfmRow, action: String?, onTap: (() -> Unit)?, onAction: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp))
+            .background(Color(0xFF08122B)).border(1.dp, Color(0xFF16264A), RoundedCornerShape(14.dp))
+            .then(if (onTap != null) Modifier.clickable { onTap() } else Modifier)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(r.title, color = Color.White, fontSize = 15.sp, maxLines = 2)
+            if (r.sub.isNotBlank()) Text(r.sub, color = Color(0xFF8FA3C7), fontSize = 12.sp, maxLines = 1)
+        }
+        if (action != null) TextButton(onClick = onAction) { Text(action, color = Color.White) }
+    }
+}
+
+@Composable
+private fun IfmFollowers(onClose: () -> Unit) {
+    var rows by remember { mutableStateOf<List<IfmRow>?>(null) }
+    LaunchedEffect(Unit) {
+        val me = JobSocial.uid()
+        if (me == null) { rows = emptyList(); return@LaunchedEffect }
+        val db = FirebaseFirestore.getInstance()
+        db.collection("users").document(me).collection("followers").get()
+            .addOnSuccessListener { sn ->
+                val ids = sn.documents.map { it.id }.take(50)
+                if (ids.isEmpty()) {
+                    rows = emptyList()
+                } else {
+                    val out = mutableListOf<IfmRow>()
+                    var left = ids.size
+                    ids.forEach { id ->
+                        db.collection("users").document(id).get().addOnCompleteListener { t ->
+                            val d = if (t.isSuccessful) t.result else null
+                            val nm = d?.getString("nick") ?: d?.getString("name") ?: d?.getString("displayName") ?: "User"
+                            out.add(IfmRow(id, nm, ""))
+                            left--
+                            if (left == 0) rows = out.toList()
+                        }
+                    }
+                }
+            }
+            .addOnFailureListener { rows = emptyList() }
+    }
+    IfmDialog("Followers", onClose) {
+        val r = rows
+        if (r == null) IfmNote("Loading...")
+        else if (r.isEmpty()) IfmNote("No followers yet")
+        else r.forEach { IfmRowView(it, null, null) {} }
+    }
+}
+
+@Composable
+private fun IfmMyPosts(onClose: () -> Unit, onOpen: (String) -> Unit) {
+    var rows by remember { mutableStateOf<List<IfmRow>?>(null) }
+    LaunchedEffect(Unit) {
+        val me = JobSocial.uid()
+        if (me == null) { rows = emptyList(); return@LaunchedEffect }
+        FirebaseFirestore.getInstance().collection("jobs").whereEqualTo("ownerUid", me).get()
+            .addOnSuccessListener { sn ->
+                rows = sn.documents.map { IfmRow(it.id, it.getString("title") ?: "Post", it.getString("locationLabel") ?: it.getString("location") ?: "") }
+            }
+            .addOnFailureListener { rows = emptyList() }
+    }
+    IfmDialog("Manage posts", onClose) {
+        val r = rows
+        if (r == null) IfmNote("Loading...")
+        else if (r.isEmpty()) IfmNote("No posts yet")
+        else r.forEach { p -> IfmRowView(p, null, { onOpen(p.id) }) {} }
+    }
+}
+
+@Composable
+private fun IfmHidden(onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val rows = remember { mutableStateListOf<IfmRow>() }
+    var loading by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        HiddenPosts.init(ctx.applicationContext)
+        val ids = HiddenPosts.ids().take(50)
+        if (ids.isEmpty()) {
+            loading = false
+        } else {
+            var left = ids.size
+            ids.forEach { id ->
+                FirebaseFirestore.getInstance().collection("jobs").document(id).get().addOnCompleteListener { t ->
+                    val d = if (t.isSuccessful) t.result else null
+                    rows.add(IfmRow(id, d?.getString("title") ?: "Post no longer available", d?.getString("nick") ?: ""))
+                    left--
+                    if (left == 0) loading = false
+                }
+            }
+        }
+    }
+    IfmDialog("Not interested", onClose) {
+        if (loading) IfmNote("Loading...")
+        else if (rows.isEmpty()) IfmNote("No hidden posts")
+        else rows.toList().forEach { r -> IfmRowView(r, "Show again", null) { HiddenPosts.remove(r.id); rows.remove(r) } }
+    }
+}

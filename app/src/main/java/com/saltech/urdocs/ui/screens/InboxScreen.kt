@@ -138,6 +138,7 @@ fun InboxScreen(
 
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
         PremiumWaveBackground(Modifier.fillMaxSize())
+        InboxFloatMenu(Modifier.align(Alignment.BottomEnd), onOpenPost = onOpenPost, onPost = onPost, onProfile = onProfile)
         badgeMsg?.let { bm ->
             if (bm.kind == "badge_approved") {
                 androidx.compose.material3.AlertDialog(

@@ -201,6 +201,8 @@ internal object HiddenPosts {
     }
     fun has(id: String) = set.contains(id)
     fun add(id: String) { set.add(id); prefs?.edit()?.putStringSet("ids", HashSet(set))?.apply() }
+    fun ids(): List<String> = set.toList()
+    fun remove(id: String) { set.remove(id); prefs?.edit()?.putStringSet("ids", HashSet(set))?.apply() }
 }
 
 private class JobPage(val posts: List<JobPost>, val last: DocumentSnapshot?, val end: Boolean)
