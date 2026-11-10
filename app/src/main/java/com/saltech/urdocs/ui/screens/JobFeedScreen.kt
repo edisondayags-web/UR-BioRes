@@ -335,6 +335,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     var editText by remember { mutableStateOf("") }
     var shownBody by remember(p.id, p.body) { mutableStateOf(p.body) }
     var ownerMenu by remember { mutableStateOf(false) }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     var showOpts by remember { mutableStateOf(false) }
     var clearMode by remember { mutableStateOf(false) }
     if (showOwner) UserProfileFullDialog(p.ownerUid, p.nick.ifBlank { "User" }, onClose = { showOwner = false })
@@ -367,7 +368,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             var longPressed = false
             var tapped = false
             try {
-                withTimeout(viewConfiguration.longPressTimeoutMillis) {
+                withTimeout(300L) {
                     while (true) {
                         val ev = awaitPointerEvent(PointerEventPass.Initial)
                         val ch = ev.changes.firstOrNull { it.id == down.id } ?: return@withTimeout
@@ -377,7 +378,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 }
             } catch (e: PointerEventTimeoutCancellationException) { longPressed = true }
             if (longPressed) {
-                if (!editing && !clearMode) showOpts = true
+                if (!editing && !clearMode) { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); showOpts = true }
                 do {
                     val ev = awaitPointerEvent(PointerEventPass.Initial)
                     ev.changes.forEach { it.consume() }
@@ -860,7 +861,7 @@ private fun PostOptionsSheet(
             androidx.compose.animation.AnimatedVisibility(
                 visibleState = vis,
                 modifier = Modifier.align(Alignment.BottomCenter),
-                enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(320)) { it } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween<Float>(320))
+                enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(200)) { it } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween<Float>(150))
             ) {
                 Column(
                     Modifier.fillMaxWidth()
