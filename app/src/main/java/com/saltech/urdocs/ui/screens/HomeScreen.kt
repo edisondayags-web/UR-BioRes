@@ -401,7 +401,7 @@ fun HomeScreen(
                 TextField(
                     value = inputText,
                     onValueChange = { inputText = it },
-                    placeholder = { Text(if (chatLocked) "Chat locked. Start a new chat." else "Type your message...", color = HcGray, fontSize = 13.sp) },
+                    placeholder = { Text(if (chatLocked) "Chat locked. Start a new chat." else "Ask Anything You Want", color = HcGray, fontSize = 13.sp) },
                     modifier = Modifier.weight(1f), enabled = !chatLocked,
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color.Transparent,
