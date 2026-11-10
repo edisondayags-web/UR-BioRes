@@ -29,6 +29,8 @@ import androidx.compose.material.icons.filled.Person
 
 import android.content.Context
 import androidx.compose.foundation.border
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.ui.geometry.Offset
@@ -403,6 +405,13 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                         .addOnFailureListener { Toast.makeText(ctx, "You already reported this post, or it failed.", Toast.LENGTH_SHORT).show() }
                 }
             },
+            onEdit = { showOpts = false; editText = shownBody; editing = true },
+            onDelete = {
+                showOpts = false
+                FirebaseFirestore.getInstance().collection("jobs").document(p.id).delete()
+                    .addOnSuccessListener { Toast.makeText(ctx, "Deleted luv", Toast.LENGTH_SHORT).show(); onDeleted(p.id) }
+                    .addOnFailureListener { Toast.makeText(ctx, "Delete failed: ${it.message}", Toast.LENGTH_LONG).show() }
+            },
             onClear = { showOpts = false; clearMode = true },
             onAuto = { AutoScroll.on = !AutoScroll.on; showOpts = false; Toast.makeText(ctx, if (AutoScroll.on) "Auto scroll on" else "Auto scroll off", Toast.LENGTH_SHORT).show() }
         )
@@ -505,27 +514,6 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 jobOpenContact(ctx, p.contact)
                 FeedRanker.bump(p.ownerUid, 3)
                 JobSocial.sendNotif(p.ownerUid, "contact", p.id, "contacted you about: ${p.title}")
-            }
-            if (isOwner) {
-                Box(Modifier.width(60.dp).height(1.dp).background(Color(0x80FFFFFF)))
-                Box {
-                    FeedAction(Icons.Filled.MoreVert, "More", index = 4, divider = false) { ownerMenu = true }
-                    androidx.compose.material3.DropdownMenu(expanded = ownerMenu, onDismissRequest = { ownerMenu = false }, modifier = Modifier.background(Color(0xFF071533))) {
-                        androidx.compose.material3.DropdownMenuItem(text = { Text("Edit post", color = Color.White) }, onClick = { ownerMenu = false; editText = shownBody; editing = true })
-                        androidx.compose.material3.DropdownMenuItem(text = { Text("Delete post", color = Color(0xFFFF6B6B)) }, onClick = {
-                            ownerMenu = false
-                            
-                    FirebaseFirestore.getInstance().collection("jobs").document(p.id).delete()
-                        .addOnSuccessListener {
-                            Toast.makeText(ctx, "Deleted luv", Toast.LENGTH_SHORT).show()
-                            onDeleted(p.id)
-                        }
-                        .addOnFailureListener {
-                            Toast.makeText(ctx, "Delete failed: ${it.message}", Toast.LENGTH_LONG).show()
-                        }
-                        })
-                    }
-                }
             }
         }
         Row(
@@ -856,7 +844,8 @@ private fun OptRow(icon: ImageVector, label: String, tint: Color = Color.White, 
 @Composable
 private fun PostOptionsSheet(
     showMine: Boolean, canAuto: Boolean, autoOn: Boolean,
-    onDismiss: () -> Unit, onNotInterested: () -> Unit, onReport: () -> Unit, onClear: () -> Unit, onAuto: () -> Unit
+    onDismiss: () -> Unit, onNotInterested: () -> Unit, onReport: () -> Unit, onClear: () -> Unit, onAuto: () -> Unit,
+    onEdit: () -> Unit = {}, onDelete: () -> Unit = {}
 ) {
     val vis = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
@@ -879,6 +868,13 @@ private fun PostOptionsSheet(
                         OptGroup {
                             OptRow(Icons.Outlined.VisibilityOff, "Not interested", onClick = onNotInterested)
                             OptRow(Icons.Outlined.Flag, "Report", tint = Color(0xFFFF6B6B), onClick = onReport)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                    }
+                    if (showMine) {
+                        OptGroup {
+                            OptRow(Icons.Outlined.Edit, "Edit post", onClick = onEdit)
+                            OptRow(Icons.Outlined.DeleteOutline, "Delete post", tint = Color(0xFFFF6B6B), onClick = onDelete)
                         }
                         Spacer(Modifier.height(10.dp))
                     }
