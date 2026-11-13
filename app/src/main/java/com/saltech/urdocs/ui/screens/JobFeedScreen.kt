@@ -387,7 +387,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
         }
     }) {
         if (showOpts) PostOptionsSheet(
-            showMine = isOwner, canAuto = autoScrollOk, autoOn = AutoScroll.on,
+            showMine = isOwner, canAuto = autoScrollOk, autoOn = AutoScroll.on, canReport = !rememberIsGold(p.ownerUid),
             onDismiss = { showOpts = false },
             onNotInterested = {
                 showOpts = false
@@ -550,7 +550,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                     if (ownerPhoto != null) androidx.compose.foundation.Image(ownerPhoto, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     else Text((ownerInfo?.nick?.takeIf { it.isNotBlank() } ?: p.nick).take(2).uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 }
-                if (showBadge) Box(Modifier.align(Alignment.BottomCenter).offset(y = 7.dp).size(19.dp).clip(CircleShape).background(Color(0xFF06122C)), contentAlignment = Alignment.Center) { VerifiedBadge(17.dp) }
+                if (showBadge) Box(Modifier.align(Alignment.BottomCenter).offset(y = 7.dp).size(19.dp).clip(CircleShape).background(Color(0xFF06122C)), contentAlignment = Alignment.Center) { VerifiedBadge(17.dp, gold = rememberIsGold(p.ownerUid)) }
                 }
             } else {
                 Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF1A5CFF)), contentAlignment = Alignment.Center) {
@@ -856,7 +856,7 @@ private fun OptRow(icon: ImageVector, label: String, tint: Color = Color.White, 
 private fun PostOptionsSheet(
     showMine: Boolean, canAuto: Boolean, autoOn: Boolean,
     onDismiss: () -> Unit, onNotInterested: () -> Unit, onReport: () -> Unit, onClear: () -> Unit, onAuto: () -> Unit,
-    onEdit: () -> Unit = {}, onDelete: () -> Unit = {}, onCopy: (() -> Unit)? = null
+    onEdit: () -> Unit = {}, onDelete: () -> Unit = {}, onCopy: (() -> Unit)? = null, canReport: Boolean = true
 ) {
     val vis = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
@@ -878,7 +878,7 @@ private fun PostOptionsSheet(
                     if (!showMine) {
                         OptGroup {
                             OptRow(Icons.Outlined.VisibilityOff, "Not interested", onClick = onNotInterested)
-                            OptRow(Icons.Outlined.Flag, "Report", tint = Color(0xFFFF6B6B), onClick = onReport)
+                            if (canReport) OptRow(Icons.Outlined.Flag, "Report", tint = Color(0xFFFF6B6B), onClick = onReport)
                         }
                         Spacer(Modifier.height(10.dp))
                     }
