@@ -76,7 +76,7 @@ internal fun FeedOwnerAvatar(uid: String, fallbackName: String) {
                     },
                 contentAlignment = Alignment.Center
             ) {
-                androidx.compose.animation.Crossfade(following, label = "fb") { f -> if (f) VerifiedBadge(20.dp) else Icon(Icons.Filled.Add, "Follow", tint = Color.White, modifier = Modifier.size(15.dp)) }
+                androidx.compose.animation.Crossfade(following, label = "fb") { f -> if (f) VerifiedBadge(20.dp, gold = rememberIsGold(uid)) else Icon(Icons.Filled.Add, "Follow", tint = Color.White, modifier = Modifier.size(15.dp)) }
             }
         }
     }
