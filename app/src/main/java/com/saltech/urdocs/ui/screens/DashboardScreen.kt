@@ -603,7 +603,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                             if (lk.isBlank()) Text("Link: -", color = DashDim, fontSize = 13.sp)
                             else Text(
                                 "Link: " + lk,
-                                color = Color(0xFF5AA0FF),
+                                color = Color(0xFFFF6B6B),
                                 fontSize = 13.sp,
                                 textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                                 modifier = Modifier.clickable {
