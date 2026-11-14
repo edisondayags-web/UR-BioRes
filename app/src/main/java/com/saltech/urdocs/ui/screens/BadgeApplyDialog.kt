@@ -304,17 +304,29 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
     }
 
     if (showNotice && uid != null) {
+        var cd by remember { mutableStateOf(5) }
+        LaunchedEffect(Unit) {
+            while (cd > 0) { kotlinx.coroutines.delay(1000); cd-- }
+        }
         AlertDialog(
-            onDismissRequest = { showNotice = false },
+            onDismissRequest = { if (cd == 0) showNotice = false },
             containerColor = BaCard,
-            title = { Text("Your privacy", color = Color.White) },
+            title = { Text("Your Privacy Matters", color = Color.White) },
             text = {
-                Text(
-                    "Your documents will be used for verification only. They will be permanently deleted 15 days after we review your request. if you approve you can post anytime you want without admin checking so it will be automatically display Thank you for your cooperation.",
-                    color = Color(0xFFDCE6FA)
-                )
+                androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                    Text("Your documents are for verification purposes only. We respect your privacy: all uploaded files will be permanently deleted 15 days after your request is reviewed. No papers? You may buy a badge instead.", color = Color(0xFFDCE6FA))
+                    Text("Once approved:", color = Color.White)
+                    Text("✓ Post anytime", color = Color(0xFFDCE6FA))
+                    Text("✓ No admin approval needed", color = Color(0xFFDCE6FA))
+                    Text("✓ Your posts go live automatically", color = Color(0xFFDCE6FA))
+                    Text("Thank you for your cooperation.", color = Color(0xFFDCE6FA))
+                }
             },
-            confirmButton = { TextButton(onClick = { showNotice = false }) { Text("I understand", color = BaBlue) } }
+            confirmButton = {
+                TextButton(onClick = { showNotice = false }, enabled = cd == 0) {
+                    Text(if (cd > 0) "I understand (${cd}s)" else "I understand", color = if (cd == 0) BaBlue else Color(0xFF6B7A99))
+                }
+            }
         )
     }
 }
