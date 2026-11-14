@@ -52,7 +52,7 @@ object FollowMirror {
     fun set(target: String, on: Boolean) {
         val me = JobSocial.uid() ?: return
         val ref = FirebaseFirestore.getInstance().collection("users").document(me).collection("following").document(target)
-        if (on) ref.set(hashMapOf<String, Any>("at" to com.google.firebase.Timestamp.now())) else ref.delete()
+        if (on) ref.set(hashMapOf<String, Any>("at" to com.google.firebase.Timestamp.now()), com.google.firebase.firestore.SetOptions.merge()) else ref.delete()
     }
 }
 
@@ -118,7 +118,7 @@ fun FollowListDialog(title: String, uid: String, sub: String, onClose: () -> Uni
             ref.delete().addOnFailureListener { blocked.add(r.id); Toast.makeText(ctx, "Failed, try again", Toast.LENGTH_SHORT).show() }
         } else {
             blocked.add(r.id)
-            ref.set(hashMapOf<String, Any>("at" to com.google.firebase.Timestamp.now()))
+            ref.set(hashMapOf<String, Any>("at" to com.google.firebase.Timestamp.now()), com.google.firebase.firestore.SetOptions.merge())
                 .addOnFailureListener { blocked.remove(r.id); Toast.makeText(ctx, "Failed, try again", Toast.LENGTH_SHORT).show() }
         }
     }
