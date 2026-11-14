@@ -479,7 +479,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF1A5CFF), contentColor = Color.White)
                 ) { Text("Done") }
             }
-        } else ClickableText(
+        } else if (p.imageUrl.isBlank()) ClickableText(
             text = body,
             style = TextStyle(
                 color = Color.White, fontSize = bodySize, lineHeight = bodySize * 1.4f,
