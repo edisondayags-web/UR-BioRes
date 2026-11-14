@@ -13,7 +13,7 @@ object PostStats {
             if (m.exists()) return@addOnSuccessListener
             db.collection("jobs").document(jobId).get().addOnSuccessListener { j ->
                 val owner = j.getString("ownerUid") ?: ""
-                mark.set(hashMapOf<String, Any>("at" to System.currentTimeMillis()))
+                mark.set(hashMapOf<String, Any>("title" to (j.getString("title") ?: ""), "sub" to (j.getString("nick") ?: ""), "at" to System.currentTimeMillis()))
                 if (owner.isNotBlank() && owner != me) {
                     db.collection("users").document(owner).update("views", FieldValue.increment(1))
                 }

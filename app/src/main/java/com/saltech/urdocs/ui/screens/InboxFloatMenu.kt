@@ -14,6 +14,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CardGiftcard
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.ListAlt
 import androidx.compose.material.icons.outlined.People
@@ -68,6 +70,8 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
                     }
                     ctx.startActivity(Intent.createChooser(send, "Share profile").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
+                IfmItem(Icons.Outlined.Timeline, "Main activity") { open = false; page = "main" }
+                IfmItem(Icons.Outlined.History, "Recently viewed") { open = false; page = "recent" }
                 IfmItem(Icons.Outlined.CardGiftcard, "Invite friends") { open = false; page = "invite" }
             }
             Spacer(Modifier.height(10.dp))
@@ -91,6 +95,8 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
         "posts" -> IfmMyPosts(close, openIt)
         "hidden" -> IfmHidden(close)
         "invite" -> InviteChallenge(close)
+        "main" -> IfmMain(close, openIt)
+        "recent" -> IfmAct("Recently viewed", "viewed", null, true, close, openIt)
     }
 }
 
@@ -157,8 +163,8 @@ private fun IfmAct(title: String, col: String, action: String?, openable: Boolea
             list.forEach { rows.add(IfmRow(it.id, it.title, it.sub)) }
             loading = false
             rows.toList().filter { it.title.isBlank() }.forEach { r ->
-                FirebaseFirestore.getInstance().collection("users").document(r.id).get().addOnSuccessListener { d ->
-                    val nm = d.getString("nick") ?: d.getString("name") ?: d.getString("displayName") ?: "User"
+                FirebaseFirestore.getInstance().collection(if (col == "viewed") "jobs" else "users").document(r.id).get().addOnSuccessListener { d ->
+                    val nm = if (col == "viewed") (d.getString("title") ?: "Post") else (d.getString("nick") ?: d.getString("name") ?: d.getString("displayName") ?: "User")
                     val i = rows.indexOfFirst { x -> x.id == r.id }
                     if (i >= 0) rows[i] = IfmRow(r.id, nm, "")
                 }
@@ -263,5 +269,52 @@ private fun IfmHidden(onClose: () -> Unit) {
         if (loading) IfmNote("Loading...")
         else if (rows.isEmpty()) IfmNote("No hidden posts")
         else rows.toList().forEach { r -> IfmRowView(r, "Show again", null) { HiddenPosts.remove(r.id); rows.remove(r) } }
+    }
+}
+
+
+private data class IfmMainRow(val id: String, val title: String, val kind: String, val at: Long)
+
+@Composable
+private fun IfmMain(onClose: () -> Unit, onOpen: (String) -> Unit) {
+    val rows = remember { mutableStateListOf<IfmMainRow>() }
+    var loading by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        val me = JobSocial.uid()
+        if (me == null) { loading = false; return@LaunchedEffect }
+        val db = FirebaseFirestore.getInstance()
+        val kinds = listOf("liked" to "Liked", "shared" to "Shared", "favorites" to "Saved", "following" to "Following", "viewed" to "Viewed")
+        val all = mutableListOf<IfmMainRow>()
+        var left = kinds.size
+        kinds.forEach { (col, label) ->
+            db.collection("users").document(me).collection(col)
+                .orderBy("at", com.google.firebase.firestore.Query.Direction.DESCENDING).limit(20).get()
+                .addOnCompleteListener { t ->
+                    if (t.isSuccessful) t.result?.documents?.forEach { d ->
+                        all.add(IfmMainRow(d.id, d.getString("title") ?: "", label, d.getLong("at") ?: 0L))
+                    }
+                    left--
+                    if (left == 0) {
+                        rows.clear()
+                        rows.addAll(all.sortedByDescending { it.at }.take(50))
+                        loading = false
+                        rows.toList().filter { it.title.isBlank() }.forEach { r ->
+                            val c = if (r.kind == "Viewed") "jobs" else "users"
+                            db.collection(c).document(r.id).get().addOnSuccessListener { d ->
+                                val nm = if (r.kind == "Viewed") (d.getString("title") ?: "Post") else (d.getString("nick") ?: d.getString("name") ?: "User")
+                                val i = rows.indexOfFirst { x -> x.id == r.id && x.kind == r.kind }
+                                if (i >= 0) rows[i] = r.copy(title = nm)
+                            }
+                        }
+                    }
+                }
+        }
+    }
+    IfmDialog("Main activity", onClose) {
+        if (loading) IfmNote("Loading...")
+        else if (rows.isEmpty()) IfmNote("Nothing here yet")
+        else rows.toList().forEach { m ->
+            IfmRowView(IfmRow(m.id, m.title, m.kind), null, if (m.kind != "Following") ({ onOpen(m.id) }) else null) {}
+        }
     }
 }
