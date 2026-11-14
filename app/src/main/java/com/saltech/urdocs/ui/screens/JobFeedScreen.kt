@@ -582,15 +582,11 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                     )
                     Text(if (more) "See less" else "See more", color = Color(0xFF4D9BFF), fontSize = 12.sp, fontWeight = FontWeight.Medium,
                         modifier = Modifier.clickable { more = !more }.padding(top = 2.dp, bottom = 2.dp))
-                } else if (!hasImg) {
-                    Text("Expires in ${p.daysLeft} days", color = Color(0xFF8FA3CC), fontSize = 12.sp)
                 }
             }
         }
-        if (p.imageUrl.isNotBlank()) {
-            Text("Expires in ${p.daysLeft} days", color = Color(0xFFFF4D4D), fontSize = 12.sp,
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.dp, bottom = if (lowBar) 8.dp else 74.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f })
-        }
+        Text("Expires in ${p.daysLeft} days", color = Color(0xFFFF4D4D), fontSize = 12.sp,
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.dp, bottom = if (lowBar) 8.dp else 74.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f })
     }
 }
 
