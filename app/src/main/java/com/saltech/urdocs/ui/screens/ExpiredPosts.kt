@@ -55,6 +55,15 @@ private fun exPurgeOne(db: FirebaseFirestore, r: ExpRow, cb: (Boolean) -> Unit) 
                     SetOptions.merge()
                 )
             }
+            if (r.ownerUid.isNotBlank()) {
+                val adminUid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: ""
+                b.set(db.collection("notifications").document(), hashMapOf<String, Any>(
+                    "toUid" to r.ownerUid, "fromUid" to adminUid, "fromName" to "Sal-Tech",
+                    "type" to "expired", "jobId" to "",
+                    "text" to ("Your post '" + r.title.take(40) + "' has expired. Post again.").take(120),
+                    "read" to false, "createdAt" to FieldValue.serverTimestamp()
+                ))
+            }
             b.delete(jobRef)
             b.commit().addOnSuccessListener { cb(true) }.addOnFailureListener { cb(false) }
         }
