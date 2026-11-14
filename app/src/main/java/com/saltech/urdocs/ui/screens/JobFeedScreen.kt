@@ -415,7 +415,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             onEdit = { showOpts = false; editText = shownBody; editing = true },
             onDelete = {
                 showOpts = false
-                FirebaseFirestore.getInstance().collection("jobs").document(p.id).delete()
+                run { PostStats.keepMine(p.id); FirebaseFirestore.getInstance().collection("jobs").document(p.id).delete() }
                     .addOnSuccessListener { Toast.makeText(ctx, "Deleted luv", Toast.LENGTH_SHORT).show(); onDeleted(p.id) }
                     .addOnFailureListener { Toast.makeText(ctx, "Delete failed: ${it.message}", Toast.LENGTH_LONG).show() }
             },
@@ -695,6 +695,9 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
             val n = posts?.size ?: 0
             if (pager.currentPage < n - 1) pager.animateScrollToPage(pager.currentPage + 1) else AutoScroll.on = false
         }
+    }
+    LaunchedEffect(pager.currentPage, posts?.size) {
+        posts?.getOrNull(pager.currentPage)?.id?.let { PostStats.countView(it) }
     }
     LaunchedEffect(pager.currentPage, posts?.size) {
         val n = posts?.size ?: return@LaunchedEffect
