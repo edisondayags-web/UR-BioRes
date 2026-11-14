@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.outlined.Reply
 import androidx.compose.material.icons.outlined.Search
@@ -563,9 +564,26 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(if (p.loc.isBlank()) p.title else "${p.title} \u2022 ${p.loc}", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text("Expires in ${p.daysLeft} days", color = Color(0xFF8FA3CC), fontSize = 12.sp)
+                val hasImg = p.imageUrl.isNotBlank()
+                Text(if (p.loc.isBlank()) p.title else "${p.title} \u2022 ${p.loc}", color = Color.White, fontSize = if (hasImg) 15.sp else 17.sp, fontWeight = FontWeight.Bold)
+                if (hasImg && shownBody.isNotBlank()) {
+                    var more by remember(p.id) { mutableStateOf(false) }
+                    val short = shownBody.replace("\n", " ").trim().let { if (it.length > 10) it.take(10) + "..." else it }
+                    Text(
+                        if (more) shownBody else short,
+                        color = Color(0xFFB8C4E0), fontSize = 12.sp, lineHeight = 17.sp,
+                        modifier = Modifier.then(if (more) Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState()) else Modifier)
+                    )
+                    Text(if (more) "See less" else "See more", color = Color(0xFF4D9BFF), fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.clickable { more = !more }.padding(top = 2.dp, bottom = 2.dp))
+                } else if (!hasImg) {
+                    Text("Expires in ${p.daysLeft} days", color = Color(0xFF8FA3CC), fontSize = 12.sp)
+                }
             }
+        }
+        if (p.imageUrl.isNotBlank()) {
+            Text("Expires in ${p.daysLeft} days", color = Color(0xFFFF4D4D), fontSize = 12.sp,
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.dp, bottom = if (lowBar) 8.dp else 74.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f })
         }
     }
 }
