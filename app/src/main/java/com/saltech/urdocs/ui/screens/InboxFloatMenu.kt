@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.ListAlt
 import androidx.compose.material.icons.outlined.People
@@ -67,6 +68,7 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
                     }
                     ctx.startActivity(Intent.createChooser(send, "Share profile").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
+                IfmItem(Icons.Outlined.CardGiftcard, "Invite friends") { open = false; page = "invite" }
             }
             Spacer(Modifier.height(10.dp))
         }
@@ -88,6 +90,7 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
         "followers" -> IfmFollowers(close)
         "posts" -> IfmMyPosts(close, openIt)
         "hidden" -> IfmHidden(close)
+        "invite" -> InviteChallenge(close)
     }
 }
 
