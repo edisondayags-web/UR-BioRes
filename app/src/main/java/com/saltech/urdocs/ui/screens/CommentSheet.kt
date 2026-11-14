@@ -169,7 +169,7 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
             BioText(c.text, CText, fontSize = 14.sp, lineHeight = 20.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
                 CLike(c, jobId)
-                if (!reply) {
+                if (true) {
                     Text(
                         "Reply", color = CMuted, fontSize = 12.sp,
                         modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onReply() }.padding(vertical = 6.dp)
@@ -372,7 +372,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                                             enter = expandVertically() + fadeIn(),
                                             exit = shrinkVertically() + fadeOut()
                                         ) {
-                                            Column { c.replies.forEach { r -> CItem(r, true, jobId, { reportTarget = r }, { deleteTarget = r }) { } } }
+                                            Column { c.replies.forEach { r -> CItem(r, true, jobId, { reportTarget = r }, { deleteTarget = r }) { replyTo = c } } }
                                         }
                                     }
                                 }
