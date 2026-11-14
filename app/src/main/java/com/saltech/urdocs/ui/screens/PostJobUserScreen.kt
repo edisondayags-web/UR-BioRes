@@ -371,7 +371,7 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
             "postedDate" to java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()),
             "lastConfirmed" to "",
             "active" to true,
-            "expiresAt" to com.google.firebase.Timestamp(now.seconds + 10L * 24 * 3600, 0)
+            "expiresAt" to com.google.firebase.Timestamp(now.seconds + 14L * 24 * 3600, 0)
         )
         db.collection(if (live) "jobs" else "job_submissions").document(pid).set(data)
             .addOnSuccessListener {
