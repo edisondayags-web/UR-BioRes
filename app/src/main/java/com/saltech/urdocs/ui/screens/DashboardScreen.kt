@@ -597,7 +597,21 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                     ) {
                         Text((bd["company"] as? String) ?: "-", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         Text("Email: " + ((bd["email"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
-                        Text("Link: " + ((bd["link"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
+                        androidx.compose.foundation.layout.Column {
+                            val lk = ((bd["link"] as? String) ?: "").trim()
+                            val uh = androidx.compose.ui.platform.LocalUriHandler.current
+                            if (lk.isBlank()) Text("Link: -", color = DashDim, fontSize = 13.sp)
+                            else Text(
+                                "Link: " + lk,
+                                color = Color(0xFF5AA0FF),
+                                fontSize = 13.sp,
+                                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                                modifier = Modifier.clickable {
+                                    val u = if (lk.startsWith("http://", true) || lk.startsWith("https://", true)) lk else "https://" + lk
+                                    runCatching { uh.openUri(u) }
+                                }
+                            )
+                        }
                         Text("Contact: " + ((bd["contact"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
                         if (docImg != null) {
                             Text("Business document", color = DashDim, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
