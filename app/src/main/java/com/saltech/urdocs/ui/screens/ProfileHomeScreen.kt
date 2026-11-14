@@ -142,6 +142,9 @@ fun MyProfileScreen(
     var likes by remember { mutableStateOf(0) }
     var comments by remember { mutableStateOf(0) }
     var followers by remember { mutableStateOf(0) }
+    var followingCount by remember { mutableStateOf(0) }
+    var viewsCount by remember { mutableStateOf(0) }
+    var fListSub by remember { mutableStateOf<String?>(null) }
     var viewIndex by remember { mutableStateOf(-1) }
     var menu by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
@@ -227,6 +230,8 @@ fun MyProfileScreen(
             comments += (it.getLong("deletedComments") ?: 0L).toInt()
         }
         db.collection("users").document(uid).collection("followers").get().addOnSuccessListener { followers = it.size() }
+        db.collection("users").document(uid).collection("following").get().addOnSuccessListener { followingCount = it.size() }
+        db.collection("users").document(uid).get().addOnSuccessListener { viewsCount = (it.getLong("views") ?: 0L).toInt() }
         db.collection("jobs").whereEqualTo("ownerUid", uid).get()
             .addOnSuccessListener { snap ->
                 val now = System.currentTimeMillis()
@@ -338,13 +343,14 @@ fun MyProfileScreen(
                         PfStag(3) {
                             Column(Modifier.fillMaxWidth()) {
                                 Row(Modifier.fillMaxWidth().statsGlass().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    PfStat("Followers", followers, Modifier.weight(1f))
+                                    PfStat("Followers", followers, Modifier.weight(1f).clickable { fListSub = "followers" })
                                     Box(Modifier.width(0.5.dp).height(36.dp).background(PfLine))
-                                    PfStat("Posts", list.size, Modifier.weight(1f))
+                                    PfStat("Following", followingCount, Modifier.weight(1f).clickable { fListSub = "following" })
                                     Box(Modifier.width(0.5.dp).height(36.dp).background(PfLine))
                                     PfStat("Likes", likes, Modifier.weight(1f))
                                     Box(Modifier.width(0.5.dp).height(36.dp).background(PfLine))
-                                    PfStat("Comments", comments, Modifier.weight(1f))
+                                    PfStat("Views", viewsCount, Modifier.weight(1f))
+                                    fListSub?.let { s -> JobSocial.uid()?.let { meId -> FollowListDialog(if (s == "followers") "Followers" else "Following", meId, s) { fListSub = null } } }
                                 }
                             }
                         }

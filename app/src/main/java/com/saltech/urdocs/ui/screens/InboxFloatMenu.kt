@@ -168,6 +168,7 @@ private fun IfmAct(title: String, col: String, action: String?, openable: Boolea
         else rows.toList().forEach { r ->
             IfmRowView(r, action, if (openable) ({ onOpen(r.id) }) else null) {
                 if (col == "following") {
+                    FollowMirror.set(r.id, false)
                     JobSocial.uid()?.let { me -> FirebaseFirestore.getInstance().collection("users").document(r.id).collection("followers").document(me).delete() }
                 }
                 UserActivity.remove(col, r.id)

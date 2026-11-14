@@ -64,6 +64,7 @@ internal fun FeedOwnerAvatar(uid: String, fallbackName: String) {
                         } else {
                             following = true
                             UserActivity.add("following", uid, "")
+                            FollowMirror.set(uid, true)
                             FirebaseFirestore.getInstance().collection("users").document(uid)
                                 .collection("followers").document(m)
                                 .set(mapOf("at" to System.currentTimeMillis()))

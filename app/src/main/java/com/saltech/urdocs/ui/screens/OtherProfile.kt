@@ -73,6 +73,9 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
     val me = remember { JobSocial.uid() }
     val isMe = me != null && me == uid
     var followers by remember { mutableStateOf(0) }
+    var followingCount by remember { mutableStateOf(0) }
+    var viewsCount by remember { mutableStateOf(0) }
+    var fListSub by remember { mutableStateOf<String?>(null) }
     var following by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var likes by remember { mutableStateOf(0) }
@@ -83,6 +86,8 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
     var showReport by remember { mutableStateOf(false) }
 
     LaunchedEffect(uid) {
+        db.collection("users").document(uid).collection("following").get().addOnSuccessListener { followingCount = it.size() }
+        db.collection("users").document(uid).get().addOnSuccessListener { viewsCount = (it.getLong("views") ?: 0L).toInt() }
         db.collection("users").document(uid).collection("followers").get()
             .addOnSuccessListener { sn ->
                 followers = sn.size()
@@ -124,6 +129,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
         val was = following
         following = !was
         if (!was) UserActivity.add("following", uid, "") else UserActivity.remove("following", uid)
+        FollowMirror.set(uid, !was)
         followers = (followers + if (was) -1 else 1).coerceAtLeast(0)
         val task = if (was) ref.delete() else ref.set(mapOf("at" to System.currentTimeMillis()))
         task.addOnSuccessListener { busy = false }
@@ -207,11 +213,14 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { Text(name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center); if (ob) { Spacer(Modifier.width(6.dp)); VerifiedBadge(22.dp, gold = rememberIsGold(uid)) } }
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth().statsGlass().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        OpStat("Followers", followers, Modifier.weight(1f))
+                        OpStat("Followers", followers, Modifier.weight(1f).clickable { fListSub = "followers" })
                         Box(Modifier.width(0.5.dp).height(36.dp).background(Color(0x33FFFFFF)))
-                        OpStat("Posts", posts?.size ?: 0, Modifier.weight(1f))
+                        OpStat("Following", followingCount, Modifier.weight(1f).clickable { fListSub = "following" })
                         Box(Modifier.width(0.5.dp).height(36.dp).background(Color(0x33FFFFFF)))
                         OpStat("Likes", likes, Modifier.weight(1f))
+                        Box(Modifier.width(0.5.dp).height(36.dp).background(Color(0x33FFFFFF)))
+                        OpStat("Views", viewsCount, Modifier.weight(1f))
+                                    fListSub?.let { s -> uid.let { meId -> FollowListDialog(if (s == "followers") "Followers" else "Following", meId, s) { fListSub = null } } }
                     }
                     if (!isMe) {
                         Spacer(Modifier.height(14.dp))
