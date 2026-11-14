@@ -118,6 +118,8 @@ import com.google.firebase.firestore.Query
 
 internal const val JOB_ADMIN_EMAIL = "edisondayags@gmail.com"
 
+internal object FeedUi { var clear by mutableStateOf(false) }
+
 internal fun isJobAdmin(): Boolean =
     FirebaseAuth.getInstance().currentUser?.email.equals(JOB_ADMIN_EMAIL, ignoreCase = true)
 
@@ -339,6 +341,10 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     var showOpts by remember { mutableStateOf(false) }
     var clearMode by remember { mutableStateOf(false) }
+    androidx.compose.runtime.DisposableEffect(clearMode) {
+        if (clearMode) FeedUi.clear = true
+        onDispose { if (clearMode) FeedUi.clear = false }
+    }
     if (showOwner) UserProfileFullDialog(p.ownerUid, p.nick.ifBlank { "User" }, onClose = { showOwner = false })
     val ctx = LocalContext.current
     val myUid = FirebaseAuth.getInstance().currentUser?.uid
@@ -750,7 +756,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
             }
         }
         androidx.compose.runtime.LaunchedEffect(SearchTrigger.pending) { if (SearchTrigger.pending) { showSearch = true; SearchTrigger.pending = false } }
-        if (!clearMode) AppBottomBar(selected = "home", transparent = true, onProfile = onProfile, modifier = Modifier.align(Alignment.BottomCenter), onChat = onChat, onPost = onPost, onInbox = onInbox)
+        if (!FeedUi.clear) AppBottomBar(selected = "home", transparent = true, onProfile = onProfile, modifier = Modifier.align(Alignment.BottomCenter), onChat = onChat, onPost = onPost, onInbox = onInbox)
         androidx.compose.animation.AnimatedVisibility(
             visible = showSearch,
             enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(320)) { it },
