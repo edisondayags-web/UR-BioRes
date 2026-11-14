@@ -70,6 +70,7 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
                     }
                     ctx.startActivity(Intent.createChooser(send, "Share profile").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
+                if (isJobAdmin()) IfmItem(Icons.Outlined.CardGiftcard, "Invite rewards") { open = false; page = "adminreward" }
                 IfmItem(Icons.Outlined.Timeline, "Main activity") { open = false; page = "main" }
                 IfmItem(Icons.Outlined.History, "Recently viewed") { open = false; page = "recent" }
                 IfmItem(Icons.Outlined.CardGiftcard, "Invite friends") { open = false; page = "invite" }
@@ -95,6 +96,7 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
         "posts" -> IfmMyPosts(close, openIt)
         "hidden" -> IfmHidden(close)
         "invite" -> InviteChallenge(close)
+        "adminreward" -> InviteAdmin(close)
         "main" -> IfmMain(close, openIt)
         "recent" -> IfmAct("Recently viewed", "viewed", null, true, close, openIt)
     }
