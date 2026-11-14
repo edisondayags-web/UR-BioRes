@@ -223,7 +223,7 @@ private fun SettingsHeaderCard() {
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text("UR JobRes", color = SettingsColors.TextWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text("Version 1.0.0", color = Color.White, fontSize = 13.sp)
+            Text("Version " + com.saltech.urdocs.BuildConfig.VERSION_NAME, color = Color.White, fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
             Box(
                 modifier = Modifier
