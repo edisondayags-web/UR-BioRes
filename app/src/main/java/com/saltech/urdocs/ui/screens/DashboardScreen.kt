@@ -250,6 +250,8 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 "description" to (((d["body"] as? String)?.takeIf { it.isNotBlank() }) ?: ("Address: " + ((d["address"] as? String) ?: "") + "\nWhen to hire: " + ((d["whenToHire"] as? String) ?: ""))),
                 "body" to ((d["body"] as? String) ?: ""),
                 "bg" to ((d["bg"] as? Number)?.toLong() ?: 0L),
+                "imageUrl" to ((d["imageUrl"] as? String) ?: ""),
+                "ownerBadge" to false,
                 "nick" to ((d["nick"] as? String) ?: ""),
                 "requirements" to "",
                 "contact" to ((d["contact"] as? String) ?: ""),
@@ -697,9 +699,13 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                                         modifier = Modifier.weight(1f, fill = false)
                                             .verticalScroll(rememberScrollState())
                                     ) {
+                                        val img = (d["imageUrl"] as? String).orEmpty()
+                                        if (img.isNotBlank()) {
+                                            coil.compose.AsyncImage(model = img, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp).padding(bottom = 10.dp))
+                                        }
                                         d.entries.forEach { (k, v) ->
                                             val s = v?.toString()?.trim().orEmpty()
-                                            if (s.isNotEmpty()) {
+                                            if (s.isNotEmpty() && k !in setOf("imageUrl", "uid", "bg", "status")) {
                                                 Text(k, color = DashDim, fontSize = 12.sp)
                                                 Text(s, color = DashWhite, fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
                                             }
