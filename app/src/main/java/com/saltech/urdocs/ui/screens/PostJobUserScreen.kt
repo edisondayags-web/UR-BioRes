@@ -1,5 +1,8 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.ui.draw.drawBehind
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -102,6 +105,8 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
     }
     var bg by remember { mutableStateOf(3) }
     var sending by remember { mutableStateOf(false) }
+    var imageUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { u -> if (u != null) imageUri = u }
 
     LaunchedEffect(Unit) { flushPostQueue(ctx) }
 
@@ -128,13 +133,27 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
         }
         val nk = nick.trim().ifBlank { "Anonymous" }
         prefs.edit().putString("post_nick", nk).apply()
-        if (!puEnqueue(ctx, nk, title.trim(), loc.trim(), contact.trim(), body.trim(), bg)) {
-            Toast.makeText(ctx, "You've reached 20 posts in 24 hours luv. Come back later!", Toast.LENGTH_LONG).show()
-            return
+        val finish: (String) -> Unit = { url ->
+            if (!puEnqueue(ctx, nk, title.trim(), loc.trim(), contact.trim(), body.trim(), bg, url)) {
+                Toast.makeText(ctx, "You've reached 20 posts in 24 hours luv. Come back later!", Toast.LENGTH_LONG).show()
+                sending = false
+            } else {
+                Toast.makeText(ctx, "Saved luv! Will send when you're online, then wait for approval", Toast.LENGTH_LONG).show()
+                flushPostQueue(ctx)
+                onBack()
+            }
         }
-        Toast.makeText(ctx, "Saved luv! Will send when you're online, then wait for approval", Toast.LENGTH_LONG).show()
-        flushPostQueue(ctx)
-        onBack()
+        val u = imageUri
+        if (u == null) finish("") else {
+            sending = true
+            Toast.makeText(ctx, "Uploading image...", Toast.LENGTH_SHORT).show()
+            CloudUpload.upload(ctx, u) { url ->
+                if (url == null) {
+                    sending = false
+                    Toast.makeText(ctx, "Image upload failed. Check your internet and try again.", Toast.LENGTH_LONG).show()
+                } else finish(url)
+            }
+        }
     }
 
     Column(
@@ -150,6 +169,30 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                 fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text("POST", color = Color(0xFF2E8BFF), fontSize = 18.sp,
                 fontWeight = FontWeight.Bold, modifier = Modifier.clickable { submit() }.padding(8.dp))
+        }
+        Spacer(Modifier.height(16.dp))
+        Box(
+            Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(14.dp))
+                .drawBehind { drawRoundRect(color = Color(0xFF2E8BFF), cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(18f, 12f)))) }
+                .clickable { pick.launch("image/*") },
+            contentAlignment = Alignment.Center
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.AddPhotoAlternate, null, tint = Color(0xFF2E8BFF), modifier = Modifier.size(34.dp))
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text("Add Image (Optional)", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("Tap to choose an image", color = Color(0xFF8FA3CC), fontSize = 12.sp)
+                }
+            }
+        }
+        imageUri?.let { u ->
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(16.dp)).border(2.dp, Color(0xFF2E8BFF), RoundedCornerShape(16.dp))) {
+                coil.compose.AsyncImage(model = u, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                Text("1 / 1", color = Color.White, fontSize = 13.sp, modifier = Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x99000000)).padding(horizontal = 10.dp, vertical = 5.dp))
+                Icon(Icons.Filled.Close, "Remove", tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(30.dp).clip(RoundedCornerShape(50)).background(Color(0x99000000)).clickable { imageUri = null }.padding(5.dp))
+            }
         }
         Spacer(Modifier.height(16.dp))
         Box(
@@ -212,7 +255,7 @@ private fun puRecent(prefs: android.content.SharedPreferences): List<Long> {
 
 private fun puEnqueue(
     ctx: android.content.Context,
-    nick: String, title: String, loc: String, contact: String, body: String, bg: Int
+    nick: String, title: String, loc: String, contact: String, body: String, bg: Int, imageUrl: String = ""
 ): Boolean {
     val prefs = ctx.applicationContext.getSharedPreferences("ur_prefs", android.content.Context.MODE_PRIVATE)
     val recent = puRecent(prefs)
@@ -226,6 +269,7 @@ private fun puEnqueue(
     o.put("contact", contact.take(120))
     o.put("body", body.take(500))
     o.put("bg", bg)
+    o.put("imageUrl", imageUrl)
     val q = puQueue(prefs)
     q.put(o)
     prefs.edit()
@@ -287,6 +331,7 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
         "whenToHire" to "",
         "body" to o.getString("body"),
         "bg" to o.getInt("bg").toLong(),
+        "imageUrl" to o.optString("imageUrl", ""),
         "nick" to o.getString("nick"),
         "status" to "pending",
         "uid" to uid,
@@ -310,6 +355,7 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
             "description" to o.getString("body"),
             "body" to o.getString("body"),
             "bg" to o.getInt("bg").toLong(),
+            "imageUrl" to o.optString("imageUrl", ""),
             "nick" to o.getString("nick"),
             "requirements" to "",
             "contact" to o.getString("contact"),

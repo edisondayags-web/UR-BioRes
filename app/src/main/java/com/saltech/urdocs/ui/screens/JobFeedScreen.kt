@@ -133,7 +133,7 @@ internal val JobBgColors = listOf(
 internal data class JobPost(
     val id: String, val title: String, val nick: String, val loc: String,
     val contact: String, val body: String, val bg: Int, val daysLeft: Int, val ownerUid: String = "", val ownerBadge: Boolean = false,
-    val likeCount: Int = 0, val commentCount: Int = 0, val shareCount: Int = 0, val postedMs: Long = 0L
+    val likeCount: Int = 0, val commentCount: Int = 0, val shareCount: Int = 0, val postedMs: Long = 0L, val imageUrl: String = ""
 )
 
 private fun loadJobPosts(onDone: (List<JobPost>?) -> Unit) {
@@ -157,7 +157,7 @@ private fun loadJobPosts(onDone: (List<JobPost>?) -> Unit) {
                     contact = d.getString("contact") ?: d.getString("applyUrl") ?: "",
                     body = d.getString("body") ?: d.getString("description") ?: "",
                     bg = (d.getLong("bg") ?: 0L).toInt(),
-                    ownerUid = d.getString("ownerUid") ?: "", ownerBadge = d.getBoolean("ownerBadge") == true,
+                    ownerUid = d.getString("ownerUid") ?: "", ownerBadge = d.getBoolean("ownerBadge") == true, imageUrl = d.getString("imageUrl") ?: "",
                     daysLeft = (((exp - now) / 86400000L).toInt() + 1).coerceAtLeast(1)
                 )
             }
@@ -182,7 +182,7 @@ private fun docToPost(d: DocumentSnapshot, now: Long): JobPost? {
         contact = d.getString("contact") ?: d.getString("applyUrl") ?: "",
         body = d.getString("body") ?: d.getString("description") ?: "",
         bg = (d.getLong("bg") ?: 0L).toInt(),
-        ownerUid = d.getString("ownerUid") ?: "", ownerBadge = d.getBoolean("ownerBadge") == true,
+        ownerUid = d.getString("ownerUid") ?: "", ownerBadge = d.getBoolean("ownerBadge") == true, imageUrl = d.getString("imageUrl") ?: "",
         daysLeft = (((exp - now) / 86400000L).toInt() + 1).coerceAtLeast(1),
         likeCount = (d.getLong("likeCount") ?: 0L).toInt(),
         commentCount = (d.getLong("commentCount") ?: 0L).toInt(),
@@ -386,6 +386,10 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             } else if (tapped && clearMode) clearMode = false
         }
     }) {
+        if (p.imageUrl.isNotBlank()) {
+            coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent, Color(0xB3000000)))))
+        }
         if (showOpts) PostOptionsSheet(
             showMine = isOwner, canAuto = autoScrollOk, autoOn = AutoScroll.on, canReport = !rememberIsGold(p.ownerUid),
             onDismiss = { showOpts = false },
