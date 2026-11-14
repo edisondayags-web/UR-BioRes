@@ -343,7 +343,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     var clearMode by remember { mutableStateOf(false) }
     androidx.compose.runtime.DisposableEffect(clearMode) {
         if (clearMode) FeedUi.clear = true
-        onDispose { if (clearMode) FeedUi.clear = false }
+        onDispose { FeedUi.clear = false }
     }
     if (showOwner) UserProfileFullDialog(p.ownerUid, p.nick.ifBlank { "User" }, onClose = { showOwner = false })
     val ctx = LocalContext.current
