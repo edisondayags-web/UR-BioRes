@@ -10,6 +10,7 @@ internal object JobSocial {
     private val db get() = FirebaseFirestore.getInstance()
     private val lastSent = HashMap<String, Long>()
     var pendingJobId: String? = null
+    var pendingProfileUid: String? = null
     var pendingCommentJobId: String? = null
 
     class CommentRow(val id: String, val uid: String, val name: String, val text: String, val parentId: String, val at: Long, val jobId: String = "")

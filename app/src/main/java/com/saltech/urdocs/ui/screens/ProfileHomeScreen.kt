@@ -464,7 +464,7 @@ fun MyProfileScreen(
                         onClick = {
                             val send = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, "Check out $nickname's profile on UR JobRes")
+                                putExtra(Intent.EXTRA_TEXT, "Check out $nickname's profile on UR JobRes\nhttps://ur-biores-e6db4.web.app/u/$uid")
                             }
                             ctx.startActivity(Intent.createChooser(send, "Share profile").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         },

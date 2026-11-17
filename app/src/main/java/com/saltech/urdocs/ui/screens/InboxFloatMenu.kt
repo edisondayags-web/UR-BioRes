@@ -66,7 +66,7 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
                     open = false
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, "Check out " + JobSocial.myName() + " on UR JobRes")
+                        putExtra(Intent.EXTRA_TEXT, "Check out " + JobSocial.myName() + " on UR JobRes\nhttps://ur-biores-e6db4.web.app/u/" + JobSocial.uid())
                     }
                     ctx.startActivity(Intent.createChooser(send, "Share profile").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }

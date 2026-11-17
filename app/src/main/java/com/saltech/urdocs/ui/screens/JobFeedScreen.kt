@@ -262,7 +262,7 @@ private fun jobOpenContact(ctx: Context, c: String) {
 private fun jobShare(ctx: Context, p: JobPost) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, "${p.title} - ${p.loc}\n${p.body}\n\nvia UR JobRes")
+        putExtra(Intent.EXTRA_TEXT, "${p.title} - ${p.loc}\n${p.body}\n\nhttps://ur-biores-e6db4.web.app/p/${p.id}")
     }
     ctx.startActivity(Intent.createChooser(send, "Share").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
@@ -710,6 +710,9 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
         more()
     }
     val list = posts
+    var linkUid by remember { mutableStateOf(JobSocial.pendingProfileUid) }
+    LaunchedEffect(Unit) { JobSocial.pendingProfileUid = null }
+    linkUid?.let { UserProfileFullDialog(it, "User", onClose = { linkUid = null }) }
     LaunchedEffect(posts, failed) {
         val target = JobSocial.pendingJobId ?: return@LaunchedEffect
         val l = posts
