@@ -276,6 +276,7 @@ class MainActivity : ComponentActivity() {
                             onBack = { navController.popBackStack() },
                             onLogin = { navController.navigate(Screen.Login.route) },
                             onEditInfo = { navController.navigate(Screen.MyInfo.route) },
+                            onOpenPost = { id -> com.saltech.urdocs.ui.screens.JobSocial.pendingJobId = id; navController.navigate(Screen.PostJob.route) },
                             onSettings = { navController.navigate(Screen.Settings.route) },
                             onCreate = { navController.navigate("post_job_user") },
                             onChat = { navController.navigate(Screen.Home.route) { launchSingleTop = true; popUpTo(Screen.PostJob.route) } },

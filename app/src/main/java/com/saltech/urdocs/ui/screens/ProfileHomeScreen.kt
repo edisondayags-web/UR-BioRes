@@ -33,6 +33,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.AdminPanelSettings
+import androidx.compose.material.icons.outlined.Verified
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Button
@@ -125,6 +136,7 @@ fun MyProfileScreen(
     onBack: () -> Unit,
     onLogin: () -> Unit,
     onEditInfo: () -> Unit,
+    onOpenPost: (String) -> Unit = {},
     onSettings: () -> Unit,
     onCreate: () -> Unit,
     onChat: () -> Unit,
@@ -155,6 +167,8 @@ fun MyProfileScreen(
     var coverVersion by remember { mutableStateOf(0) }
     var showBadge by remember { mutableStateOf(false) }
     var showDash by remember { mutableStateOf(false) }
+    var photoMenu by remember { mutableStateOf(false) }
+    var coverMenu by remember { mutableStateOf(false) }
     if (showDash) DashboardDialog(onDismiss = { showDash = false })
 
     val fx = rememberInfiniteTransition(label = "pf")
@@ -296,7 +310,7 @@ fun MyProfileScreen(
                 Modifier.fillMaxWidth().height(260.dp).clickable(
                     indication = null,
                     interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-                ) { coverLauncher.launch("image/*") }
+                ) { coverMenu = true }
             ) { val coverTap = 0 }
         }
         if (!loggedIn) {
@@ -324,11 +338,12 @@ fun MyProfileScreen(
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         PfStag(0) {
-                            Box(
+                            Box(Modifier.size(88.dp)) {
+Box(
                                 Modifier.size(88.dp)
                                     .border(2.dp, Color.White.copy(alpha = glowA), CircleShape)
                                     .padding(5.dp).clip(CircleShape).background(Color(0xFF0A1D4A))
-                                    .clickable { photoLauncher.launch("image/*") },
+                                    .clickable { photoMenu = true },
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (photoBitmap != null) {
@@ -336,6 +351,11 @@ fun MyProfileScreen(
                                 } else {
                                     Text(nickname.take(2).uppercase(), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Medium)
                                 }
+                            }
+                            Box(Modifier.offset(62.dp, 62.dp).size(26.dp).clip(CircleShape).background(Color(0xFF06122C))
+                                .border(1.5.dp, Color.White, CircleShape).clickable { photoMenu = true },
+                                contentAlignment = Alignment.Center
+                            ) { Icon(Icons.Outlined.CameraAlt, "Profile photo", tint = Color.White, modifier = Modifier.size(14.dp)) }
                             }
                         }
                         Spacer(Modifier.height(10.dp))
@@ -457,7 +477,7 @@ fun MyProfileScreen(
                         onClick = { menu = true },
                         enabled = true,
                         modifier = Modifier.graphicsLayer { alpha = 1f - collapse }
-                    ) { Icon(Icons.Filled.MoreVert, "Menu", tint = PfMuted) }
+                    ) { androidx.compose.animation.Crossfade(targetState = menu, label = "hb") { o -> Icon(if (o) Icons.Filled.Close else Icons.Filled.Menu, "Menu", tint = PfMuted) } }
                     if (collapse >= 0.5f) IconButton(
                         onClick = {
                             val send = Intent(Intent.ACTION_SEND).apply {
@@ -470,38 +490,47 @@ fun MyProfileScreen(
                         modifier = Modifier.graphicsLayer { alpha = collapse }
                     ) { Icon(Icons.Filled.Share, "Share", tint = PfMuted) }
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, modifier = Modifier.background(Color(0xFF071533))) {
-                    DropdownMenuItem(text = { Text("Edit my info", color = Color.White) }, onClick = { menu = false; onEditInfo() })
-                    DropdownMenuItem(text = { Text(if (coverBitmap != null) "Change cover" else "Add cover", color = Color.White) }, onClick = { menu = false; coverLauncher.launch("image/*") })
-                    if (coverBitmap != null) {
-                        DropdownMenuItem(
-                            text = { Text("Remove cover", color = Color.White) },
-                            onClick = {
-                                menu = false
-                                prefs.edit().remove("cover_path").apply()
-                                JobSocial.syncMyProfile(prefs)
-                                java.io.File(ctx.filesDir, "profile_cover.jpg").delete()
-                                coverVersion += 1
-                            }
-                        )
-                    }
-                    if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email.equals("edisondayags@gmail.com", ignoreCase = true)) DropdownMenuItem(text = { Text("Admin dashboard", color = Color.White) }, onClick = { menu = false; showDash = true })
-                    DropdownMenuItem(text = { Text("Apply for blue badge", color = Color.White) }, onClick = { menu = false; showBadge = true })
-                    DropdownMenuItem(text = { Text("Settings", color = Color.White) }, onClick = { menu = false; onSettings() })
-                    if (loggedIn) {
-                        DropdownMenuItem(
-                            text = { Text("Log out", color = Color(0xFFFF6B6B)) },
-                            onClick = {
-                                menu = false
-                                val fa = FirebaseAuth.getInstance()
-                                fa.signOut()
-                                fa.signInAnonymously()
-                                user = null
-                            }
-                        )
-                    }
-                }
             }
+            InboxFloatMenu(
+                Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 52.dp),
+                onOpenPost = onOpenPost, onPost = onPost, onProfile = {},
+                externalOpen = menu, onExternalClose = { menu = false }, showFab = false,
+                extras = listOfNotNull(
+                    UrMenuExtra(Icons.Outlined.Edit, "Edit my info") { onEditInfo() },
+                    if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email.equals("edisondayags@gmail.com", ignoreCase = true)) UrMenuExtra(Icons.Outlined.AdminPanelSettings, "Admin dashboard") { showDash = true } else null,
+                    UrMenuExtra(Icons.Outlined.Verified, "Apply for blue badge") { showBadge = true },
+                    UrMenuExtra(Icons.Outlined.Settings, "Settings") { onSettings() },
+                    if (loggedIn) UrMenuExtra(Icons.Outlined.PowerSettingsNew, "Log out") {
+                        val fa = FirebaseAuth.getInstance(); fa.signOut(); fa.signInAnonymously(); user = null
+                    } else null
+                )
+            )
+            if (loggedIn && collapse < 0.5f) Box(
+                Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 16.dp, top = 13.dp)
+                    .graphicsLayer { alpha = 1f - collapse }
+                    .size(30.dp).clip(CircleShape).background(Color(0xFF06122C))
+                    .border(1.5.dp, Color.White.copy(alpha = 0.9f), CircleShape)
+                    .clickable { coverMenu = true },
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.Outlined.CameraAlt, "Cover photo", tint = Color.White, modifier = Modifier.size(16.dp)) }
+            if (coverMenu) PfChoiceSheet({ coverMenu = false }, listOfNotNull(
+                PfChoice(Icons.Outlined.PhotoLibrary, if (coverBitmap != null) "Change cover" else "Add cover") { coverLauncher.launch("image/*") },
+                if (coverBitmap != null) PfChoice(Icons.Outlined.Delete, "Remove cover", true) {
+                    prefs.edit().remove("cover_path").apply()
+                    JobSocial.syncMyProfile(prefs)
+                    java.io.File(ctx.filesDir, "profile_cover.jpg").delete()
+                    coverVersion += 1
+                } else null
+            ))
+            if (photoMenu) PfChoiceSheet({ photoMenu = false }, listOfNotNull(
+                PfChoice(Icons.Outlined.PhotoLibrary, if (photoBitmap != null) "Change photo" else "Upload photo") { photoLauncher.launch("image/*") },
+                if (photoBitmap != null) PfChoice(Icons.Outlined.Delete, "Remove photo", true) {
+                    prefs.edit().remove("photo_path").apply()
+                    JobSocial.syncMyProfile(prefs)
+                    java.io.File(ctx.filesDir, "profile_photo.jpg").delete()
+                    photoVersion += 1
+                } else null
+            ))
             ProfilePostFab(showHints = true, onClick = onCreate, modifier = Modifier.align(Alignment.BottomEnd))
             AppBottomBar(
                 selected = "profile",
@@ -614,6 +643,33 @@ private fun ProfilePostFab(showHints: Boolean, onClick: () -> Unit, modifier: Mo
             ) {
                 Icon(Icons.Outlined.WorkOutline, "Post a Job", tint = Color.White, modifier = Modifier.size(28.dp))
                 Icon(Icons.Filled.Add, null, tint = Color.White, modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp).size(14.dp))
+            }
+        }
+    }
+}
+
+
+private class PfChoice(val icon: androidx.compose.ui.graphics.vector.ImageVector, val label: String, val danger: Boolean = false, val onClick: () -> Unit)
+
+@Composable
+private fun PfChoiceSheet(onDismiss: () -> Unit, items: List<PfChoice>) {
+    val none = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().clickable(indication = null, interactionSource = none) { onDismiss() }, contentAlignment = Alignment.BottomCenter) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(Color(0xFF0B1330))
+                    .clickable(indication = null, interactionSource = none) { }.navigationBarsPadding().padding(vertical = 10.dp)
+            ) {
+                items.forEach { it ->
+                    val col = if (it.danger) Color(0xFFFF6B6B) else Color.White
+                    Row(Modifier.fillMaxWidth().clickable { onDismiss(); it.onClick() }.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF14336E)), contentAlignment = Alignment.Center) {
+                            Icon(it.icon, null, tint = col, modifier = Modifier.size(20.dp))
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Text(it.label, color = col, fontSize = 16.sp)
+                    }
+                }
             }
         }
     }

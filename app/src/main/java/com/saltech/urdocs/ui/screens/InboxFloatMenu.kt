@@ -30,6 +30,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import kotlinx.coroutines.delay
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -41,43 +45,55 @@ import com.google.firebase.firestore.FirebaseFirestore
 
 private data class IfmRow(val id: String, val title: String, val sub: String)
 
+class UrMenuExtra(val icon: ImageVector, val label: String, val onClick: () -> Unit)
+
+private var ifmCtr = 0
+
 @Composable
-fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () -> Unit, onProfile: () -> Unit) {
+fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () -> Unit, onProfile: () -> Unit,
+    externalOpen: Boolean? = null, onExternalClose: () -> Unit = {}, showFab: Boolean = true, extras: List<UrMenuExtra> = emptyList()) {
     val ctx = LocalContext.current
     var open by remember { mutableStateOf(false) }
     var page by remember { mutableStateOf("") }
+    val isOpen = externalOpen ?: open
+    val closeIt: () -> Unit = { if (externalOpen == null) { open = false } else { onExternalClose() } }
+    val ctr = remember(isOpen) { ifmCtr = 0; 0 }
+    if (externalOpen == true) Box(
+        Modifier.fillMaxSize().zIndex(9f).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { onExternalClose() }
+    )
     Column(
         modifier.zIndex(10f).navigationBarsPadding().padding(end = 18.dp, bottom = 80.dp),
         horizontalAlignment = Alignment.End
     ) {
-        if (open) {
+        if (isOpen) {
             Column(
                 Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFF0A1A4A))
-                    .border(1.dp, Color(0xFF2563EB), RoundedCornerShape(16.dp)).padding(vertical = 6.dp)
+                    .border(1.dp, Color(0xFF2563EB), RoundedCornerShape(16.dp)).padding(vertical = 6.dp).heightIn(max = 560.dp).verticalScroll(rememberScrollState())
             ) {
-                IfmItem(Icons.Outlined.BookmarkBorder, "Favorites") { open = false; page = "favorites" }
-                IfmItem(Icons.Outlined.PersonAdd, "Following") { open = false; page = "following" }
-                IfmItem(Icons.Outlined.People, "Followers") { open = false; page = "followers" }
-                IfmItem(Icons.Outlined.FavoriteBorder, "Liked posts") { open = false; page = "liked" }
-                IfmItem(Icons.Outlined.Reply, "Shared posts") { open = false; page = "shared" }
-                IfmItem(Icons.Outlined.VisibilityOff, "Not interested") { open = false; page = "hidden" }
-                IfmItem(Icons.Outlined.ListAlt, "My posts") { open = false; page = "posts" }
+                IfmItem(Icons.Outlined.BookmarkBorder, "Favorites") { closeIt(); page = "favorites" }
+                IfmItem(Icons.Outlined.PersonAdd, "Following") { closeIt(); page = "following" }
+                IfmItem(Icons.Outlined.People, "Followers") { closeIt(); page = "followers" }
+                IfmItem(Icons.Outlined.FavoriteBorder, "Liked posts") { closeIt(); page = "liked" }
+                IfmItem(Icons.Outlined.Reply, "Shared posts") { closeIt(); page = "shared" }
+                IfmItem(Icons.Outlined.VisibilityOff, "Not interested") { closeIt(); page = "hidden" }
+                IfmItem(Icons.Outlined.ListAlt, "My posts") { closeIt(); page = "posts" }
                 IfmItem(Icons.Outlined.Share, "Share profile") {
-                    open = false
+                    closeIt()
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, "Check out " + JobSocial.myName() + " on UR JobRes\nhttps://ur-biores-e6db4.web.app/u/" + JobSocial.uid())
                     }
                     ctx.startActivity(Intent.createChooser(send, "Share profile").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
-                if (isJobAdmin()) IfmItem(Icons.Outlined.CardGiftcard, "Invite rewards") { open = false; page = "adminreward" }
-                IfmItem(Icons.Outlined.Timeline, "Main activity") { open = false; page = "main" }
-                IfmItem(Icons.Outlined.History, "Recently viewed") { open = false; page = "recent" }
-                IfmItem(Icons.Outlined.CardGiftcard, "Invite friends") { open = false; page = "invite" }
+                if (isJobAdmin()) IfmItem(Icons.Outlined.CardGiftcard, "Invite rewards") { closeIt(); page = "adminreward" }
+                IfmItem(Icons.Outlined.Timeline, "Main activity") { closeIt(); page = "main" }
+                IfmItem(Icons.Outlined.History, "Recently viewed") { closeIt(); page = "recent" }
+                IfmItem(Icons.Outlined.CardGiftcard, "Invite friends") { closeIt(); page = "invite" }
+                extras.forEach { x -> IfmItem(x.icon, x.label) { closeIt(); x.onClick() } }
             }
             Spacer(Modifier.height(10.dp))
         }
-        Box(
+        if (showFab) Box(
             Modifier.size(56.dp).clip(CircleShape).background(Color(0xFF06122C))
                 .border(2.dp, Color.White, CircleShape).clickable { open = !open },
             contentAlignment = Alignment.Center
@@ -104,8 +120,12 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
 
 @Composable
 private fun IfmItem(icon: ImageVector, label: String, onClick: () -> Unit) {
+    val idx = remember { ifmCtr++ }
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(minOf(idx, 18) * 45L); shown = true }
+    val ifmA by animateFloatAsState(if (shown) 1f else 0f, tween(240), label = "ifm")
     Row(
-        Modifier.clickable { onClick() }.padding(horizontal = 16.dp, vertical = 11.dp),
+        Modifier.graphicsLayer { alpha = ifmA; translationX = (1f - ifmA) * 60f }.clickable { onClick() }.padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
