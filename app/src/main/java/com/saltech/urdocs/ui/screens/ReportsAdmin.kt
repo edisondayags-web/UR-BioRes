@@ -258,7 +258,6 @@ private fun ReportViewDialog(g: RGroup, onClose: () -> Unit, onTake: () -> Unit,
                     RaChip("Take action", true, Modifier.weight(2f)) { onTake() }
                     RaChip("Dismiss", false, Modifier.weight(1f)) { onDismissReport() }
                     RaChip("Profile", false, Modifier.weight(1f)) { onProfile() }
-                                    RaChip("Disable forever", false, Modifier.weight(1f)) { if (!busy) FirebaseFirestore.getInstance().collection("users").document(u.uid).set(hashMapOf<String, Any>("status" to "disabled"), SetOptions.merge()) }
                 }
                 Spacer(Modifier.height(24.dp))
             }

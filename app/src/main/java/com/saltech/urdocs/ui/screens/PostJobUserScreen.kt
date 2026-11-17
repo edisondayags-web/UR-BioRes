@@ -1,5 +1,7 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Close
@@ -203,7 +205,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                         contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                         modifier = Modifier.fillMaxSize()
                             .pointerInput(Unit) {
-                                androidx.compose.foundation.gestures.detectTransformGestures { _, pan, zoom, _ ->
+                                detectTransformGestures { _, pan, zoom, _ ->
                                     sc = (sc * zoom).coerceIn(1f, 5f)
                                     off = if (sc == 1f) androidx.compose.ui.geometry.Offset.Zero else off + pan
                                 }
@@ -436,7 +438,7 @@ private fun PuDurOpt(idx: Int, days: String, sub: String, selected: Boolean, loc
             Text(days, color = if (locked) Color(0xFF8FA3CC) else Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Text(sub, color = Color(0xFF8FA3CC), fontSize = 12.sp)
         }
-        if (locked) Icon(androidx.compose.material.icons.Icons.Outlined.Lock, null, tint = Color(0xFF8FA3CC), modifier = Modifier.size(18.dp))
+        if (locked) Icon(Icons.Outlined.Lock, null, tint = Color(0xFF8FA3CC), modifier = Modifier.size(18.dp))
         else Box(Modifier.size(20.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFF22C55E)))
     }
 }
