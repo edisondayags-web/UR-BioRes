@@ -97,7 +97,7 @@ private fun BodyHeading(text: String) {
 fun PrivacyPolicyScreen(onBack: () -> Unit) {
     DetailScreenScaffold(title = "Privacy Policy", onBack = onBack) {
         BodyHeading("What we collect")
-        BodyText("Email and user ID (login via Firebase). Nickname, bio and profile photo. Your job posts, comments, likes, shares and follows. Messages to the AI assistant and job search. Feedback and reports you send. Email and company name for Blue badge requests. Device ID (Android ID) for unlock codes and usage limits. Crash reports and usage stats (Firebase Crashlytics and Analytics).")
+        BodyText("Email and user ID (login via Firebase). Nickname, bio and profile photo. Your job posts, comments, likes, shares and follows. Messages to the AI assistant and job search. Feedback and reports you send. Email and company name for Blue badge requests. Crash reports and usage stats (Firebase Crashlytics and Analytics).")
 
         BodyHeading("Microphone")
         BodyText("Interview practice records your voice on your device so you can play it back. The recording is not uploaded.")
