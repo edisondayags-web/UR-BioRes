@@ -146,6 +146,10 @@ fun TermsConditionsScreen(onBack: () -> Unit) {
 
         BodyHeading("Limitation of Liability")
         BodyText("Sal-Tech and the developer are not liable for any issues that may arise from the use of documents generated using the app (for example, an employer or agency rejecting a submitted document).")
+
+        BodyHeading("Full terms")
+        val tcCtx = LocalContext.current
+        Button(onClick = { tcCtx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://sites.google.com/view/urjobrestermsofuse"))) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)) { Text("Open full terms online") }
     }
 }
 
