@@ -492,7 +492,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
         )
         Column(
             Modifier.align(Alignment.CenterEnd).padding(end = 2.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f },
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (!isOwner && p.ownerUid.isNotBlank()) {
