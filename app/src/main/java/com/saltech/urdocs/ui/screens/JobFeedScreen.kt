@@ -575,13 +575,10 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 if (hasImg && shownBody.isNotBlank()) {
                     var more by remember(p.id) { mutableStateOf(false) }
                     val short = shownBody.replace("\n", " ").trim().let { if (it.length > 10) it.take(10) + "..." else it }
-                    Text(
-                        if (more) shownBody else short,
-                        color = Color(0xFFB8C4E0), fontSize = 12.sp, lineHeight = 17.sp,
-                        modifier = Modifier.then(if (more) Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState()) else Modifier)
-                    )
-                    Text(if (more) "See less" else "See more", color = Color(0xFF4D9BFF), fontSize = 12.sp, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.clickable { more = !more }.padding(top = 2.dp, bottom = 2.dp))
+                    Text(short, color = Color(0xFFB8C4E0), fontSize = 12.sp, lineHeight = 17.sp)
+                    Text("See more", color = Color(0xFF4D9BFF), fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.clickable { more = true }.padding(top = 2.dp, bottom = 2.dp))
+                    if (more) FeedBodySheet(p.title, if (p.loc.isBlank()) p.nick else p.nick + " \u2022 " + p.loc, shownBody, "Expires in ${p.daysLeft} days") { more = false }
                 }
             }
         }
@@ -931,6 +928,33 @@ private fun PostOptionsSheet(
                     }
                 }
             }
+        }
+    }
+}
+
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun FeedBodySheet(title: String, sub: String, body: String, expires: String, onClose: () -> Unit) {
+    val st = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onClose,
+        sheetState = st,
+        containerColor = Color(0xFF0A1535),
+        scrimColor = Color(0x8C000000),
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        dragHandle = {
+            Box(Modifier.padding(top = 10.dp, bottom = 6.dp).width(36.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF1E3A8A)))
+        }
+    ) {
+        Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
+            Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            if (sub.isNotBlank()) Text(sub, color = Color(0xFF8FA3CC), fontSize = 12.sp)
+            Spacer(Modifier.height(12.dp))
+            Text(body, color = Color(0xFFB8C4E0), fontSize = 14.sp, lineHeight = 21.sp)
+            Spacer(Modifier.height(14.dp))
+            Text(expires, color = Color(0xFFFF6B6B), fontSize = 12.sp)
+            Spacer(Modifier.height(36.dp))
         }
     }
 }
