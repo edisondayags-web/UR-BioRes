@@ -65,34 +65,6 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
         modifier.zIndex(10f).navigationBarsPadding().padding(end = 18.dp, bottom = 80.dp),
         horizontalAlignment = Alignment.End
     ) {
-        if (isOpen) {
-            Column(
-                Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFF0A1A4A))
-                    .border(1.dp, Color(0xFF2563EB), RoundedCornerShape(16.dp)).padding(vertical = 6.dp).heightIn(max = 560.dp).verticalScroll(rememberScrollState())
-            ) {
-                IfmItem(Icons.Outlined.BookmarkBorder, "Favorites") { closeIt(); page = "favorites" }
-                IfmItem(Icons.Outlined.PersonAdd, "Following") { closeIt(); page = "following" }
-                IfmItem(Icons.Outlined.People, "Followers") { closeIt(); page = "followers" }
-                IfmItem(Icons.Outlined.FavoriteBorder, "Liked posts") { closeIt(); page = "liked" }
-                IfmItem(Icons.Outlined.Reply, "Shared posts") { closeIt(); page = "shared" }
-                IfmItem(Icons.Outlined.VisibilityOff, "Not interested") { closeIt(); page = "hidden" }
-                IfmItem(Icons.Outlined.ListAlt, "My posts") { closeIt(); page = "posts" }
-                IfmItem(Icons.Outlined.Share, "Share profile") {
-                    closeIt()
-                    val send = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, "Check out " + JobSocial.myName() + " on UR JobRes\nhttps://ur-biores-e6db4.web.app/u/" + JobSocial.uid())
-                    }
-                    ctx.startActivity(Intent.createChooser(send, "Share profile").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                }
-                if (isJobAdmin()) IfmItem(Icons.Outlined.CardGiftcard, "Invite rewards") { closeIt(); page = "adminreward" }
-                IfmItem(Icons.Outlined.Timeline, "Main activity") { closeIt(); page = "main" }
-                IfmItem(Icons.Outlined.History, "Recently viewed") { closeIt(); page = "recent" }
-                IfmItem(Icons.Outlined.CardGiftcard, "Invite friends") { closeIt(); page = "invite" }
-                extras.forEach { x -> IfmItem(x.icon, x.label) { closeIt(); x.onClick() } }
-            }
-            Spacer(Modifier.height(10.dp))
-        }
         if (showFab) Box(
             Modifier.size(56.dp).clip(CircleShape).background(Color(0xFF06122C))
                 .border(2.dp, Color.White, CircleShape).clickable { open = !open },
@@ -100,6 +72,38 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
         ) {
             Icon(if (open) Icons.Outlined.Close else Icons.Filled.Add, "Menu", tint = Color.White, modifier = Modifier.size(28.dp))
         }
+    }
+    IfmDrawer(isOpen, closeIt) {
+        IfmDrawerHeader(closeIt)
+        IfmSection("Activity")
+        IfmItem(Icons.Outlined.BookmarkBorder, "Favorites") { closeIt(); page = "favorites" }
+        IfmItem(Icons.Outlined.PersonAdd, "Following") { closeIt(); page = "following" }
+        IfmItem(Icons.Outlined.People, "Followers") { closeIt(); page = "followers" }
+        IfmItem(Icons.Outlined.FavoriteBorder, "Liked posts") { closeIt(); page = "liked" }
+        IfmItem(Icons.Outlined.Reply, "Shared posts") { closeIt(); page = "shared" }
+        IfmItem(Icons.Outlined.History, "Recently viewed") { closeIt(); page = "recent" }
+        IfmItem(Icons.Outlined.Timeline, "Main activity") { closeIt(); page = "main" }
+        IfmSection("Content")
+        IfmItem(Icons.Outlined.ListAlt, "My posts") { closeIt(); page = "posts" }
+        IfmItem(Icons.Outlined.VisibilityOff, "Not interested") { closeIt(); page = "hidden" }
+        IfmSection("Account")
+        val xFirst = extras.firstOrNull { it.label == "Edit my info" }
+        val xLast = extras.firstOrNull { it.label == "Log out" }
+        val xMid = extras.filter { it !== xFirst && it !== xLast }
+        if (xFirst != null) IfmItem(xFirst.icon, xFirst.label) { closeIt(); xFirst.onClick() }
+        IfmItem(Icons.Outlined.Share, "Share profile") {
+            closeIt()
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, "Check out " + JobSocial.myName() + " on UR JobRes\nhttps://ur-biores-e6db4.web.app/u/" + JobSocial.uid())
+            }
+            ctx.startActivity(Intent.createChooser(send, "Share profile").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+        IfmItem(Icons.Outlined.CardGiftcard, "Invite friends") { closeIt(); page = "invite" }
+        if (isJobAdmin()) IfmItem(Icons.Outlined.CardGiftcard, "Invite rewards") { closeIt(); page = "adminreward" }
+        xMid.forEach { x -> IfmItem(x.icon, x.label) { closeIt(); x.onClick() } }
+        if (xLast != null) IfmItem(xLast.icon, xLast.label, Color(0xFFFF6B6B)) { closeIt(); xLast.onClick() }
+        Spacer(Modifier.height(16.dp))
     }
     val close = { page = "" }
     val openIt = { id: String -> page = ""; onOpenPost(id) }
@@ -119,7 +123,7 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
 }
 
 @Composable
-private fun IfmItem(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun IfmItem(icon: ImageVector, label: String, tint: Color = Color.White, onClick: () -> Unit) {
     val idx = remember { ifmCtr++ }
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(minOf(idx, 18) * 45L); shown = true }
@@ -128,9 +132,9 @@ private fun IfmItem(icon: ImageVector, label: String, onClick: () -> Unit) {
         Modifier.graphicsLayer { alpha = ifmA; translationX = (1f - ifmA) * 60f }.clickable { onClick() }.padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+        Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(12.dp))
-        Text(label, color = Color.White, fontSize = 15.sp)
+        Text(label, color = tint, fontSize = 15.sp)
     }
 }
 
@@ -338,5 +342,73 @@ private fun IfmMain(onClose: () -> Unit, onOpen: (String) -> Unit) {
         else rows.toList().forEach { m ->
             IfmRowView(IfmRow(m.id, m.title, m.kind), null, if (m.kind != "Following") ({ onOpen(m.id) }) else null) {}
         }
+    }
+}
+
+
+@Composable
+private fun IfmDrawer(visible: Boolean, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    androidx.activity.compose.BackHandler(enabled = visible) { onClose() }
+    Box(Modifier.fillMaxSize().zIndex(11f)) {
+        androidx.compose.animation.AnimatedVisibility(
+            visible = visible,
+            enter = androidx.compose.animation.fadeIn(tween(220)),
+            exit = androidx.compose.animation.fadeOut(tween(200))
+        ) {
+            Box(
+                Modifier.fillMaxSize().background(Color(0x8C000000))
+                    .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { onClose() }
+            )
+        }
+        androidx.compose.animation.AnimatedVisibility(
+            visible = visible,
+            modifier = Modifier.align(Alignment.CenterEnd),
+            enter = androidx.compose.animation.slideInHorizontally(tween(320)) { it },
+            exit = androidx.compose.animation.slideOutHorizontally(tween(260)) { it }
+        ) {
+            val shape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp)
+            Column(
+                Modifier.fillMaxHeight().width(280.dp)
+                    .clip(shape).background(Color(0xFF0A1535)).border(1.dp, Color(0xFF1D4FC4), shape)
+                    .statusBarsPadding().navigationBarsPadding()
+                    .verticalScroll(rememberScrollState())
+            ) { content() }
+        }
+    }
+}
+
+@Composable
+private fun IfmDrawerHeader(onClose: () -> Unit) {
+    val meUid = JobSocial.uid() ?: ""
+    val info by rememberProfile(meUid)
+    val nm = JobSocial.myName()
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier.size(42.dp).clip(CircleShape).border(1.5.dp, Color(0xFF8FA3CC), CircleShape).background(Color(0xFF0A1D4A)),
+            contentAlignment = Alignment.Center
+        ) {
+            val ph = info?.photo
+            if (ph != null) androidx.compose.foundation.Image(bitmap = ph, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            else Text(nm.take(1).uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(nm, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.weight(1f))
+        Icon(Icons.Outlined.Close, "Close", tint = Color(0xFF8FA3CC), modifier = Modifier.size(32.dp).clip(CircleShape).clickable { onClose() }.padding(4.dp))
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF12224D)))
+}
+
+@Composable
+private fun IfmSection(t: String) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(t, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.weight(1f).height(1.dp).background(Color(0xFF1E3A8A)))
     }
 }
