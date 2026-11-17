@@ -107,6 +107,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
     var bg by remember { mutableStateOf(3) }
     var sending by remember { mutableStateOf(false) }
     var imageUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var showDur by remember { mutableStateOf(false) }
     var preview by remember { mutableStateOf(false) }
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { u -> if (u != null) imageUri = u }
 
@@ -170,7 +171,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
             Text("Create post", color = Color.White, fontSize = 22.sp,
                 fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text("POST", color = Color(0xFF2E8BFF), fontSize = 18.sp,
-                fontWeight = FontWeight.Bold, modifier = Modifier.clickable { submit() }.padding(8.dp))
+                fontWeight = FontWeight.Bold, modifier = Modifier.clickable { if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser.let { it == null || it.isAnonymous } || title.isBlank() || loc.isBlank() || contact.isBlank() || body.isBlank()) submit() else showDur = true }.padding(8.dp))
         }
         Spacer(Modifier.height(16.dp))
         Box(
@@ -188,6 +189,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                 }
             }
         }
+        if (showDur) PuDurSheet({ showDur = false }, { showDur = false; submit() })
         imageUri?.let { u ->
             if (preview) androidx.compose.ui.window.Dialog(
                 onDismissRequest = { preview = false },
@@ -251,7 +253,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
         Spacer(Modifier.height(20.dp))
         Box(
             Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))
-                .background(Color(0xFF0A62FF)).clickable { submit() },
+                .background(Color(0xFF0A62FF)).clickable { if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser.let { it == null || it.isAnonymous } || title.isBlank() || loc.isBlank() || contact.isBlank() || body.isBlank()) submit() else showDur = true },
             contentAlignment = Alignment.Center
         ) {
             Text(if (sending) "Sending..." else "POST", color = Color.White,
@@ -415,3 +417,59 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
     }
 }
 
+
+
+@Composable
+private fun PuDurOpt(idx: Int, days: String, sub: String, selected: Boolean, locked: Boolean, onClick: () -> Unit) {
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(250L + idx * 90L); shown = true }
+    val a by androidx.compose.animation.core.animateFloatAsState(if (shown) 1f else 0f, androidx.compose.animation.core.tween(300), label = "pdo")
+    val bc = if (selected) Color(0xFF22C55E) else Color(0xFF1E3A8A)
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 8.dp)
+            .graphicsLayer { alpha = a; translationY = (1f - a) * 80f }
+            .clip(RoundedCornerShape(12.dp)).background(if (selected) Color(0xFF06240F) else Color(0xFF0A1535))
+            .border(1.dp, bc, RoundedCornerShape(12.dp)).clickable { onClick() }.padding(horizontal = 14.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(days, color = if (locked) Color(0xFF8FA3CC) else Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(sub, color = Color(0xFF8FA3CC), fontSize = 12.sp)
+        }
+        if (locked) Icon(androidx.compose.material.icons.Icons.Outlined.Lock, null, tint = Color(0xFF8FA3CC), modifier = Modifier.size(18.dp))
+        else Box(Modifier.size(20.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFF22C55E)))
+    }
+}
+
+@Composable
+private fun PuDurSheet(onDismiss: () -> Unit, onPost: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val none = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val s by androidx.compose.animation.core.animateFloatAsState(if (shown) 1f else 0f, androidx.compose.animation.core.tween(420), label = "pds")
+    val soon = { Toast.makeText(ctx, "Coming soon", Toast.LENGTH_SHORT).show() }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(
+            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f * s)).clickable(indication = null, interactionSource = none) { onDismiss() },
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            Column(
+                Modifier.fillMaxWidth().graphicsLayer { translationY = (1f - s) * 900f }
+                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(Color(0xFF0B1A4A))
+                    .clickable(indication = null, interactionSource = none) { }.navigationBarsPadding().padding(16.dp)
+            ) {
+                Text("Select Duration", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("Choose how long your post will be active", color = Color(0xFF8FA3CC), fontSize = 12.sp)
+                Spacer(Modifier.height(14.dp))
+                PuDurOpt(0, "14D", "Free, default", true, false) { }
+                PuDurOpt(1, "20D", "Coming soon", false, true) { soon() }
+                PuDurOpt(2, "30D", "Coming soon", false, true) { soon() }
+                PuDurOpt(3, "60D", "Coming soon", false, true) { soon() }
+                Spacer(Modifier.height(6.dp))
+                Text("Apply and post", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A5CFF)).clickable { onPost() }.padding(vertical = 14.dp))
+            }
+        }
+    }
+}
