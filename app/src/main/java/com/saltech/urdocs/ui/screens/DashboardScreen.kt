@@ -266,7 +266,8 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 "postedDate" to SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()),
                 "lastConfirmed" to "",
                 "active" to true,
-                "expiresAt" to Timestamp(now.seconds + 14L * 24 * 3600, 0)
+                "expiresAt" to Timestamp(now.seconds + 14L * 24 * 3600, 0),
+                "deleteAt" to Timestamp(now.seconds + 15L * 24 * 3600, 0)
             ))
         }
         val subRef = db.collection("job_submissions").document(id)

@@ -115,6 +115,28 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
 
     LaunchedEffect(Unit) { flushPostQueue(ctx) }
 
+    var repostNote by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val rid = JobSocial.pendingRepostJobId
+        if (rid != null) {
+            JobSocial.pendingRepostJobId = null
+            com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("jobs").document(rid).get()
+                .addOnSuccessListener { d ->
+                    if (!d.exists()) {
+                        Toast.makeText(ctx, "That post was already deleted.", Toast.LENGTH_LONG).show()
+                        return@addOnSuccessListener
+                    }
+                    title = d.getString("title") ?: ""
+                    loc = (d.getString("location") ?: "").split(" ").joinToString(" ") { w -> w.replaceFirstChar { c -> c.uppercase() } }
+                    contact = d.getString("contact") ?: ""
+                    body = d.getString("body") ?: d.getString("description") ?: ""
+                    if (nick.isBlank()) nick = d.getString("nick") ?: ""
+                    d.getLong("bg")?.let { bg = it.toInt() }
+                    repostNote = true
+                }
+        }
+    }
+
     fun submit() {
         if (sending) return
         if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser.let { it == null || it.isAnonymous }) {
@@ -399,7 +421,8 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
             "postedDate" to java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()),
             "lastConfirmed" to "",
             "active" to true,
-            "expiresAt" to com.google.firebase.Timestamp(now.seconds + 14L * 24 * 3600, 0)
+            "expiresAt" to com.google.firebase.Timestamp(now.seconds + 14L * 24 * 3600, 0),
+            "deleteAt" to com.google.firebase.Timestamp(now.seconds + 15L * 24 * 3600, 0)
         )
         db.collection(if (live) "jobs" else "job_submissions").document(pid).set(data)
             .addOnSuccessListener {

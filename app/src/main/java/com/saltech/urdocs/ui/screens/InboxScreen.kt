@@ -275,7 +275,7 @@ fun InboxScreen(
                                         } else {
                                             if (n.unread) { upd(n.id) { x -> x.copy(unread = false) }; JobSocial.markRead(n.id) }
                                             if (n.kind == "badge_approved" || n.kind == "badge_declined" || n.kind == "badge_revoked") badgeMsg = n
-                                            else if (n.kind == "expired") { onPost() } else if (n.jobId.isNotBlank()) { if (n.kind == "comment" || n.kind == "reply") JobSocial.pendingCommentJobId = n.jobId; onOpenPost(n.jobId) }
+                                            else if (n.kind == "expired") { if (n.jobId.isNotBlank()) JobSocial.pendingRepostJobId = n.jobId; onPost() } else if (n.jobId.isNotBlank()) { if (n.kind == "comment" || n.kind == "reply") JobSocial.pendingCommentJobId = n.jobId; onOpenPost(n.jobId) }
                                         }
                                     }
                                     .padding(14.dp),

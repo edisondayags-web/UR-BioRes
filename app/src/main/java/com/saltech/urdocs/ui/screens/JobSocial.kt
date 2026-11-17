@@ -12,6 +12,7 @@ internal object JobSocial {
     var pendingJobId: String? = null
     var pendingProfileUid: String? = null
     var pendingCommentJobId: String? = null
+    var pendingRepostJobId: String? = null
 
     class CommentRow(val id: String, val uid: String, val name: String, val text: String, val parentId: String, val at: Long, val jobId: String = "")
     class Notif(val id: String, val type: String, val fromName: String, val text: String, val at: Long, val read: Boolean, val jobId: String = "")
@@ -174,6 +175,7 @@ internal object JobSocial {
     }
 
     fun listenUnread(onCount: (Int) -> Unit): ListenerRegistration? {
+        ExpiredNotify.checkOnce()
         val me = uid()
         if (me == null) { onCount(0); return null }
         return db.collection("notifications")
