@@ -190,18 +190,20 @@ fun HomeDrawerContent(
                 }
             }
 
-            // ---- Log in / Log out (maliit na text) ----
+            // ---- Log in / Log out (pill) ----
             Row(
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
                     .enter(enterLogin)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                    .background(if (loggedIn) Color(0xFFE53935) else Color(0xFF1A5CFF))
                     .clickable { if (loggedIn) onLogout() else onNavigate("login") }
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                    .padding(horizontal = 26.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.AutoMirrored.Outlined.Logout, null, tint = DDim, modifier = Modifier.size(14.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(if (loggedIn) "Log Out" else "Log in", color = DDim, fontSize = 11.sp)
+                Icon(Icons.AutoMirrored.Outlined.Logout, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(if (loggedIn) "Log Out" else "Log in", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
 
             // ---- Footer: Terms / Privacy / Restore, version, developer ----
