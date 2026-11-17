@@ -67,7 +67,7 @@ private class RGroup(
     val ids: List<String>, val reasons: List<Pair<String, Int>>, val notes: List<String>
 )
 
-private class RUser(val uid: String, val nick: String, val kind: String, val until: Long, val reason: String)
+private class RUser(val uid: String, val nick: String, val kind: String, val until: Long, val reason: String, val appeal: String = "")
 
 private fun raLeft(ms: Long): String {
     if (ms <= 0L) return "Ended"
@@ -258,6 +258,7 @@ private fun ReportViewDialog(g: RGroup, onClose: () -> Unit, onTake: () -> Unit,
                     RaChip("Take action", true, Modifier.weight(2f)) { onTake() }
                     RaChip("Dismiss", false, Modifier.weight(1f)) { onDismissReport() }
                     RaChip("Profile", false, Modifier.weight(1f)) { onProfile() }
+                                    RaChip("Disable forever", false, Modifier.weight(1f)) { if (!busy) FirebaseFirestore.getInstance().collection("users").document(u.uid).set(hashMapOf<String, Any>("status" to "disabled"), SetOptions.merge()) }
                 }
                 Spacer(Modifier.height(24.dp))
             }
@@ -308,7 +309,7 @@ internal fun ReportsDialog(onClose: () -> Unit) {
             id, (d["nick"] as? String)?.takeIf { it.isNotBlank() } ?: id.take(6),
             if (st == "disabled") "off" else "hold",
             if (st == "disabled") 0L else ((d["heldUntil"] as? Timestamp)?.toDate()?.time ?: 0L),
-            (d["modReason"] as? String) ?: ""
+            (d["modReason"] as? String) ?: "", (d["appealMsg"] as? String) ?: ""
         )
     } + muted.mapNotNull { (id, d) ->
         val u = (d["muteUntil"] as? Timestamp)?.toDate()?.time ?: 0L
@@ -320,7 +321,7 @@ internal fun ReportsDialog(onClose: () -> Unit) {
         val m = hashMapOf<String, Any>()
         when (u.kind) {
             "mute" -> m["muteUntil"] = FieldValue.delete()
-            "hold" -> { m["status"] = FieldValue.delete(); m["heldUntil"] = FieldValue.delete() }
+            "hold" -> { m["status"] = FieldValue.delete(); m["heldUntil"] = FieldValue.delete(); m["appealMsg"] = FieldValue.delete(); m["appealAt"] = FieldValue.delete(); m["appealBy"] = FieldValue.delete(); m["holdKind"] = FieldValue.delete() }
             else -> m["status"] = FieldValue.delete()
         }
         FirebaseFirestore.getInstance().collection("users").document(u.uid).set(m, SetOptions.merge())
@@ -370,7 +371,7 @@ internal fun ReportsDialog(onClose: () -> Unit) {
             )
             when (act) {
                 "mute" -> m["muteUntil"] = until
-                "hold" -> { m["status"] = "held"; m["heldUntil"] = until }
+                "hold" -> { m["status"] = "held"; m["heldUntil"] = until; m["holdKind"] = "terms"; m["appealBy"] = com.google.firebase.Timestamp(System.currentTimeMillis() / 1000 + 864000L, 0) }
                 "off" -> m["status"] = "disabled"
                 else -> { }
             }
@@ -431,6 +432,7 @@ internal fun ReportsDialog(onClose: () -> Unit) {
                                 Spacer(Modifier.height(4.dp))
                                 Text(if (u.kind == "off") "Permanent" else raLeft(u.until - nowMs), color = RaDim, fontSize = 12.sp)
                                 if (u.reason.isNotBlank()) Text("Reason: " + u.reason, color = RaDim, fontSize = 12.sp)
+                                if (u.appeal.isNotBlank()) Text("Appeal: " + u.appeal, color = Color(0xFF6FE3A0), fontSize = 12.sp)
                                 Spacer(Modifier.height(10.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     RaChip(
@@ -438,6 +440,7 @@ internal fun ReportsDialog(onClose: () -> Unit) {
                                         true, Modifier.weight(2f)
                                     ) { if (!busy) lift(u) }
                                     RaChip("Profile", false, Modifier.weight(1f)) { viewUid = Pair(u.uid, u.nick) }
+                                    RaChip("Disable forever", false, Modifier.weight(1f)) { if (!busy) FirebaseFirestore.getInstance().collection("users").document(u.uid).set(hashMapOf<String, Any>("status" to "disabled"), SetOptions.merge()) }
                                 }
                             }
                         }

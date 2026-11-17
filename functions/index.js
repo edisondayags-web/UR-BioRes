@@ -151,3 +151,29 @@ exports.createCheckoutSession = onCall(
     };
   }
 );
+
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+const admin = require("firebase-admin");
+if (!admin.apps.length) admin.initializeApp();
+
+async function wipeUser(uid) {
+  await admin.firestore().collection("users").doc(uid).delete();
+  try { await admin.auth().deleteUser(uid); } catch (e) {}
+}
+
+exports.deleteHeldAccount = onCall(async (request) => {
+  const email = request.auth && request.auth.token && request.auth.token.email;
+  if (email !== "edisondayags@gmail.com") throw new HttpsError("permission-denied", "Admin only");
+  const uid = (request.data || {}).uid;
+  if (!uid) throw new HttpsError("invalid-argument", "uid required");
+  await wipeUser(uid);
+  return { ok: true };
+});
+
+exports.purgeExpiredHolds = onSchedule("every 24 hours", async () => {
+  const snap = await admin.firestore().collection("users").where("appealBy", "<", admin.firestore.Timestamp.now()).get();
+  for (const d of snap.docs) {
+    const x = d.data();
+    if (x.holdKind === "terms" && x.status === "held" && !x.appealMsg) await wipeUser(d.id);
+  }
+});
