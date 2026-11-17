@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.ui.draw.drawBehind
@@ -106,6 +107,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
     var bg by remember { mutableStateOf(3) }
     var sending by remember { mutableStateOf(false) }
     var imageUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var preview by remember { mutableStateOf(false) }
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { u -> if (u != null) imageUri = u }
 
     LaunchedEffect(Unit) { flushPostQueue(ctx) }
@@ -187,8 +189,30 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
             }
         }
         imageUri?.let { u ->
+            if (preview) androidx.compose.ui.window.Dialog(
+                onDismissRequest = { preview = false },
+                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+            ) {
+                var sc by remember { mutableStateOf(1f) }
+                var off by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+                Box(Modifier.fillMaxSize().background(Color.Black).clickable { preview = false }) {
+                    coil.compose.AsyncImage(
+                        model = u, contentDescription = null,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize()
+                            .pointerInput(Unit) {
+                                androidx.compose.foundation.gestures.detectTransformGestures { _, pan, zoom, _ ->
+                                    sc = (sc * zoom).coerceIn(1f, 5f)
+                                    off = if (sc == 1f) androidx.compose.ui.geometry.Offset.Zero else off + pan
+                                }
+                            }
+                            .graphicsLayer { scaleX = sc; scaleY = sc; translationX = off.x; translationY = off.y }
+                    )
+                    Icon(Icons.Filled.Close, "Close", tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp).size(36.dp).clip(RoundedCornerShape(50)).background(Color(0x99000000)).clickable { preview = false }.padding(7.dp))
+                }
+            }
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(16.dp)).border(2.dp, Color(0xFF2E8BFF), RoundedCornerShape(16.dp))) {
+            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(16.dp)).border(2.dp, Color(0xFF2E8BFF), RoundedCornerShape(16.dp)).clickable { preview = true }) {
                 coil.compose.AsyncImage(model = u, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 Text("1 / 1", color = Color.White, fontSize = 13.sp, modifier = Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x99000000)).padding(horizontal = 10.dp, vertical = 5.dp))
                 Icon(Icons.Filled.Close, "Remove", tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(30.dp).clip(RoundedCornerShape(50)).background(Color(0x99000000)).clickable { imageUri = null }.padding(5.dp))
