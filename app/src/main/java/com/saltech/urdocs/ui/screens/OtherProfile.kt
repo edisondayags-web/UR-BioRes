@@ -89,6 +89,8 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
     var tab by remember { mutableStateOf(0) }
     var menuOpen by remember { mutableStateOf(false) }
     var showReport by remember { mutableStateOf(false) }
+    var showHold by remember { mutableStateOf(false) }
+    var holdReason by remember { mutableStateOf("") }
 
     LaunchedEffect(uid) {
         db.collection("users").document(uid).collection("following").get().addOnSuccessListener { followingCount = it.size() }
@@ -310,10 +312,26 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                 IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, "Menu", tint = Color(0xFF8FA3CC)) }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, modifier = Modifier.background(Color(0xFF071533))) {
                     DropdownMenuItem(text = { Text("Report account", color = Color(0xFFFF6B6B)) }, onClick = { menuOpen = false; showReport = true })
+                    if (isJobAdmin()) DropdownMenuItem(text = { Text("Hold account", color = Color(0xFFFFB84D)) }, onClick = { menuOpen = false; showHold = true })
                 }
             }
         }
         if (showReport) ReportDialog("account", uid, name, "", "", "") { showReport = false }
+        if (showHold) androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showHold = false },
+            containerColor = Color(0xFF071533),
+            title = { Text("Hold account", color = Color.White) },
+            text = { androidx.compose.material3.OutlinedTextField(value = holdReason, onValueChange = { holdReason = it }, placeholder = { Text("Reason (e.g. malicious)") }, singleLine = true) },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = {
+                if (holdReason.isNotBlank()) {
+                    val ts = com.google.firebase.Timestamp.now().seconds
+                    val m = hashMapOf<String, Any>("status" to "held", "heldUntil" to com.google.firebase.Timestamp(ts + 315360000L, 0), "appealBy" to com.google.firebase.Timestamp(ts + 864000L, 0), "holdKind" to "terms", "modReason" to holdReason.trim().take(120), "modAction" to "hold", "modId" to System.currentTimeMillis().toString())
+                    FirebaseFirestore.getInstance().collection("users").document(uid).set(m, com.google.firebase.firestore.SetOptions.merge())
+                    showHold = false; holdReason = ""
+                }
+            }) { Text("Hold", color = Color(0xFFFF6B6B)) } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { showHold = false }) { Text("Cancel") } }
+        )
         if (viewIndex >= 0 && jobs.isNotEmpty()) {
             BackHandler { viewIndex = -1 }
             val pager = rememberPagerState(initialPage = viewIndex.coerceIn(0, jobs.lastIndex), pageCount = { jobs.size })

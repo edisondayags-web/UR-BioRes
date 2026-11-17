@@ -42,7 +42,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.delay
 
-internal data class AccountBlock(val status: String, val until: Long, val reason: String)
+internal data class AccountBlock(val status: String, val until: Long, val reason: String, val terms: Boolean = false, val appealed: Boolean = false)
 internal data class ModNotice(val id: String, val action: String, val reason: String, val until: Long)
 internal data class AcctUi(val block: AccountBlock?, val notice: ModNotice?)
 
@@ -60,7 +60,7 @@ internal object ModState {
 
 private data class RawAcct(
     val status: String, val heldUntil: Long, val muteUntil: Long,
-    val action: String, val reason: String, val modId: String
+    val action: String, val reason: String, val modId: String, val terms: Boolean = false, val appealed: Boolean = false
 )
 
 private fun fmtLeft(left: Long): String {
@@ -103,7 +103,7 @@ internal fun rememberAccountState(): State<AcctUi> {
                         s.getTimestamp("muteUntil")?.toDate()?.time ?: 0L,
                         s.getString("modAction") ?: "",
                         s.getString("modReason") ?: "",
-                        s.getString("modId") ?: ""
+                        s.getString("modId") ?: "", s.getString("holdKind") == "terms", !s.getString("appealMsg").isNullOrBlank()
                     )
                     raw = r
                     ModState.muteUntil = r.muteUntil
@@ -130,7 +130,7 @@ internal fun rememberAccountState(): State<AcctUi> {
             if (r == null) AcctUi(null, null) else {
                 val block = when {
                     r.status == "disabled" -> AccountBlock("disabled", 0L, r.reason)
-                    r.status == "held" && r.heldUntil > now -> AccountBlock("held", r.heldUntil, r.reason)
+                    r.status == "held" && r.heldUntil > now -> AccountBlock("held", r.heldUntil, r.reason, r.terms, r.appealed)
                     else -> null
                 }
                 val notice = if (block == null && r.modId.isNotEmpty() && r.modId != ModState.acked &&
@@ -144,6 +144,7 @@ internal fun rememberAccountState(): State<AcctUi> {
 
 @Composable
 internal fun BlockedScreen(b: AccountBlock) {
+    if (b.terms) { TermsHoldScreen(b); return }
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
     val held = b.status == "held"
@@ -228,5 +229,47 @@ internal fun ModNoticeDialog(n: ModNotice) {
                     .clickable { ModState.ack(ctx, JobSocial.uid() ?: "", n.id) }.padding(vertical = 12.dp)
             )
         }
+    }
+}
+
+@Composable
+internal fun TermsHoldScreen(b: AccountBlock) {
+    val ctx = LocalContext.current
+    var form by remember { mutableStateOf(false) }
+    var msg by remember { mutableStateOf("") }
+    var err by remember { mutableStateOf(false) }
+    var sent by remember { mutableStateOf(b.appealed) }
+    Column(Modifier.fillMaxSize().background(Color(0xFF030A1E)).padding(28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Account On Hold", color = Color(0xFFF5B73D), fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(14.dp))
+        Text("Your account has been placed on hold due to " + b.reason.ifBlank { "a violation" } + " which violates our Terms and conditions.", color = Color.White, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(10.dp))
+        Text("If you believe this was a mistake or unintentional, you may submit an appeal within 10 days.", color = Color(0xFF8FA3CC), fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(10.dp))
+        Text("If no appeal is submitted within 10 days, your account will be automatically deleted and you will no longer be able to log in.", color = Color(0xFF8FA3CC), fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(22.dp))
+        if (sent) {
+            Text("Appeal sent. We'll update you here.", color = Color(0xFF6FE3A0), fontSize = 14.sp, textAlign = TextAlign.Center)
+        } else if (!form) {
+            Text("Appeal", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A5CFF)).clickable { form = true }.padding(vertical = 14.dp))
+        } else {
+            androidx.compose.material3.OutlinedTextField(value = msg, onValueChange = { msg = it; err = false }, placeholder = { Text("Tell us what happened") }, modifier = Modifier.fillMaxWidth())
+            if (err) Text("Write a short message first", color = Color(0xFFFF7B7B), fontSize = 12.sp)
+            Spacer(Modifier.height(10.dp))
+            Text("Send appeal", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A5CFF)).clickable {
+                    if (msg.isBlank()) { err = true } else {
+                        val u = FirebaseAuth.getInstance().currentUser?.uid
+                        if (u != null) FirebaseFirestore.getInstance().collection("users").document(u)
+                            .set(hashMapOf<String, Any>("appealMsg" to msg.trim().take(300), "appealAt" to com.google.firebase.Timestamp.now()), com.google.firebase.firestore.SetOptions.merge())
+                            .addOnSuccessListener { sent = true }
+                            .addOnFailureListener { android.widget.Toast.makeText(ctx, "Failed, try again", android.widget.Toast.LENGTH_SHORT).show() }
+                    }
+                }.padding(vertical = 14.dp))
+        }
+        Spacer(Modifier.height(28.dp))
+        Text("Log out and browse as guest", color = Color(0xFF8FA3CC), fontSize = 13.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.clickable { val fa = FirebaseAuth.getInstance(); fa.signOut(); fa.signInAnonymously() }.padding(10.dp))
     }
 }
