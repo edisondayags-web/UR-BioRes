@@ -41,6 +41,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -82,6 +86,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
     var posts by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
     var jobs by remember { mutableStateOf<List<JobPost>>(emptyList()) }
     var viewIndex by remember { mutableStateOf(-1) }
+    var tab by remember { mutableStateOf(0) }
     var menuOpen by remember { mutableStateOf(false) }
     var showReport by remember { mutableStateOf(false) }
 
@@ -110,7 +115,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                         body = d.getString("body") ?: d.getString("description") ?: "",
                         bg = (d.getLong("bg") ?: 0L).toInt(),
                         daysLeft = (((exp - nowMs) / 86400000L).toInt() + 1).coerceAtLeast(0),
-                        ownerUid = d.getString("ownerUid") ?: ""
+                        ownerUid = d.getString("ownerUid") ?: "", imageUrl = d.getString("imageUrl") ?: ""
                     )
                 }
                 posts = sn.documents.filter { it.getBoolean("active") != false }.map { d ->
@@ -249,7 +254,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                         }
                     }
                     Spacer(Modifier.height(16.dp))
-                    Text("Posts", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.align(Alignment.Start))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) { listOf("Posts", "Photos").forEachIndexed { i, t -> Text(t, color = androidx.compose.animation.animateColorAsState(if (tab == i) Color(0xFF2563FF) else Color(0xFF8FA3CC)).value, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { tab = i }.padding(vertical = 6.dp)) } }
                     Spacer(Modifier.height(6.dp))
                 }
             }
@@ -259,14 +264,15 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
             } else if (pl.isEmpty()) {
                 item { Text("No posts yet.", color = Color(0xFF8FA3CC), fontSize = 12.sp, modifier = Modifier.padding(20.dp)) }
             } else {
-                itemsIndexed(jobs.chunked(2)) { ri, row ->
+                itemsIndexed((if (tab == 0) jobs.filter { it.imageUrl.isBlank() } else emptyList()).chunked(2)) { ri, row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEachIndexed { ci, jp ->
-                            Box(Modifier.weight(1f)) { PfPostCard(jp, badge = ob, gold = rememberIsGold(uid)) { viewIndex = ri * 2 + ci } }
+                            Box(Modifier.weight(1f)) { PfPostCard(jp, badge = ob, gold = rememberIsGold(uid)) { viewIndex = jobs.indexOf(jp) } }
                         }
                         repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
+                if (tab == 1) itemsIndexed(jobs.filter { it.imageUrl.isNotBlank() }.chunked(3)) { _, row -> Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { row.forEach { jp -> coil.compose.AsyncImage(model = jp.imageUrl, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { viewIndex = jobs.indexOf(jp) }) }; repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } }
             }
         }
         if (collapsed) {

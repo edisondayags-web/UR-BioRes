@@ -19,6 +19,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -146,6 +147,7 @@ fun MyProfileScreen(
     var viewsCount by remember { mutableStateOf(0) }
     var fListSub by remember { mutableStateOf<String?>(null) }
     var viewIndex by remember { mutableStateOf(-1) }
+    var tab by remember { mutableStateOf(0) }
     var menu by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf("") }
@@ -248,7 +250,7 @@ fun MyProfileScreen(
                         body = d.getString("body") ?: d.getString("description") ?: "",
                         bg = (d.getLong("bg") ?: 0L).toInt(),
                         daysLeft = (((exp - now) / 86400000L).toInt() + 1).coerceAtLeast(0),
-                        ownerUid = d.getString("ownerUid") ?: ""
+                        ownerUid = d.getString("ownerUid") ?: "", imageUrl = d.getString("imageUrl") ?: ""
                     )
                 }.sortedByDescending { it.first }.map { it.second }
                 posts = rows
@@ -312,7 +314,7 @@ fun MyProfileScreen(
             }
         } else {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
+                columns = GridCells.Fixed(6),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 72.dp, bottom = 100.dp),
@@ -410,11 +412,7 @@ fun MyProfileScreen(
                         Spacer(Modifier.height(14.dp))
                         PfStag(5) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text("Posts", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                                if (list.isNotEmpty()) {
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("(${list.size})", color = PfMuted, fontSize = 12.sp)
-                                }
+                                listOf("Posts", "Photos").forEachIndexed { i, t -> Text(t, color = androidx.compose.animation.animateColorAsState(if (tab == i) Color(0xFF2563FF) else PfMuted).value, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { tab = i }.padding(end = 20.dp, top = 6.dp, bottom = 6.dp)) }
                             }
                         }
                         Spacer(Modifier.height(2.dp))
@@ -429,8 +427,8 @@ fun MyProfileScreen(
                         Text("No posts yet. Tap Post A Job to create one.", color = PfMuted, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(20.dp))
                     }
                 } else {
-                    itemsIndexed(list) { idx, p ->
-                        PfStag(if (idx < 6) 6 + idx else 0) { PfPostCard(p, badge = myBadge || user?.email.equals("edisondayags@gmail.com", ignoreCase = true), gold = user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) { viewIndex = idx } }
+                    itemsIndexed(list.filter { (tab == 0) == it.imageUrl.isBlank() }, span = { _, p -> GridItemSpan(if (p.imageUrl.isBlank()) 3 else 2) }) { _, p ->
+                        val ix = list.indexOf(p); if (tab == 1) coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { viewIndex = ix }) else PfStag(if (ix < 6) 6 + ix else 0) { PfPostCard(p, badge = myBadge || user?.email.equals("edisondayags@gmail.com", ignoreCase = true), gold = user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) { viewIndex = ix } }
                     }
                 }
             }
