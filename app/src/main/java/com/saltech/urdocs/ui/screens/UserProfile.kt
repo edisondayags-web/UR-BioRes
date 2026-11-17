@@ -30,11 +30,13 @@ internal object ProfileCache {
     private val cache = HashMap<String, UserInfo>()
     private val pending = HashMap<String, MutableList<(UserInfo?) -> Unit>>()
 
+    private val at = HashMap<String, Long>()
+
     fun peek(uid: String): UserInfo? = cache[uid]
 
     fun load(uid: String, onDone: (UserInfo?) -> Unit) {
         if (uid.isBlank()) { onDone(null); return }
-        cache[uid]?.let { onDone(it); return }
+        cache[uid]?.let { onDone(it); if (System.currentTimeMillis() - (at[uid] ?: 0L) < 30000L) return }
         val waiting = pending[uid]
         if (waiting != null) { waiting.add(onDone); return }
         pending[uid] = mutableListOf(onDone)
@@ -52,10 +54,11 @@ internal object ProfileCache {
                     } catch (_: Exception) {}
                     info = UserInfo(d.getString("nick") ?: "", bmp, d.getString("bio") ?: "", d.getString("cover") ?: "")
                     cache[uid] = info
+                    at[uid] = System.currentTimeMillis()
                 }
                 pending.remove(uid)?.forEach { it(info) }
             }
-            .addOnFailureListener { pending.remove(uid)?.forEach { it(null) } }
+            .addOnFailureListener { pending.remove(uid)?.forEach { it(cache[uid]) } }
     }
 }
 
