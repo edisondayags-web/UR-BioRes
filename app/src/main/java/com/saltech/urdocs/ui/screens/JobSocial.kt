@@ -7,6 +7,7 @@ import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
 
 internal object JobSocial {
+    var pendingInviteCode: String? = null
     private val db get() = FirebaseFirestore.getInstance()
     private val lastSent = HashMap<String, Long>()
     var pendingJobId: String? = null

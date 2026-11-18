@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.saltech.urdocs",
+    "sha256_cert_fingerprints": [
+      "D9:44:7D:CE:9C:D0:13:7A:78:4F:D4:94:E1:CB:5C:19:B7:F2:C5:E7:38:E9:CF:C9:9D:EC:44:D6:C1:37:E3:99"
+    ]
+  }
+}]

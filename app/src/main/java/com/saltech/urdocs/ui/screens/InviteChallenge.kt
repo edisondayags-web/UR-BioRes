@@ -62,7 +62,8 @@ fun InviteChallenge(onClose: () -> Unit) {
     var friends by remember { mutableStateOf<List<String>>(emptyList()) }
     var status by remember { mutableStateOf<String?>(null) }
     var hasInviter by remember { mutableStateOf(true) }
-    var codeIn by remember { mutableStateOf("") }
+    var codeIn by remember { mutableStateOf((JobSocial.pendingInviteCode ?: "").uppercase().take(12)) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { JobSocial.pendingInviteCode = null }
     var codeMsg by remember { mutableStateOf("") }
     var gcash by remember { mutableStateOf("") }
     var gname by remember { mutableStateOf("") }
@@ -192,7 +193,7 @@ fun InviteChallenge(onClose: () -> Unit) {
                         } else {
                             val send = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, "Join me on UR JobRes! Open the app, tap + in Inbox, then Invite friends, and enter my code: $code")
+                                putExtra(Intent.EXTRA_TEXT, "Join me on UR JobRes! Use my invite code: $code\nhttps://ur-biores-e6db4.web.app/invite/$code")
                             }
                             ctx.startActivity(Intent.createChooser(send, "Invite friends").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         }

@@ -1,1 +1,40 @@
-<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>UR JobRes</title><h2>UR JobRes</h2><p>Open this link in the UR JobRes app.</p>
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UR JobRes</title>
+<style>
+body{margin:0;min-height:100vh;background:#07122b;color:#fff;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
+.c{padding:24px;max-width:340px;width:100%}
+h1{font-size:26px;margin:0 0 8px}
+p{color:#b8c4e0;font-size:15px;line-height:1.5;margin:0 0 22px}
+a.b{display:block;padding:14px;border-radius:12px;font-size:16px;font-weight:600;text-decoration:none;margin-bottom:12px}
+.o{background:#2563eb;color:#fff}
+.i{border:1px solid #2563eb;color:#7aa2ff}
+.code{display:inline-block;font-size:24px;letter-spacing:4px;border:1px dashed #2a4a9a;border-radius:10px;padding:8px 16px;margin-bottom:18px}
+.s{font-size:12px;color:#7f8fb3;margin-top:14px}
+</style></head><body>
+<div class="c">
+<h1>UR JobRes</h1>
+<p id="msg">Open this link in the UR JobRes app.</p>
+<div id="code"></div>
+<a class="b o" id="open" href="#">Open App</a>
+<a class="b i" id="install" href="#">Install</a>
+<div class="s">Don't have the app yet? Tap Install first.</div>
+</div>
+<script>
+var PACKAGE='com.saltech.urdocs';
+var PLAY='https://play.google.com/store/apps/details?id='+PACKAGE;
+var seg=location.pathname.split('/').filter(Boolean);
+var kind=seg[0],id=seg[1]||'';
+var msg=document.getElementById('msg');
+if(kind==='p')msg.textContent='Open this job post in the UR JobRes app.';
+else if(kind==='u')msg.textContent='Open this profile in the UR JobRes app.';
+else if(kind==='invite'){
+  msg.textContent="You're invited to UR JobRes. Use this invite code after you install:";
+  document.getElementById('code').innerHTML='<div class="code">'+id.replace(/[^A-Za-z0-9]/g,'')+'</div>';
+}
+document.getElementById('open').href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package='+PACKAGE+';end';
+document.getElementById('install').href=PLAY;
+</script>
+</body></html>
