@@ -71,6 +71,7 @@ fun InviteChallenge(onClose: () -> Unit) {
     LaunchedEffect(uid, start) {
         if (uid == "guest") return@LaunchedEffect
         db.collection("users").document(uid).set(mapOf("inviteCode" to code), SetOptions.merge())
+        db.collection("devices").document(urDevHash(ctx)).get().addOnSuccessListener { d -> if (!d.exists()) db.collection("devices").document(urDevHash(ctx)).set(mapOf("uid" to uid, "at" to System.currentTimeMillis())) }
         db.collection("invites").document(uid).get().addOnSuccessListener { hasInviter = it.exists() }
         db.collection("invite_claims").document(uid).get().addOnSuccessListener { status = it.getString("status") ?: "" }
         db.collection("invites").whereEqualTo("inviterUid", uid).get().addOnSuccessListener { sn ->
@@ -148,9 +149,20 @@ fun InviteChallenge(onClose: () -> Unit) {
                                     val who = sn.documents.firstOrNull()?.id
                                     if (who == null) codeMsg = "Code not found"
                                     else if (who == uid) codeMsg = "You can't use your own code"
-                                    else db.collection("invites").document(uid).set(mapOf("inviterUid" to who, "at" to System.currentTimeMillis()))
-                                        .addOnSuccessListener { hasInviter = true; Toast.makeText(ctx, "Code applied", Toast.LENGTH_SHORT).show() }
-                                        .addOnFailureListener { codeMsg = "Couldn't apply the code" }
+                                    else {
+                                        val dev = urDevHash(ctx)
+                                        db.collection("devices").document(dev).get().addOnSuccessListener { dd ->
+                                            val owner = dd.getString("uid")
+                                            if (owner != null && owner != uid) codeMsg = "This device already has an account"
+                                            else {
+                                                val bt = db.batch()
+                                                if (owner == null) bt.set(db.collection("devices").document(dev), mapOf("uid" to uid, "at" to System.currentTimeMillis()))
+                                                bt.set(db.collection("invites").document(uid), mapOf("inviterUid" to who, "at" to System.currentTimeMillis()))
+                                                bt.commit().addOnSuccessListener { hasInviter = true; Toast.makeText(ctx, "Code applied", Toast.LENGTH_SHORT).show() }
+                                                    .addOnFailureListener { codeMsg = "Couldn't apply the code" }
+                                            }
+                                        }.addOnFailureListener { codeMsg = "Couldn't check the device" }
+                                    }
                                 }.addOnFailureListener { codeMsg = "Couldn't check the code" }
                             }
                         }.padding(horizontal = 18.dp, vertical = 9.dp)
@@ -235,4 +247,10 @@ private fun IcRow(label: String, cur: Int, max: Int, go: Boolean) {
         Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(Color(0xFF2563EB)))
     }
     Spacer(Modifier.height(14.dp))
+}
+
+
+private fun urDevHash(ctx: android.content.Context): String {
+    val id = android.provider.Settings.Secure.getString(ctx.contentResolver, android.provider.Settings.Secure.ANDROID_ID) ?: "none"
+    return java.security.MessageDigest.getInstance("SHA-256").digest(("urjobres|" + id).toByteArray()).joinToString("") { "%02x".format(it) }.take(40)
 }
