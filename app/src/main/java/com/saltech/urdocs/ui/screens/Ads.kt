@@ -34,45 +34,12 @@ internal fun isAdPage(page: Int): Boolean = (page + 1) % 6 == 0
 internal fun adPostIndex(page: Int): Int = page - (page + 1) / 6
 
 object Ads {
-    const val APP_OPEN_ID = "ca-app-pub-3940256099942544/9257395921"
     const val NATIVE_ID = "ca-app-pub-3940256099942544/1044960115"
-    var wentBg = false
-    var coldAct: Activity? = null
-    var coldDeadline = 0L
-    private var openAd: AppOpenAd? = null
-    private var loading = false
-    private var showing = false
-    private var loadedAt = 0L
-    private var lastShown = 0L
 
     fun init(app: android.app.Application) {
         MobileAds.initialize(app)
-        load(app)
     }
 
-    fun load(ctx: Context) {
-        if (loading || openAd != null) return
-        loading = true
-        AppOpenAd.load(ctx.applicationContext, APP_OPEN_ID, AdRequest.Builder().build(), object : AppOpenAd.AppOpenAdLoadCallback() {
-            override fun onAdLoaded(ad: AppOpenAd) { openAd = ad; loading = false; loadedAt = System.currentTimeMillis(); val ca = coldAct; coldAct = null; if (ca != null && System.currentTimeMillis() < coldDeadline) maybeShow(ca) }
-            override fun onAdFailedToLoad(e: LoadAdError) { loading = false; android.util.Log.e("UR_ADS", "AppOpen failed: " + e.code + " " + e.message); val c = coldAct; if (c != null) c.runOnUiThread { android.widget.Toast.makeText(c, "AppOpen ad failed: " + e.code + " " + e.message, android.widget.Toast.LENGTH_LONG).show() } }
-        })
-    }
-
-    fun maybeShow(act: Activity) {
-        if (showing) return
-        val ad = openAd
-        if (ad == null) { load(act); return }
-        if (System.currentTimeMillis() - loadedAt > 14400000L) { openAd = null; load(act); return }
-        if (System.currentTimeMillis() - lastShown < 120000L) return
-        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-            override fun onAdDismissedFullScreenContent() { showing = false; openAd = null; load(act) }
-            override fun onAdFailedToShowFullScreenContent(e: AdError) { showing = false; openAd = null; load(act) }
-        }
-        showing = true
-        lastShown = System.currentTimeMillis()
-        ad.show(act)
-    }
 }
 
 private fun buildNativeView(ctx: Context, ad: NativeAd): NativeAdView {
