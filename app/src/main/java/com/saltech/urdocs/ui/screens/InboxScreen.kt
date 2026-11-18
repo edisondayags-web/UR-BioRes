@@ -34,6 +34,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.material.icons.outlined.Notifications
 
 private data class InboxItem(
     val id: String, val kind: String, val title: String,
@@ -60,9 +62,26 @@ private fun kindIcon(k: String): ImageVector = when (k) {
     "contact" -> Icons.Outlined.Phone
     "expired" -> Icons.Outlined.Info
     "mention" -> Icons.Outlined.AlternateEmail
+    "founder_follow" -> Icons.Outlined.Notifications
     "badge_approved" -> Icons.Outlined.CheckCircle
     "badge_declined", "badge_revoked" -> Icons.Outlined.Warning
     else -> Icons.Outlined.Person
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.icCardGlow(c: Color, unread: Boolean) {
+    val k = if (unread) 1f else 0.65f
+    val w = size.width
+    val h = size.height
+    drawRect(brush = androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(c.copy(alpha = 0.40f * k), Color.Transparent), startX = 0f, endX = w * 0.22f))
+    drawRect(brush = androidx.compose.ui.graphics.Brush.radialGradient(listOf(c.copy(alpha = 0.50f * k), Color.Transparent), center = androidx.compose.ui.geometry.Offset(w, h), radius = w * 0.32f))
+    drawRoundRect(
+        brush = androidx.compose.ui.graphics.Brush.linearGradient(
+            0f to c.copy(alpha = 0.95f * k), 0.28f to Color.Transparent, 0.6f to Color.Transparent, 1f to c.copy(alpha = 0.95f * k),
+            start = androidx.compose.ui.geometry.Offset(0f, 0f), end = androidx.compose.ui.geometry.Offset(w, h)
+        ),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx()),
+        style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx())
+    )
 }
 
 @Composable
@@ -270,16 +289,14 @@ fun InboxScreen(
                 LazyColumn(
                     Modifier.weight(1f),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 84.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     itemsIndexed(shown, key = { _, n -> n.id }) { index, n ->
                         val play = remember { seen.add(n.id) }
                         StaggerIn(delayMs = index.coerceAtMost(8) * 70L, play = play) {
                             val c = kindColor(n.kind)
                             Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                                    .background(if (n.unread) Color(0x472E8BFF) else Color(0xB808122B))
-                                    .border(1.dp, if (n.unread) Color(0x8C5AA9FF) else Color(0xFF16264A), RoundedCornerShape(18.dp))
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF05070C)).drawBehind { icCardGlow(c, n.unread) }
                                     .clickable {
                                         if (selecting) {
                                             if (n.id in picked) picked.remove(n.id) else picked.add(n.id)
@@ -289,7 +306,7 @@ fun InboxScreen(
                                             else if (n.kind == "expired") { if (n.jobId.isNotBlank()) JobSocial.pendingRepostJobId = n.jobId; onPost() } else if (n.jobId.isNotBlank()) { if (n.kind == "comment" || n.kind == "reply") JobSocial.pendingCommentJobId = n.jobId; onOpenPost(n.jobId) }
                                         }
                                     }
-                                    .padding(14.dp),
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 if (selecting) {
@@ -303,19 +320,22 @@ fun InboxScreen(
                                     Spacer(Modifier.width(10.dp))
                                 }
                                 Box(
-                                    Modifier.size(54.dp).clip(CircleShape)
-                                        .background(c),
+                                    Modifier.size(40.dp).clip(CircleShape)
+                                        .background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(c.copy(alpha = 0.85f), c.copy(alpha = 0.45f))))
+                                        .border(2.dp, c, CircleShape),
                                     contentAlignment = Alignment.Center
-                                ) { Icon(kindIcon(n.kind), null, tint = Color.White, modifier = Modifier.size(26.dp)) }
-                                Spacer(Modifier.width(14.dp))
+                                ) { Icon(kindIcon(n.kind), null, tint = Color.White, modifier = Modifier.size(20.dp)) }
+                                Spacer(Modifier.width(10.dp))
+                                Box(Modifier.width(1.dp).height(36.dp).background(Color(0x22FFFFFF)))
+                                Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(n.title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                                        Text(n.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                                             modifier = Modifier.weight(1f), maxLines = 1)
-                                        Text(n.time, color = Color(0xFF8FA3C7), fontSize = 12.sp)
+                                        Text(n.time, color = Color(0xFF8FA3C7), fontSize = 11.sp)
                                     }
-                                    Text(when (n.kind) { "badge_approved" -> "Your blue badge request was approved"; "badge_declined" -> "Request declined. Tap to see why"; "badge_revoked" -> "Your blue badge was revoked. Tap to see why"; else -> n.line1 }, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    if (n.label.isNotBlank()) Box(Modifier.padding(top = 4.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(kindColor(n.kind).copy(alpha = 0.35f)).padding(horizontal = 12.dp, vertical = 4.dp)) { Text(n.label, color = Color.White, fontSize = 13.sp, maxLines = 1) }
+                                    Text(when (n.kind) { "badge_approved" -> "Your blue badge request was approved"; "badge_declined" -> "Request declined. Tap to see why"; "badge_revoked" -> "Your blue badge was revoked. Tap to see why"; else -> n.line1 }, color = Color.White, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    if (n.label.isNotBlank() || n.kind == "founder_follow") Box(Modifier.padding(top = 3.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(kindColor(n.kind).copy(alpha = 0.35f)).padding(horizontal = 10.dp, vertical = 2.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Icon(kindIcon(n.kind), null, tint = Color.White, modifier = Modifier.size(12.dp)); Spacer(Modifier.width(4.dp)); Text(if (n.kind == "founder_follow") "Updates" else n.label, color = Color.White, fontSize = 11.sp, maxLines = 1) } }
                                 }
                                 Spacer(Modifier.width(10.dp))
                                 if (n.unread) {
