@@ -373,14 +373,14 @@ private fun DsTile(
 }
 
 @Composable
-internal fun DsReportsCard(comments: Int, accounts: Int, todayComments: Int, onOpen: () -> Unit) {
+internal fun DsReportsCard(comments: Int, accounts: Int, todayComments: Int, held: Int, onOpen: () -> Unit) {
     DsCard(
         Modifier.fillMaxWidth(),
-        borderColor = if (comments + accounts > 0) DsRed.copy(alpha = 0.5f) else DsBorder
+        borderColor = if (comments + accounts + held > 0) DsRed.copy(alpha = 0.5f) else DsBorder
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("\uD83D\uDCAC  Reports", color = DsText, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Text("2 types \u00B7 " + (comments + accounts) + " total", color = DsDim, fontSize = 13.sp, fontFamily = Mono)
+            Text("3 types \u00B7 " + (comments + accounts + held) + " total", color = DsDim, fontSize = 13.sp, fontFamily = Mono)
         }
         Spacer(Modifier.height(14.dp))
         DsDivider()
@@ -394,6 +394,11 @@ internal fun DsReportsCard(comments: Int, accounts: Int, todayComments: Int, onO
             DsTile(
                 Modifier.weight(1f), "Accounts", accounts,
                 if (accounts > 0) "pending" else null, DsAmber,
+                "Needs review", onOpen
+            )
+            DsTile(
+                Modifier.weight(1f), "Held", held,
+                if (held > 0) "appeal?" else null, DsRed,
                 "Needs review", onOpen
             )
         }

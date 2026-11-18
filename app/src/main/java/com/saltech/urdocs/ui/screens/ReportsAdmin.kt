@@ -1,4 +1,5 @@
 package com.saltech.urdocs.ui.screens
+import androidx.compose.foundation.layout.Box
 
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -419,29 +420,54 @@ internal fun ReportsDialog(onClose: () -> Unit) {
                     if (tab == "restricted") {
                         if (restr.isEmpty()) item { Text("No restricted users.", color = RaDim, fontSize = 13.sp) }
                         items(restr, key = { it.kind + it.uid }) { u ->
-                            Column(Modifier.fillMaxWidth().background(RaCard, RoundedCornerShape(12.dp)).padding(12.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(u.nick, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                    Text(
-                                        when (u.kind) { "mute" -> "Muted"; "hold" -> "Held"; else -> "Disabled" },
-                                        color = if (u.kind == "off") Color(0xFFFF8A80) else Color(0xFFFFB74D),
-                                        fontSize = 12.sp, fontWeight = FontWeight.Bold
-                                    )
-                                }
-                                Spacer(Modifier.height(4.dp))
-                                Text(if (u.kind == "off") "Permanent" else raLeft(u.until - nowMs), color = RaDim, fontSize = 12.sp)
-                                if (u.reason.isNotBlank()) Text("Reason: " + u.reason, color = RaDim, fontSize = 12.sp)
-                                if (u.appeal.isNotBlank()) Text("Appeal: " + u.appeal, color = Color(0xFF6FE3A0), fontSize = 12.sp)
-                                Spacer(Modifier.height(10.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    RaChip(
-                                        when (u.kind) { "mute" -> "Unmute"; "hold" -> "Unhold"; else -> "Enable account" },
-                                        true, Modifier.weight(2f)
-                                    ) { if (!busy) lift(u) }
-                                    RaChip("Profile", false, Modifier.weight(1f)) { viewUid = Pair(u.uid, u.nick) }
-                                    RaChip("Disable forever", false, Modifier.weight(1f)) { if (!busy) FirebaseFirestore.getInstance().collection("users").document(u.uid).set(hashMapOf<String, Any>("status" to "disabled"), SetOptions.merge()) }
-                                }
-                            }
+Column(Modifier.fillMaxWidth().background(RaCard, RoundedCornerShape(16.dp)).padding(16.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(44.dp).background(RaOrange, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+            Text(u.nick.take(2).uppercase(), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(u.nick, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    when (u.kind) { "mute" -> "MUTED"; "hold" -> "HELD"; else -> "DISABLED" },
+                    color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.background(if (u.kind == "off") Color(0xFFE53935) else RaOrange, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp)
+                )
+            }
+            Text(
+                when (u.kind) {
+                    "off" -> "Permanent"
+                    "hold" -> "Held until " + java.text.SimpleDateFormat("yyyy", java.util.Locale.US).format(java.util.Date(u.until))
+                    else -> raLeft(u.until - nowMs)
+                },
+                color = RaDim, fontSize = 13.sp
+            )
+        }
+    }
+    if (u.reason.isNotBlank()) {
+        Spacer(Modifier.height(12.dp))
+        Text("Reason", color = RaDim, fontSize = 12.sp)
+        Text(u.reason, color = Color.White, fontSize = 14.sp)
+    }
+    if (u.appeal.isNotBlank()) {
+        Spacer(Modifier.height(12.dp))
+        Column(Modifier.fillMaxWidth().background(Color(0xFF0B1020), RoundedCornerShape(10.dp)).padding(12.dp)) {
+            Text("Appeal", color = Color(0xFF6FE3A0), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(u.appeal, color = Color.White, fontSize = 14.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+        }
+    }
+    Spacer(Modifier.height(14.dp))
+    RaChip(
+        when (u.kind) { "mute" -> "Unmute"; "hold" -> "Unhold"; else -> "Enable account" },
+        true, Modifier.fillMaxWidth()
+    ) { if (!busy) lift(u) }
+    Spacer(Modifier.height(8.dp))
+    RaChip("Profile", false, Modifier.fillMaxWidth()) { viewUid = Pair(u.uid, u.nick) }
+    Spacer(Modifier.height(8.dp))
+    RaChip("Disable forever", false, Modifier.fillMaxWidth(), Color(0xFFFF8A80)) { if (!busy) FirebaseFirestore.getInstance().collection("users").document(u.uid).set(hashMapOf<String, Any>("status" to "disabled"), SetOptions.merge()) }
+}
                         }
                     }
                     if (tab != "restricted" && loaded && groups.isEmpty()) {
