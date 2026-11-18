@@ -97,62 +97,6 @@ internal fun buildFullNativeView(ctx: Context, ad: NativeAd, bottomDp: Int, dela
     root.callToActionView = cta
     root.mediaView = media
     root.setNativeAd(ad)
-    listOf<View>(tag, head, body, cta).forEachIndexed { i, v ->
-        v.alpha = 0f
-        v.translationY = px(24).toFloat()
-        v.animate().alpha(1f).translationY(0f).setStartDelay(delayMs + i * 300L).setDuration(900L).start()
-    }
     return root
 }
 
-@Composable
-internal fun ColdStartSplash(onDone: () -> Unit) {
-    val ctx = LocalContext.current
-    var ad by remember { mutableStateOf<NativeAd?>(null) }
-    var sec by remember { mutableStateOf(7) }
-    DisposableEffect(Unit) {
-        AdLoader.Builder(ctx, Ads.NATIVE_ID)
-            .forNativeAd { a -> ad = a }
-            .withAdListener(object : AdListener() {
-                override fun onAdFailedToLoad(e: LoadAdError) { onDone() }
-            })
-            .build().loadAd(AdRequest.Builder().build())
-        onDispose { ad?.destroy() }
-    }
-    LaunchedEffect(Unit) { delay(2500); if (ad == null) onDone() }
-    LaunchedEffect(ad) {
-        if (ad != null) {
-            while (sec > 0) { delay(1000); sec -= 1 }
-            onDone()
-        }
-    }
-    Box(Modifier.fillMaxSize().background(CColor(0xFF030A1E)).pointerInput(Unit) { detectTapGestures { } }) {
-        val a = ad
-        if (a != null) {
-            AndroidView(factory = { buildFullNativeView(it, a, 110, 3500L) }, modifier = Modifier.fillMaxSize())
-            Box(
-                Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(16.dp)
-                    .background(CColor(0x99000000), RoundedCornerShape(50))
-                    .clickable { onDone() }
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
-            ) {
-                Text("Skip ad · " + sec, color = CColor.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-            }
-        }
-        var showBar by remember { mutableStateOf(false) }
-        LaunchedEffect(ad) { if (ad != null) { delay(3500); showBar = true } }
-        androidx.compose.animation.AnimatedVisibility(
-            visible = showBar,
-            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(1400)),
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            AppBottomBar(selected = "home", transparent = true, onProfile = {}, onChat = {}, onPost = {}, onInbox = {})
-        }
-    }
-}
-
-fun attachColdStartSplash(act: Activity) {
-    val cv = ComposeView(act)
-    cv.setContent { ColdStartSplash { cv.post { (cv.parent as? ViewGroup)?.removeView(cv) } } }
-    act.addContentView(cv, ViewGroup.LayoutParams(MATCH, MATCH))
-}

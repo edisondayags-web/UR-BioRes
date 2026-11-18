@@ -28,6 +28,8 @@ object Ads {
     const val APP_OPEN_ID = "ca-app-pub-3940256099942544/9257395921"
     const val NATIVE_ID = "ca-app-pub-3940256099942544/2247696110"
     var wentBg = false
+    var coldAct: Activity? = null
+    var coldDeadline = 0L
     private var openAd: AppOpenAd? = null
     private var loading = false
     private var showing = false
@@ -43,7 +45,7 @@ object Ads {
         if (loading || openAd != null) return
         loading = true
         AppOpenAd.load(ctx.applicationContext, APP_OPEN_ID, AdRequest.Builder().build(), object : AppOpenAd.AppOpenAdLoadCallback() {
-            override fun onAdLoaded(ad: AppOpenAd) { openAd = ad; loading = false; loadedAt = System.currentTimeMillis() }
+            override fun onAdLoaded(ad: AppOpenAd) { openAd = ad; loading = false; loadedAt = System.currentTimeMillis(); val ca = coldAct; coldAct = null; if (ca != null && System.currentTimeMillis() < coldDeadline) maybeShow(ca) }
             override fun onAdFailedToLoad(e: LoadAdError) { loading = false }
         })
     }
