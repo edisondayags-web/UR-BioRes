@@ -108,7 +108,7 @@ internal fun FeedNativeAd() {
         onDispose { ad?.destroy() }
     }
     val a = ad
-    if (a != null) AndroidView(factory = { buildNativeView(it, a) }, modifier = Modifier.fillMaxSize())
+    if (a != null) AndroidView(factory = { buildFullNativeView(it, a, 110) }, modifier = Modifier.fillMaxSize())
     else Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF030A1E)), contentAlignment = Alignment.Center) {
         androidx.compose.material3.Text(if (failed) "Ad unavailable" else "Sponsored", color = androidx.compose.ui.graphics.Color(0xFF8FA3C7))
     }
