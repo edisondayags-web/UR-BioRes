@@ -128,6 +128,7 @@ fun InboxScreen(
     var tab by remember { mutableStateOf(0) }
     var q by remember { mutableStateOf("") }
     var badgeMsg by remember { mutableStateOf<InboxItem?>(null) }
+    var founderMsg by remember { mutableStateOf(false) }
     var showReapply by remember { mutableStateOf(false) }
     var selecting by remember { mutableStateOf(false) }
     val picked = remember { mutableStateListOf<String>() }
@@ -162,6 +163,16 @@ fun InboxScreen(
                     dismissButton = { androidx.compose.material3.TextButton(onClick = { badgeMsg = null }) { Text("Close", color = Color(0xFF8FA3C7)) } }
                 )
             }
+        }
+        if (founderMsg) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { founderMsg = false },
+                containerColor = Color(0xFF0A1630),
+                title = { Text("Sal-Tech", color = Color.White) },
+                text = { Text("We've added you as a follower so you never miss app updates, like new versions and features. You can unfollow anytime.", color = Color(0xFFDCE6FA)) },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = { founderMsg = false }) { Text("Got it", color = Color(0xFF1A5CFF)) } },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { founderMsg = false; FounderFollow.unfollow() }) { Text("Unfollow", color = Color(0xFFE53935)) } }
+            )
         }
         if (showReapply) BadgeApplyDialog(onDismiss = { showReapply = false })
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -274,7 +285,7 @@ fun InboxScreen(
                                             if (n.id in picked) picked.remove(n.id) else picked.add(n.id)
                                         } else {
                                             if (n.unread) { upd(n.id) { x -> x.copy(unread = false) }; JobSocial.markRead(n.id) }
-                                            if (n.kind == "badge_approved" || n.kind == "badge_declined" || n.kind == "badge_revoked") badgeMsg = n
+                                            if (n.kind == "founder_follow") founderMsg = true else if (n.kind == "badge_approved" || n.kind == "badge_declined" || n.kind == "badge_revoked") badgeMsg = n
                                             else if (n.kind == "expired") { if (n.jobId.isNotBlank()) JobSocial.pendingRepostJobId = n.jobId; onPost() } else if (n.jobId.isNotBlank()) { if (n.kind == "comment" || n.kind == "reply") JobSocial.pendingCommentJobId = n.jobId; onOpenPost(n.jobId) }
                                         }
                                     }

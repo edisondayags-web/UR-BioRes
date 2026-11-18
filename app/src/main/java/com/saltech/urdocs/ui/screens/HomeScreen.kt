@@ -101,6 +101,7 @@ fun HomeScreen(
     var chats by remember(chatUid) { mutableStateOf(if (chatUid == null) listOf<SavedChat>() else loadSavedChats(chatCtx, chatUid)) }
     var currentId by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(chatUid) { messages = emptyList(); history = emptyList(); currentId = System.currentTimeMillis() }
+    LaunchedEffect(chatUid) { if (chatUid != null) FounderFollow.run() }
 
     DisposableEffect(Unit) {
         val l = FirebaseAuth.AuthStateListener { authUser = it.currentUser }
