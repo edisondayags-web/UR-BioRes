@@ -362,13 +362,12 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                         } else if (System.currentTimeMillis() - (u.metadata?.lastSignInTimestamp ?: 0L) > 5 * 60 * 1000L) {
                             delMsg = "Please log out and log in again, then try deleting again."
                         } else {
-                            val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
                             val uid = u.uid
-                            db.collection("jobs").whereEqualTo("ownerUid", uid).get().addOnSuccessListener { snap ->
-                                val batch = db.batch()
-                                snap.documents.forEach { batch.delete(it.reference) }
-                                batch.delete(db.collection("users").document(uid))
-                                batch.commit().addOnSuccessListener {
+                            delMsg = "Deleting your data..."
+                            AccountWipe.wipe(uid) { failed ->
+                                if (failed.isNotEmpty()) {
+                                    delMsg = "Could not delete: " + failed.joinToString(", ") + ". Please try again."
+                                } else {
                                     u.delete().addOnSuccessListener {
                                         fa.signInAnonymously()
                                         authState.value = null
@@ -376,11 +375,7 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                                     }.addOnFailureListener {
                                         delMsg = "Could not delete your account. Please log out, log in again, and retry."
                                     }
-                                }.addOnFailureListener {
-                                    delMsg = "Could not delete your data. Please try again."
                                 }
-                            }.addOnFailureListener {
-                                delMsg = "Could not reach the server. Please try again."
                             }
                         }
                     }) { Text("Delete", color = Color(0xFFD50032)) }
