@@ -101,7 +101,7 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
             }
             ctx.startActivity(Intent.createChooser(send, "Share profile").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
-        IfmItem(Icons.Outlined.CardGiftcard, "Invite friends") { closeIt(); page = "invite" }
+        IfmItem(Icons.Outlined.CardGiftcard, "Earn ₱500 challenge") { closeIt(); page = "invite" }
         if (isJobAdmin()) IfmItem(Icons.Outlined.CardGiftcard, "Invite rewards") { closeIt(); page = "adminreward" }
         xMid.forEach { x -> IfmItem(x.icon, x.label) { closeIt(); x.onClick() } }
         if (xLast != null) IfmItem(xLast.icon, xLast.label, Color(0xFFFF6B6B)) { closeIt(); xLast.onClick() }
