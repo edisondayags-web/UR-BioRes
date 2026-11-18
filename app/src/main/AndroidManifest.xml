@@ -23,6 +23,12 @@
         android:theme="@style/Theme.UrDocs"
         android:supportsRtl="true">
 
+        <!-- FIX: Ad Services Config conflict -->
+        <property
+            android:name="android.adservices.AD_SERVICES_CONFIG"
+            android:resource="@xml/gma_ad_services_config"
+            tools:replace="android:resource" />
+
         <activity
             android:name=".MainActivity"
             android:windowSoftInputMode="adjustResize"
@@ -47,12 +53,12 @@
 
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3134240485602899~7315569535" />
+            android:value="ca-app-pub-313424085602089-7315569535" />
 
         <!-- ML Kit face detection model auto-download flag -->
         <meta-data
             android:name="com.google.mlkit.vision.DEPENDENCIES"
-            android:value="face,selfie_segmentation" />
+            android:value="face" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -64,5 +70,4 @@
                 android:resource="@xml/provider_paths" />
         </provider>
     </application>
-
 </manifest>
