@@ -129,7 +129,7 @@ internal fun ColdStartSplash(onDone: () -> Unit) {
     Box(Modifier.fillMaxSize().background(CColor(0xFF030A1E)).pointerInput(Unit) { detectTapGestures { } }) {
         val a = ad
         if (a != null) {
-            AndroidView(factory = { buildFullNativeView(it, a, 48, 3500L) }, modifier = Modifier.fillMaxSize())
+            AndroidView(factory = { buildFullNativeView(it, a, 110, 3500L) }, modifier = Modifier.fillMaxSize())
             Box(
                 Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(16.dp)
                     .background(CColor(0x99000000), RoundedCornerShape(50))
@@ -138,6 +138,15 @@ internal fun ColdStartSplash(onDone: () -> Unit) {
             ) {
                 Text("Skip ad · " + sec, color = CColor.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
+        }
+        var showBar by remember { mutableStateOf(false) }
+        LaunchedEffect(ad) { if (ad != null) { delay(3500); showBar = true } }
+        androidx.compose.animation.AnimatedVisibility(
+            visible = showBar,
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(1400)),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
+            AppBottomBar(selected = "home", transparent = true, onProfile = {}, onChat = {}, onPost = {}, onInbox = {})
         }
     }
 }
