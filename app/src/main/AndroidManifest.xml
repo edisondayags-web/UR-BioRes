@@ -53,7 +53,7 @@
 
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-313424085602089-7315569535" />
+            android:value="ca-app-pub-3940256099942544~3347511713" />
 
         <!-- ML Kit face detection model auto-download flag -->
         <meta-data
