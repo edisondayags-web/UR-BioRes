@@ -249,8 +249,8 @@ internal fun TermsHoldScreen(b: AccountBlock) {
         Spacer(Modifier.height(10.dp))
         Text("If no appeal is submitted within 10 days, your account will be automatically deleted and you will no longer be able to log in.", color = Color(0xFF8FA3CC), fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(22.dp))
-        Text("Log out and browse as guest", color = Color(0xFF8FA3CC), fontSize = 13.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().clickable { val fa = FirebaseAuth.getInstance(); fa.signOut(); fa.signInAnonymously() }.padding(10.dp))
+        Text("Log out and browse as guest", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A5CFF)).clickable { val fa = FirebaseAuth.getInstance(); fa.signOut(); fa.signInAnonymously() }.padding(14.dp))
         Text("Or", color = Color(0xFF8FA3CC), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
         if (sent) {
             Text("Appeal sent. We'll update you here.", color = Color(0xFF6FE3A0), fontSize = 14.sp, textAlign = TextAlign.Center)
