@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -295,8 +297,9 @@ fun InboxScreen(
                         val play = remember { seen.add(n.id) }
                         StaggerIn(delayMs = index.coerceAtMost(8) * 70L, play = play) {
                             val c = kindColor(n.kind)
+                            val pv = unreadPulse(n.unread)
                             Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF05070C)).drawBehind { icCardGlow(c, n.unread) }
+                                Modifier.fillMaxWidth().graphicsLayer { val k = pv.value; val p = if (k < 0.5f) k * 2f else (1f - k) * 2f; scaleX = 1f + 0.02f * p; scaleY = scaleX }.clip(RoundedCornerShape(16.dp)).background(Color(0xFF05070C)).drawBehind { icCardGlow(c, n.unread) }
                                     .clickable {
                                         if (selecting) {
                                             if (n.id in picked) picked.remove(n.id) else picked.add(n.id)
@@ -340,7 +343,7 @@ fun InboxScreen(
                                 Spacer(Modifier.width(10.dp))
                                 if (n.unread) {
                                     Box(
-                                        Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF2E8BFF))
+                                        Modifier.size(12.dp).graphicsLayer { val k = pv.value; val p = if (k < 0.5f) k * 2f else (1f - k) * 2f; scaleX = 1f + 0.3f * p; scaleY = scaleX }.drawBehind { val k = pv.value; drawCircle(Color(0xFF2E8BFF).copy(alpha = 0.7f * (1f - k)), radius = size.minDimension / 2f * (1f + 1.8f * k)) }.clip(CircleShape).background(Color(0xFF2E8BFF))
                                     )
                                 } else if (!selecting) {
                                     Icon(Icons.Outlined.ChevronRight, null, tint = Color(0xFF4A5B80), modifier = Modifier.size(24.dp))
@@ -357,4 +360,16 @@ fun InboxScreen(
             onPost = onPost, onChat = onChat, onHome = onHome, onProfile = onProfile
         )
     }
+}
+
+
+@androidx.compose.runtime.Composable
+private fun unreadPulse(on: Boolean): androidx.compose.runtime.State<Float> {
+    if (!on) return androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0f) }
+    return androidx.compose.animation.core.rememberInfiniteTransition(label = "urPulse").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1200, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "urPulse"
+    )
 }
