@@ -83,7 +83,7 @@ fun ResumeScreen(
                         val saved = GallerySaver.saveBitmap(context, previewBitmap!!, "Resume_${System.currentTimeMillis()}")
                         Toast.makeText(context, if (saved) "Saved to Gallery (Pictures/UR Docs)!" else "Not saved, try again.", Toast.LENGTH_LONG).show()
                     }
-                    proceedDownload()
+                    com.saltech.urdocs.ui.screens.Ads.withReward(context) { proceedDownload() }
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("⬇️ I-download / I-save sa Gallery") }

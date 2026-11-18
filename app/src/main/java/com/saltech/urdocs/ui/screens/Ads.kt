@@ -36,8 +36,35 @@ internal fun adPostIndex(page: Int): Int = page - (page + 1) / 6
 object Ads {
     const val NATIVE_ID = "ca-app-pub-3940256099942544/1044960115"
 
+    const val REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
+    private var rewardedAd: com.google.android.gms.ads.rewarded.RewardedAd? = null
+    private var rewardedLoading = false
+
+    fun loadRewarded(ctx: android.content.Context) {
+        if (rewardedLoading || rewardedAd != null) return
+        rewardedLoading = true
+        com.google.android.gms.ads.rewarded.RewardedAd.load(ctx.applicationContext, REWARDED_ID, AdRequest.Builder().build(), object : com.google.android.gms.ads.rewarded.RewardedAdLoadCallback() {
+            override fun onAdLoaded(ad: com.google.android.gms.ads.rewarded.RewardedAd) { rewardedAd = ad; rewardedLoading = false }
+            override fun onAdFailedToLoad(e: LoadAdError) { rewardedAd = null; rewardedLoading = false }
+        })
+    }
+
+    fun withReward(ctx: android.content.Context, onDone: () -> Unit) {
+        val act = ctx as? android.app.Activity
+        val ad = rewardedAd
+        if (act == null || ad == null) { loadRewarded(ctx); onDone(); return }
+        var earned = false
+        rewardedAd = null
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() { loadRewarded(act); if (earned) onDone() }
+            override fun onAdFailedToShowFullScreenContent(e: AdError) { loadRewarded(act); onDone() }
+        }
+        ad.show(act, com.google.android.gms.ads.OnUserEarnedRewardListener { earned = true })
+    }
+
     fun init(app: android.app.Application) {
         MobileAds.initialize(app)
+        loadRewarded(app)
     }
 
 }
