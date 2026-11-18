@@ -32,7 +32,6 @@ android {
         buildConfigField("String", "TAVILY_API_KEY", "\"${localProps.getProperty("TAVILY_API_KEY", "")}\"")
         buildConfigField("String", "SERPER_API_KEY", "\"${localProps.getProperty("SERPER_API_KEY", "")}\"")
         buildConfigField("String", "OPENROUTER_API_KEY", "\"${localProps.getProperty("OPENROUTER_API_KEY", "")}\"")
-        buildConfigField("String", "UNLOCK_SECRET", "\"${localProps.getProperty("UNLOCK_SECRET", "")}\"")
         buildConfigField("String", "SERPER_KEY", "\"${localProps.getProperty("SERPER_KEY", "")}\"")
     }
 
