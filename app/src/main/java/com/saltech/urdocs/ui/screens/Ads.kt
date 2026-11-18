@@ -46,7 +46,7 @@ object Ads {
         loading = true
         AppOpenAd.load(ctx.applicationContext, APP_OPEN_ID, AdRequest.Builder().build(), object : AppOpenAd.AppOpenAdLoadCallback() {
             override fun onAdLoaded(ad: AppOpenAd) { openAd = ad; loading = false; loadedAt = System.currentTimeMillis(); val ca = coldAct; coldAct = null; if (ca != null && System.currentTimeMillis() < coldDeadline) maybeShow(ca) }
-            override fun onAdFailedToLoad(e: LoadAdError) { loading = false }
+            override fun onAdFailedToLoad(e: LoadAdError) { loading = false; android.util.Log.e("UR_ADS", "AppOpen failed: " + e.code + " " + e.message); val c = coldAct; if (c != null) c.runOnUiThread { android.widget.Toast.makeText(c, "AppOpen ad failed: " + e.code + " " + e.message, android.widget.Toast.LENGTH_LONG).show() } }
         })
     }
 
