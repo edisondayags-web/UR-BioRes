@@ -199,9 +199,9 @@ private fun IfmAct(title: String, col: String, action: String?, openable: Boolea
     }
     IfmDialog(title, onClose) {
         if (loading) IfmNote("Loading...")
-        else if (rows.isEmpty()) IfmNote("Nothing here yet")
+        else if (rows.isEmpty()) IfmEmpty()
         else rows.toList().forEach { r ->
-            IfmRowView(r, action, if (openable) ({ onOpen(r.id) }) else null) {
+            val unfollow: () -> Unit = {
                 if (col == "following") {
                     FollowMirror.set(r.id, false)
                     JobSocial.uid()?.let { me -> FirebaseFirestore.getInstance().collection("users").document(r.id).collection("followers").document(me).delete() }
@@ -209,6 +209,10 @@ private fun IfmAct(title: String, col: String, action: String?, openable: Boolea
                 UserActivity.remove(col, r.id)
                 rows.remove(r)
             }
+            if (col == "following") IfmPersonRow(r, unfollow) {
+                JobSocial.uid()?.let { me -> FirebaseFirestore.getInstance().collection("users").document(me).collection("blocked").document(r.id).set(hashMapOf<String, Any>("at" to com.google.firebase.Timestamp.now())) }
+                unfollow()
+            } else IfmRowView(r, action, if (openable) ({ onOpen(r.id) }) else null) { unfollow() }
         }
     }
 }
@@ -410,5 +414,43 @@ private fun IfmSection(t: String) {
         Text(t, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f).height(1.dp).background(Color(0xFF1E3A8A)))
+    }
+}
+
+@Composable
+private fun IfmEmpty() {
+    Column(Modifier.fillMaxWidth().padding(top = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(72.dp).clip(CircleShape).background(Color(0xFF08122B)).border(1.dp, Color(0xFF16264A), CircleShape), contentAlignment = Alignment.Center) {
+            Text("+", color = Color(0xFF8FB4FF), fontSize = 30.sp)
+        }
+        Spacer(Modifier.height(16.dp))
+        Text("Nothing here yet", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(6.dp))
+        Text("Things you add will show up here.", color = Color(0xFF8FA3C7), fontSize = 13.sp)
+    }
+}
+
+@Composable
+private fun IfmPersonRow(r: IfmRow, onUnfollow: () -> Unit, onBlock: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF08122B)).border(1.dp, Color(0xFF16264A), RoundedCornerShape(16.dp))
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF1A5CFF)), contentAlignment = Alignment.Center) {
+            Text(r.title.take(2).uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(r.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.weight(1f))
+        Text("Following", color = Color(0xFF8FB4FF), fontSize = 13.sp, fontWeight = FontWeight.Medium,
+            modifier = Modifier.clip(RoundedCornerShape(12.dp)).border(1.dp, Color(0xFF3A5BB5), RoundedCornerShape(12.dp)).clickable { onUnfollow() }.padding(horizontal = 14.dp, vertical = 8.dp))
+        Box {
+            Text("⋮", color = Color.White, fontSize = 22.sp, modifier = Modifier.clickable { menu = true }.padding(horizontal = 10.dp, vertical = 4.dp))
+            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                androidx.compose.material3.DropdownMenuItem(text = { Text("Block") }, onClick = { menu = false; onBlock() })
+            }
+        }
     }
 }
