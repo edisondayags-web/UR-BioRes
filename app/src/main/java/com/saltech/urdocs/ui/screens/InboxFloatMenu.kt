@@ -158,7 +158,7 @@ private fun IfmDialog(title: String, onClose: () -> Unit, content: @Composable C
 }
 
 @Composable
-private fun IfmNote(t: String) {
+private fun IfmNoteOld(t: String) {
     Text(t, color = Color(0xFF8FA3C7), fontSize = 14.sp, modifier = Modifier.padding(8.dp))
 }
 
@@ -475,4 +475,11 @@ private fun IfmRowView(r: IfmRow, action: String?, onTap: (() -> Unit)?, onActio
         if (action != null) Text(action, color = Color(0xFFFF8A80), fontSize = 13.sp, fontWeight = FontWeight.Medium,
             modifier = Modifier.clip(RoundedCornerShape(12.dp)).border(1.dp, Color(0xFF5A2A3A), RoundedCornerShape(12.dp)).clickable { onAction() }.padding(horizontal = 14.dp, vertical = 8.dp))
     }
+}
+
+@Composable
+private fun IfmNote(t: String) {
+    if (t.startsWith("Loading")) {
+        Text(t, color = Color(0xFF8FA3C7), fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 60.dp))
+    } else IfmEmpty()
 }
