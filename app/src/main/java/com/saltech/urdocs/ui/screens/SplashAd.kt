@@ -45,7 +45,7 @@ import kotlinx.coroutines.delay
 private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
-internal fun buildFullNativeView(ctx: Context, ad: NativeAd, bottomDp: Int): NativeAdView {
+internal fun buildFullNativeView(ctx: Context, ad: NativeAd, bottomDp: Int, delayMs: Long = 300L): NativeAdView {
     val dp = ctx.resources.displayMetrics.density
     fun px(v: Int) = (v * dp).toInt()
     val root = NativeAdView(ctx)
@@ -100,7 +100,7 @@ internal fun buildFullNativeView(ctx: Context, ad: NativeAd, bottomDp: Int): Nat
     listOf<View>(tag, head, body, cta).forEachIndexed { i, v ->
         v.alpha = 0f
         v.translationY = px(24).toFloat()
-        v.animate().alpha(1f).translationY(0f).setStartDelay(300L + i * 180L).setDuration(450L).start()
+        v.animate().alpha(1f).translationY(0f).setStartDelay(delayMs + i * 300L).setDuration(900L).start()
     }
     return root
 }
@@ -109,7 +109,7 @@ internal fun buildFullNativeView(ctx: Context, ad: NativeAd, bottomDp: Int): Nat
 internal fun ColdStartSplash(onDone: () -> Unit) {
     val ctx = LocalContext.current
     var ad by remember { mutableStateOf<NativeAd?>(null) }
-    var sec by remember { mutableStateOf(5) }
+    var sec by remember { mutableStateOf(7) }
     DisposableEffect(Unit) {
         AdLoader.Builder(ctx, Ads.NATIVE_ID)
             .forNativeAd { a -> ad = a }
@@ -129,7 +129,7 @@ internal fun ColdStartSplash(onDone: () -> Unit) {
     Box(Modifier.fillMaxSize().background(CColor(0xFF030A1E)).pointerInput(Unit) { detectTapGestures { } }) {
         val a = ad
         if (a != null) {
-            AndroidView(factory = { buildFullNativeView(it, a, 48) }, modifier = Modifier.fillMaxSize())
+            AndroidView(factory = { buildFullNativeView(it, a, 48, 3500L) }, modifier = Modifier.fillMaxSize())
             Box(
                 Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(16.dp)
                     .background(CColor(0x99000000), RoundedCornerShape(50))
