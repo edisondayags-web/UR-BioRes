@@ -594,7 +594,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
     var posts by remember { mutableStateOf<List<JobPost>?>(null) }
     var failed by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
-    val pager = rememberPagerState(pageCount = { posts?.size ?: 0 })
+    val pager = rememberPagerState(pageCount = { val n0 = posts?.size ?: 0; if (n0 > 0) n0 + (n0 - 1) / 5 else 0 })
     val pool = remember { mutableListOf<JobPost>() }
     var cursor by remember { mutableStateOf<DocumentSnapshot?>(null) }
     var ended by remember { mutableStateOf(false) }
@@ -604,7 +604,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
         val t = jumpId ?: return@LaunchedEffect
         val l = posts ?: return@LaunchedEffect
         val i = l.indexOfFirst { it.id == t }
-        if (i >= 0) { pager.scrollToPage(i); jumpId = null }
+        if (i >= 0) { pager.scrollToPage(i + i / 5); jumpId = null }
     }
     var busy by remember { mutableStateOf(false) }
     fun reveal() {
@@ -692,15 +692,15 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
             if (!AutoScroll.on) break
             if (pager.currentPage != start) continue
             val n = posts?.size ?: 0
-            if (pager.currentPage < n - 1) pager.animateScrollToPage(pager.currentPage + 1) else AutoScroll.on = false
+            if (pager.currentPage < pager.pageCount - 1) pager.animateScrollToPage(pager.currentPage + 1) else AutoScroll.on = false
         }
     }
     LaunchedEffect(pager.currentPage, posts?.size) {
-        posts?.getOrNull(pager.currentPage)?.id?.let { PostStats.countView(it) }
+        if (!isAdPage(pager.currentPage)) posts?.getOrNull(adPostIndex(pager.currentPage))?.id?.let { PostStats.countView(it) }
     }
     LaunchedEffect(pager.currentPage, posts?.size) {
         val n = posts?.size ?: return@LaunchedEffect
-        if (n > 0 && n - pager.currentPage <= 2) more()
+        if (n > 0 && n - adPostIndex(pager.currentPage) <= 2) more()
     }
     LaunchedEffect(Unit) {
         FeedRanker.init(ctx.applicationContext); HiddenPosts.init(ctx.applicationContext)
@@ -716,7 +716,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
         if (l == null && !failed) return@LaunchedEffect
         JobSocial.pendingJobId = null
         val idx = l?.indexOfFirst { it.id == target } ?: -1
-        if (idx >= 0) pager.scrollToPage(idx)
+        if (idx >= 0) pager.scrollToPage(idx + idx / 5)
         else FirebaseFirestore.getInstance().collection("jobs").document(target).get()
             .addOnSuccessListener { d ->
                 val jp = if (d.exists()) docToPost(d, System.currentTimeMillis()) else null
@@ -735,7 +735,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
         } else {
             
             VerticalPager(state = pager, modifier = Modifier.fillMaxSize().nestedScroll(refreshConn), flingBehavior = androidx.compose.foundation.pager.PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = androidx.compose.animation.core.spring(dampingRatio = androidx.compose.animation.core.Spring.DampingRatioLowBouncy, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))) { page ->
-                JobCard(list[page], onCreate = onCreate, onDeleted = { id -> posts = posts?.filter { it.id != id } }, autoScrollOk = true)
+                if (isAdPage(page)) FeedNativeAd() else JobCard(list[adPostIndex(page)], onCreate = onCreate, onDeleted = { id -> posts = posts?.filter { it.id != id } }, autoScrollOk = true)
             }
         }
         if (refreshing || pullPx > 0f) {
