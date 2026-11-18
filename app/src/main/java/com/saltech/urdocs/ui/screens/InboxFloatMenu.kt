@@ -163,7 +163,7 @@ private fun IfmNote(t: String) {
 }
 
 @Composable
-private fun IfmRowView(r: IfmRow, action: String?, onTap: (() -> Unit)?, onAction: () -> Unit) {
+private fun IfmRowViewOld(r: IfmRow, action: String?, onTap: (() -> Unit)?, onAction: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp))
             .background(Color(0xFF08122B)).border(1.dp, Color(0xFF16264A), RoundedCornerShape(14.dp))
@@ -342,7 +342,7 @@ private fun IfmMain(onClose: () -> Unit, onOpen: (String) -> Unit) {
     }
     IfmDialog("Main activity", onClose) {
         if (loading) IfmNote("Loading...")
-        else if (rows.isEmpty()) IfmNote("Nothing here yet")
+        else if (rows.isEmpty()) IfmEmpty()
         else rows.toList().forEach { m ->
             IfmRowView(IfmRow(m.id, m.title, m.kind), null, if (m.kind != "Following") ({ onOpen(m.id) }) else null) {}
         }
@@ -452,5 +452,27 @@ private fun IfmPersonRow(r: IfmRow, onUnfollow: () -> Unit, onBlock: () -> Unit)
                 androidx.compose.material3.DropdownMenuItem(text = { Text("Block") }, onClick = { menu = false; onBlock() })
             }
         }
+    }
+}
+
+@Composable
+private fun IfmRowView(r: IfmRow, action: String?, onTap: (() -> Unit)?, onAction: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF08122B)).border(1.dp, Color(0xFF16264A), RoundedCornerShape(16.dp))
+            .then(if (onTap != null) Modifier.clickable { onTap() } else Modifier)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF1A5CFF)), contentAlignment = Alignment.Center) {
+            Text(r.title.take(1).uppercase(), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(r.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 2)
+            if (r.sub.isNotBlank()) Text(r.sub, color = Color(0xFF8FA3C7), fontSize = 12.sp, maxLines = 1)
+        }
+        if (action != null) Text(action, color = Color(0xFFFF8A80), fontSize = 13.sp, fontWeight = FontWeight.Medium,
+            modifier = Modifier.clip(RoundedCornerShape(12.dp)).border(1.dp, Color(0xFF5A2A3A), RoundedCornerShape(12.dp)).clickable { onAction() }.padding(horizontal = 14.dp, vertical = 8.dp))
     }
 }
