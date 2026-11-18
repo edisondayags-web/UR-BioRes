@@ -56,6 +56,7 @@ object SettingsRoutes {
     const val PRIVACY_POLICY = "privacy_policy"
     const val TERMS_CONDITIONS = "terms_conditions"
     const val DATA_PERMISSIONS = "data_permissions"
+    const val COMMUNITY_GUIDELINES = "community_guidelines"
     const val ABOUT_DEVELOPER = "about_developer"
 }
 
@@ -76,6 +77,7 @@ fun SettingsScreen(
                 SettingsItemData("🔒", "Privacy Policy", "Learn how we protect your data", SettingsRoutes.PRIVACY_POLICY, enabled = true),
                 SettingsItemData("📄", "Terms & Conditions", "Read our terms and conditions", SettingsRoutes.TERMS_CONDITIONS, enabled = true),
                 SettingsItemData("🛡️", "Data & Permissions", "Understand why we need access", SettingsRoutes.DATA_PERMISSIONS, enabled = true),
+                SettingsItemData("📜", "Community guidelines", "Rules for posts and comments", SettingsRoutes.COMMUNITY_GUIDELINES, enabled = true),
             ),
             "APP" to listOf(
                 SettingsItemData("⭐", "Rate UR JobRes", "Show your support", enabled = true),

@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.material.icons.outlined.Policy
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -83,6 +84,7 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
         IfmItem(Icons.Outlined.Reply, "Shared posts") { closeIt(); page = "shared" }
         IfmItem(Icons.Outlined.History, "Recently viewed") { closeIt(); page = "recent" }
         IfmItem(Icons.Outlined.Timeline, "Main activity") { closeIt(); page = "main" }
+        IfmItem(Icons.Outlined.Policy, "Community guidelines") { closeIt(); page = "guidelines" }
         IfmSection("Content")
         IfmItem(Icons.Outlined.ListAlt, "My posts") { closeIt(); page = "posts" }
         IfmItem(Icons.Outlined.VisibilityOff, "Not interested") { closeIt(); page = "hidden" }
@@ -118,6 +120,10 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
         "invite" -> InviteChallenge(close)
         "adminreward" -> InviteAdmin(close)
         "main" -> IfmMain(close, openIt)
+        "guidelines" -> IfmDialog("Community guidelines", close) {
+            CgRules.forEachIndexed { i, r -> IfmNote((i + 1).toString() + ". " + r.first + "\n" + r.second) }
+            IfmNote("What happens if the rules are broken\n" + CG_OUTRO)
+        }
         "recent" -> IfmAct("Recently viewed", "viewed", null, true, close, openIt)
     }
 }

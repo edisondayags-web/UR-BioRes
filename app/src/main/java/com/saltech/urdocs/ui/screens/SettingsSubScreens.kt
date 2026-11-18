@@ -397,3 +397,16 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
         }
     }
 }
+
+@Composable
+fun CommunityGuidelinesScreen(onBack: () -> Unit) {
+    DetailScreenScaffold(title = "Community guidelines", onBack = onBack) {
+        BodyText("To keep this a safe place to find work, everyone follows these rules.")
+        CgRules.forEachIndexed { i, r ->
+            BodyHeading((i + 1).toString() + ". " + r.first)
+            BodyText(r.second)
+        }
+        BodyHeading("What happens if the rules are broken")
+        BodyText(CG_OUTRO)
+    }
+}

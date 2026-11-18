@@ -309,6 +309,9 @@ class MainActivity : ComponentActivity() {
                     composable(Screen.PrivacyPolicy.route) {
                         PrivacyPolicyScreen(onBack = { navController.popBackStack() })
                     }
+                    composable(Screen.CommunityGuidelines.route) {
+                        com.saltech.urdocs.ui.screens.CommunityGuidelinesScreen(onBack = { navController.popBackStack() })
+                    }
                     composable(Screen.TermsConditions.route) {
                         TermsConditionsScreen(onBack = { navController.popBackStack() })
                     }
