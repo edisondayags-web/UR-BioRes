@@ -26,7 +26,7 @@ internal fun adPostIndex(page: Int): Int = page - (page + 1) / 6
 
 object Ads {
     const val APP_OPEN_ID = "ca-app-pub-3940256099942544/9257395921"
-    const val NATIVE_ID = "ca-app-pub-3940256099942544/2247696110"
+    const val NATIVE_ID = "ca-app-pub-3940256099942544/1044960115"
     var wentBg = false
     var coldAct: Activity? = null
     var coldDeadline = 0L
