@@ -62,6 +62,12 @@ object Ads {
         ad.show(act, com.google.android.gms.ads.OnUserEarnedRewardListener { earned = true })
     }
 
+    var actRef: java.lang.ref.WeakReference<android.app.Activity>? = null
+    fun withReward(onDone: () -> Unit) {
+        val a = actRef?.get()
+        if (a == null) onDone() else withReward(a, onDone)
+    }
+
     fun init(app: android.app.Application) {
         MobileAds.initialize(app)
         loadRewarded(app)

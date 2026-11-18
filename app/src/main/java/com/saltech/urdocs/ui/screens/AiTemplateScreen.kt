@@ -525,6 +525,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                 onClick = {
                     val wv = webViewRef
                     if (wv != null && wv.width > 0 && !isDownloading) {
+                        com.saltech.urdocs.ui.screens.Ads.withReward(context) {
                         isDownloading = true
                         scope.launch {
                             try {
@@ -538,6 +539,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                             } finally {
                                 isDownloading = false
                             }
+                        }
                         }
                     }
                 },

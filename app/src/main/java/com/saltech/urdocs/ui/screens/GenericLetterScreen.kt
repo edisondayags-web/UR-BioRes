@@ -898,7 +898,7 @@ fun GenericLetterScreen(letterType: LetterType, onBack: () -> Unit = {}) {
                                 saveGenericLetterToGallery(context, bitmap, content.fileNamePrefix)
                             }
                         }
-                        proceedDownload()
+                        com.saltech.urdocs.ui.screens.Ads.withReward { proceedDownload() }
                     },
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),

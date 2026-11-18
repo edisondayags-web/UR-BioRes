@@ -552,12 +552,14 @@ private fun LetterPaperPreview(letterText: String, onDismiss: () -> Unit) {
                 Box(
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(UrBlue)
                         .clickable(enabled = !saving) {
-                            saving = true
                             val activity = context as? android.app.Activity
+                            com.saltech.urdocs.ui.screens.Ads.withReward(context) {
+                            saving = true
                             scope.launch {
                                     saveToGallery()
                                     saving = false
                                 }
+                            }
                         }.padding(horizontal = 20.dp, vertical = 12.dp)
                 ) { Text(if (saving) "Sinesave..." else "I-Download", color = Color.White, fontWeight = FontWeight.Bold) }
             }

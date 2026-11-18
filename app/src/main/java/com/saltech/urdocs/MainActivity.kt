@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        com.saltech.urdocs.ui.screens.Ads.init(application)
+        com.saltech.urdocs.ui.screens.Ads.actRef = java.lang.ref.WeakReference(this@MainActivity); com.saltech.urdocs.ui.screens.Ads.init(application)
         intent?.data?.let { d -> val k = d.pathSegments.getOrNull(1); if (k != null) { if (d.pathSegments[0] == "p") com.saltech.urdocs.ui.screens.JobSocial.pendingJobId = k else if (d.pathSegments[0] == "u") com.saltech.urdocs.ui.screens.JobSocial.pendingProfileUid = k else if (d.pathSegments[0] == "invite") com.saltech.urdocs.ui.screens.JobSocial.pendingInviteCode = k } }
         com.google.firebase.auth.FirebaseAuth.getInstance().let { if (it.currentUser == null) it.signInAnonymously() }
         Thread.setDefaultUncaughtExceptionHandler { _, throwable ->

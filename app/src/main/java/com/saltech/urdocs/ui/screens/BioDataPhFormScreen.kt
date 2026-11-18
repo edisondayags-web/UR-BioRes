@@ -362,7 +362,7 @@ fun BioDataPhFormScreen(
                                     savePhFormBitmapToGallery(context, bitmap)
                                 }
                             }
-                            proceedDownload()
+                            com.saltech.urdocs.ui.screens.Ads.withReward { proceedDownload() }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                         contentPadding = PaddingValues(0.dp),

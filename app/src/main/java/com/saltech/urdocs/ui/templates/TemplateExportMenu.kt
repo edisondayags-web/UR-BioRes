@@ -93,9 +93,11 @@ fun TemplateExportMenu(
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(text = { Text("Download") }, onClick = {
                 expanded = false
+                com.saltech.urdocs.ui.screens.Ads.withReward(context) {
                 scope.launch {
                     val bmp = captureBitmap()
                     saveBitmapToGallery(context, bmp, resumeName)
+                }
                 }
             })
             DropdownMenuItem(text = { Text("Send To") }, onClick = {
