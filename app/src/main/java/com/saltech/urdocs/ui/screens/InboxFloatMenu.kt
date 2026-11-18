@@ -120,9 +120,11 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
         "invite" -> InviteChallenge(close)
         "adminreward" -> InviteAdmin(close)
         "main" -> IfmMain(close, openIt)
-        "guidelines" -> IfmDialog("Community guidelines", close) {
-            CgRules.forEachIndexed { i, r -> IfmNote((i + 1).toString() + ". " + r.first + "\n" + r.second) }
-            IfmNote("What happens if the rules are broken\n" + CG_OUTRO)
+        "guidelines" -> androidx.compose.ui.window.Dialog(
+            onDismissRequest = close,
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) { CommunityGuidelinesScreen(onBack = close) }
         }
         "recent" -> IfmAct("Recently viewed", "viewed", null, true, close, openIt)
     }
