@@ -357,7 +357,7 @@ fun InterviewSessionScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text("Tapos na luv 💙", color = UrPink, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    Text("All done luv 💙", color = UrPink, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                     Spacer(Modifier.height(8.dp))
                     Text("Back para lumabas", color = UrGray, fontSize = 14.sp)
                 }
@@ -459,7 +459,7 @@ fun InterviewSessionScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     when (phase) {
                         "prep" -> {
-                            Text("Handa ka naba luv?", color = UrGray, fontSize = 15.sp)
+                            Text("Ready luv?", color = UrGray, fontSize = 15.sp)
                             Spacer(Modifier.height(14.dp))
                             Box(
                                 modifier = Modifier

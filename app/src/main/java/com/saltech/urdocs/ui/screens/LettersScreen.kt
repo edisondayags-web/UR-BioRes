@@ -688,7 +688,7 @@ private fun AllTemplatesContent(onBack: () -> Unit, onPick: (LetterType) -> Unit
                 modifier = Modifier.size(28.dp).clickable { onBack() }
             )
             Spacer(Modifier.width(8.dp))
-            Text("Lahat ng Templates", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            Text("All Templates", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
         }
         Spacer(Modifier.height(16.dp))
         LazyColumn {
@@ -750,7 +750,7 @@ private fun LetterFormContent(
                 value = selectedType.label,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Klase ng Letter") },
+                label = { Text("Letter Type") },
                 modifier = Modifier.menuAnchor().fillMaxWidth()
             )
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

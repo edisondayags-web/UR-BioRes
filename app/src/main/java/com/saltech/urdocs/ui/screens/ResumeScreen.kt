@@ -197,6 +197,6 @@ fun ResumeScreen(
                 previewBitmap = DocumentRenderer.renderResume(data, processedSelfie)
             },
             modifier = Modifier.fillMaxWidth()
-        ) { Text("✅ Tapos na") }
+        ) { Text("✅ Done") }
     }
 }

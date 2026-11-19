@@ -188,16 +188,16 @@ fun TraditionalResumeScreen(
     poloChoicePending?.let { (cropped, faceBox) ->
         AlertDialog(
             onDismissRequest = { },
-            title = { Text("Lagyan ng formal attire?") },
+            title = { Text("Add formal attire?") },
             text = {
-                Text("Gusto mo bang lagyan ng formal attire (blazer/coat) ang litrato mo, o gamitin na lang ang litrato mo mismo?")
+                Text("Do you want formal attire (blazer/coat) added to your photo, or use your photo as it is?")
             },
             confirmButton = {
                 TextButton(onClick = {
                     poloChoicePending = null
                     finishProcessing(cropped, faceBox, addPolo = true)
                 }) {
-                    Text("Oo, lagyan ng formal attire")
+                    Text("Yes, add formal attire")
                 }
             },
             dismissButton = {
@@ -205,7 +205,7 @@ fun TraditionalResumeScreen(
                     poloChoicePending = null
                     finishProcessing(cropped, faceBox, addPolo = false)
                 }) {
-                    Text("Hindi, ito na")
+                    Text("No, keep my photo")
                 }
             }
         )

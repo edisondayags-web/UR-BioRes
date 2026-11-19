@@ -60,16 +60,16 @@ fun InterviewScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.RecordVoiceOver, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
                 Spacer(Modifier.width(10.dp))
-                Text("practice ka dito luv", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                Text("Practice here luv", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 24.sp)
                 Spacer(Modifier.width(6.dp))
                 Text("\uD83D\uDC99", fontSize = 22.sp)
             }
             Spacer(Modifier.height(10.dp))
             Row {
-                Text("Pili ", color = IGray, fontSize = 14.sp)
-                Text("kalang", color = Color.White, fontSize = 14.sp)
-                Text(" ng gusto ", color = IGray, fontSize = 14.sp)
-                Text("mo dyan", color = Color.White, fontSize = 14.sp)
+                Text("Pick ", color = IGray, fontSize = 14.sp)
+                Text("any", color = Color.White, fontSize = 14.sp)
+                Text(" one ", color = IGray, fontSize = 14.sp)
+                Text("you like", color = Color.White, fontSize = 14.sp)
                 Text(".", color = IGray, fontSize = 14.sp)
             }
 
@@ -95,28 +95,28 @@ fun InterviewScreen(
             InterviewChoiceCard(
                 icon = { Icon(Icons.Filled.RecordVoiceOver, contentDescription = null, tint = Color.White, modifier = it) },
                 title = "Local (BPO) • Traditional",
-                subtitle = "ito Perfect to ulit ulitin",
+                subtitle = "Perfect for repeated practice",
                 onClick = { onSelect("local_traditional") }
             )
             Spacer(Modifier.height(16.dp))
             InterviewChoiceCard(
                 icon = { Icon(Icons.Filled.Videocam, contentDescription = null, tint = Color.White, modifier = it) },
                 title = "Local (BPO) • Async Video",
-                subtitle = "Ito international",
+                subtitle = "This one is international",
                 onClick = { onSelect("local_async") }
             )
             Spacer(Modifier.height(16.dp))
             InterviewChoiceCard(
                 icon = { Icon(Icons.Filled.Public, contentDescription = null, tint = Color.White, modifier = it) },
                 title = "International • Traditional",
-                subtitle = "ito luv try mo din",
+                subtitle = "Try this one too luv",
                 onClick = { onSelect("intl_traditional") }
             )
             Spacer(Modifier.height(16.dp))
             InterviewChoiceCard(
                 icon = { Icon(Icons.Filled.Language, contentDescription = null, tint = Color.White, modifier = it) },
                 title = "International • Async Video",
-                subtitle = "ito international interview to",
+                subtitle = "This is the international interview",
                 onClick = { onSelect("intl_async") }
             )
         }

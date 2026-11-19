@@ -34,7 +34,7 @@ fun FeedbackDialog(onDismiss: () -> Unit) {
     var text by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("I-rate ang UR JobRes") },
+        title = { Text("Rate UR JobRes") },
         text = {
             Column {
                 Row {

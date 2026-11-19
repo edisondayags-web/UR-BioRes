@@ -587,13 +587,13 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                             context.startActivity(i)
                         } catch (e2: Exception) {}
                     }
-                }) { androidx.compose.material3.Text("Ge? try natin") }
+                }) { androidx.compose.material3.Text("Let's try it") }
             },
             confirmButton = {
                 androidx.compose.material3.Button(onClick = {
                     showPhotoTip = false
                     photoPickerLauncher.launch("image/*")
-                }, colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF4C8DFF), contentColor = androidx.compose.ui.graphics.Color.White)) { androidx.compose.material3.Text("Ok na to") }
+                }, colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF4C8DFF), contentColor = androidx.compose.ui.graphics.Color.White)) { androidx.compose.material3.Text("Looks good") }
             }
         )
     }

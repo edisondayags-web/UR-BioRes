@@ -204,7 +204,7 @@ fun LetterAssistantScreen(
                         AssistantAvatar()
                         Spacer(Modifier.width(10.dp))
                         Column {
-                            Text("Anong wika gusto mo para sa letter mo?", color = Color.White, fontSize = 14.sp)
+                            Text("What language do you want for your letter?", color = Color.White, fontSize = 14.sp)
                             Spacer(Modifier.height(10.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 listOf("Tagalog", "English").forEach { lang ->

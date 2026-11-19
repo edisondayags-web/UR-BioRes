@@ -69,17 +69,17 @@ fun ResumeChoiceScreen(onChoose: (String) -> Unit, onBack: () -> Unit = {}) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Description, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
                 Spacer(Modifier.width(10.dp))
-                Text("san dito luv", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                Text("Pick your resume luv", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 24.sp)
                 Spacer(Modifier.width(6.dp))
                 Text("\uD83D\uDC99", fontSize = 22.sp)
             }
             Spacer(Modifier.height(10.dp))
             Row {
-                Text("Tap ", color = RGray, fontSize = 14.sp)
-                Text("ka ", color = Color.White, fontSize = 14.sp)
-                Text(" lang ", color = RGray, fontSize = 14.sp)
-                Text("dyan", color = Color.White, fontSize = 14.sp)
-                Text(" Luv.", color = RGray, fontSize = 14.sp)
+                Text("Just ", color = RGray, fontSize = 14.sp)
+                Text("tap ", color = Color.White, fontSize = 14.sp)
+                Text("on ", color = RGray, fontSize = 14.sp)
+                Text("one", color = Color.White, fontSize = 14.sp)
+                Text(" luv.", color = RGray, fontSize = 14.sp)
             }
 
             Spacer(Modifier.height(16.dp))
@@ -113,7 +113,7 @@ fun ResumeChoiceScreen(onChoose: (String) -> Unit, onBack: () -> Unit = {}) {
             ResumeChoiceCard(
                 icon = { Icon(Icons.Filled.Description, contentDescription = null, tint = Color.White, modifier = it) },
                 title = "HTML",
-                subtitle = "(dito luv hanggang package 5 dito)",
+                subtitle = "(Up to Package 5 is here luv)",
                 onClick = { onChoose("ai_html") }
             )
 
@@ -122,7 +122,7 @@ fun ResumeChoiceScreen(onChoose: (String) -> Unit, onBack: () -> Unit = {}) {
             ResumeChoiceCard(
                 icon = { Icon(Icons.Filled.Work, contentDescription = null, tint = Color.White, modifier = it) },
                 title = "Chronological Resume",
-                subtitle = "(Dito pang ATS to at ito required ng HR)",
+                subtitle = "(This is the ATS one, what HR requires)",
                 onClick = { onChoose("chronological") }
             )
 
@@ -132,7 +132,7 @@ fun ResumeChoiceScreen(onChoose: (String) -> Unit, onBack: () -> Unit = {}) {
             ResumeChoiceCard(
                 icon = { Icon(Icons.Filled.GridView, contentDescription = null, tint = Color.White, modifier = it) },
                 title = "More Templates",
-                subtitle = "(dito makapili ka luv)",
+                subtitle = "(Plenty to choose from here luv)",
                 onClick = { onChoose("gallery") }
             )
         }

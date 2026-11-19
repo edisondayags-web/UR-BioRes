@@ -447,7 +447,7 @@ internal fun DsMissCard(entries: List<Pair<String, Int>>, searches: Int) {
     val sorted = if (desc) entries.sortedByDescending { it.second } else entries.sortedBy { it.second }
     DsCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Hinanap pero walang jobs", color = DsText, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Searched but no jobs found", color = DsText, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Box(
                 Modifier.clip(RoundedCornerShape(50))
                     .border(BorderStroke(1.dp, DsBorder), RoundedCornerShape(50))
@@ -465,7 +465,7 @@ internal fun DsMissCard(entries: List<Pair<String, Int>>, searches: Int) {
         DsDivider()
         if (sorted.isEmpty()) {
             Spacer(Modifier.height(14.dp))
-            Text("Wala pa.", color = DsDim, fontSize = 14.sp)
+            Text("Nothing yet.", color = DsDim, fontSize = 14.sp)
         }
         sorted.forEach { (q, c) ->
             Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -501,7 +501,7 @@ internal fun DsFeedbackDialog(items: List<Map<String, Any?>>, onClose: () -> Uni
                     .androidx_scroll(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (items.isEmpty()) Text("Wala pa.", color = DsDim, fontSize = 14.sp)
+                if (items.isEmpty()) Text("Nothing yet.", color = DsDim, fontSize = 14.sp)
                 items.forEach { m ->
                     val n = ((m["stars"] as? Number)?.toInt() ?: 0).coerceIn(0, 5)
                     val tsv = m["ts"]

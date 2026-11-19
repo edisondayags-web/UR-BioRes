@@ -519,7 +519,7 @@ private fun JrJobList(jobs: List<JobResult>) {
         }
         if (items.isNotEmpty()) {
             Spacer(Modifier.height(14.dp))
-            Text("Tawagan mo muna bago ka mag-tap ng Apply para di masayang ang pera at oras mo.", color = JrGray, fontSize = 11.sp)
+            Text("Call first before tapping Apply so you don't waste your money and time.", color = JrGray, fontSize = 11.sp)
         }
     }
 }

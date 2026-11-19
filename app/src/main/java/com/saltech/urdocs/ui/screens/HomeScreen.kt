@@ -182,7 +182,7 @@ fun HomeScreen(
                 isTyping = true
                 kotlinx.coroutines.delay(500)
                 isTyping = false
-                messages = messages + ChatMessage("Log in ka muna luv", false, showLogin = true)
+                messages = messages + ChatMessage("Please log in first luv", false, showLogin = true)
             }
             return
         }
@@ -191,15 +191,15 @@ fun HomeScreen(
                 isTyping = true
                 kotlinx.coroutines.delay(700)
                 isTyping = false
-                messages = messages + ChatMessage("Sorry luv under maintenance pa Ako\uD83E\uDE75", false)
+                messages = messages + ChatMessage("Down Server I'm sorry, try again any time you want", false)
             }
             return
         }
         if (BadWordFilter.hasChatInsult(clean)) {
             val warnNo = messages.count { !it.isUser && it.text.endsWith(abuseTag) } + 1
-            messages = messages + ChatMessage("Warning $warnNo/3: Bawal ang bastos, mura at insulto dito. Sa pangatlo, ila-lock ang chat na ito. Dito tayo para sa tulong." + abuseTag, false)
+            messages = messages + ChatMessage("Warning $warnNo/3: Rude words, cursing and insults are not allowed here. On the third warning, this chat will be locked. We're here to help." + abuseTag, false)
             if (warnNo >= 3) {
-                messages = messages + ChatMessage("Naka-lock na ang chat na ito luv dahil sa paulit-ulit na bastos na mensahe. Mag-New chat ka kung gusto mo pang makipag-usap.", false)
+                messages = messages + ChatMessage("This chat is locked luv because of repeated rude messages. Start a new chat if you want to keep talking.", false)
             }
             return
         }
@@ -234,7 +234,7 @@ fun HomeScreen(
             }
             messages = messages.dropLast(1) + ChatMessage(fullText, false, sources = UrAiRepo.lastSources)
             if (abusive && messages.count { !it.isUser && it.text.endsWith(abuseTag) } >= 3) {
-                messages = messages + ChatMessage("Naka-lock na ang chat na ito luv dahil sa paulit-ulit na bastos na mensahe. Mag-New chat ka kung gusto mo pang makipag-usap.", false)
+                messages = messages + ChatMessage("This chat is locked luv because of repeated rude messages. Start a new chat if you want to keep talking.", false)
             }
             ResumeFillStore.takeReady(resumeCtx.assets.list("templates")?.toSet() ?: emptySet())?.let { f ->
                 kotlinx.coroutines.delay(900)
@@ -305,10 +305,10 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(44.dp, Alignment.CenterVertically)
                 ) {
-                    HomeChip(Icons.Outlined.Search, "Search a job near me", Color(0xFF4C8DFF), Color(0xFF5B7CFF)) { val chipUser = authUser; messages = messages + ChatMessage(if (chipUser == null || chipUser.isAnonymous) "Need mo muna mag log in luv🩵" else "Anong trabaho at lugar ang hanap mo luv? Hal. cashier sa Cebu.", false) }
-                    HomeChip(Icons.Outlined.Description, "Make a resume", Color(0xFF5B7CFF), Color(0xFF9B5BFF)) { messages = messages + ChatMessage("Tap mo lang ang 3 bars sa taas luv, tapos hanapin mo kung ano ang gusto mo, like Biodata, Resume, Letter, o Interview.", false) }
-                    HomeChip(Icons.Outlined.Badge, "Make me a biodata", Color(0xFFA855D6), Color(0xFFE0508F)) { messages = messages + ChatMessage("Tap mo lang ang 3 bars sa taas luv, tapos hanapin mo kung ano ang gusto mo, like Biodata, Resume, Letter, o Interview.", false) }
-                    HomeChip(Icons.Outlined.Mail, "Make me a letter", Color(0xFFE0508F), Color(0xFFFF3B5C)) { messages = messages + ChatMessage("Tap mo lang ang 3 bars sa taas luv, tapos hanapin mo kung ano ang gusto mo, like Biodata, Resume, Letter, o Interview.", false) }
+                    HomeChip(Icons.Outlined.Search, "Search a job near me", Color(0xFF4C8DFF), Color(0xFF5B7CFF)) { val chipUser = authUser; messages = messages + ChatMessage(if (chipUser == null || chipUser.isAnonymous) "You need to log in first luv🩵" else "What job and place are you looking for luv? Example: cashier in Cebu.", false) }
+                    HomeChip(Icons.Outlined.Description, "Make a resume", Color(0xFF5B7CFF), Color(0xFF9B5BFF)) { messages = messages + ChatMessage("Just tap the 3 bars at the top luv, then find what you want, like Biodata, Resume, Letter, or Interview.", false) }
+                    HomeChip(Icons.Outlined.Badge, "Make me a biodata", Color(0xFFA855D6), Color(0xFFE0508F)) { messages = messages + ChatMessage("Just tap the 3 bars at the top luv, then find what you want, like Biodata, Resume, Letter, or Interview.", false) }
+                    HomeChip(Icons.Outlined.Mail, "Make me a letter", Color(0xFFE0508F), Color(0xFFFF3B5C)) { messages = messages + ChatMessage("Just tap the 3 bars at the top luv, then find what you want, like Biodata, Resume, Letter, or Interview.", false) }
                 }
             } else {
                 LazyColumn(
@@ -597,9 +597,9 @@ private fun formatJobsText(place: String, jobs: List<com.saltech.urdocs.data.Job
         .sortedByDescending { it.first }
         .take(8)
         .mapIndexed { i, pr -> (i + 1).toString() + ". " + pr.second }
-    if (blocks.isEmpty()) return "Wala akong makita para sa " + place + " luv."
+    if (blocks.isEmpty()) return "I couldn't find anything for " + place + " luv."
     val nice = place.split(" ").joinToString(" ") { w -> w.replaceFirstChar { c -> c.uppercase() } }
-    return "Mga trabaho sa " + nice + ":\n\n" + blocks.joinToString("\n\n") +
+    return "Jobs in " + nice + ":\n\n" + blocks.joinToString("\n\n") +
         "\n\nTawagan muna bago ka mag-apply para di masayang ang pera at oras mo."
 }
 

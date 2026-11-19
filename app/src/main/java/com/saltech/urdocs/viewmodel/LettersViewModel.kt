@@ -30,7 +30,7 @@ class LettersViewModel(
             } catch (e: Exception) {
                 _uiState.value = LettersUiState(
                     isLoading = false,
-                    error = "Hindi na-generate ang letter: ${e.message ?: "unknown error"}"
+                    error = "Couldn't generate the letter: ${e.message ?: "unknown error"}"
                 )
             }
         }

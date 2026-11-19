@@ -293,7 +293,7 @@ CLARIFICATIONS:
             if (code !in 200..299) {
                 val errBody = try { conn.errorStream?.bufferedReader()?.readText()?.take(500) } catch (e: Exception) { null }
                 android.util.Log.e("UrAiRepo", "Gemini HTTP $code: $errBody")
-                if (code == 429) return "Busy pa Ako luv, ubos na ang limit ngayon. Subukan ulit mamaya🩵"
+                if (code == 429) return "I'm busy right now luv, the limit has been reached. Please try again later 🩵"
                 return "Down Server I'm sorry, try again any time you want"
             }
 

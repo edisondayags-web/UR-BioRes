@@ -445,8 +445,8 @@ fun DashboardDialog(onDismiss: () -> Unit) {
         if (confirmDelete) {
             AlertDialog(
                 onDismissRequest = { confirmDelete = false },
-                title = { Text("Burahin ang " + selected.size + " post(s)?") },
-                text = { Text("Mabubura na ito sa jobs at hindi na maibabalik.") },
+                title = { Text("Delete " + selected.size + " post(s)?") },
+                text = { Text("This will be deleted from jobs and can't be undone.") },
                 confirmButton = { TextButton(onClick = { confirmDelete = false; deleteSelected() }) { Text("Okay") } },
                 dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
             )
@@ -457,7 +457,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
         confirmAction?.let { (msg, act) ->
             AlertDialog(
                 onDismissRequest = { confirmAction = null },
-                title = { Text("Sigurado ka?") },
+                title = { Text("Are you sure?") },
                 text = { Text(msg) },
                 confirmButton = { TextButton(onClick = { confirmAction = null; act() }) { Text("Oo") } },
                 dismissButton = { TextButton(onClick = { confirmAction = null }) { Text("Cancel") } }
@@ -496,7 +496,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (apSheet != "badges") Text("Posts (" + posts.size + ")", color = DashDim, fontSize = 13.sp)
-                            if (posts.isEmpty() && apSheet != "badges") Text("Walang live posts.", color = DashDim, fontSize = 13.sp)
+                            if (posts.isEmpty() && apSheet != "badges") Text("No live posts.", color = DashDim, fontSize = 13.sp)
                             posts.take(apShown).forEach { r ->
                                 ApRowView(r, selectMode, r.id in selected,
                                     { selected = if (r.id in selected) selected - r.id else selected + r.id },
@@ -507,7 +507,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                             }
                             Text("Badges (" + bdg.size + ")", color = DashDim, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
                             if (!apBadgesLoaded) Text("Loading...", color = DashDim, fontSize = 13.sp)
-                            else if (bdg.isEmpty()) Text("Walang approved badge.", color = DashDim, fontSize = 13.sp)
+                            else if (bdg.isEmpty()) Text("No approved badges.", color = DashDim, fontSize = 13.sp)
                             bdg.forEach { r ->
                                 ApRowView(r, false, false, { }, { apAsk(r) })
                             }
@@ -568,7 +568,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 if (apQuery.isNotBlank()) {
                     val res = apRows.filter { it.blob.contains(apQ) }.take(20)
                     if (res.isEmpty()) {
-                        item { Text("Walang nahanap.", color = DashDim, fontSize = 13.sp) }
+                        item { Text("Nothing found.", color = DashDim, fontSize = 13.sp) }
                     }
                     items(res, key = { "ap_" + it.kind + it.id }) { r ->
                         ApRowView(r, false, false, { }, { apAsk(r) })
@@ -593,7 +593,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 if (apShowPending) {
                 item { Text("Badge requests (${badgeReqs.size})", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                 if (badgeReqs.isEmpty()) {
-                    item { Text("Walang badge requests.", color = DashDim, fontSize = 13.sp) }
+                    item { Text("No badge requests.", color = DashDim, fontSize = 13.sp) }
                 }
                 items(badgeReqs, key = { "badge_" + it.first }) { (bid, bd) ->
                     val why = remember { mutableStateOf("") }
@@ -667,7 +667,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                     Text("Pending job posts (${pending.size})", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
                 if (pending.isEmpty()) {
-                    item { Text("Walang pending.", color = DashDim, fontSize = 13.sp) }
+                    item { Text("Nothing pending.", color = DashDim, fontSize = 13.sp) }
                 }
                 items(pending, key = { it.first }) { (id, d) ->
                     val showView = remember { mutableStateOf(false) }
@@ -779,7 +779,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 item { DsMissCard(topMisses.map { it.key.ifBlank { "-" } to it.value }, ms?.size ?: 0) }
                 item { Text("Comment sa AI replies", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                 if (ratingNotes.isEmpty()) {
-                    item { Text("Wala pa.", color = DashDim, fontSize = 13.sp) }
+                    item { Text("Nothing yet.", color = DashDim, fontSize = 13.sp) }
                 }
                 items(ratingNotes) { r ->
                     val up = r["up"] == true
@@ -799,7 +799,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 }
                 item { Text("Latest feedback", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                 if (comments.isEmpty()) {
-                    item { Text("Wala pa.", color = DashDim, fontSize = 13.sp) }
+                    item { Text("Nothing yet.", color = DashDim, fontSize = 13.sp) }
                 }
                 items(comments) { c ->
                     val n = ((c["stars"] as? Number)?.toInt() ?: 0).coerceIn(0, 5)

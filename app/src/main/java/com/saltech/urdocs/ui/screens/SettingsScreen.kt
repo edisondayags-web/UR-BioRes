@@ -305,6 +305,6 @@ private fun SettingsQuoteFooter() {
         )
         Text("SAL-TECH. 😎", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
-        Text("mayabang ba or nayayabangan lang kayo😎", color = SettingsColors.TextMuted, fontSize = 11.sp)
+        Text("Cocky, or are you just jealous😎", color = SettingsColors.TextMuted, fontSize = 11.sp)
     }
 }

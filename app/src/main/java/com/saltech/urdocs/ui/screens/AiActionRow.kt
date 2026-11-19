@@ -79,7 +79,7 @@ fun AiActionRow(answer: String, question: String, onRetry: () -> Unit) {
         val isUp = dialogFor == 1
         AlertDialog(
             onDismissRequest = { dialogFor = 0 },
-            title = { Text(if (isUp) "Ano nagustuhan mo luv?" else "Ano di mo nagustuhan luv?") },
+            title = { Text(if (isUp) "What did you like luv?" else "What didn't you like luv?") },
             text = {
                 androidx.compose.foundation.layout.Column {
                     androidx.compose.foundation.layout.Row(
@@ -99,7 +99,7 @@ fun AiActionRow(answer: String, question: String, onRetry: () -> Unit) {
                     OutlinedTextField(
                         value = note,
                         onValueChange = { note = it.take(500) },
-                        placeholder = { Text("I-type dito ang concern mo (optional)") },
+                        placeholder = { Text("Type your concern here (optional)") },
                         singleLine = false,
                         modifier = Modifier.fillMaxWidth().height(120.dp)
                     )

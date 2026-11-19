@@ -61,16 +61,16 @@ fun BiodataChoiceScreen(onChoose: (String) -> Unit, onBack: () -> Unit = {}) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Badge, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
                 Spacer(Modifier.width(10.dp))
-                Text("san dito luv", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                Text("Pick your biodata luv", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 24.sp)
                 Spacer(Modifier.width(6.dp))
                 Text("\uD83D\uDC99", fontSize = 22.sp)
             }
             Spacer(Modifier.height(10.dp))
             Row {
-                Text("Pili kalang ", color = BGray, fontSize = 14.sp)
-                Text("ng gusto", color = Color.White, fontSize = 14.sp)
-                Text(" mo ", color = BGray, fontSize = 14.sp)
-                Text("dyan", color = Color.White, fontSize = 14.sp)
+                Text("Pick any ", color = BGray, fontSize = 14.sp)
+                Text("one", color = Color.White, fontSize = 14.sp)
+                Text(" you ", color = BGray, fontSize = 14.sp)
+                Text("like", color = Color.White, fontSize = 14.sp)
                 Text(" luv.", color = BGray, fontSize = 14.sp)
             }
 
@@ -105,7 +105,7 @@ fun BiodataChoiceScreen(onChoose: (String) -> Unit, onBack: () -> Unit = {}) {
             BiodataChoiceCard(
                 icon = { Icon(Icons.Filled.Badge, contentDescription = null, tint = Color.White, modifier = it) },
                 title = "PH Job Application Bio-Data",
-                subtitle = "(Ito Traditional to luv)",
+                subtitle = "(This is the Traditional one luv)",
                 onClick = { onChoose("ph_form") }
             )
 
@@ -114,7 +114,7 @@ fun BiodataChoiceScreen(onChoose: (String) -> Unit, onBack: () -> Unit = {}) {
             BiodataChoiceCard(
                 icon = { Icon(Icons.Filled.EditNote, contentDescription = null, tint = Color.White, modifier = it) },
                 title = "More Templates",
-                subtitle = "(Dito maraming design luv?)",
+                subtitle = "(Lots of designs here luv)",
                 onClick = { onChoose("more_templates") }
             )
 

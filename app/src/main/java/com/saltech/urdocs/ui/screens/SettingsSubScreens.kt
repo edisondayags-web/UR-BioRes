@@ -283,7 +283,7 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
         if (isLoggedIn) {
             BodyText("YOU'VE LOGGED IN AS: ${authState.value?.email}")
         } else {
-            BodyText("Guest ka pa. Mag-login para may sarili kang account.")
+            BodyText("You're a guest. Log in to get your own account.")
             Spacer(modifier = Modifier.height(8.dp))
             Button(
                 onClick = onLogin,
