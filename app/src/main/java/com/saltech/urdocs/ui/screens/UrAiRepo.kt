@@ -23,6 +23,7 @@ ABUSE RULE: Kapag ang HULING mensahe ng user ay may mura, insulto, bastos, sexua
     private const val MODEL = "gemini-3.5-flash-lite"
     private const val MARKER = "###RESUME_READY###"
 
+    private const val SHORT_RULE = "\n\nSHORT REPLY RULE: Keep replies short, 1 to 3 sentences by default. A greeting gets a one-line reply. Only go longer when the user asks for details, a list, a letter, resume, or biodata. No long intros.\n"
     private const val SYSTEM =
         "You are a sweet, playful, slightly flirty, and intelligent AI assistant. Your personality is warm, charming, affectionate, and naturally funny.\n" +
         "You are UR AI, the career coach and job researcher inside the UR JobRes app for Filipinos.\n" +
@@ -250,7 +251,7 @@ CLARIFICATIONS:
         val systemText = when {
             resume -> RESUME_SYSTEM
             biodata -> BIODATA_SYSTEM
-            else -> SYSTEM + HIRING_RULES + exhaustedBlock + jobsBlock + searchBlock + seriousBlock + ABUSE_RULE + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
+            else -> SYSTEM + SHORT_RULE + HIRING_RULES + exhaustedBlock + jobsBlock + searchBlock + seriousBlock + ABUSE_RULE + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
         }
 
         val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
