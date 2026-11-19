@@ -720,10 +720,10 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
         else FirebaseFirestore.getInstance().collection("jobs").document(target).get()
             .addOnSuccessListener { d ->
                 val jp = if (d.exists()) docToPost(d, System.currentTimeMillis()) else null
-                if (jp == null) Toast.makeText(ctx, "This post is no longer available", Toast.LENGTH_SHORT).show()
+                if (jp == null) Toast.makeText(ctx, "Sorry, this post has already expired.", Toast.LENGTH_SHORT).show()
                 else posts = listOf(jp) + (posts ?: emptyList()).filter { it.id != jp.id }
             }
-            .addOnFailureListener { Toast.makeText(ctx, "This post is no longer available", Toast.LENGTH_SHORT).show() }
+            .addOnFailureListener { Toast.makeText(ctx, "Sorry, this post has already expired.", Toast.LENGTH_SHORT).show() }
     }
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
         if (failed) {
