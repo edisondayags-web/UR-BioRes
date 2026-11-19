@@ -294,7 +294,7 @@ CLARIFICATIONS:
                 val errBody = try { conn.errorStream?.bufferedReader()?.readText()?.take(500) } catch (e: Exception) { null }
                 android.util.Log.e("UrAiRepo", "Gemini HTTP $code: $errBody")
                 if (code == 429) return "Busy pa Ako luv, ubos na ang limit ngayon. Subukan ulit mamaya🩵"
-                return "Sorry luv, down ang server ngayon 🩵"
+                return "Down Server I'm sorry, try again any time you want"
             }
 
             val txt = conn.inputStream.bufferedReader().readText()
