@@ -107,15 +107,17 @@ private fun buildNativeView(ctx: Context, ad: NativeAd): NativeAdView {
 @Composable
 internal fun FeedNativeAd() {
     val ctx = LocalContext.current
-    var ad by remember { mutableStateOf<NativeAd?>(null) }
+    var ad by remember { mutableStateOf<NativeAd?>(AdCache.take()) }
     var failed by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
+        if (ad == null) {
         AdLoader.Builder(ctx, Ads.NATIVE_ID)
             .forNativeAd { a -> ad = a }
             .withAdListener(object : AdListener() {
                 override fun onAdFailedToLoad(e: LoadAdError) { failed = true }
             })
             .build().loadAd(AdRequest.Builder().build())
+        }
         onDispose { ad?.destroy() }
     }
     val a = ad
@@ -181,5 +183,32 @@ internal fun TopViewIntroOverlay() {
                 )
             }
         }
+    }
+}
+
+internal object AdCache {
+    private var cached: NativeAd? = null
+    private var loadedAt = 0L
+    private var loading = false
+
+    fun preload(ctx: Context) {
+        if (loading) return
+        if (cached != null && System.currentTimeMillis() - loadedAt < 50 * 60 * 1000L) return
+        cached?.destroy()
+        cached = null
+        loading = true
+        AdLoader.Builder(ctx.applicationContext, Ads.NATIVE_ID)
+            .forNativeAd { a -> cached = a; loadedAt = System.currentTimeMillis(); loading = false }
+            .withAdListener(object : AdListener() {
+                override fun onAdFailedToLoad(e: LoadAdError) { loading = false }
+            })
+            .build().loadAd(AdRequest.Builder().build())
+    }
+
+    fun take(): NativeAd? {
+        val a = cached
+        cached = null
+        if (a != null && System.currentTimeMillis() - loadedAt > 50 * 60 * 1000L) { a.destroy(); return null }
+        return a
     }
 }
