@@ -501,7 +501,7 @@ Box(
                     UrMenuExtra(Icons.Outlined.Verified, "Apply for blue badge") { showBadge = true },
                     UrMenuExtra(Icons.Outlined.Settings, "Settings") { onSettings() },
                     if (loggedIn) UrMenuExtra(Icons.Outlined.PowerSettingsNew, "Log out") {
-                        val fa = FirebaseAuth.getInstance(); fa.signOut(); fa.signInAnonymously(); user = null
+                        val fa = FirebaseAuth.getInstance(); fa.signOut(); fa.signInAnonymously(); user = null; Toast.makeText(ctx, "You have been logged out, mylove", Toast.LENGTH_SHORT).show()
                     } else null
                 )
             )

@@ -150,6 +150,7 @@ fun InboxScreen(
     var q by remember { mutableStateOf("") }
     var badgeMsg by remember { mutableStateOf<InboxItem?>(null) }
     var founderMsg by remember { mutableStateOf(false) }
+    var showFounderProfile by remember { mutableStateOf(false) }
     var showReapply by remember { mutableStateOf(false) }
     var selecting by remember { mutableStateOf(false) }
     val picked = remember { mutableStateListOf<String>() }
@@ -192,9 +193,10 @@ fun InboxScreen(
                 title = { Text("Sal-Tech", color = Color.White) },
                 text = { Text("We've added you as a follower so you never miss app updates, like new versions and features. You can unfollow anytime.", color = Color(0xFFDCE6FA)) },
                 confirmButton = { androidx.compose.material3.TextButton(onClick = { founderMsg = false }) { Text("Got it", color = Color(0xFF1A5CFF)) } },
-                dismissButton = { androidx.compose.material3.TextButton(onClick = { founderMsg = false; FounderFollow.unfollow() }) { Text("Unfollow", color = Color(0xFFE53935)) } }
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { founderMsg = false; showFounderProfile = true }) { Text("View", color = Color(0xFF1A5CFF)) } }
             )
         }
+        if (showFounderProfile) UserProfileFullDialog(FounderFollow.FOUNDER_UID, "Sal-Tech", onClose = { showFounderProfile = false })
         if (showReapply) BadgeApplyDialog(onDismiss = { showReapply = false })
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Spacer(Modifier.height(12.dp))

@@ -266,7 +266,7 @@ fun HomeScreen(
                 onLogout = {
                     scope.launch { drawerState.close() }
                     FirebaseAuth.getInstance().signOut()
-                    FirebaseAuth.getInstance().signInAnonymously()
+                    FirebaseAuth.getInstance().signInAnonymously(); android.widget.Toast.makeText(context, "You have been logged out, mylove", android.widget.Toast.LENGTH_SHORT).show()
                 }
             )
         }
