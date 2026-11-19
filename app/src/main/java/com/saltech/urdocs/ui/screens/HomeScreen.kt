@@ -223,7 +223,16 @@ fun HomeScreen(
                 .replace("###ABUSE###", "")
                 .trim()
             val abusive = reply.contains("###ABUSE###")
-            messages = messages + ChatMessage((if (shown.isBlank()) "..." else shown) + (if (abusive) abuseTag else ""), false, sources = UrAiRepo.lastSources)
+            val fullText = (if (shown.isBlank()) "..." else shown) + (if (abusive) abuseTag else "")
+            val chunk = (fullText.length / 55).coerceAtLeast(1)
+            var n = chunk.coerceAtMost(fullText.length)
+            messages = messages + ChatMessage(fullText.take(n), false)
+            while (n < fullText.length) {
+                kotlinx.coroutines.delay(25)
+                n = (n + chunk).coerceAtMost(fullText.length)
+                messages = messages.dropLast(1) + ChatMessage(fullText.take(n), false)
+            }
+            messages = messages.dropLast(1) + ChatMessage(fullText, false, sources = UrAiRepo.lastSources)
             if (abusive && messages.count { !it.isUser && it.text.endsWith(abuseTag) } >= 3) {
                 messages = messages + ChatMessage("Naka-lock na ang chat na ito luv dahil sa paulit-ulit na bastos na mensahe. Mag-New chat ka kung gusto mo pang makipag-usap.", false)
             }
