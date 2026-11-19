@@ -492,7 +492,7 @@ private fun HomeChatBubble(msg: ChatMessage, onLogin: () -> Unit = {}) {
                 Modifier.widthIn(max = 280.dp).padding(vertical = 4.dp)
             }
         ) {
-            msg.imageUri?.let { PickedThumb(android.net.Uri.parse(it), 180) }
+            msg.imageUri?.let { TappableThumb(android.net.Uri.parse(it)) }
             if (msg.text.isNotBlank()) {
                 if (msg.imageUri != null) Spacer(Modifier.height(6.dp))
                 if (msg.isUser && msg.imageUri != null) {
@@ -676,5 +676,33 @@ private fun LinkifiedText(text: String) {
         style = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp)
     ) { off ->
         annotated.getStringAnnotations("URL", off, off).firstOrNull()?.let { uriHandler.openUri(it.item) }
+    }
+}
+
+@Composable
+private fun TappableThumb(uri: android.net.Uri) {
+    var zoom by remember { mutableStateOf(false) }
+    Box(Modifier.clickable { zoom = true }) { PickedThumb(uri, 180) }
+    if (zoom) androidx.compose.ui.window.Dialog(
+        onDismissRequest = { zoom = false },
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(Modifier.fillMaxWidth().clickable { zoom = false }) { PickedFull(uri) }
+    }
+}
+
+@Composable
+private fun PickedFull(uri: android.net.Uri) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val bmp by produceState<android.graphics.Bitmap?>(null, uri) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
+                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+            }.getOrNull()
+        }
+    }
+    bmp?.let {
+        Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth())
     }
 }
