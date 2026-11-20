@@ -298,7 +298,7 @@ private fun SettingsQuoteFooter() {
         Text("❝ ", color = Color.White, fontSize = 18.sp)
         Text(
             buildString {
-                append("WALANG KWENTA PAGIGING MATALINO NYO KONG TATAWANAN LANG YAN NG SALTIK este ")
+                append("I built this app because I was a jobless 21-year-old with nothing to do. This is the story of UR JobRes, by ")
             },
             color = SettingsColors.TextMuted,
             fontSize = 12.sp

@@ -600,7 +600,7 @@ private fun formatJobsText(place: String, jobs: List<com.saltech.urdocs.data.Job
     if (blocks.isEmpty()) return "I couldn't find anything for " + place + " luv."
     val nice = place.split(" ").joinToString(" ") { w -> w.replaceFirstChar { c -> c.uppercase() } }
     return "Jobs in " + nice + ":\n\n" + blocks.joinToString("\n\n") +
-        "\n\nTawagan muna bago ka mag-apply para di masayang ang pera at oras mo."
+        "\n\nCall first before applying so you don't waste your money and time."
 }
 
 

@@ -136,7 +136,7 @@ fun BiodataChoiceScreen(onChoose: (String) -> Unit, onBack: () -> Unit = {}) {
                 Text("”", fontSize = 20.sp, color = Color(0xFFE0245E), modifier = Modifier.align(Alignment.BottomEnd))
                 Text(
                     buildAnnotatedString {
-                        append("Walang kwenta pagiging matalino nyo kung tatawanan lang yan ng saltik Este ")
+                        append("I built this app because I was a jobless 21-year-old with nothing to do. This is the story of UR JobRes, by ")
                         withStyle(SpanStyle(color = Color(0xFF3B6FE0), fontWeight = FontWeight.Bold)) {
                             append("Sal-Tech")
                         }
