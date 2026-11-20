@@ -727,11 +727,11 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
     }
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
         if (failed) {
-            JobCenterMsg("Walang connection luv. Subukan ulit.")
+            JobCenterMsg("No connection luv. Please try again.")
         } else if (list == null) {
             JobCenterMsg("Loading...")
         } else if (list.isEmpty()) {
-            JobCenterMsg("Wala pang posts luv. Balik ka mamaya.")
+            JobCenterMsg("No posts yet luv. Come back later.")
         } else {
             
             androidx.compose.runtime.LaunchedEffect(pager.currentPage) { if (isAdPage(pager.currentPage + 3)) AdCache.preload(ctx) }

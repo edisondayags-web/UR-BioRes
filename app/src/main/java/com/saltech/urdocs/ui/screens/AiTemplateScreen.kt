@@ -417,7 +417,7 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                 isProcessing = false
                 android.widget.Toast.makeText(
                     context,
-                    if (ok) "Napunan na ni UR AI luv! I-edit mo na lang kung may mali." else "Hindi napunan ni UR AI, pwede mong i-type na lang.",
+                    if (ok) "UR AI filled it in luv! Just edit anything that's wrong." else "UR AI couldn't fill it in, you can just type it yourself.",
                     android.widget.Toast.LENGTH_LONG
                 ).show()
             }
@@ -560,11 +560,11 @@ fun AiTemplateScreen(htmlFileName: String, onBack: () -> Unit = {}) {
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
                 ) {
                     androidx.compose.material3.Text(
-                        "Gusto mo bang ayusin natin muna yang Image na e-upload mo palang or ok nayan?",
+                        "Do you want us to fix the image you just uploaded first, or is it okay?",
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                     )
                     androidx.compose.material3.Text(
-                        "Tap kalang dyan kung ano gusto mo kung ok naba or ayusin like change BG at clean face.",
+                        "Just tap what you want: keep it as is, or fix it like changing the background and cleaning the face.",
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall
                     )
                 }

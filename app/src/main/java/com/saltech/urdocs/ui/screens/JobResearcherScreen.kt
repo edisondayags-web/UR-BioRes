@@ -124,7 +124,7 @@ private fun JobResearcherScreenOriginal(
         if (text.isBlank() || isTyping) return
 
         if (isCurrentlyBlocked()) {
-            moderationNotice = "naka block kapa ${formatUnblockTime(blockedUntil)}. wag kasi mag mura dahil di lahat ng trabaho madali?"
+            moderationNotice = "You're blocked until ${formatUnblockTime(blockedUntil)}. Please don't curse, finding a job isn't easy for everyone."
             return
         }
 
@@ -134,10 +134,10 @@ private fun JobResearcherScreenOriginal(
 
             when {
                 strikeCount == 1 -> {
-                    moderationNotice = "kung makamura to kala mo madali maghanap ng trabaho eh, warning ha and pag 3x mo na ito mabanggit block kita."
+                    moderationNotice = "Cursing won't make finding a job easier. This is a warning, if you do it 3 times you'll be blocked."
                 }
                 strikeCount == 2 -> {
-                    moderationNotice = "Pangalawang warning na 'to. Kapag inulit mo pa, ma-block ka ng 2 araw."
+                    moderationNotice = "This is your second warning. If you do it again, you'll be blocked for 2 days."
                 }
                 strikeCount >= 3 -> {
                     val blockDurationMillis = 2 * 24 * 60 * 60 * 1000L
@@ -162,7 +162,7 @@ private fun JobResearcherScreenOriginal(
         }
         if (rateMessageCount >= maxMessagesPerWindow) {
             val resetTime = rateWindowStart + rateWindowDurationMillis
-            moderationNotice = "Ay luv na reach mo na ang questions per day mo! Balik ka na lang dito ng ${formatUnblockTime(resetTime)} 🩵"
+            moderationNotice = "Oops luv, you've reached your daily question limit! Come back at ${formatUnblockTime(resetTime)} 🩵"
             inputText = ""
             return
         }
@@ -191,7 +191,7 @@ private fun JobResearcherScreenOriginal(
     LaunchedEffect(Unit) {
         if (!started) {
             started = true
-            addMessage("Hello luv, anong trabaho at saang lugar ka naghahanap? Ako na bahala maghanap🩵\uD83E\uDE75", isUser = false)
+            addMessage("Hello luv, what job and where are you looking? I'll do the searching🩵\uD83E\uDE75", isUser = false)
         }
     }
 

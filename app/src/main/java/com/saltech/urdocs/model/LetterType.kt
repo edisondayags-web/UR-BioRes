@@ -28,7 +28,7 @@ enum class LetterType(val label: String) {
     DEMAND_LETTER("Demand Letter (Simple/Personal)"),
     AFFIDAVIT_DESISTANCE("Affidavit of Desistance"),
     AFFIDAVIT_TWO_PERSONS("Affidavit of Two Disinterested Persons"),
-    CUSTOM("Custom / Iba pa")
+    CUSTOM("Custom / Other")
 }
 
 data class LetterRequest(

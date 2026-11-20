@@ -34,7 +34,7 @@ fun ChronologicalTemplatePickerScreen(
             IconButton(onClick = onBack) {
                 Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
             }
-            Text("tap kalang dyan luv💙", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("Tap any one luv💙", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
 
         Row(

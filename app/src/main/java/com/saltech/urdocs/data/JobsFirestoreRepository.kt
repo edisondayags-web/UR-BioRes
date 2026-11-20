@@ -45,7 +45,7 @@ object JobsFirestoreRepository {
                         val title = d.getString("title") ?: ""
                         val company = d.getString("company") ?: ""
                         val details = buildString {
-                            if (d.getBoolean("verified") == false) append("Ito luv Bago Kong Nakita, agahan mo pag punta at check mo dun baka limited slots lang pero base sa research ko Wala Namang dineclare na slots pero much better if Mauna ka\n\n")
+                            if (d.getBoolean("verified") == false) append("Just found this one luv. Go early and check there, slots might be limited. Based on my research no slots were declared, but it's better to be first.\n\n")
                             val locName = (d.getString("location") ?: "").split(",").firstOrNull().orEmpty().trim().split(" ").joinToString(" ") { w -> w.replaceFirstChar { c -> c.uppercase() } }
                             if (locName.isNotBlank()) append("Lugar: " + locName + "\n")
                             val salary = d.getString("salary") ?: ""
@@ -56,7 +56,7 @@ object JobsFirestoreRepository {
                             if (desc.isNotBlank()) append("\n$desc\n")
                             if (req.isNotBlank()) append("\nRequirements: $req\n")
                             if (contact.isNotBlank()) append("\nContact: $contact")
-                            if (d.getString("source") == "user-post") append("\n(Post ng user, walang link, contact lang)")
+                            if (d.getString("source") == "user-post") append("\n(User post, no link, contact only)")
                         }.trim()
                         JobResult(
                             title = if (company.isNotBlank()) "$title - $company" else title,

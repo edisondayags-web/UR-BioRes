@@ -220,7 +220,7 @@ fun HtmlTemplateGalleryScreen(
                     Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
                 }
                 Spacer(Modifier.width(8.dp))
-                Text("tap kalang dyan luv🩵", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text("Tap any one luv🩵", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             }
 
             Row(

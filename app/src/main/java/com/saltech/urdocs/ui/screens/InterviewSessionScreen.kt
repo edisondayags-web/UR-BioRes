@@ -359,7 +359,7 @@ fun InterviewSessionScreen(
                 ) {
                     Text("All done luv 💙", color = UrPink, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                     Spacer(Modifier.height(8.dp))
-                    Text("Back para lumabas", color = UrGray, fontSize = 14.sp)
+                    Text("Back to exit", color = UrGray, fontSize = 14.sp)
                 }
                 return@Box
             }
@@ -490,7 +490,7 @@ fun InterviewSessionScreen(
                         }
                         "recording" -> {
                             Text(
-                                if (isRecording) "Nagre-record..." else "tap mo mic luv",
+                                if (isRecording) "Recording..." else "tap the mic luv",
                                 color = UrGray,
                                 fontSize = 13.sp
                             )
@@ -603,7 +603,7 @@ fun InterviewSessionScreen(
                                 .padding(horizontal = 28.dp, vertical = 14.dp)
                         ) {
                             Text(
-                                if (qIndex < asyncQaList.lastIndex) "Play" else "Done na luv? ulitin mo ulit luv🤗",
+                                if (qIndex < asyncQaList.lastIndex) "Play" else "Done luv? Try it again luv🤗",
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold
                             )

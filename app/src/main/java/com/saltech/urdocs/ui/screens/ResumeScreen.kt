@@ -86,9 +86,9 @@ fun ResumeScreen(
                     com.saltech.urdocs.ui.screens.Ads.withReward(context) { proceedDownload() }
                 },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("⬇️ I-download / I-save sa Gallery") }
+            ) { Text("⬇️ Download / Save to Gallery") }
             Spacer(modifier = Modifier.height(8.dp))
-            OutlinedButton(onClick = { previewBitmap = null }, modifier = Modifier.fillMaxWidth()) { Text("✏️ Bumalik sa Form") }
+            OutlinedButton(onClick = { previewBitmap = null }, modifier = Modifier.fillMaxWidth()) { Text("✏️ Back to Form") }
         }
         return
     }

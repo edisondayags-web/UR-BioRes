@@ -334,7 +334,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     }
 
     fun apAsk(r: ApRow) {
-        val msg = if (r.kind == "badge") "Bawiin ang blue badge ni " + r.title + "?" else "Burahin ang post na ito?"
+        val msg = if (r.kind == "badge") "Revoke the blue badge of " + r.title + "?" else "Delete this post?"
         val act: () -> Unit = { if (r.kind == "badge") revokeBadge(r.id, "") else deleteJob(r.id) }
         if (r.kind == "badge") { revokeWhy = ""; revokeAsk = Pair(r.id, r.title) } else confirmAction = Pair(msg, act)
     }
@@ -558,7 +558,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 if (failed) {
                     item {
                         Text(
-                            "Hindi ma-load. Check ang Firestore rules at kung naka-login ka sa tamang email.",
+                            "Couldn't load. Check the Firestore rules and make sure you're logged in with the right email.",
                             color = Color(0xFFFF8A80),
                             fontSize = 13.sp
                         )
@@ -656,7 +656,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                                 modifier = Modifier.weight(1f)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(Color(0xFF2E7D32))
-                                    .clickable(enabled = !busy) { confirmAction = Pair("Aprubahan ang badge ni " + ((bd["company"] as? String) ?: "-") + "?", { decideBadge(bid, true, "") }) }
+                                    .clickable(enabled = !busy) { confirmAction = Pair("Approve the badge of " + ((bd["company"] as? String) ?: "-") + "?", { decideBadge(bid, true, "") }) }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
@@ -705,7 +705,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                                 modifier = Modifier.weight(1f)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(Color(0xFF2E7D32))
-                                    .clickable(enabled = !busy) { confirmAction = Pair("Aprubahan ang post na ito?", { decide(id, d, true) }) }
+                                    .clickable(enabled = !busy) { confirmAction = Pair("Approve this post?", { decide(id, d, true) }) }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
@@ -750,7 +750,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                                 modifier = Modifier.weight(1f)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(Color(0xFF2E7D32))
-                                    .clickable(enabled = !busy) { showView.value = false; confirmAction = Pair("Aprubahan ang post na ito?", { decide(id, d, true) }) }
+                                    .clickable(enabled = !busy) { showView.value = false; confirmAction = Pair("Approve this post?", { decide(id, d, true) }) }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
@@ -777,7 +777,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 item { DsSnapshotCard(dsToday, dsPendingN, dsExpired) }
 
                 item { DsMissCard(topMisses.map { it.key.ifBlank { "-" } to it.value }, ms?.size ?: 0) }
-                item { Text("Comment sa AI replies", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+                item { Text("Comments on AI replies", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                 if (ratingNotes.isEmpty()) {
                     item { Text("Nothing yet.", color = DashDim, fontSize = 13.sp) }
                 }

@@ -115,7 +115,7 @@ fun AiActionRow(answer: String, question: String, onRetry: () -> Unit) {
                         if (ok) rating = if (up) 1 else -1
                         Toast.makeText(
                             ctx,
-                            if (ok) "Thank you luv!" else "Hindi na-send, subukan ulit",
+                            if (ok) "Thank you luv!" else "Couldn't send, please try again",
                             Toast.LENGTH_SHORT
                         ).show()
                     }

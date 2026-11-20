@@ -283,7 +283,7 @@ class GeminiRepository {
     }
 
     private fun callOpenRouter(messages: JSONArray): String {
-        var lastError = "Walang na-generate na sagot. Subukan ulit."
+        var lastError = "Nothing was generated. Please try again."
 
         for (model in modelFallbacks) {
             try {
@@ -300,7 +300,7 @@ class GeminiRepository {
                         continue
                     }
                 } else {
-                    lastError = "Error sa OpenRouter API ($responseCode): $responseText"
+                    lastError = "OpenRouter API error ($responseCode): $responseText"
                 }
             } catch (e: Exception) {
                 lastError = "Error: ${e.message}"

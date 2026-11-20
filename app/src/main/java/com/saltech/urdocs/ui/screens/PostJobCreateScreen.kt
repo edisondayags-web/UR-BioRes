@@ -181,7 +181,7 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.Center) {
                         if (body.isEmpty()) Text(
-                            "I-type ang detalye ng hiring dito",
+                            "Type the hiring details here",
                             color = Color(0xAAFFFFFF), fontSize = 18.sp, textAlign = TextAlign.Center
                         )
                         inner()

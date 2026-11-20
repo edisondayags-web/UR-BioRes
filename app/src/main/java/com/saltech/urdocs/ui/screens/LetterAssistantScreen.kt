@@ -112,7 +112,7 @@ fun LetterAssistantScreen(
                 val letterText = reply.substringAfter(startMarker).substringBefore(endMarker).trim()
                 val advice = reply.substringAfter(endMarker).trim()
                 generatedLetter = letterText
-                addMessage(if (advice.isNotBlank()) advice else "Handa na ang iyong letter! Tignan sa itaas.", isUser = false)
+                addMessage(if (advice.isNotBlank()) advice else "Your letter is ready! Check it above.", isUser = false)
             } else {
                 addMessage(reply, isUser = false)
             }
@@ -121,8 +121,8 @@ fun LetterAssistantScreen(
 
     fun pickLanguage(lang: String) {
         awaitingLanguage = false
-        addMessage("Sa wikang $lang po.", isUser = true)
-        history = history + ("user" to "Sa wikang $lang po.")
+        addMessage("In $lang please.", isUser = true)
+        history = history + ("user" to "In $lang please.")
         sendToGemini(null)
     }
 
@@ -136,7 +136,7 @@ fun LetterAssistantScreen(
     LaunchedEffect(Unit) {
         if (!started) {
             started = true
-            sendToGemini("Gusto ko ng ${letterType.label}.")
+            sendToGemini("I want a ${letterType.label}.")
         }
     }
 

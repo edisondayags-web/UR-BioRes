@@ -320,7 +320,7 @@ CLARIFICATIONS:
             if (biodata && out.contains(BIODATA_MARKER)) out = handleBiodataReady(out)
             out
         } catch (e: Exception) {
-            "Walang internet o may problema sa connection."
+            "No internet or there's a connection problem."
         } finally {
             conn.disconnect()
         }
@@ -344,10 +344,10 @@ CLARIFICATIONS:
                 ResumeFillStore.readyRoute = "biodata_ph_form"
             }
             ResumeFillStore.stopResumeMode()
-            if (shownText.isBlank()) "Tapos na luv! Binubuksan ko na ang bio-data mo." else shownText
+            if (shownText.isBlank()) "All done luv! Opening your bio-data now." else shownText
         } catch (e: Exception) {
             (if (shownText.isBlank()) "" else shownText + "\n\n") +
-                "Hindi ko nabuo nang maayos, pakisabi ulit ang detalye mo luv."
+                "I couldn't put it together properly, please tell me your details again luv."
         }
     }
 
@@ -362,10 +362,10 @@ CLARIFICATIONS:
             ResumeFillStore.pendingData = data
             ResumeFillStore.readyStyle = obj.optString("style", "simple")
             ResumeFillStore.stopResumeMode()
-            if (shownText.isBlank()) "Tapos na luv! Binubuksan ko na ang resume mo." else shownText
+            if (shownText.isBlank()) "All done luv! Opening your resume now." else shownText
         } catch (e: Exception) {
             (if (shownText.isBlank()) "" else shownText + "\n\n") +
-                "Hindi ko nabuo nang maayos, pakisabi ulit ang detalye mo luv."
+                "I couldn't put it together properly, please tell me your details again luv."
         }
     }
 }
