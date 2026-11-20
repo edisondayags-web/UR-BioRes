@@ -211,7 +211,7 @@ fun HomeDrawerContent(
                 modifier = Modifier.fillMaxWidth().enter(enterFooter).padding(top = 8.dp, bottom = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (email.equals(AdminConfig.EMAIL, ignoreCase = true)) {
+                if (isJobAdmin()) {
                     androidx.compose.material3.TextButton(onClick = { onDashboard() }) {
                         Text("Admin Dashboard", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
