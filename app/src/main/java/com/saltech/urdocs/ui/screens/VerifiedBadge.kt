@@ -120,3 +120,22 @@ fun rememberIsGold(uid: String): Boolean {
     }
     return g
 }
+
+
+private val protCache = mutableMapOf<String, Boolean>()
+
+@Composable
+fun rememberIsProtected(uid: String): Boolean {
+    var g by remember(uid) { mutableStateOf(protCache[uid] ?: false) }
+    LaunchedEffect(uid) {
+        if (uid.isNotBlank() && protCache[uid] == null) {
+            FirebaseFirestore.getInstance().collection("users").document(uid).get()
+                .addOnSuccessListener { d ->
+                    val v = d.getBoolean("protected") == true || d.getString("badgeType") == "gold"
+                    protCache[uid] = v
+                    g = v
+                }
+        }
+    }
+    return g
+}

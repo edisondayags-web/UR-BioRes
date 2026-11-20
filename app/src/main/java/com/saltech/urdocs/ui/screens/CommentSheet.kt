@@ -141,7 +141,7 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
     }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val shownName = info?.nick?.takeIf { it.isNotBlank() } ?: c.name
-    val targetGold = rememberIsGold(c.uid)
+    val targetGold = rememberIsProtected(c.uid)
     val ctxC = androidx.compose.ui.platform.LocalContext.current
     val hidePrefs = remember { ctxC.getSharedPreferences("ur_prefs", android.content.Context.MODE_PRIVATE) }
     var hidden by remember(c.id) { mutableStateOf(c.id.isNotBlank() && (hidePrefs.getStringSet("hidden_comments", emptySet()) ?: emptySet()).contains(c.id)) }
@@ -160,7 +160,7 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
         }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(shownName, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { showProfile = true })
-                val cGold = rememberIsGold(c.uid) || (c.uid.isNotBlank() && c.uid == JobSocial.uid() && isJobAdmin())
+                val cGold = rememberIsGold(c.uid) || (c.uid.isNotBlank() && c.uid == JobSocial.uid() && isFounder())
                 if (hasBadge || cGold) {
                     Spacer(Modifier.width(4.dp))
                     VerifiedBadge(13.dp, gold = cGold)

@@ -306,7 +306,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828), contentColor = Color.White)
             ) { Text("Revoke badge", fontSize = 14.sp) }
         }
-        if (!isMe && !rememberIsGold(uid)) {
+        if (!isMe && !rememberIsProtected(uid)) {
             Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(4.dp)) {
                 IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, "Menu", tint = Color(0xFF8FA3CC)) }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, modifier = Modifier.background(Color(0xFF071533))) {

@@ -120,8 +120,11 @@ internal const val JOB_ADMIN_EMAIL = "edisondayags@gmail.com"
 
 internal object FeedUi { var clear by mutableStateOf(false) }
 
-internal fun isJobAdmin(): Boolean =
+internal fun isFounder(): Boolean =
     FirebaseAuth.getInstance().currentUser?.email.equals(JOB_ADMIN_EMAIL, ignoreCase = true)
+
+internal fun isJobAdmin(): Boolean =
+    isFounder() || FirebaseAuth.getInstance().currentUser?.email.equals("edisondayaguit@gmail.com", ignoreCase = true)
 
 internal val JobBgColors = listOf(
     listOf(Color(0xFF0A5CFF), Color(0xFF7A5CFF)),
@@ -398,7 +401,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent, Color(0xB3000000)))))
         }
         if (showOpts) PostOptionsSheet(
-            showMine = isOwner, canAuto = autoScrollOk, autoOn = AutoScroll.on, canReport = !rememberIsGold(p.ownerUid),
+            showMine = isOwner, canAuto = autoScrollOk, autoOn = AutoScroll.on, canReport = !rememberIsProtected(p.ownerUid),
             onDismiss = { showOpts = false },
             onNotInterested = {
                 showOpts = false

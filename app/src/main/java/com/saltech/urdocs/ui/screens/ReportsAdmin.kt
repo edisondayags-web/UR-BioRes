@@ -364,7 +364,7 @@ internal fun ReportsDialog(onClose: () -> Unit) {
             busy = true
             FirebaseFirestore.getInstance().collection("users").document(g.targetUid).get()
                 .addOnSuccessListener { d ->
-                    if (d.getString("badgeType") == "gold") {
+                    if (d.getString("badgeType") == "gold" || d.getBoolean("protected") == true) {
                         Toast.makeText(ctx, "Founder can't be actioned", Toast.LENGTH_SHORT).show()
                         resolveOnly(g)
                     } else apply(g, act, dur, reason, delC, true)

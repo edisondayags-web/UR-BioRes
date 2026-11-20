@@ -497,7 +497,7 @@ Box(
                 externalOpen = menu, onExternalClose = { menu = false }, showFab = false,
                 extras = listOfNotNull(
                     UrMenuExtra(Icons.Outlined.Edit, "Edit my info") { onEditInfo() },
-                    if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email.equals("edisondayags@gmail.com", ignoreCase = true)) UrMenuExtra(Icons.Outlined.AdminPanelSettings, "Admin dashboard") { showDash = true } else null,
+                    if (isJobAdmin()) UrMenuExtra(Icons.Outlined.AdminPanelSettings, "Admin dashboard") { showDash = true } else null,
                     UrMenuExtra(Icons.Outlined.Verified, "Apply for blue badge") { showBadge = true },
                     UrMenuExtra(Icons.Outlined.Settings, "Settings") { onSettings() },
                     if (loggedIn) UrMenuExtra(Icons.Outlined.PowerSettingsNew, "Log out") {

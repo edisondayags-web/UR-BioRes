@@ -341,11 +341,13 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
         var delMsg by remember { mutableStateOf("") }
         if (isLoggedIn) {
             Spacer(Modifier.height(12.dp))
+if (!isJobAdmin()) {
             Button(
                 onClick = { delMsg = ""; showDel = true },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD50032), contentColor = Color.White)
             ) { Text("Delete my account") }
+}
         }
         if (showDel) {
             androidx.compose.material3.AlertDialog(
