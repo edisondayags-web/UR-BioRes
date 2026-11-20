@@ -147,7 +147,7 @@ private fun JobResearcherScreenOriginal(
                         .putInt("strike_count", 0)
                         .apply()
                     strikeCount = 0
-                    moderationNotice = "Balik ka na lang dito luv ng ${formatUnblockTime(blockedUntil)}, baka sa oras na 'yan ay maganda na ulit ang mood mo 🩵"
+                    moderationNotice = "Come back at ${formatUnblockTime(blockedUntil)} luv, maybe your mood will be better by then 🩵"
                 }
             }
             inputText = ""
