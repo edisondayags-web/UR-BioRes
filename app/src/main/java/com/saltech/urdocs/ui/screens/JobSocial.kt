@@ -283,6 +283,14 @@ internal object JobSocial {
     }
 
     fun deleteNotif(id: String) { db.collection("notifications").document(id).delete() }
+    fun sendMentions(jobId: String, text: String, picks: Map<String, String>, commentId: String) {
+        val me = uid() ?: return
+        picks.forEach { (name, id) ->
+            if (id != me && text.contains(name)) {
+                if (mentionSlot()) sendNotif(id, "mention", jobId, "mentioned you in a comment", commentId)
+            }
+        }
+    }
 
     fun ago(at: Long): String {
         if (at <= 0L) return "now"

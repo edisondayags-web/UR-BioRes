@@ -1,4 +1,7 @@
 package com.saltech.urdocs.ui.screens
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 
@@ -235,6 +238,20 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
     val shakeX = remember { androidx.compose.animation.core.Animatable(0f) }
     var badFlash by remember { mutableStateOf(false) }
     var replyTo by remember { mutableStateOf<JobComment?>(null) }
+    val follows = remember { mutableStateListOf<Pair<String, String>>() }
+    val mentions = remember { androidx.compose.runtime.mutableStateMapOf<String, String>() }
+    LaunchedEffect(Unit) {
+        val me = JobSocial.uid() ?: return@LaunchedEffect
+        val fdb = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+        fdb.collection("users").document(me).collection("following").get().addOnSuccessListener { sn ->
+            sn.documents.map { it.id }.take(50).forEach { fid ->
+                fdb.collection("users").document(fid).get().addOnSuccessListener { d ->
+                    val nm = d.getString("nick") ?: d.getString("name") ?: d.getString("displayName")
+                    if (nm != null && nm.isNotBlank() && follows.none { it.first == fid }) follows.add(fid to nm)
+                }
+            }
+        }
+    }
     val replyFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(replyTo) { if (replyTo != null) { state.items.forEach { p -> p.flash = false; p.replies.forEach { it.flash = false } }; kotlinx.coroutines.delay(100); try { replyFocus.requestFocus() } catch (e: Exception) {} } }
     var reportTarget by remember { mutableStateOf<JobComment?>(null) }
@@ -284,6 +301,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                 Toast.makeText(ctx, "Failed to send luv", Toast.LENGTH_SHORT).show()
             } else {
                 val c = JobComment(JobSocial.myName(), t, newId, JobSocial.uid() ?: "")
+                JobSocial.sendMentions(jobId, t, mentions.toMap(), newId); mentions.clear()
                 c.at = System.currentTimeMillis()
                 if (r == null) {
                     state.items.add(c)
@@ -399,6 +417,18 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                     }
 
                     val rt = replyTo
+                    run {
+                        val at = text.lastIndexOf('@')
+                        val q = if (at >= 0 && (at == 0 || text[at - 1].isWhitespace())) text.substring(at + 1) else null
+                        val sug = if (q == null || q.length > 20) emptyList() else follows.filter { it.second.startsWith(q, true) }
+                        if (sug.isNotEmpty()) {
+                            Column(Modifier.fillMaxWidth().heightIn(max = 200.dp).verticalScroll(rememberScrollState()).background(Color(0xFF111111))) {
+                                sug.forEach { f ->
+                                    Text(f.second, color = Color.White, fontSize = 15.sp, modifier = Modifier.fillMaxWidth().clickable { text = text.substring(0, at) + f.second + " "; mentions[f.second] = f.first }.padding(horizontal = 16.dp, vertical = 10.dp))
+                                }
+                            }
+                        }
+                    }
                     Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x1AFFFFFF)))
                     Row(
                         Modifier.fillMaxWidth().graphicsLayer { translationX = shakeX.value }.then(if (badFlash) Modifier.background(Color(0x33FF3B30)) else Modifier).padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 14.dp),
@@ -409,6 +439,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                         BasicTextField(
                             value = text, onValueChange = { text = it },
                             modifier = Modifier.weight(1f).focusRequester(replyFocus),
+                            visualTransformation = androidx.compose.ui.text.input.VisualTransformation { tx -> val sb = androidx.compose.ui.text.AnnotatedString.Builder(tx.text); mentions.keys.forEach { n -> var i = tx.text.indexOf(n); while (n.isNotEmpty() && i >= 0) { sb.addStyle(androidx.compose.ui.text.SpanStyle(color = CBlue), i, i + n.length); i = tx.text.indexOf(n, i + n.length) } }; androidx.compose.ui.text.input.TransformedText(sb.toAnnotatedString(), androidx.compose.ui.text.input.OffsetMapping.Identity) },
                             textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
                             cursorBrush = SolidColor(CBlue),
                             maxLines = 4,
