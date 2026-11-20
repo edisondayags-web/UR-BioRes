@@ -159,9 +159,10 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
         }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(shownName, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { showProfile = true })
-                if (hasBadge || (c.uid.isNotBlank() && c.uid == JobSocial.uid() && isJobAdmin())) {
+                val cGold = rememberIsGold(c.uid) || (c.uid.isNotBlank() && c.uid == JobSocial.uid() && isJobAdmin())
+                if (hasBadge || cGold) {
                     Spacer(Modifier.width(4.dp))
-                    VerifiedBadge(13.dp)
+                    VerifiedBadge(13.dp, gold = cGold)
                 }
                 Spacer(Modifier.width(6.dp))
                 Text(JobSocial.ago(c.at), color = CMuted, fontSize = 11.sp)
