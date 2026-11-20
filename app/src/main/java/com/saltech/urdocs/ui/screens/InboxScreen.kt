@@ -42,7 +42,7 @@ import androidx.compose.material.icons.outlined.Notifications
 private data class InboxItem(
     val id: String, val kind: String, val title: String,
     val line1: String, val label: String, val time: String,
-    val unread: Boolean, val jobId: String
+    val unread: Boolean, val jobId: String, val commentId: String = ""
 )
 
 private fun kindColor(k: String) = when (k) {
@@ -141,7 +141,7 @@ fun InboxScreen(
             all.clear()
             all.addAll(list.map { n ->
                 val lbl = when (n.type) { "like" -> "Like"; "comment" -> "Comment"; "reply" -> "Reply"; "share" -> "Share"; "contact" -> "Contact"; "expired" -> "Expired"; "mention" -> "Mention"; "badge_approved", "badge_declined", "badge_revoked" -> "Blue badge"; else -> "" }
-                InboxItem(n.id, n.type, n.fromName, n.text, lbl, JobSocial.ago(n.at), !n.read, n.jobId)
+                InboxItem(n.id, n.type, n.fromName, n.text, lbl, JobSocial.ago(n.at), !n.read, n.jobId, n.commentId)
             })
             loaded = true
         }
@@ -308,7 +308,7 @@ fun InboxScreen(
                                         } else {
                                             if (n.unread) { upd(n.id) { x -> x.copy(unread = false) }; JobSocial.markRead(n.id) }
                                             if (n.kind == "founder_follow") founderMsg = true else if (n.kind == "badge_approved" || n.kind == "badge_declined" || n.kind == "badge_revoked") badgeMsg = n
-                                            else if (n.kind == "expired") { if (n.jobId.isNotBlank()) JobSocial.pendingRepostJobId = n.jobId; onPost() } else if (n.jobId.isNotBlank()) { if (n.kind == "comment" || n.kind == "reply") JobSocial.pendingCommentJobId = n.jobId; onOpenPost(n.jobId) }
+                                            else if (n.kind == "expired") { if (n.jobId.isNotBlank()) JobSocial.pendingRepostJobId = n.jobId; onPost() } else if (n.jobId.isNotBlank()) { if (n.kind == "comment" || n.kind == "reply" || n.commentId.isNotBlank()) JobSocial.pendingCommentJobId = n.jobId; JobSocial.pendingCommentId = n.commentId.takeIf { it.isNotBlank() }; onOpenPost(n.jobId) }
                                         }
                                     }
                                     .padding(horizontal = 10.dp, vertical = 8.dp),

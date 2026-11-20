@@ -1,4 +1,6 @@
 package com.saltech.urdocs.ui.screens
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.animation.AnimatedVisibility
@@ -66,6 +68,7 @@ internal class JobComment(val name: String, val text: String, val id: String = "
     var liked by mutableStateOf(false)
     var likes by mutableStateOf(0)
     var open by mutableStateOf(false)
+    var flash by mutableStateOf(false)
     val replies = mutableStateListOf<JobComment>()
 }
 
@@ -114,7 +117,7 @@ private fun CLike(c: JobComment, jobId: String) {
         Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
             c.liked = !c.liked
             c.likes += if (c.liked) 1 else -1
-            if (c.id.isNotBlank()) JobSocial.setCommentLike(jobId, c.id, c.liked) { c.liked = !c.liked; c.likes += if (c.liked) 1 else -1 }
+            if (c.id.isNotBlank()) JobSocial.setCommentLike(jobId, c.id, c.liked, c.uid) { c.liked = !c.liked; c.likes += if (c.liked) 1 else -1 }
         }.padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -145,9 +148,10 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
     val ctxC = androidx.compose.ui.platform.LocalContext.current
     val hidePrefs = remember { ctxC.getSharedPreferences("ur_prefs", android.content.Context.MODE_PRIVATE) }
     var hidden by remember(c.id) { mutableStateOf(c.id.isNotBlank() && (hidePrefs.getStringSet("hidden_comments", emptySet()) ?: emptySet()).contains(c.id)) }
+    val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "p").animateFloat(0.2f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(600), androidx.compose.animation.core.RepeatMode.Reverse), label = "a")
     if (hidden) return
     if (showProfile) UserProfileFullDialog(c.uid, shownName, onClose = { showProfile = false })
-    Row(Modifier.fillMaxWidth().padding(start = if (reply) 60.dp else 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
+    Row(Modifier.fillMaxWidth().then(if (c.flash) Modifier.border(2.dp, Color.Red.copy(alpha = pulse), RoundedCornerShape(10.dp)) else Modifier).padding(start = if (reply) 60.dp else 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
         CAvatar(shownName, if (reply) 26 else 34, info?.photo, Modifier.clickable { showProfile = true })
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f).pointerInput(c.id, targetGold) {
@@ -232,12 +236,24 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
     var badFlash by remember { mutableStateOf(false) }
     var replyTo by remember { mutableStateOf<JobComment?>(null) }
     val replyFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-    LaunchedEffect(replyTo) { if (replyTo != null) { kotlinx.coroutines.delay(100); try { replyFocus.requestFocus() } catch (e: Exception) {} } }
+    LaunchedEffect(replyTo) { if (replyTo != null) { state.items.forEach { p -> p.flash = false; p.replies.forEach { it.flash = false } }; kotlinx.coroutines.delay(100); try { replyFocus.requestFocus() } catch (e: Exception) {} } }
     var reportTarget by remember { mutableStateOf<JobComment?>(null) }
     var deleteTarget by remember { mutableStateOf<JobComment?>(null) }
     var settled by remember { mutableStateOf(false) }
     val vis = remember { MutableTransitionState(false).apply { targetState = true } }
     val listState = rememberLazyListState()
+    LaunchedEffect(state.items.size) {
+        val tid = JobSocial.pendingCommentId ?: return@LaunchedEffect
+        val idx = state.items.indexOfFirst { it.id == tid || it.replies.any { r -> r.id == tid } }
+        if (idx < 0) return@LaunchedEffect
+        JobSocial.pendingCommentId = null
+        val parent = state.items[idx]
+        val target = if (parent.id == tid) parent else parent.replies.first { it.id == tid }
+        if (target !== parent) parent.open = true
+        kotlinx.coroutines.delay(400)
+        listState.animateScrollToItem(idx)
+        target.flash = true
+    }
     val scope = rememberCoroutineScope()
     val none = remember { MutableInteractionSource() }
     LaunchedEffect(Unit) { delay(900); settled = true }

@@ -13,10 +13,11 @@ internal object JobSocial {
     var pendingJobId: String? = null
     var pendingProfileUid: String? = null
     var pendingCommentJobId: String? = null
+    var pendingCommentId: String? = null
     var pendingRepostJobId: String? = null
 
     class CommentRow(val id: String, val uid: String, val name: String, val text: String, val parentId: String, val at: Long, val jobId: String = "")
-    class Notif(val id: String, val type: String, val fromName: String, val text: String, val at: Long, val read: Boolean, val jobId: String = "")
+    class Notif(val id: String, val type: String, val fromName: String, val text: String, val at: Long, val read: Boolean, val jobId: String = "", val commentId: String = "")
 
     fun uid(): String? = FirebaseAuth.getInstance().currentUser?.takeIf { !it.isAnonymous }?.uid
 
@@ -26,11 +27,11 @@ internal object JobSocial {
         return n.take(30)
     }
 
-    fun sendNotif(toUid: String, type: String, jobId: String, text: String) {
+    fun sendNotif(toUid: String, type: String, jobId: String, text: String, commentId: String = "") {
         val me = uid() ?: return
         if (toUid.isBlank() || toUid == me) return
         if (type == "like" || type == "share" || type == "contact") {
-            val key = "$type|$jobId|$me"
+            val key = "$type|$jobId|$me|$commentId"
             val now = System.currentTimeMillis()
             if (now - (lastSent[key] ?: 0L) < 600000L) return
             lastSent[key] = now
@@ -41,6 +42,7 @@ internal object JobSocial {
             "fromName" to myName(),
             "type" to type,
             "jobId" to jobId,
+            "commentId" to commentId,
             "text" to text.take(120),
             "read" to false,
             "createdAt" to FieldValue.serverTimestamp()
@@ -125,10 +127,10 @@ internal object JobSocial {
                 FeedRanker.bump(ownerUid, 2)
                 notifyMentions(jobId, text, "comment")
                 if (parentId.isEmpty()) {
-                    sendNotif(ownerUid, "comment", jobId, "commented: $text")
+                    sendNotif(ownerUid, "comment", jobId, "commented: $text", r.id)
                 } else {
-                    sendNotif(parentUid, "reply", jobId, "replied: $text")
-                    if (ownerUid != parentUid) sendNotif(ownerUid, "comment", jobId, "commented: $text")
+                    sendNotif(parentUid, "reply", jobId, "replied: $text", r.id)
+                    if (ownerUid != parentUid) sendNotif(ownerUid, "comment", jobId, "commented: $text", r.id)
                 }
             }
             .addOnFailureListener { onResult(null) }
@@ -168,7 +170,7 @@ internal object JobSocial {
                     Notif(
                         d.id, d.getString("type") ?: "", d.getString("fromName") ?: "User",
                         d.getString("text") ?: "", d.getTimestamp("createdAt")?.toDate()?.time ?: 0L,
-                        d.getBoolean("read") ?: false, d.getString("jobId") ?: ""
+                        d.getBoolean("read") ?: false, d.getString("jobId") ?: "", d.getString("commentId") ?: ""
                     )
                 }.sortedByDescending { it.at })
             }
@@ -265,11 +267,11 @@ internal object JobSocial {
             .addOnFailureListener { onDone(false) }
     }
 
-    fun setCommentLike(jobId: String, commentId: String, like: Boolean, onFail: () -> Unit) {
+    fun setCommentLike(jobId: String, commentId: String, like: Boolean, ownerUid: String = "", onFail: () -> Unit) {
         val me = uid()
         if (me == null) { onFail(); return }
         val ref = db.collection("jobs").document(jobId).collection("comments").document(commentId).collection("likes").document(me)
-        if (like) ref.set(hashMapOf<String, Any>("uid" to me, "createdAt" to FieldValue.serverTimestamp())).addOnFailureListener { onFail() }
+        if (like) ref.set(hashMapOf<String, Any>("uid" to me, "createdAt" to FieldValue.serverTimestamp())).addOnSuccessListener { sendNotif(ownerUid, "like", jobId, "liked your comment", commentId) }.addOnFailureListener { onFail() }
         else ref.delete().addOnFailureListener { onFail() }
     }
 
