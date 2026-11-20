@@ -141,6 +141,7 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
     }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val shownName = info?.nick?.takeIf { it.isNotBlank() } ?: c.name
+    val targetGold = rememberIsGold(c.uid)
     val ctxC = androidx.compose.ui.platform.LocalContext.current
     val hidePrefs = remember { ctxC.getSharedPreferences("ur_prefs", android.content.Context.MODE_PRIVATE) }
     var hidden by remember(c.id) { mutableStateOf(c.id.isNotBlank() && (hidePrefs.getStringSet("hidden_comments", emptySet()) ?: emptySet()).contains(c.id)) }
@@ -149,9 +150,9 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
     Row(Modifier.fillMaxWidth().padding(start = if (reply) 60.dp else 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
         CAvatar(shownName, if (reply) 26 else 34, info?.photo, Modifier.clickable { showProfile = true })
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f).pointerInput(c.id) {
+        Column(Modifier.weight(1f).pointerInput(c.id, targetGold) {
             detectTapGestures(onLongPress = {
-                if (c.uid.isNotBlank() && c.uid != JobSocial.uid()) {
+                if (c.uid.isNotBlank() && c.uid != JobSocial.uid() && !targetGold) {
                     haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                     onReport()
                 }
@@ -192,7 +193,7 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
                             }
                             ctxC.startActivity(android.content.Intent.createChooser(send, "Share comment").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                         })
-                        if (!mine && c.uid.isNotBlank()) {
+                        if (!mine && c.uid.isNotBlank() && !targetGold) {
                             androidx.compose.material3.DropdownMenuItem(text = { Text("Report comment", color = Color.White) }, onClick = { menu = false; onReport() })
                         }
                         if (mine || isJobAdmin()) {

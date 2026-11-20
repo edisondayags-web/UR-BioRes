@@ -359,7 +359,19 @@ internal fun ReportsDialog(onClose: () -> Unit) {
             .addOnFailureListener { busy = false; Toast.makeText(ctx, "Failed, check rules/login", Toast.LENGTH_SHORT).show() }
     }
 
-    fun apply(g: RGroup, act: String, dur: String, reason: String, delC: Boolean) {
+    fun apply(g: RGroup, act: String, dur: String, reason: String, delC: Boolean, checked: Boolean = false) {
+        if (!checked && g.targetUid.isNotBlank()) {
+            busy = true
+            FirebaseFirestore.getInstance().collection("users").document(g.targetUid).get()
+                .addOnSuccessListener { d ->
+                    if (d.getString("badgeType") == "gold") {
+                        Toast.makeText(ctx, "Founder can't be actioned", Toast.LENGTH_SHORT).show()
+                        resolveOnly(g)
+                    } else apply(g, act, dur, reason, delC, true)
+                }
+                .addOnFailureListener { busy = false; Toast.makeText(ctx, "Check failed, try again", Toast.LENGTH_SHORT).show() }
+            return
+        }
         busy = true
         val db = FirebaseFirestore.getInstance()
         val b = db.batch()
