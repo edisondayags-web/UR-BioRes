@@ -297,22 +297,6 @@ private fun JobCenterMsg(t: String) {
 
 @Composable
 private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xFF3D8BFF), scale: Float = 1f, index: Int = 0, outlined: Boolean = false, mirror: Boolean = false, divider: Boolean = false, onClick: () -> Unit) {
-    val pump by rememberInfiniteTransition(label = "pump").animateFloat(
-        initialValue = 1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = keyframes {
-                durationMillis = 1400
-                1f at 0
-                1.22f at 250
-                0.96f at 420
-                1f at 630
-                1f at 1400
-            },
-            initialStartOffset = StartOffset(index * 180)
-        ),
-        label = "pumpScale"
-    )
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -370,7 +354,6 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     val fx = rememberInfiniteTransition(label = "feedFx")
     val glowA by fx.animateFloat(initialValue = 0.4f, targetValue = 0.4f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 4000; 0.4f at 0; 1f at 2000; 0.4f at 4000 }), label = "glowA")
     val cardA by fx.animateFloat(initialValue = 0.4f, targetValue = 0.4f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 2400; 0.4f at 0; 1f at 1200; 0.4f at 2400 }), label = "cardA")
-    val nudge by fx.animateFloat(initialValue = 0f, targetValue = 0f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 1200; 0f at 0; 5f at 600; 0f at 1200 }), label = "nudge")
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E)).pointerInput(p.id) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
