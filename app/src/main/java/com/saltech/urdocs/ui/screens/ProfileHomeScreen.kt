@@ -498,7 +498,7 @@ Box(
                 extras = listOfNotNull(
                     UrMenuExtra(Icons.Outlined.Edit, "Edit my info") { onEditInfo() },
                     if (isJobAdmin()) UrMenuExtra(Icons.Outlined.AdminPanelSettings, "Admin dashboard") { showDash = true } else null,
-                    UrMenuExtra(Icons.Outlined.Verified, "Apply for blue badge") { showBadge = true },
+                    UrMenuExtra(Icons.Outlined.Verified, if (myBadge) "You're already verified" else "Apply for blue badge") { if (!myBadge) showBadge = true },
                     UrMenuExtra(Icons.Outlined.Settings, "Settings") { onSettings() },
                     if (loggedIn) UrMenuExtra(Icons.Outlined.PowerSettingsNew, "Log out") {
                         val fa = FirebaseAuth.getInstance(); fa.signOut(); fa.signInAnonymously(); user = null; Toast.makeText(ctx, "You have been logged out, mylove", Toast.LENGTH_SHORT).show()
