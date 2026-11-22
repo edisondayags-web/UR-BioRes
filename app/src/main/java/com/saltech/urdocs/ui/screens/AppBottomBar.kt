@@ -130,7 +130,7 @@ fun AppBottomBar(
                         Icon(
                             Icons.Filled.AutoAwesome, null, tint = c,
                             modifier = Modifier.align(Alignment.TopEnd).offset(x = 7.dp, y = (-6).dp).size(12.dp)
-                                .graphicsLayer(scaleX = tw, scaleY = tw, alpha = tw)
+                                .graphicsLayer { scaleX = tw; scaleY = tw; alpha = tw }
                         )
                     }
                     if (t.key == "inbox" && unread > 0) {
