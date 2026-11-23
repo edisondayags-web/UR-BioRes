@@ -177,3 +177,23 @@ exports.purgeExpiredHolds = onSchedule("every 24 hours", async () => {
     if (x.holdKind === "terms" && x.status === "held" && !x.appealMsg) await wipeUser(d.id);
   }
 });
+
+exports.geminiChat = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 60 }, async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Login required.");
+  const d = request.data || {};
+  const model = String(d.model || "");
+  if (!/^gemini[a-z0-9.\-]*$/.test(model)) throw new HttpsError("invalid-argument", "Bad model.");
+  const b = d.body;
+  if (!b || !Array.isArray(b.contents) || b.contents.length === 0) throw new HttpsError("invalid-argument", "Bad body.");
+  const safe = { contents: b.contents };
+  if (b.systemInstruction) safe.systemInstruction = b.systemInstruction;
+  if (b.generationConfig) safe.generationConfig = b.generationConfig;
+  const payload = JSON.stringify(safe);
+  if (payload.length > 6000000) throw new HttpsError("invalid-argument", "Too large.");
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY.value() },
+    body: payload
+  });
+  return { code: r.status, text: await r.text() };
+});
