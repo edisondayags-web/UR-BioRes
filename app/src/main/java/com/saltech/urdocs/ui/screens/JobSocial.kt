@@ -11,6 +11,7 @@ internal object JobSocial {
     private val db get() = FirebaseFirestore.getInstance()
     private val lastSent = HashMap<String, Long>()
     var pendingJobId: String? = null
+    var openPost: ((String) -> Unit)? = null
     var pendingProfileUid: String? = null
     var pendingCommentJobId: String? = null
     var pendingCommentId: String? = null

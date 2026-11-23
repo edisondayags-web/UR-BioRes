@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
                 if (blk != null) {
                     BlockedScreen(blk)
                 } else if (isConnected) {
+                androidx.compose.runtime.SideEffect { com.saltech.urdocs.ui.screens.JobSocial.openPost = { id -> com.saltech.urdocs.ui.screens.JobSocial.pendingJobId = id; navController.navigate(Screen.PostJob.route) } }
                 NavHost(navController = navController, startDestination = Screen.PostJob.route) {
                     composable(Screen.Home.route) {
                         HomeScreen(onNavigate = { route -> navController.navigate(route) })

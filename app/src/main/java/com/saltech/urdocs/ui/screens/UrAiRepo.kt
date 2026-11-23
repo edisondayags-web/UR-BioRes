@@ -242,7 +242,7 @@ CLARIFICATIONS:
 
         val jobsBlock = when {
             !isJobAsk -> ""
-            jobs.isNotEmpty() -> "\n\nDATA NG JOBS:\n" + jobs.take(5).joinToString("\n\n") {
+            jobs.isNotEmpty() -> "\n\nDATA NG JOBS:\n" + jobs.take(10).joinToString("\n\n") {
                 "- ${it.title}\n${it.snippet.take(400)}\nApply: ${it.link}"
             }
             else -> "\n\nWALA pang listing sa database para sa lugar/trabahong ito. " +

@@ -26,7 +26,7 @@ fun rememberTabUriHandler(): UriHandler {
     return remember(ctx) {
         object : UriHandler {
             override fun openUri(uri: String) {
-                if (uri.startsWith("http", true)) openTab(ctx, uri)
+                if (uri.contains("ur-biores-e6db4.web.app/p/") && JobSocial.openPost != null) JobSocial.openPost?.invoke(uri.substringAfter("/p/").substringBefore("?").substringBefore("/")) else if (uri.startsWith("http", true)) openTab(ctx, uri)
                 else try {
                     ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (_: Exception) {}

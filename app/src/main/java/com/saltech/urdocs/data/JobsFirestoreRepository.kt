@@ -56,15 +56,14 @@ object JobsFirestoreRepository {
                             if (desc.isNotBlank()) append("\n$desc\n")
                             if (req.isNotBlank()) append("\nRequirements: $req\n")
                             if (contact.isNotBlank()) append("\nContact: $contact")
-                            if (d.getString("source") == "user-post") append("\n(User post, no link, contact only)")
                         }.trim()
                         JobResult(
                             title = if (company.isNotBlank()) "$title - $company" else title,
-                            link = d.getString("applyUrl") ?: "",
+                            link = (d.getString("applyUrl") ?: "").ifBlank { "https://ur-biores-e6db4.web.app/p/" + d.id },
                             snippet = details
                         )
                     }
-                cont.resume(list)
+                cont.resume(list.take(10))
             }
             .addOnFailureListener { cont.resume(emptyList()) }
     }
