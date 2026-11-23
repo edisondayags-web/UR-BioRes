@@ -216,7 +216,7 @@ CLARIFICATIONS:
         val tokens = lastUser.lowercase().split(Regex("[^a-z0-9ñ]+"))
         val isCorrection = tokens.any { it in CORRECTION_WORDS } && history.size >= 3
         val isFactAsk = SEARCH_WORDS.any { lastUser.lowercase().contains(it) }
-        val needJobSearch = isJobAsk && jobs.isEmpty()
+        val needJobSearch = false
         val rawQuery = when {
             image != null -> ""
             needJobSearch -> recent
@@ -246,11 +246,7 @@ CLARIFICATIONS:
                 "- ${it.title}\n${it.snippet.take(400)}\nApply: ${it.link}"
             }
             else -> "\n\nWALA pang listing sa database para sa lugar/trabahong ito. " +
-                "Gamitin ang SEARCH RESULTS para humanap ng totoong job posting, hiring, o job fair sa lugar na iyon, kasama ang maliliit na lokal na post. " +
-                "Pumili ng hanggang 3 lang. Ilagay ang pangalan ng kumpanya o source at ang link. " +
-                "Gamitin LANG ang nasa SEARCH RESULTS. HUWAG mag-imbento ng bakante, sweldo, contact, o link. " +
-                "Mag-ingat sa scam: iwasan o i-warn ang mga post na humihingi ng bayad, deposit, o personal na ID bago mag-apply. " +
-                "Kung walang nakita, sabihin nang tapat at magbigay ng tips (PESO, Facebook job groups, JobStreet) at ano ang dadalhin."
+                "Wala pang post sa app para sa lugar o trabahong ito. Sabihin nang tapat at maikli na wala pang nag-post doon sa app at ayusin ang tono para hindi malungkot ang user. HUWAG mag-imbento ng bakante, sweldo, contact, o link, at HUWAG magbigay ng ibang website o job site. Magbigay lang ng maikling tip (PESO sa munisipyo) at ano ang dadalhin."
         }
         val seriousBlock = if (isJobAsk) "\n\nSERYOSONG MODE (job research): Magsalita nang magalang at propesyonal, pero mainit pa rin. WALANG biro, mura, bastos na salita, pang-aasar, o malalanding emoji. Maikli, malinaw, at nakatuon sa trabaho ang sagot." else ""
         val exhaustedBlock = if (exhausted && !resume && !biodata) "\n\nLIMIT NA ANG JOB SEARCH (limit na ang job search, mag-reset in " + resetIn + "): BAWAL banggitin, ilista, o ulitin ang anumang trabaho, hiring, job posting, kumpanya, o link, kahit galing sa dating usapan. HUWAG mag-alok na maghanap ng trabaho. Kung humingi ang user ng trabaho o hiring, sabihin lang nang maikli at mainit na limit na ang job search at kwentuhan na lang muna. Sumagot sa ibang usapan nang normal. Kapag sumagot ang user ng \"sige\", \"oo\", o hindi na humihingi ng trabaho, kwentuhan mo siya sa kahit anong paksa (kwento, biro, tanong) at HUWAG nang ulitin ang pagsabing limit na ang job search." else ""
