@@ -188,6 +188,7 @@ exports.geminiChat = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 60 }, a
   const safe = { contents: b.contents };
   if (b.systemInstruction) safe.systemInstruction = b.systemInstruction;
   if (b.generationConfig) safe.generationConfig = b.generationConfig;
+  if (d.search === true) safe.tools = [{ google_search: {} }];
   const payload = JSON.stringify(safe);
   if (payload.length > 6000000) throw new HttpsError("invalid-argument", "Too large.");
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {

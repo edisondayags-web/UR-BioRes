@@ -30,8 +30,8 @@ ABUSE RULE: Kapag ang HULING mensahe ng user ay may mura, insulto, bastos, sexua
     }
 
     // Calls the geminiChat Cloud Function so the key stays on the server. Blocking: run on Dispatchers.IO.
-    private fun callGemini(body: JSONObject): Pair<Int, String> {
-        val payload = hashMapOf("model" to MODEL, "body" to toAny(body))
+    private fun callGemini(body: JSONObject, search: Boolean = false): Pair<Int, String> {
+        val payload = hashMapOf("model" to MODEL, "body" to toAny(body), "search" to search)
         val res = com.google.android.gms.tasks.Tasks.await(
             com.google.firebase.functions.FirebaseFunctions.getInstance()
                 .getHttpsCallable("geminiChat").call(payload),
@@ -161,7 +161,7 @@ CLARIFICATIONS:
     private val CORRECTION_WORDS = setOf("mali", "wrong", "incorrect", "daw")
     private val SEARCH_WORDS = listOf(
         "zip", "address", "contact", "hotline", "requirement", "magkano",
-        "opisina", "portal", "website", "philhealth", "pag-ibig", "pagibig", "nbi"
+        "opisina", "portal", "website", "philhealth", "pag-ibig", "pagibig", "nbi", "balita", "news", "latest", "current", "presyo", "price", "panahon", "weather", "bagyo", "sweldo", "minimum wage", "2025", "2026", "sino ang", "who is"
     )
 
     // Gumagawa ng malinis na search query mula sa usapan (maikli, walang tools).
@@ -256,7 +256,7 @@ CLARIFICATIONS:
         val systemText = when {
             resume -> RESUME_SYSTEM
             biodata -> BIODATA_SYSTEM
-            else -> SYSTEM + SHORT_RULE + HIRING_RULES + exhaustedBlock + jobsBlock + searchBlock + seriousBlock + ABUSE_RULE + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
+            else -> SYSTEM + "\n\nTODAY (Manila): " + java.text.SimpleDateFormat("EEEE, MMMM d, yyyy", java.util.Locale.ENGLISH).apply { timeZone = java.util.TimeZone.getTimeZone("Asia/Manila") }.format(java.util.Date()) + ". Use this for any question about the date.\n" + SHORT_RULE + HIRING_RULES + exhaustedBlock + jobsBlock + searchBlock + seriousBlock + ABUSE_RULE + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
         }
 
         return try {
@@ -285,7 +285,7 @@ CLARIFICATIONS:
                     JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemText)))
                 )
 
-            val (code, txt) = callGemini(body)
+            val (code, txt) = callGemini(body, search = !resume && !biodata)
             if (code !in 200..299) {
                 val errBody = txt.take(500)
                 android.util.Log.e("UrAiRepo", "Gemini HTTP $code: $errBody")
