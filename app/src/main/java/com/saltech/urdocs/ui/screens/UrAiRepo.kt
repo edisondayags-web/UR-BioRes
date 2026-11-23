@@ -21,6 +21,25 @@ ABUSE RULE: Kapag ang HULING mensahe ng user ay may mura, insulto, bastos, sexua
     private fun isSeekerPost(title: String) = seekerRegex.containsMatchIn(title)
     @Volatile var userNick: String = ""
     private const val MODEL = "gemini-3.5-flash-lite"
+
+    private fun toAny(v: Any?): Any? = when (v) {
+        is JSONObject -> v.keys().asSequence().associateWith { toAny(v.get(it)) }
+        is JSONArray -> (0 until v.length()).map { toAny(v.get(it)) }
+        JSONObject.NULL -> null
+        else -> v
+    }
+
+    // Calls the geminiChat Cloud Function so the key stays on the server. Blocking: run on Dispatchers.IO.
+    private fun callGemini(body: JSONObject): Pair<Int, String> {
+        val payload = hashMapOf("model" to MODEL, "body" to toAny(body))
+        val res = com.google.android.gms.tasks.Tasks.await(
+            com.google.firebase.functions.FirebaseFunctions.getInstance()
+                .getHttpsCallable("geminiChat").call(payload),
+            60, java.util.concurrent.TimeUnit.SECONDS
+        )
+        val m = res.data as Map<*, *>
+        return Pair((m["code"] as Number).toInt(), m["text"] as String)
+    }
     private const val MARKER = "###RESUME_READY###"
 
     private const val SHORT_RULE = "\n\nSHORT REPLY RULE: Keep replies short, 1 to 3 sentences by default. A greeting gets a one-line reply. Only go longer when the user asks for details, a list, a letter, resume, or biodata. No long intros.\n"
@@ -152,15 +171,7 @@ CLARIFICATIONS:
             "Isama ang trabaho at lugar kung nabanggit. " +
             "Kung job search at walang malinaw na lugar sa usapan, sagutin lang ng: NONE. " +
             "Sagot: ang query lang, walang paliwanag, walang quotes."
-        val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
-            .openConnection() as HttpURLConnection
         return try {
-            conn.requestMethod = "POST"
-            conn.connectTimeout = 8000
-            conn.readTimeout = 12000
-            conn.doOutput = true
-            conn.setRequestProperty("Content-Type", "application/json")
-            conn.setRequestProperty("x-goog-api-key", BuildConfig.GEMINI_API_KEY)
             val body = JSONObject()
                 .put(
                     "contents",
@@ -176,9 +187,8 @@ CLARIFICATIONS:
                     "systemInstruction",
                     JSONObject().put("parts", JSONArray().put(JSONObject().put("text", instr)))
                 )
-            conn.outputStream.use { it.write(body.toString().toByteArray()) }
-            if (conn.responseCode !in 200..299) return raw.take(120)
-            val txt = conn.inputStream.bufferedReader().readText()
+            val (code0, txt) = callGemini(body)
+            if (code0 !in 200..299) return raw.take(120)
             val out = JSONObject(txt).getJSONArray("candidates").getJSONObject(0)
                 .getJSONObject("content").getJSONArray("parts").getJSONObject(0)
                 .optString("text").trim().trim('"')
@@ -186,7 +196,6 @@ CLARIFICATIONS:
         } catch (e: Exception) {
             raw.take(120)
         } finally {
-            conn.disconnect()
         }
     }
 
@@ -254,15 +263,7 @@ CLARIFICATIONS:
             else -> SYSTEM + SHORT_RULE + HIRING_RULES + exhaustedBlock + jobsBlock + searchBlock + seriousBlock + ABUSE_RULE + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
         }
 
-        val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
-            .openConnection() as HttpURLConnection
         return try {
-            conn.requestMethod = "POST"
-            conn.connectTimeout = 15000
-            conn.readTimeout = 40000
-            conn.doOutput = true
-            conn.setRequestProperty("Content-Type", "application/json")
-            conn.setRequestProperty("x-goog-api-key", BuildConfig.GEMINI_API_KEY)
 
             val contents = JSONArray()
             histForAi.takeLast(if (resume || biodata) 30 else 10).forEach { (role, text) ->
@@ -287,17 +288,15 @@ CLARIFICATIONS:
                     "systemInstruction",
                     JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemText)))
                 )
-            conn.outputStream.use { it.write(body.toString().toByteArray()) }
 
-            val code = conn.responseCode
+            val (code, txt) = callGemini(body)
             if (code !in 200..299) {
-                val errBody = try { conn.errorStream?.bufferedReader()?.readText()?.take(500) } catch (e: Exception) { null }
+                val errBody = txt.take(500)
                 android.util.Log.e("UrAiRepo", "Gemini HTTP $code: $errBody")
                 if (code == 429) return "I'm busy right now luv, the limit has been reached. Please try again later 🩵"
                 return "Down Server I'm sorry, try again any time you want"
             }
 
-            val txt = conn.inputStream.bufferedReader().readText()
             val groundSources = try {
                 val gc = JSONObject(txt).getJSONArray("candidates").getJSONObject(0)
                     .optJSONObject("groundingMetadata")?.optJSONArray("groundingChunks")
@@ -322,7 +321,6 @@ CLARIFICATIONS:
         } catch (e: Exception) {
             "No internet or there's a connection problem."
         } finally {
-            conn.disconnect()
         }
     }
 
