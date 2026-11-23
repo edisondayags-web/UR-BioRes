@@ -874,12 +874,13 @@ private fun PostOptionsSheet(
     onEdit: () -> Unit = {}, onDelete: () -> Unit = {}, onCopy: (() -> Unit)? = null, canReport: Boolean = true
 ) {
     val vis = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { onDismiss() }) {
+    run {
+        androidx.activity.compose.BackHandler(onBack = onDismiss)
+        Box(Modifier.fillMaxSize().background(Color(0x8C000000)).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { onDismiss() }) {
             androidx.compose.animation.AnimatedVisibility(
                 visibleState = vis,
                 modifier = Modifier.align(Alignment.BottomCenter),
-                enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(200)) { it } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween<Float>(150))
+                enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(120)) { it } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween<Float>(100))
             ) {
                 Column(
                     Modifier.fillMaxWidth()
