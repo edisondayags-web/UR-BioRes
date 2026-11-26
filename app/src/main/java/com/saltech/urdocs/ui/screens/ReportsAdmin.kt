@@ -1,4 +1,5 @@
 package com.saltech.urdocs.ui.screens
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 
 import android.widget.Toast
@@ -423,16 +424,17 @@ internal fun ReportsDialog(onClose: () -> Unit) {
                     Text("Reports", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, "Close", tint = Color.White) }
                 }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RaChip("Comments (" + nComments + ")", tab == "comment", Modifier.weight(1f)) { tab = "comment" }
-                    RaChip("Accounts (" + nAccounts + ")", tab == "account", Modifier.weight(1f)) { tab = "account" }
-                    RaChip("Restricted (" + restr.size + ")", tab == "restricted", Modifier.weight(1f), RaOrange) { tab = "restricted" }
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RaChip("Comments (" + nComments + ")", tab == "comment", Modifier) { tab = "comment" }
+                    RaChip("Accounts (" + nAccounts + ")", tab == "account", Modifier) { tab = "account" }
+                    RaChip("Restricted (" + restr.size + ")", tab == "restricted", Modifier, RaOrange) { tab = "restricted" }
+                    RaChip("Appeals (" + restr.count { it.appeal.isNotBlank() } + ")", tab == "appeals", Modifier, Color(0xFF6FE3A0)) { tab = "appeals" }
                 }
                 if (failed) Text("Couldn't load. Check the Firestore rules.", color = Color(0xFFFF8A80), fontSize = 13.sp, modifier = Modifier.padding(16.dp))
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (tab == "restricted") {
-                        if (restr.isEmpty()) item { Text("No restricted users.", color = RaDim, fontSize = 13.sp) }
-                        items(restr, key = { it.kind + it.uid }) { u ->
+                    if (tab == "restricted" || tab == "appeals") {
+                        if (if (tab == "appeals") restr.none { it.appeal.isNotBlank() } else restr.isEmpty()) item { Text(if (tab == "appeals") "No appeals yet." else "No restricted users.", color = RaDim, fontSize = 13.sp) }
+                        items(if (tab == "appeals") restr.filter { it.appeal.isNotBlank() } else restr, key = { it.kind + it.uid }) { u ->
 Column(Modifier.fillMaxWidth().background(RaCard, RoundedCornerShape(16.dp)).padding(16.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(44.dp).background(RaOrange, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
@@ -483,10 +485,10 @@ Column(Modifier.fillMaxWidth().background(RaCard, RoundedCornerShape(16.dp)).pad
 }
                         }
                     }
-                    if (tab != "restricted" && loaded && groups.isEmpty()) {
+                    if (tab != "restricted" && tab != "appeals" && loaded && groups.isEmpty()) {
                         item { Text("No open reports.", color = RaDim, fontSize = 13.sp) }
                     }
-                    items(if (tab == "restricted") emptyList<RGroup>() else groups, key = { it.type + it.key }) { g ->
+                    items(if (tab == "restricted" || tab == "appeals") emptyList<RGroup>() else groups, key = { it.type + it.key }) { g ->
                         Column(Modifier.fillMaxWidth().background(RaCard, RoundedCornerShape(12.dp)).padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(g.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))

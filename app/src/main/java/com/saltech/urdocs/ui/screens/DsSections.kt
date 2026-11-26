@@ -373,7 +373,31 @@ private fun DsTile(
 }
 
 @Composable
-internal fun DsReportsCard(comments: Int, accounts: Int, todayComments: Int, held: Int, onOpen: () -> Unit) {
+private fun DsRepRow(label: String, count: Int, accent: Color, pulse: Boolean, tag: String?, onOpen: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    val on = pulse && count > 0
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "rep")
+    val a = t.animateFloat(0.25f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse), label = "a").value
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .clip(shape).background(DsInner, shape)
+            .border(BorderStroke(if (on) 2.dp else 1.dp, if (on) accent.copy(alpha = a) else DsBorder), shape)
+            .clickable { onOpen() }
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        DsDot(if (on) accent.copy(alpha = a) else accent)
+        Spacer(Modifier.width(14.dp))
+        Text(label, color = DsText, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        if (tag != null) {
+            Text(tag, color = accent, fontSize = 12.sp, fontFamily = Mono, modifier = Modifier.padding(end = 12.dp))
+        }
+        Text("$count", color = DsText, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = Mono)
+    }
+}
+
+@Composable
+internal fun DsReportsCard(comments: Int, accounts: Int, todayComments: Int, held: Int, appeals: Int = 0, onOpen: () -> Unit) {
     DsCard(
         Modifier.fillMaxWidth(),
         borderColor = if (comments + accounts + held > 0) DsRed.copy(alpha = 0.5f) else DsBorder
@@ -385,22 +409,11 @@ internal fun DsReportsCard(comments: Int, accounts: Int, todayComments: Int, hel
         Spacer(Modifier.height(14.dp))
         DsDivider()
         Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            DsTile(
-                Modifier.weight(1f), "Comments", comments,
-                if (todayComments > 0) "+$todayComments today" else null, DsRed,
-                "Needs review", onOpen
-            )
-            DsTile(
-                Modifier.weight(1f), "Accounts", accounts,
-                if (accounts > 0) "pending" else null, DsAmber,
-                "Needs review", onOpen
-            )
-            DsTile(
-                Modifier.weight(1f), "Held", held,
-                if (held > 0) "appeal?" else null, DsRed,
-                "Needs review", onOpen
-            )
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            DsRepRow("Comments", comments, DsRed, false, if (todayComments > 0) "+$todayComments today" else null, onOpen)
+            DsRepRow("Accounts", accounts, DsAmber, false, if (accounts > 0) "pending" else null, onOpen)
+            DsRepRow("On hold", held, DsRed, false, null, onOpen)
+            DsRepRow("Appeals", appeals, Color(0xFF6FE3A0), true, if (appeals > 0) "New appeal" else null, onOpen)
         }
         Spacer(Modifier.height(14.dp))
         DsDivider()

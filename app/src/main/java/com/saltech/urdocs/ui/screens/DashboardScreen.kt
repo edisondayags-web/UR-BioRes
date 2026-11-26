@@ -175,10 +175,11 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     var showReports by remember { mutableStateOf(false) }
     var reportDocs by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
     var dsHeld by remember { mutableStateOf(0) }
+    var dsAppeals by remember { mutableStateOf(0) }
     DisposableEffect(Unit) {
         val hr = com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users")
             .whereIn("status", listOf("held", "disabled"))
-            .addSnapshotListener { snap, err -> if (err == null) dsHeld = snap?.size() ?: 0 }
+            .addSnapshotListener { snap, err -> if (err == null) { dsHeld = snap?.size() ?: 0; dsAppeals = snap?.documents?.count { !it.getString("appealMsg").isNullOrBlank() } ?: 0 } }
         onDispose { hr.remove() }
     }
     var dsActive by remember { mutableStateOf("recent") }
@@ -773,7 +774,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                 item { DsSystemCard(live.size, dsExpired) }
                 item { DsTitleBlock { Toast.makeText(ctx, "Coming soon", Toast.LENGTH_SHORT).show() } }
                 item { DsStatGrid(live.size, dsDays, avg, upPct, fb?.size ?: 0, dsWithComments, onApproved = { apShown = 10; apSheet = "badges" }) { showFb = true } }
-                item { DsReportsCard(dsRepCom, dsRepAcc, dsRepComToday, dsHeld) { showReports = true } }
+                item { DsReportsCard(dsRepCom, dsRepAcc, dsRepComToday, dsHeld, dsAppeals) { showReports = true } }
                 item { DsSnapshotCard(dsToday, dsPendingN, dsExpired) }
 
                 item { DsMissCard(topMisses.map { it.key.ifBlank { "-" } to it.value }, ms?.size ?: 0) }
