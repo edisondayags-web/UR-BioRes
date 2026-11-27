@@ -327,10 +327,12 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
             if (isLoggedIn) {
                 Button(
                     onClick = {
-                        val fa = com.google.firebase.auth.FirebaseAuth.getInstance()
-                        fa.signOut()
-                        fa.signInAnonymously()
-                        authState.value = null; android.widget.Toast.makeText(context, "You have been logged out, mylove", android.widget.Toast.LENGTH_SHORT).show()
+                        LogoutUi.confirm(context) {
+                            val fa = com.google.firebase.auth.FirebaseAuth.getInstance()
+                            fa.signOut()
+                            fa.signInAnonymously()
+                            authState.value = null
+                        }
                     },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(containerColor = SettingsColors.NeonPink, contentColor = SettingsColors.TextWhite)
