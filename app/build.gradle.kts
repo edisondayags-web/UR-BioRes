@@ -16,12 +16,12 @@ plugins {
 
 android {
     namespace = "com.saltech.urdocs"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.saltech.urdocs"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 4
         versionName = "1.0.4"
         resourceConfigurations += listOf("en", "fil")
