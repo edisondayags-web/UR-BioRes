@@ -70,7 +70,7 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
             } catch (e: GetCredentialCancellationException) {
                 // kinansel ng user
             } catch (e: NoCredentialException) {
-                message = "Slow or No internet Mylove."
+                message = "No internet connection Mylove🩵"
             } catch (e: Exception) {
                 message = "FAILED: ${e.localizedMessage ?: "subukan ulit"}"
             }
@@ -103,7 +103,7 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
             Text("𝐇𝐄𝐋𝐋𝐎 𝐋𝐔𝐕✦", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Text(
-                "✦ JUST LOG IN ✦",
+                "✦ 𝑳𝑶𝑮 𝑰𝑵 𝑲𝑨𝑳𝑨𝑵𝑮 ✦",
                 color = LGray, fontSize = 14.sp, textAlign = TextAlign.Center
             )
         }
@@ -137,7 +137,7 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    if (loading) "WAIT..." else "Continue with Google",
+                    if (loading) "𝙒𝘼𝙄𝙏....." else "Continue with Google",
                     color = Color.Black, fontSize = 17.sp, fontWeight = FontWeight.SemiBold
                 )
             }
