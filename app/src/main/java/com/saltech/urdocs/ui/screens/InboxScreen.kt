@@ -53,7 +53,7 @@ private fun kindColor(k: String) = when (k) {
     "expired" -> Color(0xFFC62828)
     "mention" -> Color(0xFFEF6C00)
     "badge_approved" -> Color(0xFF1A5CFF)
-    "badge_declined", "badge_revoked" -> Color(0xFFE53935)
+    "badge_declined", "badge_revoked", "badge_expired", "badge_warning" -> Color(0xFFE53935)
     else -> Color(0xFF1E5BFF)
 }
 
@@ -66,7 +66,7 @@ private fun kindIcon(k: String): ImageVector = when (k) {
     "mention" -> Icons.Outlined.AlternateEmail
     "founder_follow" -> Icons.Outlined.Notifications
     "badge_approved" -> Icons.Outlined.CheckCircle
-    "badge_declined", "badge_revoked" -> Icons.Outlined.Warning
+    "badge_declined", "badge_revoked", "badge_expired", "badge_warning" -> Icons.Outlined.Warning
     else -> Icons.Outlined.Person
 }
 
@@ -307,7 +307,7 @@ fun InboxScreen(
                                             if (n.id in picked) picked.remove(n.id) else picked.add(n.id)
                                         } else {
                                             if (n.unread) { upd(n.id) { x -> x.copy(unread = false) }; JobSocial.markRead(n.id) }
-                                            if (n.kind == "founder_follow") founderMsg = true else if (n.kind == "badge_approved" || n.kind == "badge_declined" || n.kind == "badge_revoked") badgeMsg = n
+                                            if (n.kind == "founder_follow") founderMsg = true else if (n.kind == "badge_expired" || n.kind == "badge_warning") showReapply = true else if (n.kind == "badge_approved" || n.kind == "badge_declined" || n.kind == "badge_revoked") badgeMsg = n
                                             else if (n.kind == "expired") { if (n.jobId.isNotBlank()) JobSocial.pendingRepostJobId = n.jobId; onPost() } else if (n.jobId.isNotBlank()) { if (n.kind == "comment" || n.kind == "reply" || n.commentId.isNotBlank()) JobSocial.pendingCommentJobId = n.jobId; JobSocial.pendingCommentId = n.commentId.takeIf { it.isNotBlank() }; onOpenPost(n.jobId) }
                                         }
                                     }

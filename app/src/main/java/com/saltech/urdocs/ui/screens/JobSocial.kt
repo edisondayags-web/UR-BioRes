@@ -179,7 +179,7 @@ internal object JobSocial {
     }
 
     fun listenUnread(onCount: (Int) -> Unit): ListenerRegistration? {
-        ExpiredNotify.checkOnce()
+        ExpiredNotify.checkOnce(); BadgeExpiryNotify.checkOnce()
         val me = uid()
         if (me == null) { onCount(0); return null }
         return db.collection("notifications")
