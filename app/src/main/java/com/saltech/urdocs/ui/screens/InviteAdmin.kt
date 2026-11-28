@@ -85,6 +85,7 @@ fun InviteAdmin(onClose: () -> Unit) {
                         if (open) {
                             Spacer(Modifier.height(10.dp))
                             Text("Invited friends (check for fakes)", color = Color(0xFF8A8A94), fontSize = 12.sp)
+                            VerifiedCounts(r.id)
                             r.friends.forEach { f -> Text("• " + (names[f] ?: f.take(6)), color = Color.White, fontSize = 14.sp) }
                             Spacer(Modifier.height(10.dp))
                             Text("Payment details", color = Color(0xFF8A8A94), fontSize = 12.sp)
