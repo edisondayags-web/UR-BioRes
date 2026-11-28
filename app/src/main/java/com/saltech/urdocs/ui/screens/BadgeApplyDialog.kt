@@ -132,7 +132,6 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
     var showNotice by remember { mutableStateOf(true) }
     var showPlans by remember { mutableStateOf(false) }
     var yearly by remember { mutableStateOf(true) }
-    var autoRenew by remember { mutableStateOf(true) }
 
     val docPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
@@ -272,18 +271,10 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                         Column(Modifier.weight(1f)) {
                             Text("Auto-renew", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Text(
-                                if (autoRenew) "Renews until you cancel in Google Play." else "Pay once. Ends on the expiry date.",
+                                "Renews automatically. Cancel anytime in Google Play.",
                                 color = BaMuted, fontSize = 12.sp
                             )
                         }
-                        Switch(
-                            checked = autoRenew,
-                            onCheckedChange = { autoRenew = it },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White, checkedTrackColor = BaBlue,
-                                uncheckedThumbColor = BaMuted, uncheckedTrackColor = BaCard, uncheckedBorderColor = BaLine
-                            )
-                        )
                     }
                     Text(
                         "While your badge is active, your job posts go live right away. When it expires, your posts go back to admin review.",
