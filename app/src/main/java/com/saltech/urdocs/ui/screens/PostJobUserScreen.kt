@@ -395,7 +395,7 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
     val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
     val pid = o.getString("id")
     db.collection("users").document(uid).get().addOnCompleteListener { t ->
-        val live = t.isSuccessful && t.result?.getBoolean("badge") == true
+        val live = t.isSuccessful && (t.result?.let { BadgeUtil.on(it) } == true)
         val now = com.google.firebase.Timestamp.now()
         val data: Map<String, Any> = if (!live) sub else hashMapOf<String, Any>(
             "title" to o.getString("title"),

@@ -68,7 +68,7 @@ private fun OpStat(label: String, value: Int, modifier: Modifier) {
 @Composable
 private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () -> Unit, onRevoke: (() -> Unit)? = null) {
     var ob by remember(uid) { mutableStateOf(false) }
-    LaunchedEffect(uid) { com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(uid).get().addOnSuccessListener { ob = it.getBoolean("badge") == true } }
+    LaunchedEffect(uid) { com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(uid).get().addOnSuccessListener { ob = BadgeUtil.on(it) } }
     val ctx = LocalContext.current
     val db = remember { FirebaseFirestore.getInstance() }
     val info by rememberProfile(uid)

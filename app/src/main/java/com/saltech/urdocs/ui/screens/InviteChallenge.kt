@@ -84,7 +84,7 @@ fun InviteChallenge(onClose: () -> Unit) {
             fun fin() { left--; if (left == 0) { bdg = b; jobsN = j } }
             ids.forEach { f ->
                 db.collection("users").document(f).get().addOnSuccessListener { u ->
-                    if (u.getBoolean("badge") == true) b++
+                    if (BadgeUtil.on(u)) b++
                     db.collection("jobs").whereEqualTo("ownerUid", f).limit(1).get()
                         .addOnSuccessListener { js -> if (!js.isEmpty) j++; fin() }
                         .addOnFailureListener { fin() }

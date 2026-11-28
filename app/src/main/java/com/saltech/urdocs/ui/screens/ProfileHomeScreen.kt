@@ -234,7 +234,7 @@ fun MyProfileScreen(
     var myBadge by remember { mutableStateOf(false) }
     LaunchedEffect(uid) {
         if (uid != null) com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(uid).get()
-            .addOnSuccessListener { myBadge = it.getBoolean("badge") == true }
+            .addOnSuccessListener { myBadge = BadgeUtil.on(it) }
     }
     LaunchedEffect(uid, loggedIn) {
         if (uid == null || !loggedIn) { posts = emptyList(); return@LaunchedEffect }

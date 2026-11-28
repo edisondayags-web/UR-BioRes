@@ -32,7 +32,7 @@ internal fun FeedOwnerAvatar(uid: String, fallbackName: String) {
     var following by remember(uid) { mutableStateOf(false) }
     var show by remember { mutableStateOf(false) }
     var badge by remember(uid) { mutableStateOf(false) }
-    LaunchedEffect(uid) { FirebaseFirestore.getInstance().collection("users").document(uid).get().addOnSuccessListener { badge = it.getBoolean("badge") == true } }
+    LaunchedEffect(uid) { FirebaseFirestore.getInstance().collection("users").document(uid).get().addOnSuccessListener { badge = BadgeUtil.on(it) } }
 
     LaunchedEffect(uid) {
         if (me != null) {

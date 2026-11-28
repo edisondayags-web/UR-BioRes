@@ -8,9 +8,6 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
-    <uses-feature
-        android:name="android.hardware.camera"
-        android:required="true" />
 
     <queries>
         <package android:name="com.globe.gcash.android" />

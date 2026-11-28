@@ -75,7 +75,7 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
     LaunchedEffect(Unit) {
         val u = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
         if (u != null) com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(u).get()
-            .addOnSuccessListener { myBadge = it.getBoolean("badge") == true }
+            .addOnSuccessListener { myBadge = BadgeUtil.on(it) }
     }
     var sending by remember { mutableStateOf(false) }
     var showBad by remember { mutableStateOf(false) }

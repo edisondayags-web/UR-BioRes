@@ -349,7 +349,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
         val delAt = Timestamp(now.seconds + 15L * 24 * 3600, 0)
         if (approve) {
             batch.update(ref, mapOf<String, Any>("status" to "approved", "reviewedAt" to now, "proofDeleteAt" to delAt))
-            batch.set(db.collection("users").document(uid), mapOf<String, Any>("badge" to true), SetOptions.merge())
+            batch.set(db.collection("users").document(uid), mapOf<String, Any>("badge" to true, "badgeUntil" to Timestamp(now.seconds + 365L * 24 * 3600, 0)), SetOptions.merge())
         } else {
             batch.update(ref, mapOf<String, Any>("status" to "declined", "declineReason" to why.trim(), "reviewedAt" to now, "proofDeleteAt" to delAt))
         }

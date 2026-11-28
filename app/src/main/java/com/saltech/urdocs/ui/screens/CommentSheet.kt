@@ -143,7 +143,7 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
     var hasBadge by remember(c.uid) { mutableStateOf(false) }
     LaunchedEffect(c.uid) {
         if (c.uid.isNotBlank()) com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(c.uid).get()
-            .addOnSuccessListener { hasBadge = it.getBoolean("badge") == true }
+            .addOnSuccessListener { hasBadge = BadgeUtil.on(it) }
     }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val shownName = info?.nick?.takeIf { it.isNotBlank() } ?: c.name
