@@ -54,7 +54,7 @@ fun AppBottomBar(
     onProfile: () -> Unit = {},
     transparent: Boolean = false
 ) {
-    val barBg = if (transparent) Color.Transparent else Color(0xFF030A1E)
+    val barBg = if (transparent) Color(0xCC030A1E) else Color(0xFF030A1E)
     val scanPhase by rememberInfiniteTransition(label = "scan").animateFloat(0f, 1f, infiniteRepeatable(tween(5200, easing = LinearEasing)), label = "phase")
     val tabs = listOf(
         BarTab("home", "Home", Icons.Outlined.Home, Icons.Filled.Home),
@@ -82,12 +82,11 @@ fun AppBottomBar(
         )
     })
     Row(
-        modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+        modifier.navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp).fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
             .background(barBg)
             .navScanLine { scanPhase }
-            .navigationBarsPadding()
-            .height(56.dp),
+            .height(52.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
