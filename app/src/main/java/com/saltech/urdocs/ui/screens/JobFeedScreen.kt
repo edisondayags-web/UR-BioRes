@@ -330,6 +330,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     var showOpts by remember { mutableStateOf(false) }
     var clearMode by remember { mutableStateOf(false) }
+    val uiA by androidx.compose.animation.core.animateFloatAsState(if (clearMode || showOpts) 0f else 1f, androidx.compose.animation.core.tween(250), label = "uiA")
     androidx.compose.runtime.DisposableEffect(clearMode) {
         if (clearMode) FeedUi.clear = true
         onDispose { FeedUi.clear = false }
@@ -428,7 +429,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = glowA }.background(Brush.radialGradient(listOf(Color(0x661A5CFF), Color.Transparent), center = Offset(0f, 0f), radius = 900f)))
         if (p.nick.isNotBlank()) {
             Column(
-                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f },
+                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp).graphicsLayer { alpha = uiA },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Row(Modifier.fillMaxWidth(0.86f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) { PingPongText(p.nick, modifier = Modifier.weight(1f, fill = false), fontSize = 22.sp); var nb by remember(p.ownerUid) { mutableStateOf(p.ownerBadge) }; androidx.compose.runtime.LaunchedEffect(p.ownerUid) { if (p.ownerUid.isNotBlank()) com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(p.ownerUid).get().addOnSuccessListener { nb = BadgeUtil.on(it) } }; if (nb) VerifiedBadge(22.dp, gold = rememberIsGold(p.ownerUid)) }
@@ -482,7 +483,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             }
         )
         Column(
-            Modifier.align(Alignment.CenterEnd).padding(end = 2.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f },
+            Modifier.align(Alignment.CenterEnd).padding(end = 2.dp).graphicsLayer { alpha = uiA },
             verticalArrangement = Arrangement.spacedBy(2.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -527,7 +528,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             }
         }
         Column(
-            Modifier.align(Alignment.BottomStart).padding(start = 26.dp, end = 84.dp, bottom = if (lowBar) 28.dp else 96.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f }
+            Modifier.align(Alignment.BottomStart).padding(start = 26.dp, end = 84.dp, bottom = if (lowBar) 28.dp else 96.dp).graphicsLayer { alpha = uiA }
         ) {
             val hasImg = p.imageUrl.isNotBlank()
             val sh = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.75f), androidx.compose.ui.geometry.Offset(0f, 2f), 4f))
@@ -555,7 +556,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             }
         }
         Text("Expires in ${p.daysLeft} days", color = Color(0xFFFF4D4D), fontSize = 12.sp,
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.dp, bottom = if (lowBar) 8.dp else 74.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f })
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.dp, bottom = if (lowBar) 8.dp else 74.dp).graphicsLayer { alpha = uiA })
     }
 }
 
