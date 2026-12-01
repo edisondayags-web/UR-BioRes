@@ -145,6 +145,9 @@ fun HomeDrawerContent(
             DrawerItem(Icons.Outlined.Mic, "INTERVIEW", index = 5, isOpen = isOpen) { onNavigate("interview") }
             DrawerItem(Icons.Outlined.AutoAwesome, "AUTO APPLY FOR WORK", index = 7, isOpen = isOpen) { android.widget.Toast.makeText(pfCtx, "Coming soon luv \uD83E\uDE75 Stay tuned!", android.widget.Toast.LENGTH_SHORT).show() }
             DrawerItem(Icons.Outlined.Campaign, "BACK TO HOME", index = 8, isOpen = isOpen) { onNavigate("postjob") }
+            if (isJobAdmin()) {
+                DrawerItem(Icons.Outlined.AdminPanelSettings, "ADMIN DASHBOARD", index = 9, isOpen = isOpen) { onDashboard() }
+            }
             
 
             Spacer(Modifier.height(6.dp))
@@ -211,11 +214,6 @@ fun HomeDrawerContent(
                 modifier = Modifier.fillMaxWidth().enter(enterFooter).padding(top = 8.dp, bottom = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (isJobAdmin()) {
-                    androidx.compose.material3.TextButton(onClick = { onDashboard() }) {
-                        Text("Admin Dashboard", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    }
-                }
             }
         }
     }
