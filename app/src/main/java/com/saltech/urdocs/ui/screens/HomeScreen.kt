@@ -224,11 +224,11 @@ fun HomeScreen(
                 .trim()
             val abusive = reply.contains("###ABUSE###")
             val fullText = (if (shown.isBlank()) "..." else shown) + (if (abusive) abuseTag else "")
-            val chunk = (fullText.length / 55).coerceAtLeast(1)
+            val chunk = (fullText.length / 18).coerceAtLeast(2)
             var n = chunk.coerceAtMost(fullText.length)
             messages = messages + ChatMessage(fullText.take(n), false)
             while (n < fullText.length) {
-                kotlinx.coroutines.delay(25)
+                kotlinx.coroutines.delay(15)
                 n = (n + chunk).coerceAtMost(fullText.length)
                 messages = messages.dropLast(1) + ChatMessage(fullText.take(n), false)
             }
