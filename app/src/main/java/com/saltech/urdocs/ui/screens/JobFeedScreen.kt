@@ -539,7 +539,14 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                     Text("See more", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, style = sh,
                         modifier = Modifier.clickable { more = true }.padding(start = 6.dp, top = 4.dp, bottom = 4.dp))
                 }
-                if (more) FeedBodySheet(p.title, sub, shownBody, "Expires in ${p.daysLeft} days") { more = false }
+                if (more) {
+                    val cx = androidx.compose.ui.platform.LocalContext.current
+                    FeedBodySheet(p.title, sub, shownBody, "Expires in ${p.daysLeft} days", onContact = {
+                        jobOpenContact(cx, p.contact)
+                        FeedRanker.bump(p.ownerUid, 3)
+                        JobSocial.sendNotif(p.ownerUid, "contact", p.id, "contacted you about: ${p.title}")
+                    }) { more = false }
+                }
             }
         }
         Text("Expires in ${p.daysLeft} days", color = Color(0xFFFF4D4D), fontSize = 12.sp,
@@ -898,7 +905,7 @@ private fun PostOptionsSheet(
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun FeedBodySheet(title: String, sub: String, body: String, expires: String, onClose: () -> Unit) {
+private fun FeedBodySheet(title: String, sub: String, body: String, expires: String, onContact: () -> Unit = {}, onClose: () -> Unit) {
     val st = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = false)
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = onClose,
@@ -910,14 +917,49 @@ private fun FeedBodySheet(title: String, sub: String, body: String, expires: Str
             Box(Modifier.padding(top = 10.dp, bottom = 6.dp).width(36.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF1E3A8A)))
         }
     ) {
-        Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-            Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-            if (sub.isNotBlank()) Text(sub, color = Color(0xFF8FA3CC), fontSize = 12.sp)
-            Spacer(Modifier.height(12.dp))
-            Text(body, color = Color(0xFFB8C4E0), fontSize = 14.sp, lineHeight = 21.sp)
-            Spacer(Modifier.height(14.dp))
-            Text(expires, color = Color(0xFFFF6B6B), fontSize = 12.sp)
-            Spacer(Modifier.height(36.dp))
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+            Column(Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
+                FeedStaggerIn(0) {
+                    Column {
+                        Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        if (sub.isNotBlank()) Text(sub, color = Color(0xFF8FA3CC), fontSize = 12.sp)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                FeedStaggerIn(1) {
+                    Text(body, color = Color(0xFFB8C4E0), fontSize = 14.sp, lineHeight = 21.sp)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            FeedStaggerIn(2) {
+                androidx.compose.material3.Button(
+                    onClick = onContact,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF1A5CFF), contentColor = Color.White)
+                ) { Text("Contact", fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+            }
+            FeedStaggerIn(3) {
+                Text(expires, color = Color(0xFF8FA3CC), fontSize = 12.sp,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
+            }
+            Spacer(Modifier.height(28.dp))
         }
     }
+}
+
+@Composable
+private fun FeedStaggerIn(index: Int, content: @Composable () -> Unit) {
+    var shown by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(140L + index * 80L)
+        shown = true
+    }
+    val a by androidx.compose.animation.core.animateFloatAsState(
+        if (shown) 1f else 0f,
+        androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        label = "feedStagger"
+    )
+    Box(Modifier.graphicsLayer { alpha = a; translationY = (1f - a) * 24.dp.toPx() }) { content() }
 }
