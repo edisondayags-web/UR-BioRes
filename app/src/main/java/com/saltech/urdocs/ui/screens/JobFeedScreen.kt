@@ -521,51 +521,25 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 JobSocial.sendNotif(p.ownerUid, "contact", p.id, "contacted you about: ${p.title}")
             }
         }
-        Row(
-            Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = if (lowBar) 28.dp else 96.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f }
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp)).background(Color(0xFF06122C))
-                .drawBehind { drawRoundRect(Color(0xFF1D4FC4).copy(alpha = cardA), cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx())) }
-                .clickable(enabled = p.ownerUid.isNotBlank()) { showOwner = true }
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            Modifier.align(Alignment.BottomStart).padding(start = 26.dp, end = 84.dp, bottom = if (lowBar) 28.dp else 96.dp).graphicsLayer { alpha = if (clearMode) 0f else 1f }
         ) {
-            if (p.ownerUid.isNotBlank()) {
-                val ownerInfo by rememberProfile(p.ownerUid)
-                val ownerPhoto = ownerInfo?.photo
-                var showBadge by remember(p.ownerUid) { mutableStateOf(p.ownerBadge) }
-                androidx.compose.runtime.LaunchedEffect(p.ownerUid) {
-                    com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(p.ownerUid).get()
-                        .addOnSuccessListener { if (BadgeUtil.on(it)) showBadge = true }
+            val hasImg = p.imageUrl.isNotBlank()
+            val sh = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.75f), androidx.compose.ui.geometry.Offset(0f, 2f), 4f))
+            val ell = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            Text(p.title, color = Color.White, fontSize = if (hasImg) 15.sp else 17.sp, fontWeight = FontWeight.Bold, style = sh, maxLines = 1, overflow = ell)
+            val sub = if (p.loc.isBlank()) p.nick else p.nick + " \u2022 " + p.loc
+            if (sub.isNotBlank()) Text(sub, color = Color(0xFFE3E9F7), fontSize = 12.sp, style = sh, maxLines = 1, overflow = ell,
+                modifier = Modifier.clickable(enabled = p.ownerUid.isNotBlank()) { showOwner = true })
+            if (hasImg && shownBody.isNotBlank()) {
+                var more by remember(p.id) { mutableStateOf(false) }
+                val short = shownBody.replace("\n", " ").trim().let { if (it.length > 24) it.take(24) + "..." else it }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(short, color = Color(0xFFD0D9EE), fontSize = 12.sp, style = sh, maxLines = 1)
+                    Text("See more", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, style = sh,
+                        modifier = Modifier.clickable { more = true }.padding(start = 6.dp, top = 4.dp, bottom = 4.dp))
                 }
-                Box(Modifier.size(44.dp)) {
-                Box(
-                    Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF0A1D4A))
-                        .border(2.dp, Color.White, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (ownerPhoto != null) androidx.compose.foundation.Image(ownerPhoto, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    else Text((ownerInfo?.nick?.takeIf { it.isNotBlank() } ?: p.nick).take(2).uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                }
-                if (showBadge) Box(Modifier.align(Alignment.BottomCenter).offset(y = 7.dp).size(19.dp).clip(CircleShape).background(Color(0xFF06122C)), contentAlignment = Alignment.Center) { VerifiedBadge(17.dp, gold = rememberIsGold(p.ownerUid)) }
-                }
-            } else {
-                Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF1A5CFF)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.WorkOutline, null, tint = Color.White, modifier = Modifier.size(20.dp))
-                }
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                val hasImg = p.imageUrl.isNotBlank()
-                Text(if (p.loc.isBlank()) p.title else "${p.title} \u2022 ${p.loc}", color = Color.White, fontSize = if (hasImg) 15.sp else 17.sp, fontWeight = FontWeight.Bold)
-                if (hasImg && shownBody.isNotBlank()) {
-                    var more by remember(p.id) { mutableStateOf(false) }
-                    val short = shownBody.replace("\n", " ").trim().let { if (it.length > 10) it.take(10) + "..." else it }
-                    Text(short, color = Color(0xFFB8C4E0), fontSize = 12.sp, lineHeight = 17.sp)
-                    Text("See more", color = Color(0xFF4D9BFF), fontSize = 12.sp, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.clickable { more = true }.padding(top = 2.dp, bottom = 2.dp))
-                    if (more) FeedBodySheet(p.title, if (p.loc.isBlank()) p.nick else p.nick + " \u2022 " + p.loc, shownBody, "Expires in ${p.daysLeft} days") { more = false }
-                }
+                if (more) FeedBodySheet(p.title, sub, shownBody, "Expires in ${p.daysLeft} days") { more = false }
             }
         }
         Text("Expires in ${p.daysLeft} days", color = Color(0xFFFF4D4D), fontSize = 12.sp,
