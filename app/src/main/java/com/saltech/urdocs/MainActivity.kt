@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
                 androidx.compose.runtime.SideEffect { com.saltech.urdocs.ui.screens.JobSocial.openPost = { id -> com.saltech.urdocs.ui.screens.JobSocial.pendingJobId = id; navController.navigate(Screen.PostJob.route) } }
                 NavHost(navController = navController, startDestination = Screen.PostJob.route) {
                     composable(Screen.Home.route) {
-                        HomeScreen(onNavigate = { route -> navController.navigate(route) })
+                        HomeScreen(onNavigate = { route -> if (route == Screen.PostJob.route) { if (!navController.popBackStack(Screen.PostJob.route, false)) navController.navigate(route) } else navController.navigate(route) })
                     }
                     composable(Screen.Resume.route) {
                         ResumeChoiceScreen(
