@@ -330,7 +330,10 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     var showOpts by remember { mutableStateOf(false) }
     var clearMode by remember { mutableStateOf(false) }
-    val uiA by androidx.compose.animation.core.animateFloatAsState(if (clearMode || showOpts) 0f else 1f, androidx.compose.animation.core.tween(250), label = "uiA")
+    var zScale by remember(p.id) { mutableStateOf(1f) }
+    var zOff by remember(p.id) { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    val zScope = androidx.compose.runtime.rememberCoroutineScope()
+    val uiA by androidx.compose.animation.core.animateFloatAsState(if (clearMode || showOpts || zScale > 1.02f) 0f else 1f, androidx.compose.animation.core.tween(250), label = "uiA")
     androidx.compose.runtime.DisposableEffect(clearMode) {
         if (clearMode) FeedUi.clear = true
         onDispose { FeedUi.clear = false }
@@ -368,6 +371,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                     while (true) {
                         val ev = awaitPointerEvent(PointerEventPass.Initial)
                         val ch = ev.changes.firstOrNull { it.id == down.id } ?: return@withTimeout
+                        if (ev.changes.count { it.pressed } > 1) return@withTimeout
                         if (!ch.pressed) { tapped = true; return@withTimeout }
                         if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop) return@withTimeout
                     }
@@ -385,7 +389,34 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
         if (p.imageUrl.isNotBlank()) {
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
                 coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(28.dp).alpha(0.55f))
-                coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxSize()
+                    .pointerInput(p.id) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            var multi = false
+                            do {
+                                val ev = awaitPointerEvent(PointerEventPass.Initial)
+                                if (ev.changes.count { it.pressed } >= 2) multi = true
+                                if (multi && ev.changes.any { it.pressed }) {
+                                    val z = ev.calculateZoom()
+                                    val pn = ev.calculatePan()
+                                    zScale = (zScale * z).coerceIn(1f, 4f)
+                                    zOff = if (zScale <= 1f) androidx.compose.ui.geometry.Offset.Zero else zOff + pn
+                                    ev.changes.forEach { it.consume() }
+                                }
+                            } while (ev.changes.any { it.pressed })
+                            if (zScale != 1f || zOff != androidx.compose.ui.geometry.Offset.Zero) {
+                                val s0 = zScale; val o0 = zOff
+                                zScope.launch {
+                                    androidx.compose.animation.core.animate(0f, 1f, animationSpec = androidx.compose.animation.core.spring(stiffness = 300f)) { t, _ ->
+                                        zScale = s0 + (1f - s0) * t
+                                        zOff = o0 * (1f - t)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .graphicsLayer { scaleX = zScale; scaleY = zScale; translationX = zOff.x; translationY = zOff.y })
             }
             Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent, Color(0xB3000000)))))
         }
