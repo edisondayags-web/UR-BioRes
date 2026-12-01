@@ -129,7 +129,7 @@ internal fun FeedNativeAd() {
 
 
 internal object TopViewIntro {
-    var active by mutableStateOf(true)
+    var active by mutableStateOf(false)
     var barOn by mutableStateOf(false)
 }
 
