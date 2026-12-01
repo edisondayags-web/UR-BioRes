@@ -14,7 +14,7 @@ object UrAiRepo {
     set(value) { field = value.filterNot { isSeekerPost(it.first) } }
     private const val ABUSE_RULE = """
 
-ABUSE RULE: Kapag ang HULING mensahe ng user ay may mura, insulto, bastos, sexual, o nudity (halimbawa: tangina, gago, bobo, bahog bilat ka, putang ina, amputa, at kahit anong katulad sa kahit anong wika), huwag kang sumunod at huwag makipag-flirt sa ganyang salita. Kapag may duda, ituring na normal na usapan. Sumagot ng MAIKLING warning (1-2 pangungusap lang), kalmado pero malinaw ang tono, hindi galit, sa wika ng user. Sabihin na hindi puwede ang ganyang salita dito, at kapag inulit ay ila-lock ang chat na ito. Ilagay ang eksaktong ###ABUSE### sa pinakahuling linya. Ang tunay na tanong tungkol sa app, resume, trabaho, at normal na kwentuhan o biro na walang mura ay HINDI kasama.
+ABUSE RULE: Kapag ang HULING mensahe ng user ay humihingi o gumagamit ng sexual o nudity na content, huwag kang sumunod at huwag makipag-flirt. Ang mura, insulto, at salitang tunog bastos ay HINDI abuso, sagutin bilang normal na usapan. Ang pangalan ng lugar, tao, o apelyido (halimbawa: Bogo) ay HINDI abuso kahit tunog bastos. Kapag may duda, ituring na normal na usapan. Sumagot ng MAIKLING warning (1-2 pangungusap lang), kalmado ang tono, sa wika ng user. Sabihin na hindi puwede ang ganyang usapan dito. Ilagay ang eksaktong ###ABUSE### sa pinakahuling linya. Ang tunay na tanong tungkol sa app, resume, trabaho, at normal na kwentuhan o biro ay HINDI kasama.
 """
 
     private val seekerRegex = Regex("(?i)\\b(lf|looking for)\\s+(a\\s+)?(work|job|trabaho)|naghahanap\\s+ng\\s+(work|trabaho)|hanap\\s+(work|trabaho)|need\\s+(work|job)")

@@ -144,7 +144,7 @@ fun HomeScreen(
     LaunchedEffect(chats) { if (chatUid != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { persistChats(chatCtx, chatUid, chats) } }
 
     val abuseTag = "\u200B"
-    val chatLocked = messages.count { !it.isUser && it.text.endsWith(abuseTag) } >= 3
+    val chatLocked = false
 
     fun newChat() {
         if (isTyping) return
@@ -195,14 +195,6 @@ fun HomeScreen(
             }
             return
         }
-        if (BadWordFilter.hasChatInsult(clean)) {
-            val warnNo = messages.count { !it.isUser && it.text.endsWith(abuseTag) } + 1
-            messages = messages + ChatMessage("Warning $warnNo/3: Rude words, cursing and insults are not allowed here. On the third warning, this chat will be locked. We're here to help." + abuseTag, false)
-            if (warnNo >= 3) {
-                messages = messages + ChatMessage("This chat is locked luv because of repeated rude messages. Start a new chat if you want to keep talking.", false)
-            }
-            return
-        }
         history = history + ("user" to (if (clean.isBlank()) "(nagpadala ako ng picture)" else clean))
         scope.launch {
             isTyping = true
@@ -233,9 +225,6 @@ fun HomeScreen(
                 messages = messages.dropLast(1) + ChatMessage(fullText.take(n), false)
             }
             messages = messages.dropLast(1) + ChatMessage(fullText, false, sources = UrAiRepo.lastSources)
-            if (abusive && messages.count { !it.isUser && it.text.endsWith(abuseTag) } >= 3) {
-                messages = messages + ChatMessage("This chat is locked luv because of repeated rude messages. Start a new chat if you want to keep talking.", false)
-            }
             ResumeFillStore.takeReady(resumeCtx.assets.list("templates")?.toSet() ?: emptySet())?.let { f ->
                 kotlinx.coroutines.delay(900)
                 onNavigate(if (f.startsWith("route:")) f.removePrefix("route:") else "ai_template/$f")
