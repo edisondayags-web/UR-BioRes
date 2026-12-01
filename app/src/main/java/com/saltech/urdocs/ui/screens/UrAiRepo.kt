@@ -31,14 +31,31 @@ ABUSE RULE: Kapag ang HULING mensahe ng user ay may mura, insulto, bastos, sexua
 
     // Calls the geminiChat Cloud Function so the key stays on the server. Blocking: run on Dispatchers.IO.
     private fun callGemini(body: JSONObject, search: Boolean = false): Pair<Int, String> {
-        val payload = hashMapOf("model" to MODEL, "body" to toAny(body), "search" to search)
-        val res = com.google.android.gms.tasks.Tasks.await(
-            com.google.firebase.functions.FirebaseFunctions.getInstance()
-                .getHttpsCallable("geminiChat").call(payload),
-            60, java.util.concurrent.TimeUnit.SECONDS
-        )
-        val m = res.data as Map<*, *>
-        return Pair((m["code"] as Number).toInt(), m["text"] as String)
+        val user = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+            ?: return Pair(401, "Login required.")
+        val token = com.google.android.gms.tasks.Tasks.await(
+            user.getIdToken(false), 30, java.util.concurrent.TimeUnit.SECONDS
+        ).token ?: return Pair(401, "Login required.")
+        val req = JSONObject().put("model", MODEL).put("body", body).put("search", search)
+        val conn = java.net.URL("https://urai-proxy.edisondayags.workers.dev")
+            .openConnection() as java.net.HttpURLConnection
+        try {
+            conn.requestMethod = "POST"
+            conn.connectTimeout = 20000
+            conn.readTimeout = 60000
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "application/json")
+            conn.setRequestProperty("Authorization", "Bearer $token")
+            conn.outputStream.use { it.write(req.toString().toByteArray()) }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val txt = stream?.bufferedReader()?.use { it.readText() } ?: ""
+            if (txt.isEmpty()) return Pair(code, "")
+            val m = JSONObject(txt)
+            return Pair(m.getInt("code"), m.getString("text"))
+        } finally {
+            conn.disconnect()
+        }
     }
     private const val MARKER = "###RESUME_READY###"
 
