@@ -1,4 +1,5 @@
 package com.saltech.urdocs.ui.screens
+import androidx.compose.animation.core.animateFloat
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
