@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,7 +39,7 @@ fun TemplatesMenu(onDismiss: () -> Unit, onPick: (String) -> Unit, bar: @Composa
     )
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
-    val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
+    val pulse = rememberInfiniteTransition(label = "pulse").animateFloat(
         0.55f, 1f, infiniteRepeatable(tween(1300), RepeatMode.Reverse), label = "p"
     )
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -60,7 +61,16 @@ fun TemplatesMenu(onDismiss: () -> Unit, onPick: (String) -> Unit, bar: @Composa
                         Modifier.graphicsLayer { alpha = a; translationY = (1f - a) * 80f }
                             .width(260.dp).height(54.dp).clip(shape)
                             .background(Color(0xFF0E1430))
-                            .border(1.5.dp, item.color.copy(alpha = pulse), shape)
+                            .drawBehind {
+                                val sw = 1.5.dp.toPx()
+                                drawRoundRect(
+                                    color = item.color.copy(alpha = pulse.value),
+                                    topLeft = androidx.compose.ui.geometry.Offset(sw / 2, sw / 2),
+                                    size = androidx.compose.ui.geometry.Size(size.width - sw, size.height - sw),
+                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(27.dp.toPx() - sw / 2),
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(sw)
+                                )
+                            }
                             .clickable { onPick(item.route) },
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
