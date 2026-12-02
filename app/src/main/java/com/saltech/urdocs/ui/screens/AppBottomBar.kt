@@ -169,19 +169,22 @@ private fun Modifier.navScanLine(phase: () -> Float): Modifier = drawWithCache {
     val inset = sw * 0.75f + 0.5f
     val rr = r - inset
     val path = Path().apply {
-        moveTo(inset, h)
+        moveTo(inset, h - r)
         lineTo(inset, r)
         arcTo(Rect(inset, inset, inset + 2 * rr, inset + 2 * rr), 180f, 90f, false)
         lineTo(w - r, inset)
         arcTo(Rect(w - inset - 2 * rr, inset, w - inset, inset + 2 * rr), 270f, 90f, false)
-        lineTo(w - inset, h)
+        lineTo(w - inset, h - r)
+        arcTo(Rect(w - inset - 2 * rr, h - inset - 2 * rr, w - inset, h - inset), 0f, 90f, false)
+        lineTo(inset + r, h - inset)
+        arcTo(Rect(inset, h - inset - 2 * rr, inset + 2 * rr, h - inset), 90f, 90f, false)
     }
     val pm = PathMeasure()
     pm.setPath(path, false)
     val len = pm.length
     val tail = len * 0.8f
     val seg = Path()
-    val n = 40
+    val n = 14
     onDrawWithContent {
         drawContent()
         drawPath(path, Color(0x2E8FA3C7), style = Stroke(width = 1.5.dp.toPx()))
