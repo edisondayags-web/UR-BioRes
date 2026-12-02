@@ -390,7 +390,7 @@ fun HomeScreen(
                     .clip(RoundedCornerShape(28.dp))
                     .background(HcInputBg)
                     .border(1.2.dp, Brush.horizontalGradient(listOf(HcBlue, HcBlueDeep)), RoundedCornerShape(28.dp))
-                    .centerScanLine()
+                    .chaseBorder(RoundedCornerShape(28.dp), ChasePink, ChaseBlue, inset = 2.dp)
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

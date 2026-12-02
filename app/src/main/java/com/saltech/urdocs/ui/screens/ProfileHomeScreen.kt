@@ -614,6 +614,7 @@ private fun ProfilePostFab(showHints: Boolean, onClick: () -> Unit, modifier: Mo
                 .clip(RoundedCornerShape(12.dp))
                 .background(Color(0xFF0A1A4A))
                 .border(1.dp, Color(0xFF2563EB), RoundedCornerShape(12.dp))
+                .chaseBorder(RoundedCornerShape(12.dp), ChasePink, ChaseBlue)
                 .padding(horizontal = 14.dp, vertical = 7.dp)
         ) {
             Text("Post a Job", color = Color.White, fontSize = 14.sp)

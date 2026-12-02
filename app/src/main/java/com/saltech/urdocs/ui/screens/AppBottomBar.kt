@@ -55,7 +55,6 @@ fun AppBottomBar(
     transparent: Boolean = false
 ) {
     val barBg = if (transparent) Color(0xCC030A1E) else Color(0xFF030A1E)
-    val scanPhase by rememberInfiniteTransition(label = "scan").animateFloat(0f, 1f, infiniteRepeatable(tween(5200, easing = LinearEasing)), label = "phase")
     val tabs = listOf(
         BarTab("home", "Home", Icons.Outlined.Home, Icons.Filled.Home),
         BarTab("chat", "Chat AI", RoundIcons.Bubble, RoundIcons.BubbleFilled),
@@ -85,7 +84,7 @@ fun AppBottomBar(
         modifier.navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp).fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(barBg)
-            .navScanLine { scanPhase }
+            .chaseBorder(RoundedCornerShape(20.dp), ChasePink, ChaseBlue, inset = 2.dp)
             .height(52.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
