@@ -12,7 +12,7 @@ jobs:
       group: build
       cancel-in-progress: true
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,7 +29,11 @@ jobs:
       - name: Ensure Gradle Wrapper
         run: |
           if [ ! -f ./gradlew ]; then
-            gradle wrapper --gradle-version 8.13
+            for i in 1 2 3; do
+              gradle wrapper --gradle-version 8.13 && break
+              echo "429 retry $i, wait 60s"; sleep 60
+            done
+            test -f ./gradlew
           fi
       - name: Decode google-services.json
         env:
@@ -67,7 +71,12 @@ jobs:
       - name: Print debug SHA-1
         run: keytool -list -v -keystore app/debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1|SHA256"
       - name: Build debug APK
-        run: ./gradlew assembleDebug --build-cache --parallel
+        run: |
+          for i in 1 2 3; do
+            ./gradlew assembleDebug --build-cache --parallel && exit 0
+            echo "retry $i, wait 90s"; sleep 90
+          done
+          exit 1
       - name: Create Release with APK
         uses: softprops/action-gh-release@v2
         with:
