@@ -1008,6 +1008,6 @@ private fun FeedStaggerIn(index: Int, content: @Composable () -> Unit) {
 private object FeedZoomFit : androidx.compose.ui.layout.ContentScale {
     override fun computeScaleFactor(srcSize: androidx.compose.ui.geometry.Size, dstSize: androidx.compose.ui.geometry.Size): androidx.compose.ui.layout.ScaleFactor {
         val f = androidx.compose.ui.layout.ContentScale.Fit.computeScaleFactor(srcSize, dstSize)
-        return androidx.compose.ui.layout.ScaleFactor(f.scaleX * 1.15f, f.scaleY * 1.15f)
+        return androidx.compose.ui.layout.ScaleFactor(f.scaleX * 1.0f, f.scaleY * 1.0f)
     }
 }
