@@ -363,7 +363,6 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     val bodySize = when { shownBody.length > 300 -> 15.sp; shownBody.length > 140 -> 17.sp; else -> 20.sp }
     val fx = rememberInfiniteTransition(label = "feedFx")
     val glowA by fx.animateFloat(initialValue = 0.4f, targetValue = 0.4f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 4000; 0.4f at 0; 1f at 2000; 0.4f at 4000 }), label = "glowA")
-    val cardA by fx.animateFloat(initialValue = 0.4f, targetValue = 0.4f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 2400; 0.4f at 0; 1f at 1200; 0.4f at 2400 }), label = "cardA")
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E)).pointerInput(p.id) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -392,7 +391,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     }) {
         if (p.imageUrl.isNotBlank()) {
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
-                coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(28.dp).alpha(0.55f))
+                coil.compose.AsyncImage(model = remember(p.imageUrl) { coil.request.ImageRequest.Builder(ctx).data(p.imageUrl).size(48, 48).build() }, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(0.55f))
                 coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = FeedZoomFit, modifier = Modifier.fillMaxSize()
                     .pointerInput(p.id) {
                         awaitEachGesture {
