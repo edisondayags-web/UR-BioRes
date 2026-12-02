@@ -20,5 +20,4 @@ fun Modifier.statsGlass(): Modifier = composed {
     this.clip(shape)
         .background(Color(0x1A2F6BFF))
         .border(0.5.dp, Color(0x594C8DFF), shape)
-        .chaseBorder(shape, ChasePink, ChaseBlue, inset = 1.5.dp)
 }

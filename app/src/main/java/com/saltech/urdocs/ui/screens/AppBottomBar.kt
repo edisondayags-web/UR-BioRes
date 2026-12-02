@@ -84,7 +84,6 @@ fun AppBottomBar(
         modifier.navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp).fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(barBg)
-            .chaseBorder(RoundedCornerShape(20.dp), ChasePink, ChaseBlue, inset = 2.dp)
             .height(52.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
