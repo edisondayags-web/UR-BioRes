@@ -227,8 +227,8 @@ private fun rememberEnter(isOpen: Boolean, order: Int): EnterAnim {
     LaunchedEffect(isOpen) {
         if (isOpen) {
             if (p.value > 0f) p.snapTo(0f)
-            delay(80L + order * 40L)
-            p.animateTo(1f, tween(300, easing = FastOutSlowInEasing))
+            delay(40L + order * 25L)
+            p.animateTo(1f, tween(220, easing = FastOutSlowInEasing))
         } else {
             delay(450L)
             p.snapTo(0f)

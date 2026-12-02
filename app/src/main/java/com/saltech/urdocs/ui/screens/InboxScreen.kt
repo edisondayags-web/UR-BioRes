@@ -92,7 +92,7 @@ private fun StaggerIn(delayMs: Long, play: Boolean = true, content: @Composable 
     LaunchedEffect(Unit) {
         if (play) {
             delay(delayMs)
-            a.animateTo(1f, tween(420, easing = FastOutSlowInEasing))
+            a.animateTo(1f, tween(250, easing = FastOutSlowInEasing))
         }
     }
     Box(Modifier.graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 48f }) { content() }
@@ -297,7 +297,7 @@ fun InboxScreen(
                 ) {
                     itemsIndexed(shown, key = { _, n -> n.id }) { index, n ->
                         val play = remember { seen.add(n.id) }
-                        StaggerIn(delayMs = index.coerceAtMost(8) * 70L, play = play) {
+                        StaggerIn(delayMs = index.coerceAtMost(8) * 40L, play = play) {
                             val c = kindColor(n.kind)
                             val pv = unreadPulse(n.unread)
                             Row(

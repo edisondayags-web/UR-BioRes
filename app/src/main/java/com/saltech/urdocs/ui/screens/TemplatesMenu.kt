@@ -55,7 +55,7 @@ fun TemplatesMenu(onDismiss: () -> Unit, onPick: (String) -> Unit, bar: @Composa
             }
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 items.forEachIndexed { i, item ->
-                    val a by animateFloatAsState(if (shown) 1f else 0f, tween(450, delayMillis = 100 + i * 120), label = "a$i")
+                    val a by animateFloatAsState(if (shown) 1f else 0f, tween(250, delayMillis = 40 + i * 60), label = "a$i")
                     val shape = RoundedCornerShape(27.dp)
                     Row(
                         Modifier.graphicsLayer { alpha = a; translationY = (1f - a) * 80f }

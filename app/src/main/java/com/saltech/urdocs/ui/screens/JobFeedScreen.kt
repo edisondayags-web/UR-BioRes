@@ -994,12 +994,12 @@ private fun FeedBodySheet(title: String, sub: String, body: String, expires: Str
 private fun FeedStaggerIn(index: Int, content: @Composable () -> Unit) {
     var shown by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(140L + index * 80L)
+        kotlinx.coroutines.delay(60L + index * 40L)
         shown = true
     }
     val a by androidx.compose.animation.core.animateFloatAsState(
         if (shown) 1f else 0f,
-        androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "feedStagger"
     )
     Box(Modifier.graphicsLayer { alpha = a; translationY = (1f - a) * 24.dp.toPx() }) { content() }

@@ -345,7 +345,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
         ) {
             AnimatedVisibility(
                 visibleState = vis,
-                enter = slideInVertically(tween(450, easing = FastOutSlowInEasing)) { it }
+                enter = slideInVertically(tween(280, easing = FastOutSlowInEasing)) { it }
             ) {
                 Column(
                     Modifier.fillMaxWidth().fillMaxHeight(0.72f)
