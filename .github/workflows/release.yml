@@ -52,7 +52,14 @@ jobs:
       - name: Ensure Gradle Wrapper
         run: |
           if [ ! -f ./gradlew ]; then
-            gradle wrapper --gradle-version 8.13
+            T=$(mktemp -d)
+            for i in 1 2 3; do
+              (cd "$T" && gradle wrapper --gradle-version 8.13) && break
+              echo "retry $i, wait 60s"; sleep 60
+            done
+            cp "$T/gradlew" "$T/gradlew.bat" .
+            mkdir -p gradle && cp -r "$T/gradle/wrapper" gradle/
+            test -f ./gradlew
           fi
       - name: Grant execute permission
         run: chmod +x ./gradlew
