@@ -392,7 +392,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
         if (p.imageUrl.isNotBlank()) {
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
                 coil.compose.AsyncImage(model = remember(p.imageUrl) { coil.request.ImageRequest.Builder(ctx).data(p.imageUrl).size(32, 32).precision(coil.size.Precision.EXACT).memoryCacheKey("bg_" + p.imageUrl).build() }, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(0.55f))
-                coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = FeedZoomFit, modifier = Modifier.fillMaxSize()
+                coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = FeedZoomFit(feedLiftPx()), modifier = Modifier.fillMaxSize()
                     .pointerInput(p.id) {
                         awaitEachGesture {
                             awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -419,7 +419,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                             }
                         }
                     }
-                    .graphicsLayer { scaleX = zScale; scaleY = zScale; translationX = zOff.x; translationY = zOff.y })
+                    .graphicsLayer { scaleX = zScale; scaleY = zScale; translationX = zOff.x; translationY = zOff.y - 14.dp.toPx() })
             }
             Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent, Color(0xB3000000)))))
         }
@@ -1005,9 +1005,14 @@ private fun FeedStaggerIn(index: Int, content: @Composable () -> Unit) {
 }
 
 
-private object FeedZoomFit : androidx.compose.ui.layout.ContentScale {
+@androidx.compose.runtime.Composable
+private fun feedLiftPx(): Float = with(androidx.compose.ui.platform.LocalDensity.current) { 28.dp.toPx() }
+
+private class FeedZoomFit(private val lift: Float) : androidx.compose.ui.layout.ContentScale {
     override fun computeScaleFactor(srcSize: androidx.compose.ui.geometry.Size, dstSize: androidx.compose.ui.geometry.Size): androidx.compose.ui.layout.ScaleFactor {
         val f = androidx.compose.ui.layout.ContentScale.Fit.computeScaleFactor(srcSize, dstSize)
-        return androidx.compose.ui.layout.ScaleFactor(f.scaleX, f.scaleY * 1.30f)
+        val h = srcSize.height * f.scaleY * 1.30f
+        val ny = ((h - lift) / srcSize.height).coerceAtLeast(f.scaleY)
+        return androidx.compose.ui.layout.ScaleFactor(f.scaleX, ny)
     }
 }
