@@ -217,7 +217,7 @@ internal object AdCache {
 }
 
 @Composable
-internal fun BannerAd(modifier: Modifier = Modifier) {
+internal fun BannerAd(modifier: Modifier = Modifier, visible: Boolean = true) {
     val ctx = LocalContext.current
     val view = remember {
         AdView(ctx).apply {
@@ -227,7 +227,8 @@ internal fun BannerAd(modifier: Modifier = Modifier) {
         }
     }
     DisposableEffect(view) { onDispose { view.destroy() } }
-    Box(modifier.fillMaxWidth().height(50.dp), contentAlignment = Alignment.Center) {
+    LaunchedEffect(visible) { if (visible) view.resume() else view.pause() }
+    Box(modifier.fillMaxWidth().height(if (visible) 50.dp else 0.dp), contentAlignment = Alignment.Center) {
         AndroidView(factory = { view })
     }
 }

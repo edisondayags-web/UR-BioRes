@@ -1,4 +1,7 @@
 package com.saltech.urdocs.ui.screens
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
@@ -379,6 +382,10 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                         }
                     }
                     Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x1AFFFFFF)))
+                    if (state.items.isNotEmpty()) {
+                        val kbOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+                        BannerAd(Modifier.padding(vertical = if (kbOpen) 0.dp else 6.dp), visible = !kbOpen)
+                    }
 
                     if (state.items.isEmpty()) {
                         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
