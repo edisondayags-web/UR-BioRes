@@ -108,25 +108,24 @@ private fun buildNativeView(ctx: Context, ad: NativeAd): NativeAdView {
 }
 
 @Composable
-internal fun FeedNativeAd() {
+internal fun FeedNativeAd(onSkip: suspend () -> Unit = {}) {
     val ctx = LocalContext.current
     var ad by remember { mutableStateOf<NativeAd?>(AdCache.take()) }
-    var failed by remember { mutableStateOf(false) }
-    DisposableEffect(Unit) {
-        if (ad == null) {
-        AdLoader.Builder(ctx, Ads.NATIVE_ID)
-            .forNativeAd { a -> ad = a }
-            .withAdListener(object : AdListener() {
-                override fun onAdFailedToLoad(e: LoadAdError) { failed = true }
-            })
-            .build().loadAd(AdRequest.Builder().build())
+    LaunchedEffect(Unit) {
+        var waited = 0L
+        while (ad == null && waited < 2500L) {
+            AdCache.preload(ctx)
+            kotlinx.coroutines.delay(250L)
+            waited += 250L
+            ad = AdCache.take()
         }
-        onDispose { ad?.destroy() }
+        if (ad == null) onSkip()
     }
+    DisposableEffect(Unit) { onDispose { ad?.destroy(); AdCache.preload(ctx) } }
     val a = ad
     if (a != null) AndroidView(factory = { buildFullNativeView(it, a, 110) }, modifier = Modifier.fillMaxSize())
     else Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF030A1E)), contentAlignment = Alignment.Center) {
-        androidx.compose.material3.Text(if (failed) "Ad unavailable" else "Sponsored", color = androidx.compose.ui.graphics.Color(0xFF8FA3C7))
+        androidx.compose.material3.Text("Sponsored", color = androidx.compose.ui.graphics.Color(0xFF8FA3C7))
     }
 }
 
@@ -190,29 +189,41 @@ internal fun TopViewIntroOverlay() {
 }
 
 internal object AdCache {
-    private var cached: NativeAd? = null
-    private var loadedAt = 0L
-    private var loading = false
+    private const val MAX = 2
+    private const val TTL = 50 * 60 * 1000L
+    private val ready = ArrayList<Pair<NativeAd, Long>>()
+    private var loading = 0
+    private var retries = 0
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
     fun preload(ctx: Context) {
-        if (loading) return
-        if (cached != null && System.currentTimeMillis() - loadedAt < 50 * 60 * 1000L) return
-        cached?.destroy()
-        cached = null
-        loading = true
-        AdLoader.Builder(ctx.applicationContext, Ads.NATIVE_ID)
-            .forNativeAd { a -> cached = a; loadedAt = System.currentTimeMillis(); loading = false }
+        val app = ctx.applicationContext
+        while (ready.isNotEmpty() && System.currentTimeMillis() - ready[0].second > TTL) ready.removeAt(0).first.destroy()
+        if (ready.size + loading >= MAX) return
+        loading++
+        AdLoader.Builder(app, Ads.NATIVE_ID)
+            .forNativeAd { a ->
+                ready.add(a to System.currentTimeMillis())
+                loading--
+                retries = 0
+                preload(app)
+            }
             .withAdListener(object : AdListener() {
-                override fun onAdFailedToLoad(e: LoadAdError) { loading = false }
+                override fun onAdFailedToLoad(e: LoadAdError) {
+                    loading--
+                    if (retries < 5) { retries++; main.postDelayed({ preload(app) }, 4000L * retries) }
+                }
             })
             .build().loadAd(AdRequest.Builder().build())
     }
 
     fun take(): NativeAd? {
-        val a = cached
-        cached = null
-        if (a != null && System.currentTimeMillis() - loadedAt > 50 * 60 * 1000L) { a.destroy(); return null }
-        return a
+        while (ready.isNotEmpty()) {
+            val (a, t) = ready.removeAt(0)
+            if (System.currentTimeMillis() - t <= TTL) return a
+            a.destroy()
+        }
+        return null
     }
 }
 
