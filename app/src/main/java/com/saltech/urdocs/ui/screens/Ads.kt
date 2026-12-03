@@ -112,14 +112,13 @@ internal fun FeedNativeAd(onSkip: suspend () -> Unit = {}) {
     val ctx = LocalContext.current
     var ad by remember { mutableStateOf<NativeAd?>(AdCache.take()) }
     LaunchedEffect(Unit) {
-        var waited = 0L
-        while (ad == null && waited < 2500L) {
-            AdCache.preload(ctx)
-            kotlinx.coroutines.delay(250L)
-            waited += 250L
+        var n = 0
+        while (ad == null) {
+            if (n % 10 == 0) AdCache.preload(ctx)
+            kotlinx.coroutines.delay(300L)
+            n++
             ad = AdCache.take()
         }
-        if (ad == null) onSkip()
     }
     DisposableEffect(Unit) { onDispose { ad?.destroy(); AdCache.preload(ctx) } }
     val a = ad
