@@ -55,7 +55,7 @@ fun BiodataChoiceScreen(onChoose: (String) -> Unit, onBack: () -> Unit = {}) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 24.dp)
-                .padding(top = 120.dp),
+                .padding(top = 136.dp, bottom = 76.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -148,6 +148,8 @@ fun BiodataChoiceScreen(onChoose: (String) -> Unit, onBack: () -> Unit = {}) {
                 )
             }
         }
+        BannerAd(Modifier.align(Alignment.TopCenter).padding(top = 76.dp))
+        BannerAd(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 8.dp))
     }
 }
 

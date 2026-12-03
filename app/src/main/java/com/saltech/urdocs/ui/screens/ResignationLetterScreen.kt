@@ -108,6 +108,7 @@ fun ResignationLetterScreen(onBack: () -> Unit = {}) {
     Box(modifier = Modifier.fillMaxSize()) {
         PremiumWaveBackground()
         Column(modifier = Modifier.fillMaxSize()) {
+        BannerAd()
         BoxWithConstraints(modifier = Modifier.weight(1f).background(Color.Black)) {
             val fitScale = minOf(maxWidth / paperWidthDp, maxHeight / paperHeightDp)
             var scale by remember { mutableStateOf(fitScale) }

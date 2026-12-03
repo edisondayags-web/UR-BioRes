@@ -12,6 +12,8 @@ import android.widget.TextView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +36,7 @@ internal fun isAdPage(page: Int): Boolean = (page + 1) % 6 == 0
 internal fun adPostIndex(page: Int): Int = page - (page + 1) / 6
 
 object Ads {
+    const val BANNER_ID = "ca-app-pub-3940256099942544/6300978111"
     const val NATIVE_ID = "ca-app-pub-3940256099942544/1044960115"
 
     const val REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
@@ -210,5 +213,21 @@ internal object AdCache {
         cached = null
         if (a != null && System.currentTimeMillis() - loadedAt > 50 * 60 * 1000L) { a.destroy(); return null }
         return a
+    }
+}
+
+@Composable
+internal fun BannerAd(modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    val view = remember {
+        AdView(ctx).apply {
+            setAdSize(AdSize.BANNER)
+            adUnitId = Ads.BANNER_ID
+            loadAd(AdRequest.Builder().build())
+        }
+    }
+    DisposableEffect(view) { onDispose { view.destroy() } }
+    Box(modifier.fillMaxWidth().height(50.dp), contentAlignment = Alignment.Center) {
+        AndroidView(factory = { view })
     }
 }
