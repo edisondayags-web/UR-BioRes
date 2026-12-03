@@ -707,7 +707,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
     }
     LaunchedEffect(pager.currentPage, posts?.size) {
         val n = posts?.size ?: return@LaunchedEffect
-        if (n > 0 && n - adPostIndex(pager.currentPage) <= 2) more()
+        if (n > 0 && n - adPostIndex(pager.currentPage) <= 3) more()
     }
     LaunchedEffect(Unit) {
         FeedRanker.init(ctx.applicationContext); HiddenPosts.init(ctx.applicationContext)
