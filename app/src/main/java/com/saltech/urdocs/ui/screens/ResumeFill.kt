@@ -66,34 +66,15 @@ object ResumeFill {
 
     // Blocking. Run on Dispatchers.IO.
     fun askFill(dataJson: String, fieldsJson: String): Map<Int, String>? {
-        val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
-            .openConnection() as HttpURLConnection
         return try {
-            conn.requestMethod = "POST"
-            conn.connectTimeout = 15000
-            conn.readTimeout = 60000
-            conn.doOutput = true
-            conn.setRequestProperty("Content-Type", "application/json")
-            conn.setRequestProperty("x-goog-api-key", BuildConfig.GEMINI_API_KEY)
-
             val userText = "RESUME DATA:\n" + dataJson + "\n\nFIELDS:\n" + fieldsJson
             val body = JSONObject()
-                .put(
-                    "contents",
-                    JSONArray().put(
-                        JSONObject().put("role", "user")
-                            .put("parts", JSONArray().put(JSONObject().put("text", userText)))
-                    )
-                )
-                .put(
-                    "systemInstruction",
-                    JSONObject().put("parts", JSONArray().put(JSONObject().put("text", RULES)))
-                )
+                .put("contents", JSONArray().put(JSONObject().put("role", "user")
+                    .put("parts", JSONArray().put(JSONObject().put("text", userText)))))
+                .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", RULES))))
                 .put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
-            conn.outputStream.use { it.write(body.toString().toByteArray()) }
-
-            if (conn.responseCode !in 200..299) return null
-            val txt = conn.inputStream.bufferedReader().readText()
+            val (pCode, txt) = com.saltech.urdocs.data.AiProxy.gemini(MODEL, body)
+            if (pCode !in 200..299) return null
             val parts = JSONObject(txt).getJSONArray("candidates").getJSONObject(0)
                 .getJSONObject("content").getJSONArray("parts")
             val sb = StringBuilder()
@@ -110,8 +91,6 @@ object ResumeFill {
             out
         } catch (e: Exception) {
             null
-        } finally {
-            conn.disconnect()
         }
     }
 }

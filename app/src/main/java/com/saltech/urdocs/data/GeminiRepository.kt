@@ -215,26 +215,14 @@ class GeminiRepository {
         }
         if (contents.length() == 0) return Pair(400, "{}")
 
-        val conn = java.net.URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent")
-            .openConnection() as java.net.HttpURLConnection
+        val gBody = JSONObject().put("contents", contents)
+        if (sys.isNotEmpty()) {
+            gBody.put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sys.toString()))))
+        }
+        val (gCode, gTxt) = AiProxy.gemini("gemini-3.5-flash-lite", gBody)
+        if (gCode !in 200..299) return Pair(gCode, gTxt)
         return try {
-            conn.requestMethod = "POST"
-            conn.connectTimeout = 15000
-            conn.readTimeout = 60000
-            conn.doOutput = true
-            conn.setRequestProperty("Content-Type", "application/json")
-            conn.setRequestProperty("x-goog-api-key", com.saltech.urdocs.BuildConfig.GEMINI_API_KEY)
-            val body = JSONObject().put("contents", contents)
-            if (sys.isNotEmpty()) {
-                body.put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sys.toString()))))
-            }
-            conn.outputStream.use { it.write(body.toString().toByteArray()) }
-            val code = conn.responseCode
-            if (code !in 200..299) {
-                return Pair(code, conn.errorStream?.bufferedReader()?.readText() ?: "")
-            }
-            val txt = conn.inputStream.bufferedReader().readText()
-            val parts = JSONObject(txt).getJSONArray("candidates").getJSONObject(0)
+            val parts = JSONObject(gTxt).getJSONArray("candidates").getJSONObject(0)
                 .getJSONObject("content").getJSONArray("parts")
             val sb = StringBuilder()
             for (i in 0 until parts.length()) sb.append(parts.getJSONObject(i).optString("text"))
@@ -248,9 +236,7 @@ class GeminiRepository {
             )
             Pair(200, wrapped.toString())
         } catch (e: Exception) {
-            Pair(0, e.message ?: "network error")
-        } finally {
-            conn.disconnect()
+            Pair(0, e.message ?: "parse error")
         }
     }
 
