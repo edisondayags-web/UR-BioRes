@@ -29,10 +29,10 @@ android {
             abiFilters += listOf("arm64-v8a")
         }
         buildConfigField("String", "GEMINI_API_KEY", "\"\"")
-        buildConfigField("String", "TAVILY_API_KEY", "\"${localProps.getProperty("TAVILY_API_KEY", "")}\"")
-        buildConfigField("String", "SERPER_API_KEY", "\"${localProps.getProperty("SERPER_API_KEY", "")}\"")
+        buildConfigField("String", "TAVILY_API_KEY", "\"\"")
+        buildConfigField("String", "SERPER_API_KEY", "\"\"")
         buildConfigField("String", "OPENROUTER_API_KEY", "\"\"")
-        buildConfigField("String", "SERPER_KEY", "\"${localProps.getProperty("SERPER_KEY", "")}\"")
+        buildConfigField("String", "SERPER_KEY", "\"\"")
     }
 
     signingConfigs {
