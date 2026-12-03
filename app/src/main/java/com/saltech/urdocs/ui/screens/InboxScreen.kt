@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.material.icons.outlined.DoneAll
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -266,7 +267,15 @@ fun InboxScreen(
                 ) {
                     InboxPill("All", all.size, Icons.Outlined.ChatBubbleOutline, tab == 0, Modifier.weight(1f)) { tab = 0 }
                     InboxPill("Unread", all.count { it.unread }, Icons.Outlined.Notifications, tab == 1, Modifier.weight(1.2f)) { tab = 1 }
-                    InboxPill("Contacts", all.count { it.kind == "contact" }, Icons.Outlined.Phone, tab == 2, Modifier.weight(1.3f)) { tab = 2 }
+                    InboxPill("Mark all read", all.count { it.unread }, Icons.Outlined.DoneAll, false, Modifier.weight(1.5f)) {
+                        for (i in all.indices) {
+                            if (all[i].unread) {
+                                val nid = all[i].id
+                                all[i] = all[i].copy(unread = false)
+                                JobSocial.markRead(nid)
+                            }
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(12.dp))
