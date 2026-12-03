@@ -54,7 +54,7 @@ jobs:
           if [ ! -f ./gradlew ]; then
             T=$(mktemp -d)
             for i in 1 2 3; do
-              (cd "$T" && gradle wrapper --gradle-version 8.13) && break
+              (cd "$T" && touch settings.gradle && gradle wrapper --gradle-version 8.13) && break
               echo "retry $i, wait 60s"; sleep 60
             done
             cp "$T/gradlew" "$T/gradlew.bat" .
