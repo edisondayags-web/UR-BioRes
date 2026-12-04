@@ -1,0 +1,17 @@
+UR JobRes App Guide
+
+HOME (Job Feed): Scroll jobs like TikTok. Heart = like, Comment, Share, Contact = message the poster. Tap "See more" to read the full post. Guests can only scroll; login is needed to react, comment, post.
+
+POST A JOB: Text or image post. Pick job type, location, contact. Free posts last 14 days. Posts go live right away. 3 reports hide a post.
+
+CHAT WITH AI: Ask about jobs, the app, or anything. AI finds jobs from posts in the app and gives links. Insults get warnings; 3 warnings lock the chat (start a new chat to continue).
+
+TEMPLATES: Make a resume, biodata, or letter, and interview prep.
+
+INBOX: Notifications for likes, comments, shares, and contacts. Tap one to open the post.
+
+PROFILE: Your posts, likes, and comments. The 3-bars menu has Activity, Content, Account, Job preference, and Apply for blue badge.
+
+BLUE BADGE: For verified companies. Apply with company name, social link or website, and proof (DTI/permit and valid ID). Documents are deleted 15 days after review.
+
+SEARCH: Search jobs and places. A Job preference popup lets you pick which jobs you want to see.
