@@ -213,7 +213,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                 }
             }
         }
-        if (showDur) PuDurSheet({ showDur = false }, { showDur = false; submit() })
+        if (showDur) PuDurSheet({ showDur = false }, { showDur = false; submit() }, { a, b, r -> puTgtMin = a; puTgtMax = b; puTgtRoles = r })
         imageUri?.let { u ->
             if (preview) androidx.compose.ui.window.Dialog(
                 onDismissRequest = { preview = false },
@@ -303,6 +303,10 @@ private fun puRecent(prefs: android.content.SharedPreferences): List<Long> {
         .filter { now - it < 24L * 3600 * 1000 }
 }
 
+private var puTgtMin = 18
+private var puTgtMax = 65
+private var puTgtRoles: Set<String> = emptySet()
+
 private fun puEnqueue(
     ctx: android.content.Context,
     nick: String, title: String, loc: String, contact: String, body: String, bg: Int, imageUrl: String = ""
@@ -320,6 +324,10 @@ private fun puEnqueue(
     o.put("body", body.take(500))
     o.put("bg", bg)
     o.put("imageUrl", imageUrl)
+    o.put("ageMin", puTgtMin)
+    o.put("ageMax", puTgtMax)
+    o.put("targets", org.json.JSONArray(puTgtRoles.map { it.trim().lowercase().take(30) }.filter { it.isNotEmpty() }.distinct()))
+    puTgtMin = 18; puTgtMax = 65; puTgtRoles = emptySet()
     val q = puQueue(prefs)
     q.put(o)
     prefs.edit()
@@ -372,6 +380,10 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
     val q = puQueue(prefs)
     if (q.length() == 0) { puFlushing = false; return }
     val o = q.getJSONObject(0)
+    val tArr = o.optJSONArray("targets")
+    val tags: List<String> = if (tArr == null) emptyList() else (0 until tArr.length()).map { tArr.getString(it) }
+    val ageMin = o.optInt("ageMin", 18).toLong()
+    val ageMax = o.optInt("ageMax", 65).toLong()
     val sub = hashMapOf<String, Any>(
         "jobType" to o.getString("title"),
         "title" to o.getString("title"),
@@ -383,6 +395,9 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
         "bg" to o.getInt("bg").toLong(),
         "imageUrl" to o.optString("imageUrl", ""),
         "nick" to o.getString("nick"),
+        "targetTags" to tags,
+        "ageMin" to ageMin,
+        "ageMax" to ageMax,
         "status" to "pending",
         "uid" to uid,
         "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
@@ -411,6 +426,9 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
             "contact" to o.getString("contact"),
             "applyUrl" to "",
             "ownerUid" to uid,
+            "targetTags" to tags,
+            "ageMin" to ageMin,
+            "ageMax" to ageMax,
             "ownerBadge" to true,
             "createdAt" to now,
             "source" to "user-post",
