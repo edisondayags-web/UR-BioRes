@@ -299,7 +299,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
         IconButton(onClick = onBack, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(4.dp)) {
             Icon(Icons.Filled.ArrowBack, "Back", tint = Color(0xFF8FA3CC))
         }
-        if (onRevoke != null) {
+        if (onRevoke != null && !isMe && !rememberIsProtected(uid)) {
             Button(
                 onClick = onRevoke,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 28.dp).fillMaxWidth().height(46.dp),
