@@ -217,6 +217,14 @@ CLARIFICATIONS:
     }
 
     // Blocking call. Run it on Dispatchers.IO.
+    private var guideCache: String? = null
+    private fun guideText(ctx: android.content.Context?): String {
+        if (ctx == null) return ""
+        if (guideCache == null) guideCache = try { ctx.assets.open("app_guide.txt").bufferedReader().use { it.readText() } } catch (e: Exception) { "" }
+        val g = guideCache ?: ""
+        return if (g.isBlank()) "" else "\n\nAPP GUIDE (use this to answer questions about how UR JobRes works and to guide users step by step; never invent features not listed here):\n" + g
+    }
+
     fun ask(history: List<Pair<String, String>>, image: Pair<String, String>? = null, ctx: android.content.Context? = null): String {
         lastSources = emptyList()
         val exhausted = false
@@ -273,7 +281,7 @@ CLARIFICATIONS:
         val systemText = when {
             resume -> RESUME_SYSTEM
             biodata -> BIODATA_SYSTEM
-            else -> SYSTEM + "\n\nTODAY (Manila): " + java.text.SimpleDateFormat("EEEE, MMMM d, yyyy", java.util.Locale.ENGLISH).apply { timeZone = java.util.TimeZone.getTimeZone("Asia/Manila") }.format(java.util.Date()) + ". Use this for any question about the date.\n" + SHORT_RULE + HIRING_RULES + exhaustedBlock + jobsBlock + searchBlock + seriousBlock + ABUSE_RULE + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
+            else -> SYSTEM + "\n\nTODAY (Manila): " + java.text.SimpleDateFormat("EEEE, MMMM d, yyyy", java.util.Locale.ENGLISH).apply { timeZone = java.util.TimeZone.getTimeZone("Asia/Manila") }.format(java.util.Date()) + ". Use this for any question about the date.\n" + SHORT_RULE + HIRING_RULES + exhaustedBlock + jobsBlock + searchBlock + seriousBlock + ABUSE_RULE + guideText(ctx) + (if (userNick.isNotBlank()) "\n\nUSER NAME: The user's saved nickname is '$userNick'. Use it naturally when greeting or addressing them." else "")
         }
 
         return try {
