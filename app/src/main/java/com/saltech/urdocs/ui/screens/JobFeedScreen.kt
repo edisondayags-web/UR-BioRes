@@ -392,7 +392,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
         if (p.imageUrl.isNotBlank()) {
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
                 coil.compose.AsyncImage(model = remember(p.imageUrl) { coil.request.ImageRequest.Builder(ctx).data(p.imageUrl).size(32, 32).precision(coil.size.Precision.EXACT).memoryCacheKey("bg_" + p.imageUrl).build() }, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(0.55f))
-                coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = FeedZoomFit(feedLiftPx()), modifier = Modifier.fillMaxSize()
+                coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = FeedZoomFit(feedLiftPx()), modifier = Modifier.fillMaxSize().graphicsLayer { translationY = -23.dp.toPx() }
                     .pointerInput(p.id) {
                         awaitEachGesture {
                             awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -1008,7 +1008,7 @@ private fun FeedStaggerIn(index: Int, content: @Composable () -> Unit) {
 
 
 @androidx.compose.runtime.Composable
-private fun feedLiftPx(): Float = with(androidx.compose.ui.platform.LocalDensity.current) { 28.dp.toPx() }
+private fun feedLiftPx(): Float = with(androidx.compose.ui.platform.LocalDensity.current) { 74.dp.toPx() }
 
 private class FeedZoomFit(private val lift: Float) : androidx.compose.ui.layout.ContentScale {
     override fun computeScaleFactor(srcSize: androidx.compose.ui.geometry.Size, dstSize: androidx.compose.ui.geometry.Size): androidx.compose.ui.layout.ScaleFactor {
