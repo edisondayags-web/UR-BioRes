@@ -514,7 +514,17 @@ private fun PuDurSheet(onDismiss: () -> Unit, onPost: () -> Unit, onTarget: (Int
                 PuDurOpt(2, "30D", "\$6 • Est. reach up to 1k / day", false, true) { soon() }
                 PuDurOpt(3, "60D", "\$15 • Est. reach up to 2k / day", false, true) { soon() }
                 Spacer(Modifier.height(10.dp))
-                TargetPicker(tAge, { tAge = it }, tRoles, { tRoles = it })
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF0A1535))
+                        .border(1.dp, Color(0xFF1E3A8A), RoundedCornerShape(12.dp)).clickable { soon() }.padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Select Target", color = Color(0xFF8FA3CC), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("Premium: choose who sees your post with 20D, 30D or 60D", color = Color(0xFF8FA3CC), fontSize = 12.sp)
+                    }
+                    Icon(Icons.Outlined.Lock, null, tint = Color(0xFF8FA3CC), modifier = Modifier.size(18.dp))
+                }
                 Spacer(Modifier.height(10.dp))
                 }
                 Spacer(Modifier.height(6.dp))
