@@ -58,12 +58,16 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
     val saved = remember { FeedRanker.prefRoles }
     var other by remember { mutableStateOf(saved.isNotEmpty()) }
     var text by remember { mutableStateOf(saved.joinToString(", ")) }
-    fun close() {
+    var done by remember { mutableStateOf(false) }
+    var savedRoles by remember { mutableStateOf<List<String>>(emptyList()) }
+    fun save() {
         val roles = if (other) text.split(",", "\n").map { it.trim() }.filter { it.isNotEmpty() } else emptyList()
         FeedRanker.setPref(ctx, roles)
-        onClose()
+        savedRoles = roles
+        done = true
     }
-    Dialog(onDismissRequest = { close() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    if (done) { PrefDone(savedRoles, onClose); return }
+    Dialog(onDismissRequest = { onClose() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color(0xFF0B1A4A))
@@ -71,7 +75,7 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    Box(Modifier.size(34.dp).clip(CircleShape).border(1.dp, Color(0xFF3A4C86), CircleShape).clickable { close() }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(34.dp).clip(CircleShape).border(1.dp, Color(0xFF3A4C86), CircleShape).clickable { onClose() }, contentAlignment = Alignment.Center) {
                         Icon(Icons.Filled.Close, null, tint = Color.White, modifier = Modifier.size(18.dp))
                     }
                 }
@@ -96,7 +100,7 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
                             textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
                             cursorBrush = SolidColor(Color(0xFF2E8BFF)),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = { close() }),
+                            keyboardActions = KeyboardActions(onDone = { save() }),
                             decorationBox = { inner ->
                                 if (text.isEmpty()) Text("e.g. welder, electrician, IT", color = Color(0xFF6F86B8), fontSize = 16.sp)
                                 inner()
@@ -104,7 +108,38 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
                         )
                     }
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(14.dp))
+                Text("OK", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A5CFF)).clickable { save() }.padding(vertical = 12.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrefDone(roles: List<String>, onClose: () -> Unit) {
+    val all = roles.isEmpty()
+    Dialog(onDismissRequest = { onClose() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color(0xFF0B1A4A))
+                    .border(1.dp, Color(0xFF1E5BFF), RoundedCornerShape(28.dp)).padding(22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(Modifier.size(52.dp).clip(CircleShape).background(Color(0xFF1E5BFF)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(30.dp))
+                }
+                Spacer(Modifier.height(14.dp))
+                Text(if (all) "You're all set" else "Got it", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    if (all) "You will see every job in your feed. You can change this anytime in the 3 bars menu."
+                    else "Jobs matching " + roles.joinToString(", ") + " will show first. Other jobs still appear. You can change this anytime in the 3 bars menu.",
+                    color = Color(0xFFB8C4F0), fontSize = 14.sp, textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(16.dp))
+                Text("Done", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A5CFF)).clickable { onClose() }.padding(vertical = 12.dp))
             }
         }
     }

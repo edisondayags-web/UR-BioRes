@@ -409,8 +409,16 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
     }
     val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
     val pid = o.getString("id")
+    val scamText = (o.getString("title") + " " + o.getString("body") + " " + o.getString("contact")).lowercase()
+    val scamWords = listOf("placement fee", "processing fee", "registration fee", "pay first", "deposit first", "send money", "pay to apply", "bayad muna", "gcash first")
+    if (scamWords.any { scamText.contains(it) }) {
+        dropFirst()
+        Toast.makeText(app, "This post was not published because it asks for money. Please edit it and try again.", Toast.LENGTH_LONG).show()
+        puSendNext(app, prefs, uid)
+        return
+    }
     db.collection("users").document(uid).get().addOnCompleteListener { t ->
-        val live = t.isSuccessful && (t.result?.let { BadgeUtil.on(it) } == true)
+        val live = true
         val now = com.google.firebase.Timestamp.now()
         val data: Map<String, Any> = if (!live) sub else hashMapOf<String, Any>(
             "title" to o.getString("title"),
@@ -429,7 +437,7 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
             "targetTags" to tags,
             "ageMin" to ageMin,
             "ageMax" to ageMax,
-            "ownerBadge" to true,
+            "ownerBadge" to (t.isSuccessful && (t.result?.let { BadgeUtil.on(it) } == true)),
             "createdAt" to now,
             "source" to "user-post",
             "linkType" to "post",
@@ -445,7 +453,7 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
         db.collection(if (live) "jobs" else "job_submissions").document(pid).set(data)
             .addOnSuccessListener {
                 dropFirst()
-                Toast.makeText(app, if (live) "Post is live luv" else "Post sent luv, waiting for approval", Toast.LENGTH_SHORT).show()
+                Toast.makeText(app, "Your post is live", Toast.LENGTH_SHORT).show()
                 puSendNext(app, prefs, uid)
             }
             .addOnFailureListener { e ->

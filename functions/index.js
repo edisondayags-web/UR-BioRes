@@ -198,3 +198,18 @@ exports.geminiChat = onCall({ secrets: [GEMINI_API_KEY], timeoutSeconds: 60 }, a
   });
   return { code: r.status, text: await r.text() };
 });
+
+const { onDocumentCreated } = require("firebase-functions/v2/firestore");
+
+exports.autoHideReported = onDocumentCreated("post_reports/{rid}", async (event) => {
+  const d = event.data && event.data.data();
+  if (!d || !d.jobId) return;
+  const db = admin.firestore();
+  const ref = db.collection("jobs").doc(d.jobId);
+  const job = await ref.get();
+  if (!job.exists) return;
+  const x = job.data();
+  if (x.ownerBadge === true || x.active === false) return;
+  const n = (await db.collection("post_reports").where("jobId", "==", d.jobId).count().get()).data().count;
+  if (n >= 3) await ref.update({ active: false, autoHidden: true });
+});
