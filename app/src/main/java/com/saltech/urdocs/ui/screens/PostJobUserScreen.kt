@@ -467,12 +467,15 @@ private fun PuDurOpt(idx: Int, days: String, sub: String, selected: Boolean, loc
 }
 
 @Composable
-private fun PuDurSheet(onDismiss: () -> Unit, onPost: () -> Unit) {
+private fun PuDurSheet(onDismiss: () -> Unit, onPost: () -> Unit, onTarget: (Int, Int, Set<String>) -> Unit = { _, _, _ -> }) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val none = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
     val s by androidx.compose.animation.core.animateFloatAsState(if (shown) 1f else 0f, androidx.compose.animation.core.tween(420), label = "pds")
+    var tAge by remember { mutableStateOf(18f..65f) }
+    var tRoles by remember { mutableStateOf(setOf<String>()) }
+    val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.9f).dp
     val soon = { Toast.makeText(ctx, "Coming soon", Toast.LENGTH_SHORT).show() }
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
@@ -480,20 +483,25 @@ private fun PuDurSheet(onDismiss: () -> Unit, onPost: () -> Unit) {
             contentAlignment = Alignment.BottomCenter
         ) {
             Column(
-                Modifier.fillMaxWidth().graphicsLayer { translationY = (1f - s) * 900f }
+                Modifier.fillMaxWidth().heightIn(max = maxH).graphicsLayer { translationY = (1f - s) * 900f }
                     .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(Color(0xFF0B1A4A))
                     .clickable(indication = null, interactionSource = none) { }.navigationBarsPadding().padding(16.dp)
             ) {
                 Text("Select Duration", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text("Choose how long your post will be active", color = Color(0xFF8FA3CC), fontSize = 12.sp)
                 Spacer(Modifier.height(14.dp))
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 PuDurOpt(0, "14D", "Free, default", true, false) { }
-                PuDurOpt(1, "20D", "Coming soon", false, true) { soon() }
-                PuDurOpt(2, "30D", "Coming soon", false, true) { soon() }
-                PuDurOpt(3, "60D", "Coming soon", false, true) { soon() }
+                PuDurOpt(1, "20D", "\$3 • Est. reach up to 500 / day", false, true) { soon() }
+                PuDurOpt(2, "30D", "\$6 • Est. reach up to 1k / day", false, true) { soon() }
+                PuDurOpt(3, "60D", "\$15 • Est. reach up to 2k / day", false, true) { soon() }
+                Spacer(Modifier.height(10.dp))
+                TargetPicker(tAge, { tAge = it }, tRoles, { tRoles = it })
+                Spacer(Modifier.height(10.dp))
+                }
                 Spacer(Modifier.height(6.dp))
                 Text("Apply and post", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A5CFF)).clickable { onPost() }.padding(vertical = 14.dp))
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A5CFF)).clickable { onTarget(tAge.start.toInt(), tAge.endInclusive.toInt(), tRoles); onPost() }.padding(vertical = 14.dp))
             }
         }
     }
