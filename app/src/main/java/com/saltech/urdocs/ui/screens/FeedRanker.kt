@@ -13,9 +13,12 @@ internal object FeedRanker {
     private const val W_ENGAGE = 25.0
     private const val W_NEAR = 20.0
     private const val W_AFFINITY = 15.0
+    private const val W_PREF = 30.0
     private const val DIVERSITY_PENALTY = 12.0
 
     var homeKeywords: List<String> = listOf("pangantucan", "bukidnon", "valencia", "malaybalay")
+
+    var prefRoles: List<String> = emptyList()
 
     private var prefs: SharedPreferences? = null
     private val affinity = HashMap<String, Int>()
@@ -25,6 +28,14 @@ internal object FeedRanker {
         val p = ctx.getSharedPreferences("feed_affinity", Context.MODE_PRIVATE)
         prefs = p
         for ((k, v) in p.all) if (v is Int) affinity[k] = v
+        prefRoles = (ctx.getSharedPreferences("ur_prefs", Context.MODE_PRIVATE).getString("job_pref_roles", "") ?: "")
+            .split("\n").map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+    }
+
+    fun setPref(ctx: Context, roles: List<String>) {
+        val clean = roles.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct().take(10)
+        prefRoles = clean
+        ctx.getSharedPreferences("ur_prefs", Context.MODE_PRIVATE).edit().putString("job_pref_roles", clean.joinToString("\n")).apply()
     }
 
     fun bump(posterUid: String, by: Int) {
@@ -42,7 +53,9 @@ internal object FeedRanker {
         val loc = p.loc.lowercase()
         val near = if (homeKeywords.any { loc.contains(it) }) 1.0 else 0.0
         val aff = min(1.0, (affinity[p.ownerUid] ?: 0) / 6.0)
-        return W_FRESH * fresh + W_ENGAGE * engage + W_NEAR * near + W_AFFINITY * aff
+        val t = p.title.lowercase()
+        val pref = if (prefRoles.isNotEmpty() && prefRoles.any { t.contains(it) }) 1.0 else 0.0
+        return W_FRESH * fresh + W_ENGAGE * engage + W_NEAR * near + W_AFFINITY * aff + W_PREF * pref
     }
 
     fun pick(pool: MutableList<JobPost>, shown: List<JobPost>, n: Int): List<JobPost> {

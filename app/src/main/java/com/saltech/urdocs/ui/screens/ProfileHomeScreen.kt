@@ -166,6 +166,7 @@ fun MyProfileScreen(
     var photoVersion by remember { mutableStateOf(0) }
     var coverVersion by remember { mutableStateOf(0) }
     var showBadge by remember { mutableStateOf(false) }
+    var showPref by remember { mutableStateOf(false) }
     var showDash by remember { mutableStateOf(false) }
     var photoMenu by remember { mutableStateOf(false) }
     var coverMenu by remember { mutableStateOf(false) }
@@ -455,6 +456,7 @@ Box(
         }
 
         if (viewIndex < 0) {
+            if (showPref) JobPrefPopup { showPref = false }
             if (showBadge) BadgeApplyDialog { showBadge = false }
             Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().graphicsLayer { alpha = collapse }.background(Color(0xFF030A1E)).statusBarsPadding().height(56.dp))
             if (collapse > 0.02f) {
@@ -499,6 +501,7 @@ Box(
                     UrMenuExtra(Icons.Outlined.Edit, "Edit my info") { onEditInfo() },
                     if (isJobAdmin()) UrMenuExtra(Icons.Outlined.AdminPanelSettings, "Admin dashboard") { showDash = true } else null,
                     UrMenuExtra(Icons.Outlined.Verified, if (myBadge) "You're already verified" else "Apply for blue badge") { if (!myBadge) showBadge = true },
+                    UrMenuExtra(Icons.Outlined.Work, "Job preference") { showPref = true },
                     UrMenuExtra(Icons.Outlined.Settings, "Settings") { onSettings() },
                     if (loggedIn) UrMenuExtra(Icons.Outlined.PowerSettingsNew, "Log out") {
                         LogoutUi.confirm(ctx) { val fa = FirebaseAuth.getInstance(); fa.signOut(); fa.signInAnonymously(); user = null }

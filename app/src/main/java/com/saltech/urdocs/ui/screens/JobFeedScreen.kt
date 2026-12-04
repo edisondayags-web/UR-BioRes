@@ -808,6 +808,8 @@ internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit) {
             }
             .addOnFailureListener { results = emptyList(); loading = false }
     }
+    var showPref by remember { mutableStateOf(!prefs.getBoolean("job_pref_seen", false)) }
+    if (showPref) JobPrefPopup { showPref = false; prefs.edit().putBoolean("job_pref_seen", true).apply() }
     Box(Modifier.fillMaxSize().background(Color(0xFF07102B)).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { }) {
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

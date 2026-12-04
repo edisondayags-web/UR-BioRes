@@ -1,0 +1,111 @@
+package com.saltech.urdocs.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.outlined.Work
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+
+@Composable
+private fun PrefOpt(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
+            .background(if (selected) Color(0xFF123A9A) else Color(0xFF0A1535))
+            .border(1.dp, if (selected) Color(0xFF2E8BFF) else Color(0xFF26346B), RoundedCornerShape(26.dp))
+            .clickable { onClick() }.padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(14.dp))
+        Text(label, color = Color.White, fontSize = 18.sp, modifier = Modifier.weight(1f))
+        if (selected) Box(Modifier.size(26.dp).clip(CircleShape).background(Color(0xFF1E5BFF)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+@Composable
+internal fun JobPrefPopup(onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val saved = remember { FeedRanker.prefRoles }
+    var other by remember { mutableStateOf(saved.isNotEmpty()) }
+    var text by remember { mutableStateOf(saved.joinToString(", ")) }
+    fun close() {
+        val roles = if (other) text.split(",", "\n").map { it.trim() }.filter { it.isNotEmpty() } else emptyList()
+        FeedRanker.setPref(ctx, roles)
+        onClose()
+    }
+    Dialog(onDismissRequest = { close() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color(0xFF0B1A4A))
+                    .border(1.dp, Color(0xFF1E5BFF), RoundedCornerShape(28.dp)).padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    Box(Modifier.size(34.dp).clip(CircleShape).border(1.dp, Color(0xFF3A4C86), CircleShape).clickable { close() }, contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Close, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    }
+                }
+                Icon(Icons.Outlined.Work, null, tint = Color(0xFF2E8BFF), modifier = Modifier.size(52.dp))
+                Spacer(Modifier.height(10.dp))
+                Text("What Jobs", color = Color(0xFF2E8BFF), fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text("you want to search?", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(18.dp))
+                PrefOpt(Icons.Outlined.GridView, "All", !other) { other = false }
+                Spacer(Modifier.height(10.dp))
+                PrefOpt(Icons.Outlined.Keyboard, "Other", other) { other = true }
+                if (other) {
+                    Spacer(Modifier.height(10.dp))
+                    Box(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF0F1B3D))
+                            .border(1.dp, Color(0xFF1D4FC4), RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 12.dp)
+                    ) {
+                        BasicTextField(
+                            value = text,
+                            onValueChange = { if (it.length <= 80) text = it },
+                            singleLine = true,
+                            textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
+                            cursorBrush = SolidColor(Color(0xFF2E8BFF)),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = { close() }),
+                            decorationBox = { inner ->
+                                if (text.isEmpty()) Text("e.g. welder, electrician, IT", color = Color(0xFF6F86B8), fontSize = 16.sp)
+                                inner()
+                            }
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+        }
+    }
+}
