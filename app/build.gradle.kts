@@ -22,8 +22,8 @@ android {
         applicationId = "com.saltech.urdocs"
         minSdk = 24
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.4"
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "4").toInt()
+        versionName = "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "4")
         resourceConfigurations += listOf("en", "fil")
         ndk {
             abiFilters += listOf("arm64-v8a")
