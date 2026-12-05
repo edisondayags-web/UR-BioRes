@@ -10,8 +10,31 @@ TEMPLATES: Make a resume, biodata, or letter, and interview prep.
 
 INBOX: Notifications for likes, comments, shares, and contacts. Tap one to open the post.
 
-PROFILE: Your posts, likes, and comments. The 3-bars menu has Activity, Content, Account, Job preference, and Apply for blue badge.
 
 BLUE BADGE: For verified companies. Apply with company name, social link or website, and proof (DTI/permit and valid ID). Documents are deleted 15 days after review.
 
 SEARCH: Search jobs and places. A Job preference popup lets you pick which jobs you want to see.
+
+BOTTOM TABS: Home (job feed), Chat AI (talk to UR AI), Search, Templates (resume, biodata, letters), Inbox (notifications), Profile.
+
+ON A JOB POST: Like (heart) shows you like it. Comment opens the comments. Share sends the post to others. Favorite saves it to Favorites. Contact lets you message the poster. See more shows the full post. "Expires in X days" shows how long the post stays up.
+
+PROFILE MENU (tap the menu button on Profile). It has three sections: Activity, Content, Account.
+- Favorites: posts you saved. Tap Remove to take one out.
+- Following: people you follow. Tap Unfollow to stop.
+- Followers: people who follow you.
+- Liked posts: posts you liked.
+- Shared posts: posts you shared.
+- Recently viewed: posts you opened recently.
+- Main activity: one list of your liked, shared, saved, following, and viewed items. You can switch between them.
+- Community guidelines: the rules of the community.
+- My posts: the jobs you posted.
+- Not interested: posts you hid. Tap Show again to bring one back.
+- Edit my info: change your profile info.
+- Share profile: opens the share sheet with a link to your profile.
+- Earn P500 challenge: the invite challenge page.
+- You're already verified: shows you have the blue badge. If not yet verified, this item is where you apply for the badge.
+- Job preference: choose which jobs you want to see.
+- Settings: app settings.
+- Log out: sign out of your account.
+(Invite rewards and Admin dashboard show only for admins.)
