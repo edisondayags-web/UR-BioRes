@@ -213,3 +213,38 @@ exports.autoHideReported = onDocumentCreated("post_reports/{rid}", async (event)
   const n = (await db.collection("post_reports").where("jobId", "==", d.jobId).count().get()).data().count;
   if (n >= 3) await ref.update({ active: false, autoHidden: true });
 });
+
+const TAVILY_API_KEY = defineSecret("TAVILY_API_KEY");
+const SERPER_API_KEY = defineSecret("SERPER_API_KEY");
+
+exports.webSearch = onCall({ secrets: [TAVILY_API_KEY, SERPER_API_KEY], timeoutSeconds: 30 }, async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Login required.");
+  const d = request.data || {};
+  const q = String(d.q || "").trim().slice(0, 200);
+  if (!q) return { hits: [] };
+  const tavily = async () => {
+    const r = await fetch("https://api.tavily.com/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + TAVILY_API_KEY.value() },
+      body: JSON.stringify({ query: q, max_results: 5, search_depth: "basic" })
+    });
+    if (!r.ok) throw new Error("tavily " + r.status);
+    const j = await r.json();
+    return (j.results || []).filter(o => o.url).map(o => ({ title: o.title || "", url: o.url, snippet: o.content || "" }));
+  };
+  const serper = async () => {
+    const r = await fetch("https://google.serper.dev/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-API-KEY": SERPER_API_KEY.value() },
+      body: JSON.stringify({ q: q, gl: "ph", hl: "en", num: 5 })
+    });
+    if (!r.ok) throw new Error("serper " + r.status);
+    const j = await r.json();
+    return (j.organic || []).filter(o => o.link).map(o => ({ title: o.title || "", url: o.link, snippet: o.snippet || "" }));
+  };
+  const order = d.preferSerper === true ? [serper, tavily] : [tavily, serper];
+  for (const run of order) {
+    try { const h = await run(); if (h.length) return { hits: h }; } catch (e) { console.error(e.message); }
+  }
+  return { hits: [] };
+});
