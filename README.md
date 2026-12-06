@@ -1,4 +1,4 @@
-# UR Docs (Sal-Tech Software Services)
+# UR Docs (Sal-Tech Software Publishing)
 //
 <img width="720" height="728" alt="1000054155" src="https://github.com/user-attachments/assets/1ef63c58-0752-48cb-b762-c5954e8ada62" />
 

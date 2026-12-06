@@ -118,13 +118,13 @@ fun InviteAdmin(onClose: () -> Unit) {
                                     Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0xFF16A34A)).clickable {
                                         if (r.status != "details") { err = "No GCash details yet. Wait for the user to send them." }
                                         else if (!paying) {
-                                            msg = "Your ₱500 reward was sent to your GCash. Thank you for inviting friends to UR JobRes! - Sal-Tech Software Services"
+                                            msg = "Your ₱500 reward was sent to your GCash. Thank you for inviting friends to UR JobRes! - Sal-Tech Software Publishing"
                                             paying = true
                                         } else if (msg.isBlank()) { err = "Write a message first" }
                                         else {
                                             val me = JobSocial.uid() ?: return@clickable
                                             db.collection("notifications").add(hashMapOf<String, Any>(
-                                                "toUid" to r.id, "fromUid" to me, "fromName" to "Sal-Tech Software Services", "type" to "reward",
+                                                "toUid" to r.id, "fromUid" to me, "fromName" to "Sal-Tech Software Publishing", "type" to "reward",
                                                 "jobId" to "", "text" to msg.trim(), "read" to false, "createdAt" to FieldValue.serverTimestamp()
                                             )).addOnSuccessListener {
                                                 db.collection("invite_claims").document(r.id).update(mapOf("status" to "paid", "paidAt" to FieldValue.serverTimestamp()))
