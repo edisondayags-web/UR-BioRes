@@ -1,5 +1,12 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.foundation.text.ClickableText
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -141,7 +148,32 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
                     color = Color.Black, fontSize = 17.sp, fontWeight = FontWeight.SemiBold
                 )
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(14.dp))
+            val uriHandler = LocalUriHandler.current
+            val termsUrl = "https://sites.google.com/view/urjobrestermsofuse/home"
+            val privacyUrl = "https://sites.google.com/view/ur-jobres-privacy-policy/home"
+            val ul = SpanStyle(textDecoration = TextDecoration.Underline)
+            val legalText = buildAnnotatedString {
+                append("By continuing, you agree to our ")
+                pushStringAnnotation("url", termsUrl)
+                withStyle(ul) { append("Terms of Use") }
+                pop()
+                append(" and ")
+                pushStringAnnotation("url", privacyUrl)
+                withStyle(ul) { append("Privacy Policy") }
+                pop()
+                append(".")
+            }
+            ClickableText(
+                text = legalText,
+                modifier = Modifier.fillMaxWidth(),
+                style = TextStyle(color = LGray, fontSize = 12.sp, textAlign = TextAlign.Center),
+                onClick = { off ->
+                    legalText.getStringAnnotations("url", off, off).firstOrNull()
+                        ?.let { uriHandler.openUri(it.item) }
+                }
+            )
+            Spacer(Modifier.height(4.dp))
             TextButton(onClick = onBack) { Text("CANCEL", color = LGray) }
         }
     }
