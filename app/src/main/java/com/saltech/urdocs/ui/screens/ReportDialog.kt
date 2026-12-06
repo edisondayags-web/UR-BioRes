@@ -54,6 +54,7 @@ internal fun ReportDialog(
 ) {
     val ctx = LocalContext.current
     val isComment = type == "comment"
+    val targetProtected = rememberIsProtected(targetUid)
     val reasons = if (isComment) listOf(
         "Spam or scam",
         "Fake or misleading job post",
@@ -74,6 +75,7 @@ internal fun ReportDialog(
     val canSend = picked >= 0 && !busy && (!other || note.isNotBlank())
 
     fun send() {
+        if (targetProtected) { Toast.makeText(ctx, "Account is protected", Toast.LENGTH_SHORT).show(); return }
         val me = JobSocial.uid()
         if (me == null) {
             Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()

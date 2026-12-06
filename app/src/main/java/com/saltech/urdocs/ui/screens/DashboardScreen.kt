@@ -309,6 +309,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
     }
 
     fun revokeBadge(uid: String, why: String) {
+        if (uid == (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: "")) { Toast.makeText(ctx, "Admin is protected", Toast.LENGTH_SHORT).show(); return }
         val db = FirebaseFirestore.getInstance()
         val b = db.batch()
         b.update(db.collection("badgeRequests").document(uid), mapOf<String, Any>("status" to "revoked", "revokeReason" to why.trim(), "reviewedAt" to Timestamp.now()))

@@ -377,7 +377,7 @@ internal fun ReportsDialog(onClose: () -> Unit) {
         val db = FirebaseFirestore.getInstance()
         val b = db.batch()
         val until = Timestamp(Timestamp.now().seconds + raSecs(dur), 0)
-        if (g.targetUid.isNotBlank()) {
+        if (g.targetUid.isNotBlank() && g.targetUid != (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: "")) {
             val m = hashMapOf<String, Any>(
                 "modAction" to act,
                 "modReason" to reason.take(120),
