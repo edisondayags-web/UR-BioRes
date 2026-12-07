@@ -391,7 +391,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     }) {
         if (p.imageUrl.isNotBlank()) {
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
-                coil.compose.AsyncImage(model = remember(p.imageUrl) { coil.request.ImageRequest.Builder(ctx).data(p.imageUrl).size(32, 32).precision(coil.size.Precision.EXACT).memoryCacheKey("bg_" + p.imageUrl).build() }, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(0.55f))
+                Box(Modifier.fillMaxSize().background(Color.Black))
                 coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = FeedZoomFit(feedLiftPx()), modifier = Modifier.fillMaxSize().graphicsLayer { translationY = -23.dp.toPx() }
                     .pointerInput(p.id) {
                         awaitEachGesture {
