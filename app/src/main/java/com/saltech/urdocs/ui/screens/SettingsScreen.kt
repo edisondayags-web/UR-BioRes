@@ -238,10 +238,10 @@ private fun SettingsHeaderCard() {
         }
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text("🚀 Startup Project", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text("🏢 Registered Business", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Text(
-                "Sal-Tech is an upcoming startup. Papers and registration coming soon!",
+                "Sal-Tech Software Publishing is a registered business in the Philippines.",
                 color = SettingsColors.TextMuted,
                 fontSize = 11.sp
             )

@@ -139,7 +139,7 @@ fun TermsConditionsScreen(onBack: () -> Unit) {
         BodyText("It's your responsibility as the user to ensure the accuracy and truthfulness of the information in the documents generated using the app. UR JobRes is only a formatting tool and does not verify the truthfulness of content.")
 
         BodyHeading("Availability")
-        BodyText("Because UR JobRes is a product of Sal-Tech, an upcoming startup, there may be downtime, updates, or feature changes as it continues to be developed.")
+        BodyText("Because UR JobRes is a product of Sal-Tech, a registered business, there may be downtime, updates, or feature changes as it continues to be developed.")
 
         BodyHeading("Ads and Sponsors")
         BodyText("Sponsored posts are always labeled \"Sponsored\". We may decline any sponsored ad for any reason, including ads from competing job platforms.")
@@ -177,7 +177,7 @@ fun DataPermissionsScreen(onBack: () -> Unit) {
 fun AboutDeveloperScreen(onBack: () -> Unit) {
     DetailScreenScaffold(title = "About Developer", onBack = onBack) {
         BodyHeading("Edison Suclatan Dayaguit")
-        BodyText("Developer and sole creator of UR JobRes, part of Sal-Tech -- an upcoming startup based in the Philippines.")
+        BodyText("Developer and sole creator of UR JobRes, part of Sal-Tech -- a registered business based in the Philippines.")
 
         BodyHeading("Tech Background")
         BodyText("Besides the Kotlin/Android development used in this app, I also develop using Rust and Ada/SPARK -- languages known for performance, memory safety, and reliability, commonly used in systems programming and high-assurance software.")
