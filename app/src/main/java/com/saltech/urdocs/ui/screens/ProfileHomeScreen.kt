@@ -280,6 +280,7 @@ fun MyProfileScreen(
 
     val list = posts ?: emptyList()
     val nickname = prefs.getString("nickname", "")?.takeIf { it.isNotBlank() } ?: JobSocial.myName()
+    val username = prefs.getString("username", "")?.trim().orEmpty()
     val gridState = rememberLazyGridState()
     val density = androidx.compose.ui.platform.LocalDensity.current
     val collapse by remember {
@@ -362,7 +363,10 @@ Box(
                         }
                         Spacer(Modifier.height(10.dp))
                         PfStag(1) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Text(nickname, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium); if (myBadge || user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) VerifiedBadge(22.dp, gold = user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) } }
-                        
+                        if (username.isNotBlank()) {
+                            Spacer(Modifier.height(2.dp))
+                            Text("@" + username.removePrefix("@"), color = PfMuted, fontSize = 14.sp)
+                        }
                         Spacer(Modifier.height(12.dp))
                         PfStag(3) {
                             Column(Modifier.fillMaxWidth()) {
@@ -379,7 +383,27 @@ Box(
                             }
                         }
                         Spacer(Modifier.height(12.dp))
-                        PfStag(4) {
+                        if (!editing) {
+                            PfStag(4) {
+                                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    Row(
+                                        Modifier.clip(RoundedCornerShape(50))
+                                            .border(1.dp, Color(0xFF1D4FC4), RoundedCornerShape(50))
+                                            .clickable { draft = bio; editing = true }
+                                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Box(Modifier.size(6.dp).clip(CircleShape).background(PfBlue))
+                                        Spacer(Modifier.width(8.dp))
+                                        BioText(
+                                            if (bio.isBlank()) "Add your bio" else bio,
+                                            if (bio.isBlank()) Color(0xFF6F86B3) else Color.White,
+                                            onOtherTap = { draft = bio; editing = true }
+                                        )
+                                    }
+                                }
+                            }
+                        } else PfStag(4) {
                             Column(
                                 Modifier.fillMaxWidth()
                                     .clip(RoundedCornerShape(16.dp)).background(PfCard)
