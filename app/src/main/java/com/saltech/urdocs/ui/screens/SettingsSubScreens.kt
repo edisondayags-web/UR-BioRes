@@ -217,6 +217,7 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
 
     var nickname by remember { mutableStateOf(prefs.getString("nickname", "") ?: "") }
     var editing by remember { mutableStateOf(prefs.getLong("nickname_changed_at", 0L) == 0L) }
+    var username by remember { mutableStateOf(prefs.getString("username", "") ?: "") }
     var showLock by remember { mutableStateOf(false) }
     var lockDays by remember { mutableStateOf(0) }
     var photoVersion by remember { mutableStateOf(0) }
@@ -274,7 +275,15 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
             value = nickname,
             onValueChange = { if (editing) nickname = it.take(30) },
             enabled = editing,
-            label = { Text("What should we call you?") },
+            label = { Text("Edit your name") },
+            modifier = Modifier.fillMaxWidth(), colors = fieldColors
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        OutlinedTextField(
+            value = username,
+            onValueChange = { if (editing) username = it.filter { ch -> ch.isLetterOrDigit() || ch == '_' || ch == '.' }.take(20) },
+            enabled = editing,
+            label = { Text("Username") },
             modifier = Modifier.fillMaxWidth(), colors = fieldColors
         )
         Spacer(modifier = Modifier.height(20.dp))
@@ -307,9 +316,10 @@ fun MyInfoScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                             android.widget.Toast.makeText(context, "Enter a name first", android.widget.Toast.LENGTH_SHORT).show()
                         } else {
                             val old = prefs.getString("nickname", "") ?: ""
-                            val ed = prefs.edit().putString("nickname", nn)
+                            val ed = prefs.edit().putString("nickname", nn).putString("username", username.trim())
                             if (nn != old) ed.putLong("nickname_changed_at", System.currentTimeMillis())
                             ed.apply()
+                            com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid?.let { u -> com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(u).set(mapOf("username" to username.trim()), com.google.firebase.firestore.SetOptions.merge()) }
                             nickname = nn
                             editing = false
                             android.widget.Toast.makeText(context, "Info saved", android.widget.Toast.LENGTH_SHORT).show()

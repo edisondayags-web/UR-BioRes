@@ -218,6 +218,8 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                     }
                     Spacer(Modifier.height(10.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { Text(name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center); if (ob) { Spacer(Modifier.width(6.dp)); VerifiedBadge(22.dp, gold = rememberIsGold(uid)) } }
+                    val un = info?.username ?: ""
+                    if (un.isNotBlank()) { Spacer(Modifier.height(2.dp)); Text("@" + un.removePrefix("@"), color = Color(0xFF8FA3CC), fontSize = 14.sp) }
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth().statsGlass().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OpStat("Followers", followers, Modifier.weight(1f).clickable { fListSub = "followers" })
@@ -246,13 +248,17 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                     val bio = info?.bio ?: ""
                     if (bio.isNotBlank()) {
                         Spacer(Modifier.height(14.dp))
-                        Column(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF071533))
-                                .border(1.dp, Color(0xFF1D4FC4), RoundedCornerShape(16.dp)).padding(14.dp)
-                        ) {
-                            Text("Bio", color = Color(0xFF8FA3CC), fontSize = 11.sp)
-                            Spacer(Modifier.height(4.dp))
-                            BioText(bio, Color.White)
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Row(
+                                Modifier.clip(RoundedCornerShape(50))
+                                    .border(1.dp, Color(0xFF1D4FC4), RoundedCornerShape(50))
+                                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF2563FF)))
+                                Spacer(Modifier.width(8.dp))
+                                BioText(bio, Color.White)
+                            }
                         }
                     }
                     Spacer(Modifier.height(16.dp))
