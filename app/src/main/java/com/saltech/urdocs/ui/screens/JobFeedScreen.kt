@@ -810,7 +810,16 @@ internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit) {
     }
     var showPref by remember { mutableStateOf(!prefs.getBoolean("job_pref_seen", false)) }
     if (showPref) JobPrefPopup { showPref = false; prefs.edit().putBoolean("job_pref_seen", true).apply() }
-    Box(Modifier.fillMaxSize().background(Color(0xFF07102B)).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { }) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF030A1E)).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { }) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            val step = 24.dp.toPx()
+            val fade = Brush.verticalGradient(listOf(Color(0x205B7CFF), Color.Transparent), startY = 0f, endY = size.height * 0.8f)
+            var x = 0f
+            while (x <= size.width) { drawLine(fade, Offset(x, 0f), Offset(x, size.height), 1f); x += step }
+            var y = 0f
+            while (y <= size.height * 0.8f) { drawLine(fade, Offset(0f, y), Offset(size.width, y), 1f); y += step }
+            drawRect(Brush.radialGradient(listOf(Color(0x661A5CFF), Color.Transparent), center = Offset(size.width / 2f, 0f), radius = size.width))
+        }
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clickable { onClose() }, contentAlignment = Alignment.Center) {
@@ -891,53 +900,70 @@ private fun OptRow(icon: ImageVector, label: String, tint: Color = Color.White, 
 }
 
 @Composable
+private fun ProOpt(
+    icon: ImageVector, label: String, red: Boolean = false, top: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit
+) {
+    val tileBg = if (red) Color(0xFF3A1222) else Color(0xFF1A2160)
+    val tileFg = if (red) Color(0xFFFF7A7A) else Color(0xFFAAB6FF)
+    val txt = if (red) Color(0xFFFF7A7A) else Color(0xFFE9EBFF)
+    Column(Modifier.fillMaxWidth()) {
+        if (top) Box(Modifier.fillMaxWidth().padding(start = 60.dp).height(0.5.dp).background(Color(0xFF1D2456)))
+        Row(
+            Modifier.fillMaxWidth().height(54.dp).clickable(onClick = onClick).padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(tileBg), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = tileFg, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(label, color = txt, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            if (trailing != null) trailing()
+        }
+    }
+}
+
+@Composable
 private fun PostOptionsSheet(
     showMine: Boolean, canAuto: Boolean, autoOn: Boolean,
     onDismiss: () -> Unit, onNotInterested: () -> Unit, onReport: () -> Unit, onClear: () -> Unit, onAuto: () -> Unit,
     onEdit: () -> Unit = {}, onDelete: () -> Unit = {}, onCopy: (() -> Unit)? = null, canReport: Boolean = true
 ) {
     val vis = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
-    run {
-        androidx.activity.compose.BackHandler(onBack = onDismiss)
-        Box(Modifier.fillMaxSize().background(Color(0x8C000000)).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { onDismiss() }) {
-            androidx.compose.animation.AnimatedVisibility(
-                visibleState = vis,
-                modifier = Modifier.align(Alignment.BottomCenter),
-                enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(120)) { it } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween<Float>(100))
+    androidx.activity.compose.BackHandler(onBack = onDismiss)
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { onDismiss() }) {
+        androidx.compose.animation.AnimatedVisibility(
+            visibleState = vis,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(start = 14.dp, end = 14.dp, bottom = 74.dp),
+            enter = androidx.compose.animation.slideInVertically(
+                androidx.compose.animation.core.spring<androidx.compose.ui.unit.IntOffset>(dampingRatio = 0.55f, stiffness = 380f)
+            ) { it / 2 } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween<Float>(160))
+        ) {
+            Box(
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Brush.linearGradient(listOf(Color(0xFF5B7CFF), Color(0xFFA846FF))))
+                    .padding(1.5.dp)
+                    .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { }
             ) {
                 Column(
-                    Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color.Black)
-                        .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { }
-                        .navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 12.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(0xFF0B0F26)).padding(top = 10.dp, bottom = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Box(Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF3A3A3A)))
-                    Spacer(Modifier.height(12.dp))
-                    if (!showMine) {
-                        OptGroup {
-                            OptRow(Icons.Outlined.VisibilityOff, "Not interested", onClick = onNotInterested)
-                            if (canReport) OptRow(Icons.Outlined.Flag, "Report", tint = Color(0xFFFF6B6B), onClick = onReport)
-                        }
-                        Spacer(Modifier.height(10.dp))
-                    }
-                    if (showMine) {
-                        OptGroup {
-                            OptRow(Icons.Outlined.Edit, "Edit post", onClick = onEdit)
-                            OptRow(Icons.Outlined.DeleteOutline, "Delete post", tint = Color(0xFFFF6B6B), onClick = onDelete)
-                        }
-                        Spacer(Modifier.height(10.dp))
-                    }
-                    OptGroup {
-                        OptRow(Icons.Outlined.Fullscreen, "Clear display", onClick = onClear)
-                        if (canAuto) OptRow(Icons.Filled.KeyboardArrowDown, "Auto scroll", trailing = {
-                            androidx.compose.material3.Switch(
-                                checked = autoOn, onCheckedChange = { onAuto() },
-                                colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = Color(0xFF1A5CFF), checkedThumbColor = Color.White)
-                            )
-                        }, onClick = onAuto)
-                        if (onCopy != null) OptRow(Icons.Outlined.Link, "Copy link", onClick = onCopy)
-                    }
+                    Box(Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF3A4170)))
+                    Spacer(Modifier.height(8.dp))
+                    if (showMine) ProOpt(Icons.Outlined.Edit, "Edit post", top = false, onClick = onEdit)
+                    else ProOpt(Icons.Outlined.VisibilityOff, "Not interested", top = false, onClick = onNotInterested)
+                    ProOpt(Icons.Outlined.Fullscreen, "Clear display", onClick = onClear)
+                    if (canAuto) ProOpt(Icons.Filled.KeyboardArrowDown, "Auto scroll", trailing = {
+                        androidx.compose.material3.Switch(
+                            checked = autoOn, onCheckedChange = { onAuto() },
+                            colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = Color(0xFF1A5CFF), checkedThumbColor = Color.White)
+                        )
+                    }, onClick = onAuto)
+                    if (onCopy != null) ProOpt(Icons.Outlined.Link, "Copy link", onClick = onCopy)
+                    if (showMine) ProOpt(Icons.Outlined.DeleteOutline, "Delete post", red = true, onClick = onDelete)
+                    else if (canReport) ProOpt(Icons.Outlined.Flag, "Report", red = true, onClick = onReport)
                 }
             }
         }
