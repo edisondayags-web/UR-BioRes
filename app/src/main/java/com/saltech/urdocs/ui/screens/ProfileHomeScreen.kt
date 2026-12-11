@@ -334,7 +334,7 @@ fun MyProfileScreen(
                 columns = GridCells.Fixed(6),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 56.dp, bottom = 100.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 150.dp, bottom = 100.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
