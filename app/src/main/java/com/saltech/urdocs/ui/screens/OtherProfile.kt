@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -165,7 +166,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
     val collapsed by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
         if (coverBmp != null) {
-            Box(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).offset(y = (-40).dp)) {
                 Image(bitmap = coverBmp, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colorStops = arrayOf(0f to Color(0x26030A1E), 0.30f to Color(0x4D030A1E), 0.50f to Color(0xB3030A1E), 0.72f to Color(0xFF030A1E)))))
             }
@@ -173,7 +174,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
         LazyColumn(
             Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 72.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 190.dp, bottom = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             item {
