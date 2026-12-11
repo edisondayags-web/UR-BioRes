@@ -298,7 +298,7 @@ fun MyProfileScreen(
         if (loggedIn && coverBitmap != null) {
             val coverA = remember(coverVersion) { androidx.compose.animation.core.Animatable(0f) }
             LaunchedEffect(coverVersion) { coverA.animateTo(1f, androidx.compose.animation.core.tween(700)) }
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).graphicsLayer { alpha = coverA.value }) {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).offset(y = (-40).dp).graphicsLayer { alpha = coverA.value }) {
                 Image(bitmap = coverBitmap, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
                 Box(
                     Modifier.fillMaxSize().background(
@@ -334,7 +334,7 @@ fun MyProfileScreen(
                 columns = GridCells.Fixed(6),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 150.dp, bottom = 100.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 190.dp, bottom = 100.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
