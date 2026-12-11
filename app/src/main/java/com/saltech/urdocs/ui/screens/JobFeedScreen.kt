@@ -827,8 +827,7 @@ internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit) {
                 }
                 Spacer(Modifier.width(6.dp))
                 Row(
-                    Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(21.dp)).background(Color(0xFF0F1B3D))
-                        .border(1.dp, Color(0xFF1D4FC4), RoundedCornerShape(21.dp)).padding(horizontal = 12.dp),
+                    Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(21.dp)).background(Brush.linearGradient(listOf(Color(0xFF5B7CFF), Color(0xFFA846FF)))).padding(1.5.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF0B1033)).padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Outlined.Search, contentDescription = null, tint = Color(0xFF8EA6D9), modifier = Modifier.size(20.dp))
