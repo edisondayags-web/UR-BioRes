@@ -392,9 +392,9 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
         }
     }) {
         if (p.imageUrl.isNotBlank()) {
-            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 68.dp).clipToBounds()) {
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 68.dp, bottom = 140.dp).clipToBounds()) {
                 Box(Modifier.fillMaxSize().background(Color.Black))
-                coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = FeedZoomFit(feedLiftPx()), modifier = Modifier.fillMaxSize().graphicsLayer { translationY = -23.dp.toPx() }
+                coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = FeedZoomFit(feedLiftPx()), modifier = Modifier.fillMaxSize().graphicsLayer { translationY = 0f }
                     .pointerInput(p.id) {
                         awaitEachGesture {
                             awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -421,7 +421,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                             }
                         }
                     }
-                    .graphicsLayer { scaleX = zScale; scaleY = zScale; translationX = zOff.x; translationY = zOff.y - 14.dp.toPx() })
+                    .graphicsLayer { scaleX = zScale; scaleY = zScale; translationX = zOff.x; translationY = zOff.y })
             }
             Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent, Color(0xB3000000)))))
         }
@@ -1042,7 +1042,7 @@ private fun feedLiftPx(): Float = with(androidx.compose.ui.platform.LocalDensity
 private class FeedZoomFit(private val lift: Float) : androidx.compose.ui.layout.ContentScale {
     override fun computeScaleFactor(srcSize: androidx.compose.ui.geometry.Size, dstSize: androidx.compose.ui.geometry.Size): androidx.compose.ui.layout.ScaleFactor {
         val f = androidx.compose.ui.layout.ContentScale.Fit.computeScaleFactor(srcSize, dstSize)
-        val h = srcSize.height * f.scaleY * 1.15f
+        val h = srcSize.height * f.scaleY * 1.0f
         val ny = ((h - lift) / srcSize.height).coerceAtLeast(f.scaleY)
         return androidx.compose.ui.layout.ScaleFactor(f.scaleX, ny)
     }
