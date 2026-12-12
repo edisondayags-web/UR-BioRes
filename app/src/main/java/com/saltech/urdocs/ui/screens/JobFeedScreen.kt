@@ -362,7 +362,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     val body = remember(shownBody) { jobLinkify(shownBody) }
     val bodySize = when { shownBody.length > 300 -> 15.sp; shownBody.length > 140 -> 17.sp; else -> 20.sp }
     val fx = rememberInfiniteTransition(label = "feedFx")
-    val glowA by fx.animateFloat(initialValue = 0.4f, targetValue = 0.4f, animationSpec = infiniteRepeatable(keyframes { durationMillis = 4000; 0.4f at 0; 1f at 2000; 0.4f at 4000 }), label = "glowA")
+    val glowA = 0.7f
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E)).pointerInput(p.id) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)

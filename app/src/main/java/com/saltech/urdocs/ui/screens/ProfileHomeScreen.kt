@@ -344,7 +344,7 @@ fun MyProfileScreen(
                             Box(Modifier.size(88.dp)) {
 Box(
                                 Modifier.size(88.dp)
-                                    .border(2.dp, Color.White.copy(alpha = glowA), CircleShape)
+                                    .border(2.dp, Color.White.copy(alpha = 0.7f), CircleShape)
                                     .padding(5.dp).clip(CircleShape).background(Color(0xFF0A1D4A))
                                     .clickable { photoMenu = true },
                                 contentAlignment = Alignment.Center
