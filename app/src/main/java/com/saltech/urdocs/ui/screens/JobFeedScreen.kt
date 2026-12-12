@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.outlined.Reply
@@ -363,7 +364,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
     val bodySize = when { shownBody.length > 300 -> 15.sp; shownBody.length > 140 -> 17.sp; else -> 20.sp }
     val fx = rememberInfiniteTransition(label = "feedFx")
     val glowA = 0.7f
-    Box(Modifier.fillMaxSize().background(Color(0xFF030A1E)).pointerInput(p.id) {
+    Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(p.id) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             if (clearMode) down.consume()
@@ -390,7 +391,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
         }
     }) {
         if (p.imageUrl.isNotBlank()) {
-            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 108.dp).clipToBounds()) {
                 Box(Modifier.fillMaxSize().background(Color.Black))
                 coil.compose.AsyncImage(model = p.imageUrl, contentDescription = null, contentScale = FeedZoomFit(feedLiftPx()), modifier = Modifier.fillMaxSize().graphicsLayer { translationY = -23.dp.toPx() }
                     .pointerInput(p.id) {
@@ -460,7 +461,6 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             onClear = { showOpts = false; clearMode = true },
             onAuto = { AutoScroll.on = !AutoScroll.on; showOpts = false; Toast.makeText(ctx, if (AutoScroll.on) "Auto scroll on" else "Auto scroll off", Toast.LENGTH_SHORT).show() }
         )
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = glowA }.background(Brush.radialGradient(listOf(Color(0x661A5CFF), Color.Transparent), center = Offset(0f, 0f), radius = 900f)))
         if (p.nick.isNotBlank()) {
             Column(
                 Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp).graphicsLayer { alpha = uiA },
