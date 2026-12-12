@@ -107,8 +107,8 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
             "location" to loc.trim().lowercase().take(120),
             "locationLabel" to loc.trim().take(120),
             "contact" to c.take(200),
-            "body" to body.trim().take(500),
-            "description" to body.trim().take(500),
+            "body" to body.trim().take(2000),
+            "description" to body.trim().take(2000),
             "bg" to bg.toLong(),
             "nick" to nk.take(35),
             "ownerUid" to (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: ""),
@@ -174,7 +174,7 @@ fun PostJobCreateScreen(onBack: () -> Unit) {
         ) {
             BasicTextField(
                 value = body,
-                onValueChange = { if (it.length <= 500) body = it },
+                onValueChange = { if (it.length <= 2000) body = it },
                 textStyle = TextStyle(color = Color.White, fontSize = 20.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Medium),
                 cursorBrush = SolidColor(Color.White),
                 modifier = Modifier.fillMaxWidth(),

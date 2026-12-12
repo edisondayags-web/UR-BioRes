@@ -255,7 +255,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
         ) {
             BasicTextField(
                 value = body,
-                onValueChange = { if (it.length <= 500) body = it },
+                onValueChange = { if (it.length <= 2000) body = it },
                 textStyle = TextStyle(color = Color.White, fontSize = 20.sp,
                     fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
                 cursorBrush = SolidColor(Color.White),
@@ -321,7 +321,7 @@ private fun puEnqueue(
     o.put("title", title.take(100))
     o.put("loc", loc.take(120))
     o.put("contact", contact.take(120))
-    o.put("body", body.take(500))
+    o.put("body", body.take(2000))
     o.put("bg", bg)
     o.put("imageUrl", imageUrl)
     o.put("ageMin", puTgtMin)
