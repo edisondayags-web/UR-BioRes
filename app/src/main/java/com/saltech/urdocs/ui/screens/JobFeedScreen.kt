@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.outlined.Reply
@@ -984,6 +985,8 @@ private fun FeedBodySheet(title: String, sub: String, body: String, expires: Str
             Box(Modifier.padding(top = 10.dp, bottom = 6.dp).width(36.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF3A3A3A)))
         }
     ) {
+        Box(Modifier.fillMaxWidth()) {
+        FeedSheetBg(Modifier.matchParentSize())
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
             Column(Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
                 Box {
@@ -1012,6 +1015,7 @@ private fun FeedBodySheet(title: String, sub: String, body: String, expires: Str
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
             }
             Spacer(Modifier.height(28.dp))
+        }
         }
     }
 }
@@ -1042,4 +1046,38 @@ private class FeedZoomFit(private val lift: Float) : androidx.compose.ui.layout.
         val ny = ((h - lift) / srcSize.height).coerceAtLeast(f.scaleY)
         return androidx.compose.ui.layout.ScaleFactor(f.scaleX, ny)
     }
+}
+
+
+@Composable
+private fun FeedSheetBg(modifier: Modifier = Modifier) {
+    val ph = androidx.compose.animation.core.rememberInfiniteTransition(label = "sheetBg").animateFloat(
+        0f, 1f,
+        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(3000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "ph"
+    )
+    Box(modifier.drawWithCache {
+        val w = size.width
+        val h = size.height
+        val y0 = h * 0.30f
+        val glow = Brush.radialGradient(listOf(Color(0x665A6EFF), Color.Transparent), center = Offset(w / 2f, h), radius = w * 0.9f)
+        val vb = Brush.verticalGradient(listOf(Color.Transparent, Color(0x556E8CFF)), startY = y0, endY = h)
+        onDrawBehind {
+            drawRect(glow)
+            for (j in -9..9) {
+                drawLine(vb, Offset(w / 2f, y0), Offset(w / 2f + j * w * 0.14f, h), strokeWidth = 1f)
+            }
+            val n = 7
+            for (i in 0 until n) {
+                val k = (i + ph.value) / n
+                val y = y0 + (h - y0) * k * k
+                drawLine(Color(0xFF6E8CFF).copy(alpha = 0.35f * k), Offset(0f, y), Offset(w, y), strokeWidth = 1f)
+            }
+            val sx = (ph.value * 1.6f - 0.6f) * w
+            drawLine(
+                Brush.horizontalGradient(listOf(Color.Transparent, Color(0xE67896FF), Color(0xE6BE78FF), Color.Transparent), startX = sx, endX = sx + w * 0.6f),
+                Offset(0f, 0f), Offset(w, 0f), strokeWidth = 2f
+            )
+        }
+    })
 }
