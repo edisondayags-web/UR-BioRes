@@ -471,7 +471,7 @@ fun DashboardDialog(onDismiss: () -> Unit) {
         if (apSheet.isNotEmpty()) {
             val recent = apSheet != "old"
             val posts = apRows.filter { it.kind == "job" && apSheet != "badges" }.let { l -> if (recent) l.sortedByDescending { it.ts } else l.sortedBy { it.ts } }
-            val bdg = apRows.filter { it.kind == "badge" }.let { l -> if (recent) l.sortedByDescending { it.ts } else l.sortedBy { it.ts } }
+            val bdg = apRows.filter { it.kind == "badge" && !it.sub.contains("edisondayags@gmail.com") && !it.sub.contains("edisondayaguit@gmail.com") }.let { l -> if (recent) l.sortedByDescending { it.ts } else l.sortedBy { it.ts } }
             val closeSheet = { apSheet = ""; selectMode = false; selected = emptySet() }
             val src1 = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             val src2 = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
