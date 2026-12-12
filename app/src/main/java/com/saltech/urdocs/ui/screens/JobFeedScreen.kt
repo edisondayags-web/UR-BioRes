@@ -973,32 +973,32 @@ private fun PostOptionsSheet(
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun FeedBodySheet(title: String, sub: String, body: String, expires: String, onContact: () -> Unit = {}, onClose: () -> Unit) {
-    val st = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    val st = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = onClose,
         sheetState = st,
-        containerColor = Color(0xFF0A1535),
+        containerColor = Color.Black,
         scrimColor = Color(0x8C000000),
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         dragHandle = {
-            Box(Modifier.padding(top = 10.dp, bottom = 6.dp).width(36.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF1E3A8A)))
+            Box(Modifier.padding(top = 10.dp, bottom = 6.dp).width(36.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF3A3A3A)))
         }
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
             Column(Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
-                FeedStaggerIn(0) {
+                Box {
                     Column {
                         Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         if (sub.isNotBlank()) Text(sub, color = Color(0xFF8FA3CC), fontSize = 12.sp)
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                FeedStaggerIn(1) {
+                Box {
                     Text(body, color = Color(0xFFB8C4E0), fontSize = 14.sp, lineHeight = 21.sp)
                 }
             }
             Spacer(Modifier.height(16.dp))
-            FeedStaggerIn(2) {
+            Box {
                 androidx.compose.material3.Button(
                     onClick = onContact,
                     modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -1006,7 +1006,7 @@ private fun FeedBodySheet(title: String, sub: String, body: String, expires: Str
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF1A5CFF), contentColor = Color.White)
                 ) { Text("Contact", fontSize = 15.sp, fontWeight = FontWeight.Bold) }
             }
-            FeedStaggerIn(3) {
+            Box {
                 Text(expires, color = Color(0xFF8FA3CC), fontSize = 12.sp,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
