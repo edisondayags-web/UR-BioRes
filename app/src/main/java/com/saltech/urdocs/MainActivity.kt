@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
         intent?.data?.let { d -> val k = d.pathSegments.getOrNull(1); if (k != null) { if (d.pathSegments[0] == "p") com.saltech.urdocs.ui.screens.JobSocial.pendingJobId = k else if (d.pathSegments[0] == "u") com.saltech.urdocs.ui.screens.JobSocial.pendingProfileUid = k else if (d.pathSegments[0] == "invite") com.saltech.urdocs.ui.screens.JobSocial.pendingInviteCode = k } }
         com.google.firebase.auth.FirebaseAuth.getInstance().let { if (it.currentUser == null) it.signInAnonymously() }
         com.google.firebase.auth.FirebaseAuth.getInstance().addAuthStateListener { a -> a.currentUser?.uid?.let { com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance().setUserId(it) } }
+        com.google.firebase.auth.FirebaseAuth.getInstance().addAuthStateListener { a -> a.currentUser?.uid?.let { id -> val c = com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance(); c.setUserId(id); com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(id).get().addOnSuccessListener { d -> c.setCustomKey("nick", d.getString("nick") ?: "-") } } }
         Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
             val trace = android.util.Log.getStackTraceString(throwable)
             runCatching { com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance().recordException(throwable) }
