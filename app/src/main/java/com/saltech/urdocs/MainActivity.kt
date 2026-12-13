@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
         com.google.firebase.auth.FirebaseAuth.getInstance().let { if (it.currentUser == null) it.signInAnonymously() }
         Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
             val trace = android.util.Log.getStackTraceString(throwable)
+            runCatching { com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance().recordException(throwable) }
             val intent = android.content.Intent(this, CrashActivity::class.java).apply {
                 putExtra("error", trace)
                 flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
