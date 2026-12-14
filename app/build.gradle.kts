@@ -28,11 +28,8 @@ android {
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
-        buildConfigField("String", "GEMINI_API_KEY", "\"\"")
         buildConfigField("String", "TAVILY_API_KEY", "\"\"")
         buildConfigField("String", "SERPER_API_KEY", "\"\"")
-        buildConfigField("String", "OPENROUTER_API_KEY", "\"\"")
-        buildConfigField("String", "SERPER_KEY", "\"\"")
     }
 
     signingConfigs {

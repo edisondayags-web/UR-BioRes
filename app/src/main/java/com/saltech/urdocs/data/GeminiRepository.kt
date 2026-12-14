@@ -240,33 +240,6 @@ class GeminiRepository {
         }
     }
 
-    private fun callOpenRouterSingleOld(model: String, messages: JSONArray): Pair<Int, String> {
-        val apiKey = BuildConfig.OPENROUTER_API_KEY
-        val url = URL("https://openrouter.ai/api/v1/chat/completions")
-
-        val body = JSONObject().apply {
-            put("model", model)
-            put("messages", messages)
-        }
-
-        val connection = (url.openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            setRequestProperty("Content-Type", "application/json")
-            setRequestProperty("Authorization", "Bearer $apiKey")
-            setRequestProperty("HTTP-Referer", "https://urdocs.app")
-            setRequestProperty("X-Title", "UR JobRes")
-            doOutput = true
-            connectTimeout = 30000
-            readTimeout = 30000
-        }
-
-        connection.outputStream.use { it.write(body.toString().toByteArray()) }
-
-        val responseCode = connection.responseCode
-        val stream = if (responseCode in 200..299) connection.inputStream else connection.errorStream
-        val responseText = stream.bufferedReader().use { it.readText() }
-        return Pair(responseCode, responseText)
-    }
 
     private fun callOpenRouter(messages: JSONArray): String {
         var lastError = "Nothing was generated. Please try again."

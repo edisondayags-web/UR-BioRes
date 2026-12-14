@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saltech.urdocs.data.GeminiRepository
 import com.saltech.urdocs.data.JobResult
-import com.saltech.urdocs.data.SerperRepository
 import com.saltech.urdocs.data.JobsFirestoreRepository
 import androidx.compose.ui.platform.LocalUriHandler
 import kotlinx.coroutines.launch
