@@ -1,5 +1,7 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.zIndex
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -238,8 +240,11 @@ fun MyProfileScreen(
         if (uid != null) com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(uid).get()
             .addOnSuccessListener { myBadge = BadgeUtil.on(it) }
     }
-    LaunchedEffect(uid, loggedIn) {
+    var refreshTick by remember { mutableStateOf(0) }
+    LaunchedEffect(uid, loggedIn, refreshTick) {
         if (uid == null || !loggedIn) { posts = emptyList(); return@LaunchedEffect }
+        likes = 0
+        comments = 0
         val db = FirebaseFirestore.getInstance()
         JobSocial.syncMyProfile(prefs)
         db.collection("users").document(uid).get().addOnSuccessListener {
@@ -290,7 +295,40 @@ fun MyProfileScreen(
         }
     }
 
+    val pullThr = with(density) { 80.dp.toPx() }
+    var pullPx by remember { mutableStateOf(0f) }
+    var pulling by remember { mutableStateOf(false) }
+    LaunchedEffect(pulling) { if (pulling) { kotlinx.coroutines.delay(900); pulling = false; pullPx = 0f } }
+    val pullConn = remember {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+                if (pullPx > 0f && available.y < 0f && !pulling) {
+                    val d = maxOf(available.y, -pullPx)
+                    pullPx += d
+                    return Offset(0f, d)
+                }
+                return Offset.Zero
+            }
+            override fun onPostScroll(consumed: Offset, available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+                if (source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.Drag && available.y > 0f && !pulling && gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0) {
+                    pullPx = (pullPx + available.y * 0.5f).coerceAtMost(pullThr * 1.5f)
+                    return Offset(0f, available.y)
+                }
+                return Offset.Zero
+            }
+            override suspend fun onPreFling(available: androidx.compose.ui.unit.Velocity): androidx.compose.ui.unit.Velocity {
+                if (!pulling) { if (pullPx >= pullThr) { pulling = true; refreshTick++ } else pullPx = 0f }
+                return androidx.compose.ui.unit.Velocity.Zero
+            }
+        }
+    }
+
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
+        if (pulling || pullPx > 0f) {
+            Box(Modifier.align(Alignment.TopCenter).zIndex(10f).padding(top = 48.dp).graphicsLayer { translationY = (if (pulling) pullThr else pullPx) * 0.5f }) {
+                androidx.compose.material3.CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+            }
+        }
         Box(
             Modifier.fillMaxSize().graphicsLayer { alpha = glowA * 0.8f }
                 .background(Brush.radialGradient(listOf(Color(0x661A5CFF), Color.Transparent), center = Offset(500f, 0f), radius = 900f))
@@ -333,7 +371,7 @@ fun MyProfileScreen(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(6),
                 state = gridState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().nestedScroll(pullConn),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 222.dp, bottom = 100.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
