@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -135,9 +136,10 @@ fun InboxScreen(
     onProfile: () -> Unit = {}, onOpenPost: (String) -> Unit = {}
 ) {
     val all = remember { mutableStateListOf<InboxItem>() }
+    var refreshTick by remember { mutableStateOf(0) }
     var loaded by remember { mutableStateOf(false) }
     val seen = remember { mutableSetOf<String>() }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(refreshTick) {
         JobSocial.loadNotifs { list ->
             all.clear()
             all.addAll(list.map { n ->
@@ -148,6 +150,34 @@ fun InboxScreen(
         }
     }
     var tab by remember { mutableStateOf(0) }
+    val inboxState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val pullThr = with(androidx.compose.ui.platform.LocalDensity.current) { 80.dp.toPx() }
+    var pullPx by remember { mutableStateOf(0f) }
+    var pulling by remember { mutableStateOf(false) }
+    LaunchedEffect(pulling) { if (pulling) { kotlinx.coroutines.delay(900); pulling = false; pullPx = 0f } }
+    val pullConn = remember {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                if (pullPx > 0f && available.y < 0f && !pulling) {
+                    val d = maxOf(available.y, -pullPx)
+                    pullPx += d
+                    return androidx.compose.ui.geometry.Offset(0f, d)
+                }
+                return androidx.compose.ui.geometry.Offset.Zero
+            }
+            override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                if (source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.Drag && available.y > 0f && !pulling && inboxState.firstVisibleItemIndex == 0 && inboxState.firstVisibleItemScrollOffset == 0) {
+                    pullPx = (pullPx + available.y * 0.5f).coerceAtMost(pullThr * 1.5f)
+                    return androidx.compose.ui.geometry.Offset(0f, available.y)
+                }
+                return androidx.compose.ui.geometry.Offset.Zero
+            }
+            override suspend fun onPreFling(available: androidx.compose.ui.unit.Velocity): androidx.compose.ui.unit.Velocity {
+                if (!pulling) { if (pullPx >= pullThr) { pulling = true; refreshTick++ } else pullPx = 0f }
+                return androidx.compose.ui.unit.Velocity.Zero
+            }
+        }
+    }
     var q by remember { mutableStateOf("") }
     var badgeMsg by remember { mutableStateOf<InboxItem?>(null) }
     var founderMsg by remember { mutableStateOf(false) }
@@ -299,8 +329,14 @@ fun InboxScreen(
                     }
                 }
             } else {
+                if (pulling || pullPx > 0f) {
+                    Box(Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.Center) {
+                        androidx.compose.material3.CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+                    }
+                }
                 LazyColumn(
-                    Modifier.weight(1f),
+                    Modifier.weight(1f).nestedScroll(pullConn),
+                    state = inboxState,
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 84.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
