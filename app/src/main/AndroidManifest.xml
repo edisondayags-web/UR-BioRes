@@ -9,9 +9,6 @@
         android:maxSdkVersion="28" />
 
 
-    <queries>
-        <package android:name="com.globe.gcash.android" />
-    </queries>
 
     <application
         android:allowBackup="false"
