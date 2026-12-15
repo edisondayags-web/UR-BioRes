@@ -314,7 +314,7 @@ CLARIFICATIONS:
             if (code !in 200..299) {
                 val errBody = txt.take(500)
                 android.util.Log.e("UrAiRepo", "Gemini HTTP $code: $errBody")
-                if (code == 429) return "I'm busy right now luv, the limit has been reached. Please try again later 🩵"
+                if (code == 429) return "You've used your 25 free messages today, luv. Come back tomorrow, it resets at 12 AM."
                 return if (com.saltech.urdocs.BuildConfig.DEBUG) "Down Server [$code] ${errBody.take(80)}" else "Down Server I'm sorry, try again any time you want"
             }
 
