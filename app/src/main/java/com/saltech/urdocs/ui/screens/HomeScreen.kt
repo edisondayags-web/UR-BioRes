@@ -652,8 +652,8 @@ private fun persistChats(ctx: android.content.Context, uid: String, chats: List<
 @androidx.compose.runtime.Composable
 private fun LinkifiedText(text: String) {
     val uriHandler = rememberTabUriHandler()
-    val urlRegex = Regex("https?://[^\\s]+")
-    val annotated = androidx.compose.ui.text.buildAnnotatedString {
+    val urlRegex = remember { Regex("https?://[^\\s]+") }
+    val annotated = remember(text) { androidx.compose.ui.text.buildAnnotatedString {
         var last = 0
         urlRegex.findAll(text).forEach { m ->
             val url = m.value.trimEnd('.', ',', ')', ';', '!', '?')
@@ -669,7 +669,7 @@ private fun LinkifiedText(text: String) {
             last = start + url.length
         }
         append(text.substring(last))
-    }
+    } }
     androidx.compose.foundation.text.ClickableText(
         text = annotated,
         style = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp)
