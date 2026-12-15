@@ -159,20 +159,20 @@ fun SettingsScreen(
                                     }
                                     context.startActivity(Intent.createChooser(intent, "Send Email"))
                                 } else if (itemData.title == "Rate UR JobRes") {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/profile.php?id=61594343492430"))
+                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/profile.php?id=61594163738473"))
                                     try { 
                                         context.startActivity(intent) 
                                     } catch (e: Exception) {
-                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/profile.php?id=61594343492430")))
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/profile.php?id=61594163738473")))
                                     }
                                 } else if (itemData.title == "Share UR JobRes") {
                                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                         type = "text/plain"
-                                        putExtra(Intent.EXTRA_TEXT, "Check out UR JobRes! https://www.facebook.com/profile.php?id=61594343492430")
+                                        putExtra(Intent.EXTRA_TEXT, "Check out UR JobRes! https://www.facebook.com/profile.php?id=61594163738473")
                                     }
                                     context.startActivity(Intent.createChooser(shareIntent, "Share UR JobRes"))
                                 } else if (itemData.title == "Check for Updates") {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/profile.php?id=61594343492430")))
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/profile.php?id=61594163738473")))
                                 } else if (itemData.title == "Open Source Licenses") {
                                     Toast.makeText(context, "Built with Jetpack Compose, AndroidX, Material3", Toast.LENGTH_LONG).show()
                                 } else if (itemData.enabled && itemData.route != null) {
