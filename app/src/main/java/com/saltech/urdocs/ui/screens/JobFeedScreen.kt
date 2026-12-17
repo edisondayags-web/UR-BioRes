@@ -645,7 +645,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
         pullPx = 0f
         val t0 = System.currentTimeMillis()
         loadJobPage(null) { r ->
-            val wait = (900L - (System.currentTimeMillis() - t0)).coerceAtLeast(0L)
+            val wait = (300L - (System.currentTimeMillis() - t0)).coerceAtLeast(0L)
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 refreshing = false
                 if (r == null) {
@@ -747,12 +747,12 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
                 if (isAdPage(page)) FeedNativeAd() else JobCard(list[adPostIndex(page)], onCreate = onCreate, onDeleted = { id -> posts = posts?.filter { it.id != id } }, autoScrollOk = true)
             }
         }
-        if (refreshing || pullPx > 0f) {
-            val shown = if (refreshing) refreshThresholdPx else pullPx
+        val showPull by remember { androidx.compose.runtime.derivedStateOf { refreshing || pullPx > 0f } }
+        if (showPull) {
             Box(
                 Modifier.align(Alignment.TopCenter)
                     .padding(top = 48.dp)
-                    .offset { IntOffset(0, (shown * 0.5f).toInt()) }
+                    .offset { IntOffset(0, ((if (refreshing) refreshThresholdPx else pullPx) * 0.5f).toInt()) }
                     .size(40.dp).clip(CircleShape).background(Color(0xFF0B1B3F)),
                 contentAlignment = Alignment.Center
             ) {

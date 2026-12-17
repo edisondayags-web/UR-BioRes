@@ -473,8 +473,8 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
 @Composable
 private fun PuDurOpt(idx: Int, days: String, sub: String, selected: Boolean, locked: Boolean, onClick: () -> Unit) {
     var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(250L + idx * 90L); shown = true }
-    val a by androidx.compose.animation.core.animateFloatAsState(if (shown) 1f else 0f, androidx.compose.animation.core.tween(300), label = "pdo")
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(idx * 30L); shown = true }
+    val a by androidx.compose.animation.core.animateFloatAsState(if (shown) 1f else 0f, androidx.compose.animation.core.tween(180), label = "pdo")
     val bc = if (selected) Color(0xFF22C55E) else Color(0xFF1E3A8A)
     Row(
         Modifier.fillMaxWidth().padding(bottom = 8.dp)
@@ -498,14 +498,14 @@ private fun PuDurSheet(onDismiss: () -> Unit, onPost: () -> Unit, onTarget: (Int
     val none = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
-    val s by androidx.compose.animation.core.animateFloatAsState(if (shown) 1f else 0f, androidx.compose.animation.core.tween(420), label = "pds")
+    val s by androidx.compose.animation.core.animateFloatAsState(if (shown) 1f else 0f, androidx.compose.animation.core.tween(220), label = "pds")
     var tAge by remember { mutableStateOf(18f..65f) }
     var tRoles by remember { mutableStateOf(setOf<String>()) }
     val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.9f).dp
     val soon = { Toast.makeText(ctx, "Coming soon", Toast.LENGTH_SHORT).show() }
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
-            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f * s)).clickable(indication = null, interactionSource = none) { onDismiss() },
+            Modifier.fillMaxSize().drawBehind { drawRect(Color.Black.copy(alpha = 0.55f * s)) }.clickable(indication = null, interactionSource = none) { onDismiss() },
             contentAlignment = Alignment.BottomCenter
         ) {
             Column(
