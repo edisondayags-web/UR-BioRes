@@ -154,7 +154,7 @@ private fun CItem(c: JobComment, reply: Boolean, jobId: String, onReport: () -> 
     val ctxC = androidx.compose.ui.platform.LocalContext.current
     val hidePrefs = remember { ctxC.getSharedPreferences("ur_prefs", android.content.Context.MODE_PRIVATE) }
     var hidden by remember(c.id) { mutableStateOf(c.id.isNotBlank() && (hidePrefs.getStringSet("hidden_comments", emptySet()) ?: emptySet()).contains(c.id)) }
-    val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "p").animateFloat(0.2f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(600), androidx.compose.animation.core.RepeatMode.Reverse), label = "a")
+    val pulse = if (c.flash) { val p by androidx.compose.animation.core.rememberInfiniteTransition(label = "p").animateFloat(0.2f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(600), androidx.compose.animation.core.RepeatMode.Reverse), label = "a"); p } else 1f
     if (hidden) return
     if (showProfile) UserProfileFullDialog(c.uid, shownName, onClose = { showProfile = false })
     Row(Modifier.fillMaxWidth().then(if (c.flash) Modifier.border(2.dp, Color.Red.copy(alpha = pulse), RoundedCornerShape(10.dp)) else Modifier).padding(start = if (reply) 60.dp else 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
