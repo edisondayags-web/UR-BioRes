@@ -1,5 +1,6 @@
 package com.saltech.urdocs
 import com.saltech.urdocs.util.rememberConnectivityState
+import com.saltech.urdocs.util.rememberRealConnectivityState
 
 import android.graphics.Bitmap
 import android.os.Bundle
@@ -56,7 +57,7 @@ class MainActivity : ComponentActivity() {
                 com.saltech.urdocs.ui.screens.BarNav.go = { route -> navController.navigate(route) }
                 var resumeSelfie by remember { mutableStateOf<Bitmap?>(null) }
                 var biodataSelfie by remember { mutableStateOf<Bitmap?>(null) }
-                val isConnected by rememberConnectivityState()
+                val isConnected by rememberRealConnectivityState()
                 val acct by rememberAccountState()
                 val blk = acct.block
                 acct.notice?.let { ModNoticeDialog(it) }

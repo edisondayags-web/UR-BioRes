@@ -37,3 +37,30 @@ fun rememberConnectivityState(): State<Boolean> {
     }
     return connectionState
 }
+
+suspend fun pingServer(): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    try {
+        val c = java.net.URL("https://ur-biores-e6db4.web.app").openConnection() as java.net.HttpURLConnection
+        c.connectTimeout = 3000
+        c.readTimeout = 3000
+        c.requestMethod = "HEAD"
+        c.responseCode
+        c.disconnect()
+        true
+    } catch (e: Exception) {
+        false
+    }
+}
+
+@Composable
+fun rememberRealConnectivityState(): State<Boolean> {
+    val networkState = rememberConnectivityState()
+    val real = remember { mutableStateOf(true) }
+    androidx.compose.runtime.LaunchedEffect(networkState.value) {
+        while (true) {
+            real.value = if (!networkState.value) false else pingServer()
+            kotlinx.coroutines.delay(if (real.value) 15000L else 3000L)
+        }
+    }
+    return real
+}
