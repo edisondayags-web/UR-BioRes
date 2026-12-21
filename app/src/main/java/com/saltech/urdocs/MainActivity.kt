@@ -57,7 +57,8 @@ class MainActivity : ComponentActivity() {
                 com.saltech.urdocs.ui.screens.BarNav.go = { route -> navController.navigate(route) }
                 var resumeSelfie by remember { mutableStateOf<Bitmap?>(null) }
                 var biodataSelfie by remember { mutableStateOf<Bitmap?>(null) }
-                val isConnected by rememberRealConnectivityState()
+                val retryKey = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0) }
+                val isConnected by rememberRealConnectivityState(retryKey.value)
                 val acct by rememberAccountState()
                 val blk = acct.block
                 acct.notice?.let { ModNoticeDialog(it) }
@@ -326,7 +327,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             } else {
-                NoInternetScreen(onRetry = {})
+                NoInternetScreen(onRetry = { retryKey.value++ })
             }
             }
         }

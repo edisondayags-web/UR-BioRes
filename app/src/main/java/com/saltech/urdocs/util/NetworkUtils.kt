@@ -53,10 +53,10 @@ suspend fun pingServer(): Boolean = kotlinx.coroutines.withContext(kotlinx.corou
 }
 
 @Composable
-fun rememberRealConnectivityState(): State<Boolean> {
+fun rememberRealConnectivityState(retryKey: Int = 0): State<Boolean> {
     val networkState = rememberConnectivityState()
     val real = remember { mutableStateOf(true) }
-    androidx.compose.runtime.LaunchedEffect(networkState.value) {
+    androidx.compose.runtime.LaunchedEffect(networkState.value, retryKey) {
         while (true) {
             real.value = if (!networkState.value) false else pingServer()
             kotlinx.coroutines.delay(if (real.value) 15000L else 3000L)
