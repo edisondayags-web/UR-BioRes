@@ -149,7 +149,8 @@ internal val JobBgColors = listOf(
 internal data class JobPost(
     val id: String, val title: String, val nick: String, val loc: String,
     val contact: String, val body: String, val bg: Int, val daysLeft: Int, val ownerUid: String = "", val ownerBadge: Boolean = false,
-    val likeCount: Int = 0, val commentCount: Int = 0, val shareCount: Int = 0, val postedMs: Long = 0L, val imageUrl: String = ""
+    val likeCount: Int = 0, val commentCount: Int = 0, val shareCount: Int = 0, val postedMs: Long = 0L, val imageUrl: String = "",
+    val targetTags: List<String> = emptyList()
 )
 
 private fun loadJobPosts(onDone: (List<JobPost>?) -> Unit) {
@@ -165,6 +166,7 @@ private fun loadJobPosts(onDone: (List<JobPost>?) -> Unit) {
                 if (d.getBoolean("active") == false) return@mapNotNull null
                 val title = d.getString("title") ?: return@mapNotNull null
                 val exp = d.getTimestamp("expiresAt")?.toDate()?.time ?: return@mapNotNull null
+                if (!FeedRanker.ageOk(d.getLong("ageMin") ?: 18L, d.getLong("ageMax") ?: 65L, d.getString("ownerUid") ?: "")) return@mapNotNull null
                 JobPost(
                     id = d.id,
                     title = title,
@@ -173,7 +175,7 @@ private fun loadJobPosts(onDone: (List<JobPost>?) -> Unit) {
                     contact = d.getString("contact") ?: d.getString("applyUrl") ?: "",
                     body = d.getString("body") ?: d.getString("description") ?: "",
                     bg = (d.getLong("bg") ?: 0L).toInt(),
-                    ownerUid = d.getString("ownerUid") ?: "", ownerBadge = d.getBoolean("ownerBadge") == true, imageUrl = d.getString("imageUrl") ?: "",
+                    ownerUid = d.getString("ownerUid") ?: "", ownerBadge = d.getBoolean("ownerBadge") == true, imageUrl = d.getString("imageUrl") ?: "", targetTags = (d.get("targetTags") as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
                     daysLeft = (((exp - now) / 86400000L).toInt() + 1).coerceAtLeast(1)
                 )
             }
@@ -189,6 +191,7 @@ private fun docToPost(d: DocumentSnapshot, now: Long): JobPost? {
     val title = d.getString("title") ?: return null
     val exp = d.getTimestamp("expiresAt")?.toDate()?.time ?: return null
     if (exp < now) return null
+    if (!FeedRanker.ageOk(d.getLong("ageMin") ?: 18L, d.getLong("ageMax") ?: 65L, d.getString("ownerUid") ?: "")) return null
     val created = d.getTimestamp("createdAt")?.toDate()?.time ?: (exp - 10L * 86400000L)
     return JobPost(
         id = d.id,
@@ -198,7 +201,7 @@ private fun docToPost(d: DocumentSnapshot, now: Long): JobPost? {
         contact = d.getString("contact") ?: d.getString("applyUrl") ?: "",
         body = d.getString("body") ?: d.getString("description") ?: "",
         bg = (d.getLong("bg") ?: 0L).toInt(),
-        ownerUid = d.getString("ownerUid") ?: "", ownerBadge = d.getBoolean("ownerBadge") == true, imageUrl = d.getString("imageUrl") ?: "",
+        ownerUid = d.getString("ownerUid") ?: "", ownerBadge = d.getBoolean("ownerBadge") == true, imageUrl = d.getString("imageUrl") ?: "", targetTags = (d.get("targetTags") as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
         daysLeft = (((exp - now) / 86400000L).toInt() + 1).coerceAtLeast(1),
         likeCount = (d.getLong("likeCount") ?: 0L).toInt(),
         commentCount = (d.getLong("commentCount") ?: 0L).toInt(),
