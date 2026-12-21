@@ -213,7 +213,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                 }
             }
         }
-        if (showDur) PuDurSheet({ showDur = false }, { showDur = false; submit() }, { a, b, r -> puTgtMin = a; puTgtMax = b; puTgtRoles = r })
+        if (showDur) PostSettingsScreen({ showDur = false }, { showDur = false; submit() }, { a, b, r -> puTgtMin = a; puTgtMax = b; puTgtRoles = r })
         imageUri?.let { u ->
             if (preview) androidx.compose.ui.window.Dialog(
                 onDismissRequest = { preview = false },
