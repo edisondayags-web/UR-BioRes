@@ -221,13 +221,10 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                     val un = info?.username ?: ""
                     if (info != null) { Spacer(Modifier.height(2.dp)); if (un.isBlank()) SalTechSticker() else Text("@" + un.removePrefix("@"), color = Color(0xFF8FA3CC), fontSize = 14.sp) }
                     Spacer(Modifier.height(12.dp))
-                    Row(Modifier.fillMaxWidth().statsGlass().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OpStat("Followers", followers, Modifier.weight(1f).clickable { fListSub = "followers" })
-                        Box(Modifier.width(0.5.dp).height(36.dp).background(Color(0x33FFFFFF)))
                         OpStat("Following", followingCount, Modifier.weight(1f).clickable { fListSub = "following" })
-                        Box(Modifier.width(0.5.dp).height(36.dp).background(Color(0x33FFFFFF)))
                         OpStat("Likes", likes, Modifier.weight(1f))
-                        Box(Modifier.width(0.5.dp).height(36.dp).background(Color(0x33FFFFFF)))
                         OpStat("Views", viewsCount, Modifier.weight(1f))
                                     fListSub?.let { s -> uid.let { meId -> FollowListDialog(if (s == "followers") "Followers" else "Following", meId, s) { fListSub = null } } }
                     }
