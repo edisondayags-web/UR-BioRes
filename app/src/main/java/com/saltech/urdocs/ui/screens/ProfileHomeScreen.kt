@@ -235,6 +235,25 @@ fun MyProfileScreen(
         }
     }
 
+    var restoring by remember { mutableStateOf(false) }
+    LaunchedEffect(uid, loggedIn) {
+        if (uid != null && loggedIn) {
+            restoring = true
+            JobSocial.restoreProfile(ctx) {
+                photoVersion += 1
+                coverVersion += 1
+                restoring = false
+            }
+        }
+    }
+    if (restoring) androidx.compose.ui.window.Popup(alignment = Alignment.TopCenter) {
+        androidx.compose.material3.CircularProgressIndicator(
+            modifier = Modifier.padding(top = 24.dp).size(28.dp),
+            color = Color.White,
+            strokeWidth = 3.dp
+        )
+    }
+
     var myBadge by remember { mutableStateOf(false) }
     LaunchedEffect(uid) {
         if (uid != null) com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users").document(uid).get()

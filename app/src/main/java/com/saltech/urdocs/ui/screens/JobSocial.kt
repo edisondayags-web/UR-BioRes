@@ -189,12 +189,12 @@ internal object JobSocial {
             .addSnapshotListener { s, _ -> onCount(s?.size() ?: 0) }
     }
 
-    fun restoreProfile(ctx: android.content.Context) {
+    fun restoreProfile(ctx: android.content.Context, onDone: () -> Unit = {}) {
         val me = uid() ?: return
         val app = ctx.applicationContext
         val prefs = app.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE)
         ProfileSwap.ensureOwner(app, prefs)
-        if (prefs.getBoolean("restored_$me", false)) return
+        if (prefs.getBoolean("restored_$me", false)) { onDone(); return }
         val ref = db.collection("users").document(me)
         ref.get().addOnSuccessListener { d ->
             ref.collection("private").document("settings").get().addOnSuccessListener { p ->
@@ -219,8 +219,9 @@ internal object JobSocial {
                 image("cover_path", "profile_cover.jpg", d.getString("cover"))
                 e.putBoolean("restored_$me", true).apply()
                 syncMyProfile(prefs)
-            }
-        }
+                onDone()
+            }.addOnFailureListener { onDone() }
+        }.addOnFailureListener { onDone() }
     }
 
     fun syncMyProfile(prefs: android.content.SharedPreferences) {
