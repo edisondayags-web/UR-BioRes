@@ -279,17 +279,17 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     val ring = androidx.compose.foundation.shape.CircleShape
-                    Box(Modifier.size(200.dp).background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFF0D47C9), Color(0x660D47C9), Color.Transparent))), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(112.dp).background(Color(0x33103C99), ring).border(1.dp, Color(0x661D5BD0), ring), contentAlignment = Alignment.Center) {
-                            Box(Modifier.size(94.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF0E3A91), Color(0xFF061B4A))), ring).border(2.dp, Color(0xFF2460D0), ring), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Filled.Verified, null, tint = Color.White, modifier = Modifier.size(48.dp))
+                    Box(Modifier.size(120.dp).background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFF0D47C9), Color(0x660D47C9), Color.Transparent))), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(70.dp).background(Color(0x33103C99), ring).border(1.dp, Color(0x661D5BD0), ring), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(58.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF0E3A91), Color(0xFF061B4A))), ring).border(2.dp, Color(0xFF2460D0), ring), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Filled.Verified, null, tint = Color.White, modifier = Modifier.size(30.dp))
                             }
                         }
                     }
-                    Text("Get the blue badge", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("Get the blue badge", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
-                    Text("Build trust with job seekers and stand out\nwith a blue badge.", color = BaMuted, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    Spacer(Modifier.height(16.dp))
+                    Text("Build trust with job seekers and stand out\nwith a blue badge.", color = BaMuted, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Spacer(Modifier.height(8.dp))
                     BpCard {
                         BpRow(Icons.Filled.Verified, "Blue badge", "Shown next to your name and company posts.")
                         HorizontalDivider(color = Color(0xFF12244A))
@@ -299,34 +299,34 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                         HorizontalDivider(color = Color(0xFF12244A))
                         BpRow(Icons.Filled.VerifiedUser, "Cancel anytime", "Manage it in Google Play.")
                     }
-                    Spacer(Modifier.height(18.dp))
-                    Text("Choose your plan", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(8.dp))
+                    Text("Choose your plan", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(6.dp))
                     Row(
-                        Modifier.fillMaxWidth().background(Color(0xFF0A1C45), RoundedCornerShape(14.dp)).border(2.dp, BaBlue, RoundedCornerShape(14.dp)).padding(16.dp),
+                        Modifier.fillMaxWidth().background(Color(0xFF0A1C45), RoundedCornerShape(14.dp)).border(2.dp, BaBlue, RoundedCornerShape(14.dp)).padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Monthly", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                            Text("\$4 per month", color = BaMuted, fontSize = 13.sp)
+                            Text("Monthly", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text("\$4 per month", color = BaMuted, fontSize = 12.sp)
                         }
-                        Box(Modifier.size(28.dp).background(BaBlue, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                        Box(Modifier.size(22.dp).background(BaBlue, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(14.dp))
                         }
                     }
+                    Spacer(Modifier.height(4.dp))
+                    Text("Billed through Google Play. Renews automatically unless cancelled.", color = BaMuted, fontSize = 11.sp, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(8.dp))
-                    Text("Billed through Google Play. Renews automatically unless cancelled.", color = BaMuted, fontSize = 12.sp, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(14.dp))
                     BpCard {
                         BpRow(Icons.Filled.Autorenew, "Auto-renew", "Renews automatically. Cancel anytime in Google Play.")
                         HorizontalDivider(color = Color(0xFF12244A))
                         BpRow(Icons.Filled.PlayArrow, "Secure payment via Google Play", "Payments are handled securely by Google Play.", Color(0xFF34D399))
                     }
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Shield, null, tint = Color(0xFF3D8BFF), modifier = Modifier.size(20.dp))
+                        Icon(Icons.Filled.Shield, null, tint = Color(0xFF3D8BFF), modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("You can cancel anytime in your\nGoogle Play subscriptions.", color = Color(0xFF7FA6E8), fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        Text("You can cancel anytime in your\nGoogle Play subscriptions.", color = Color(0xFF7FA6E8), fontSize = 11.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                     Spacer(Modifier.height(14.dp))
                 }
@@ -334,7 +334,7 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Button(
                         onClick = { Toast.makeText(ctx, "Coming soon", Toast.LENGTH_SHORT).show() },
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        modifier = Modifier.fillMaxWidth().height(46.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = BaBlue, contentColor = Color.White)
                     ) { Text("Subscribe  •  \$4 / month", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
