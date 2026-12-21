@@ -43,14 +43,18 @@ fun UrLikesScreen(uid: String, onClose: () -> Unit) {
     LaunchedEffect(uid, reload) {
         val db = FirebaseFirestore.getInstance()
         rows.clear(); loading = true
-        db.collection("users").document(uid).collection("liked").get().addOnCompleteListener { t ->
+        db.collection("jobs").whereEqualTo("ownerUid", uid).get().addOnCompleteListener { t ->
             loading = false
-            if (t.isSuccessful) t.result?.documents?.forEach { d ->
-                val base = LkRow(d.id, d.getString("title") ?: "Post", d.getLong("at") ?: 0L, nick = d.getString("sub") ?: "")
-                rows.add(base)
-                db.collection("jobs").document(d.id).get().addOnSuccessListener { j ->
-                    val i = rows.indexOfFirst { it.id == d.id }
-                    if (i >= 0 && j.exists()) rows[i] = base.copy(body = j.getString("body") ?: "", loc = j.getString("location") ?: "", owner = j.getString("ownerUid") ?: "", nick = j.getString("nick") ?: base.nick, expires = j.getTimestamp("expiresAt")?.toDate()?.time ?: 0L)
+            if (t.isSuccessful) t.result?.documents?.forEach { p ->
+                p.reference.collection("likes").get().addOnSuccessListener { sn ->
+                    sn.documents.filter { it.id != uid }.forEach { l ->
+                        val base = LkRow(p.id + "_" + l.id, p.getString("title") ?: "Post", l.getTimestamp("createdAt")?.toDate()?.time ?: 0L, p.getString("body") ?: "", p.getString("location") ?: "", l.id, "User", p.getTimestamp("expiresAt")?.toDate()?.time ?: 0L)
+                        rows.add(base)
+                        db.collection("users").document(l.id).get().addOnSuccessListener { u ->
+                            val k = rows.indexOfFirst { it.id == base.id }
+                            if (k >= 0) rows[k] = base.copy(nick = u.getString("nick") ?: u.getString("name") ?: "User")
+                        }
+                    }
                 }
             }
         }
@@ -95,9 +99,9 @@ fun UrLikesScreen(uid: String, onClose: () -> Unit) {
                         Text("TOTAL LIKES", color = blue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(rows.size.toString(), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                            Text(" liked posts", color = Color(0xFFB8C4E8), fontSize = 17.sp, modifier = Modifier.padding(bottom = 4.dp))
+                            Text(" likes", color = Color(0xFFB8C4E8), fontSize = 17.sp, modifier = Modifier.padding(bottom = 4.dp))
                         }
-                        Text("Jobs you have saved with a heart", color = soft, fontSize = 11.sp)
+                        Text("People who liked your posts", color = soft, fontSize = 11.sp)
                         Row(Modifier.padding(vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                             listOf(Color(0xFF1D7BFF), Color(0xFF7A2CE8), Color(0xFFE01C7A)).forEach { Box(Modifier.width(56.dp).height(3.dp).background(it, CircleShape)) }
                         }
@@ -148,11 +152,7 @@ fun UrLikesScreen(uid: String, onClose: () -> Unit) {
                                     val user = (info?.username ?: "").removePrefix("@")
                                     if (user.isNotBlank()) Text("@" + user, color = soft, fontSize = 9.sp, maxLines = 1)
                                 }
-                                Box(Modifier.size(34.dp).clip(CircleShape).border(1.dp, Color(0xFFE0366A), CircleShape).clickable {
-                                    JobSocial.setLike(r.id, r.owner, r.title, false)
-                                    UserActivity.remove("liked", r.id)
-                                    rows.removeAll { it.id == r.id }
-                                }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.Favorite, "Unlike", tint = Color(0xFFFF3D6E), modifier = Modifier.size(19.dp)) }
+                                Box(Modifier.size(34.dp).clip(CircleShape).border(1.dp, Color(0xFFE0366A), CircleShape), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Favorite, "Liked", tint = Color(0xFFFF3D6E), modifier = Modifier.size(19.dp)) }
                             }
                         }
                     }
@@ -160,8 +160,8 @@ fun UrLikesScreen(uid: String, onClose: () -> Unit) {
                 if (!loading) item {
                     Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Filled.Favorite, null, tint = blue, modifier = Modifier.size(26.dp))
-                        Text(if (list.isEmpty()) "Nothing here yet" else "You have seen all your liked posts", color = soft, fontSize = 12.sp)
-                        Text("Tap the heart on any job to save it here.", color = soft, fontSize = 11.sp)
+                        Text(if (list.isEmpty()) "Nothing here yet" else "You are all caught up", color = soft, fontSize = 12.sp)
+                        Text("New likes on your posts show up here.", color = soft, fontSize = 11.sp)
                     }
                 }
             }
