@@ -460,6 +460,7 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
             .addOnFailureListener { e ->
                 val code = (e as? com.google.firebase.firestore.FirebaseFirestoreException)?.code
                 if (code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                    Toast.makeText(app, "Your post was not published. Please check your account and try again.", Toast.LENGTH_LONG).show()
                     dropFirst()
                     puSendNext(app, prefs, uid)
                 } else {
