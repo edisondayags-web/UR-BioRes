@@ -564,6 +564,21 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                     if (fav) UserActivity.add("favorites", p.id, p.title, p.nick) else UserActivity.remove("favorites", p.id)
                 }
             }
+            if (!isOwner) {
+                var applied by remember(p.id) { mutableStateOf(false) }
+                androidx.compose.runtime.LaunchedEffect(p.id) { UserActivity.has("applied", p.id) { applied = it } }
+                FeedAction(Icons.Outlined.WorkOutline, if (applied) "Applied" else "Apply", tint = if (applied) Color(0xFF3D8BFF) else Color.White, index = 3) {
+                    val me = JobSocial.uid()
+                    if (me == null) Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()
+                    else if (!applied) {
+                        applied = true
+                        FirebaseFirestore.getInstance().collection("jobs").document(p.id).collection("applications").document(me)
+                            .set(hashMapOf<String, Any>("uid" to me, "name" to JobSocial.myName(), "status" to "pending", "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()))
+                            .addOnSuccessListener { UserActivity.add("applied", p.id, p.title, p.nick) }
+                            .addOnFailureListener { applied = false; Toast.makeText(ctx, "Hindi na-send ang application", Toast.LENGTH_SHORT).show() }
+                    }
+                }
+            }
             FeedAction(Icons.Outlined.Phone, "Contact", tint = Color.White, index = 3) {
                 jobOpenContact(ctx, p.contact)
                 FeedRanker.bump(p.ownerUid, 3)

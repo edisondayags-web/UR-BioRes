@@ -120,7 +120,7 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
         "hidden" -> IfmHidden(close)
         "invite" -> InviteChallenge(close)
         "adminreward" -> InviteAdmin(close)
-        "main" -> IfmMain(close, openIt)
+        "main" -> IfmActivityTabs(close, openIt)
         "guidelines" -> androidx.compose.ui.window.Dialog(
             onDismissRequest = close,
             properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
