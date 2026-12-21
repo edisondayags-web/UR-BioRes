@@ -144,7 +144,7 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
                 Row(Modifier.fillMaxWidth().clickable { everyone = !everyone; if (everyone) { roles = emptySet(); delTarget = null; ageMin = 18; ageMax = 65; } }, verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.material3.Checkbox(checked = everyone, onCheckedChange = null)
                     Spacer(Modifier.width(12.dp))
-                    T("Tick the box to show your post to all users in this app", 30, Gray)
+                    T("Don't target. Open to all users.", 30, Gray)
                 }
                 Spacer(Modifier.height(20.dp))
                 Column(Modifier.fillMaxWidth().alpha(if (everyone) 0.4f else 1f).softCard(26).padding(horizontal = 26.dp, vertical = 22.dp)) {
