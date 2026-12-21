@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -62,13 +63,14 @@ private fun baUriToB64(ctx: Context, uri: Uri): String? {
 private fun BaField(label: String, value: String, enabled: Boolean, hint: String = "", onChange: (String) -> Unit) {
     Column {
         Text(label, color = BaMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(2.dp))
         OutlinedTextField(
             value = value,
             onValueChange = onChange,
             enabled = enabled,
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp),
             placeholder = { Text(hint, color = Color(0xFF6F86B3), fontSize = 14.sp) },
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
@@ -84,14 +86,23 @@ private fun BaField(label: String, value: String, enabled: Boolean, hint: String
 private fun BaUpload(label: String, added: Boolean, enabled: Boolean, onClick: () -> Unit) {
     Column {
         Text(label, color = BaMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(2.dp))
         Box(
-            Modifier.fillMaxWidth().background(BaCard, RoundedCornerShape(12.dp))
-                .border(1.dp, if (added) BaBlue else BaLine, RoundedCornerShape(12.dp))
-                .clickable(enabled = enabled) { onClick() }.padding(16.dp),
+            Modifier.fillMaxWidth().background(Color(0x14102A66), RoundedCornerShape(12.dp))
+                .drawBehind {
+                    drawRoundRect(
+                        color = if (added) BaBlue else BaLine,
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 10f)))
+                    )
+                }
+                .clickable(enabled = enabled) { onClick() }.padding(10.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(if (added) "Photo added. Tap to change" else "Tap to upload a photo", color = if (added) Color.White else Color(0xFF6F86B3), fontSize = 14.sp)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(Icons.Outlined.CloudUpload, null, tint = Color(0xFF6F93D6), modifier = Modifier.size(22.dp))
+                Text(if (added) "Photo added. Tap to change" else "Tap to upload a photo", color = if (added) Color.White else Color(0xFF6F86B3), fontSize = 13.sp)
+            }
         }
     }
 }
@@ -205,20 +216,30 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
     }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = BaBg) {
+        Surface(Modifier.fillMaxSize().background(BaBg).drawBehind {
+            val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height * 0.12f)
+            drawRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0x550D47C9), Color.Transparent), c, size.width * 0.9f))
+            for (i in 0..5) drawCircle(Color(0x221D6BFF), size.width * 0.42f + i * 10.dp.toPx(), c, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+            for (i in 0..50) drawCircle(Color(0x553D8BFF), (1 + i % 2).dp.toPx(), androidx.compose.ui.geometry.Offset(size.width * ((i * 37) % 100) / 100f, size.height * ((i * 61) % 100) / 100f))
+        }, color = Color.Transparent) {
             if (!loading && status == "pending") BadgeLockedView(company, link, contact, status == "approved", onDismiss) else
             Column(
-                Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Apply for blue badge", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.weight(1f))
-                    IconButton(onClick = onDismiss) { Icon(Icons.Outlined.Close, "Close", tint = Color.White) }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    val ringShape = androidx.compose.foundation.shape.CircleShape
+                    Box(Modifier.size(96.dp).border(1.dp, Color(0x661D5BD0), ringShape), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(76.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF0E3A91), Color(0xFF061B4A))), ringShape).border(2.dp, Color(0xFF2460D0), ringShape), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Verified, null, tint = Color.White, modifier = Modifier.size(40.dp))
+                        }
+                    }
+                    IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopEnd)) { Icon(Icons.Outlined.Close, "Close", tint = Color.White) }
                 }
+                Text("Apply for blue badge", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 Text(
                     "For real companies that post jobs. An admin will review your request. Once approved, you get the blue badge next to your name and company posts.",
-                    color = BaMuted, fontSize = 13.sp
+                    color = BaMuted, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth()
                 )
                 if (loading) {
                     Text("Loading…", color = BaMuted, fontSize = 14.sp)
@@ -243,7 +264,7 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                         Button(
                             onClick = { submit() },
                             enabled = !sending,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().height(46.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = BaBlue, contentColor = Color.White)
                         ) { Text(if (sending) "Sending…" else if (status == "declined") "Reapply" else "Submit request") }
@@ -255,7 +276,7 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                         }
                         OutlinedButton(
                             onClick = { showPlans = true },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().height(44.dp),
                             shape = RoundedCornerShape(12.dp),
                             border = androidx.compose.foundation.BorderStroke(1.dp, BaBlue),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF7FB0FF))
