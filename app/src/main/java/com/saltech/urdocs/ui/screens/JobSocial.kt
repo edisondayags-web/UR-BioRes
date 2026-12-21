@@ -197,12 +197,8 @@ internal object JobSocial {
         if (prefs.getBoolean("restored_$me", false)) { onDone(); return }
         val ref = db.collection("users").document(me)
         ref.get().addOnSuccessListener { d ->
-            ref.collection("private").document("settings").get().addOnSuccessListener { p ->
-                if (uid() != me) return@addOnSuccessListener
-                val e = prefs.edit()
-                fun text(key: String, value: String?) {
-                    if (prefs.getString(key, "").isNullOrBlank() && !value.isNullOrBlank()) e.putString(key, value)
-                }
+            if (uid() != me) return@addOnSuccessListener
+            val e = prefs.edit()
                 fun image(key: String, file: String, b64: String?) {
                     val old = prefs.getString(key, null)
                     if ((old != null && java.io.File(old).exists()) || b64.isNullOrBlank()) return
@@ -212,11 +208,19 @@ internal object JobSocial {
                         e.putString(key, f.absolutePath)
                     } catch (_: Exception) {}
                 }
+                image("photo_path", "profile_photo.jpg", d.getString("photo"))
+                image("cover_path", "profile_cover.jpg", d.getString("cover"))
+                e.apply()
+                onDone()
+            ref.collection("private").document("settings").get().addOnSuccessListener { p ->
+                if (uid() != me) return@addOnSuccessListener
+                val e = prefs.edit()
+                fun text(key: String, value: String?) {
+                    if (prefs.getString(key, "").isNullOrBlank() && !value.isNullOrBlank()) e.putString(key, value)
+                }
                 text("nickname", d.getString("nick"))
                 text("username", p.getString("username") ?: d.getString("username"))
                 text("full_name", p.getString("full_name"))
-                image("photo_path", "profile_photo.jpg", d.getString("photo"))
-                image("cover_path", "profile_cover.jpg", d.getString("cover"))
                 e.putBoolean("restored_$me", true).apply()
                 syncMyProfile(prefs)
                 onDone()
