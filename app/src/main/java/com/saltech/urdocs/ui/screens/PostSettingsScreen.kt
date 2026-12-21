@@ -156,15 +156,6 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
                         T("65", 24, Color(0xFFA5ACBA))
                     }
                 }
-                Spacer(Modifier.height(18.dp))
-                Row(
-                    Modifier.fillMaxWidth().height(86.dp).softCard(22).padding(horizontal = 24.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Outlined.Search, null, tint = Gray, modifier = Modifier.size(48.dp))
-                    Spacer(Modifier.width(24.dp))
-                    PsInput(query, "Search who to reach...", Modifier.weight(1f)) { query = it }
-                }
                 Spacer(Modifier.height(38.dp))
                 val base = listOf(
                     listOf("Engineer", "Doctor", "Nurse"),
