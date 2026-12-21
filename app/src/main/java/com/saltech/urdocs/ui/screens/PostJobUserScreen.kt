@@ -503,6 +503,7 @@ private fun PuDurSheet(onDismiss: () -> Unit, onPost: () -> Unit, onTarget: (Int
     var tRoles by remember { mutableStateOf(setOf<String>()) }
     val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.9f).dp
     var sel by remember { puPickedDays = 14; mutableStateOf(0) }
+    var showTgt by remember { mutableStateOf(false) }
     val soon = { Toast.makeText(ctx, "Coming soon", Toast.LENGTH_SHORT).show() }
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
@@ -524,20 +525,21 @@ private fun PuDurSheet(onDismiss: () -> Unit, onPost: () -> Unit, onTarget: (Int
                 Spacer(Modifier.height(10.dp))
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF0A1535))
-                        .border(1.dp, Color(0xFF1E3A8A), RoundedCornerShape(12.dp)).clickable { soon() }.padding(14.dp),
+                        .border(1.dp, Color(0xFF1E3A8A), RoundedCornerShape(12.dp)).clickable { if (sel == 0) Toast.makeText(ctx, "Pick 20D or 30D first", Toast.LENGTH_SHORT).show() else showTgt = !showTgt }.padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text("Select Target", color = Color(0xFF8FA3CC), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Text("Premium: choose who sees your post with 20D or 30D", color = Color(0xFF8FA3CC), fontSize = 12.sp)
                     }
-                    Icon(Icons.Outlined.Lock, null, tint = Color(0xFF8FA3CC), modifier = Modifier.size(18.dp))
+                    if (sel == 0) Icon(Icons.Outlined.Lock, null, tint = Color(0xFF8FA3CC), modifier = Modifier.size(18.dp))
                 }
+                if (sel != 0 && showTgt) TargetPicker(tAge, { tAge = it }, tRoles, { tRoles = it })
                 Spacer(Modifier.height(10.dp))
                 }
                 Spacer(Modifier.height(6.dp))
                 Text("Apply and post", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A5CFF)).clickable { onTarget(tAge.start.toInt(), tAge.endInclusive.toInt(), tRoles); onPost() }.padding(vertical = 14.dp))
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A5CFF)).clickable { onTarget(if (sel == 0) 18 else tAge.start.toInt(), if (sel == 0) 65 else tAge.endInclusive.toInt(), if (sel == 0) emptySet() else tRoles); onPost() }.padding(vertical = 14.dp))
             }
         }
     }
