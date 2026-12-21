@@ -26,7 +26,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 
-private data class MaRow(val key: String, val tab: Int, val jobId: String, val title: String, val sub: String, val text: String, val at: Long)
+private data class MaRow(val key: String, val tab: Int, val jobId: String, val title: String, val sub: String, val text: String, val at: Long, val uid: String = "")
 
 @Composable
 fun IfmActivityTabs(onClose: () -> Unit, onOpen: (String) -> Unit) {
@@ -69,7 +69,7 @@ fun IfmActivityTabs(onClose: () -> Unit, onOpen: (String) -> Unit) {
                             val uid = d.getString("uid") ?: d.id
                             if (uid != me) {
                                 val key = t.toString() + p.id + d.id
-                                rows.add(MaRow(key, t, p.id, d.getString("name") ?: "User", p.getString("title") ?: "Post", d.getString("text") ?: "", d.getTimestamp("createdAt")?.toDate()?.time ?: 0L))
+                                rows.add(MaRow(key, t, p.id, d.getString("name") ?: "User", p.getString("title") ?: "Post", d.getString("text") ?: "", d.getTimestamp("createdAt")?.toDate()?.time ?: 0L, uid))
                                 if (d.getString("name") == null) db.collection("users").document(uid).get().addOnSuccessListener { u ->
                                     change(key) { it.copy(title = u.getString("nick") ?: u.getString("name") ?: "User") }
                                 }
@@ -121,6 +121,10 @@ fun IfmActivityTabs(onClose: () -> Unit, onOpen: (String) -> Unit) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Box(Modifier.size(38.dp).background(grad, CircleShape), contentAlignment = Alignment.Center) {
                                         Text(r.title.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
+                                        if (r.uid.isNotBlank()) {
+                                            val info by rememberProfile(r.uid)
+                                            info?.photo?.let { Image(it, null, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop) }
+                                        }
                                     }
                                     Spacer(Modifier.width(10.dp))
                                     Column(Modifier.weight(1f)) {

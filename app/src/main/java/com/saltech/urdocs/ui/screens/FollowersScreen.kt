@@ -145,7 +145,9 @@ fun UrFollowersScreen(uid: String, onClose: () -> Unit) {
                             .padding(horizontal = 12.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(42.dp)) {
                                 Box(Modifier.fillMaxSize().clip(CircleShape).background(grad), contentAlignment = Alignment.Center) {
-                                    if (r.photo != null) Image(r.photo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                    val info by rememberProfile(r.id)
+                                    val pic = info?.photo ?: r.photo
+                                    if (pic != null) Image(pic, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                     else Text(r.name.take(2).uppercase(), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                 }
                                 if (r.badge) Box(Modifier.align(Alignment.BottomEnd)) { VerifiedBadge(14.dp, gold = rememberIsGold(r.id)) }
