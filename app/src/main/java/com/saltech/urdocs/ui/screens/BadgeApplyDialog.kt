@@ -281,16 +281,16 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                     }
                     Text("Get the blue badge", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
-                    Text("Build trust with job seekers and stand out\nas a verified company.", color = BaMuted, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text("Build trust with job seekers and stand out\nwith a blue badge.", color = BaMuted, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     Spacer(Modifier.height(16.dp))
                     BpCard {
-                        BpRow(Icons.Filled.Verified, "Verified blue badge", "Shown next to your name and company posts.")
+                        BpRow(Icons.Filled.Verified, "Blue badge", "Shown next to your name and company posts.")
                         HorizontalDivider(color = Color(0xFF12244A))
-                        BpRow(Icons.Filled.Work, "More trust for job posts", "Job seekers can quickly identify real companies.")
+                        BpRow(Icons.Filled.Work, "More trust for job posts", "Your posts are easier to notice.")
                         HorizontalDivider(color = Color(0xFF12244A))
-                        BpRow(Icons.Filled.Groups, "Professional company profile", "Look more credible on every listing.")
+                        BpRow(Icons.Filled.Groups, "Professional company profile", "Stand out on every listing.")
                         HorizontalDivider(color = Color(0xFF12244A))
-                        BpRow(Icons.Filled.VerifiedUser, "Reviewed by admin", "Your company is verified before approval.")
+                        BpRow(Icons.Filled.VerifiedUser, "Cancel anytime", "Manage it in Google Play.")
                     }
                     Spacer(Modifier.height(18.dp))
                     Text("Choose your plan", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
