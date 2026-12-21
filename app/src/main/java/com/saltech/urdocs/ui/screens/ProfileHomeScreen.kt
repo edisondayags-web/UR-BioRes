@@ -374,6 +374,7 @@ fun MyProfileScreen(
             ) { val coverTap = 0 }
         }
         if (!loggedIn) {
+            PremiumWaveBackground(Modifier.fillMaxSize())
             Column(
                 Modifier.fillMaxSize().padding(32.dp),
                 verticalArrangement = Arrangement.Center,
