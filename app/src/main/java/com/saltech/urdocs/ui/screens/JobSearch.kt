@@ -77,6 +77,7 @@ internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit, on
     profile?.let { UserProfileFullDialog(it.first, it.second, onClose = { profile = null }) }
 
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E)).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { }) {
+        Image(androidx.compose.ui.res.painterResource(com.saltech.urdocs.R.drawable.search_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.ArrowBack, "Back", tint = Color.White, modifier = Modifier.clickable { onClose() }.padding(8.dp))
