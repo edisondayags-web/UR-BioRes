@@ -184,7 +184,7 @@ private fun loadJobPosts(onDone: (List<JobPost>?) -> Unit) {
         .addOnFailureListener { onDone(null) }
 }
 
-private fun docToPost(d: DocumentSnapshot, now: Long): JobPost? {
+internal fun docToPost(d: DocumentSnapshot, now: Long): JobPost? {
     if (d.getBoolean("verified") != true) return null
     if (d.getBoolean("active") == false) return null
     if (HiddenPosts.has(d.id)) return null
@@ -780,109 +780,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
                 if (posts?.none { it.id == jp.id } == true) posts = listOf(jp) + (posts ?: emptyList())
                 jumpId = jp.id
                 showSearch = false
-            })
-        }
-    }
-}
-
-
-@Composable
-internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit) {
-    BackHandler { onClose() }
-    val ctx = LocalContext.current
-    val prefs = remember { ctx.getSharedPreferences("ur_prefs", android.content.Context.MODE_PRIVATE) }
-    var hist by remember { mutableStateOf((prefs.getString("feed_search_history", "") ?: "").split("\n").filter { it.isNotBlank() }) }
-    var q by remember { mutableStateOf("") }
-    var results by remember { mutableStateOf<List<JobPost>?>(null) }
-    var loading by remember { mutableStateOf(false) }
-    fun saveHist(l: List<String>) { hist = l; prefs.edit().putString("feed_search_history", l.joinToString("\n")).apply() }
-    fun runSearch(text: String) {
-        val raw = text.trim()
-        val toks = raw.lowercase().split(" ").filter { it.isNotBlank() }
-        if (toks.isEmpty()) return
-        saveHist((listOf(raw) + hist.filter { !it.equals(raw, true) }).take(8))
-        loading = true
-        FirebaseFirestore.getInstance().collection("jobs")
-            .whereGreaterThan("expiresAt", Timestamp.now())
-            .orderBy("expiresAt", Query.Direction.DESCENDING)
-            .limit(200)
-            .get()
-            .addOnSuccessListener { snap ->
-                val now = System.currentTimeMillis()
-                results = snap.documents.mapNotNull { docToPost(it, now) }.filter { p ->
-                    val hay = (p.title + " " + p.nick + " " + p.loc + " " + p.body).lowercase()
-                    toks.all { hay.contains(it) }
-                }
-                loading = false
-            }
-            .addOnFailureListener { results = emptyList(); loading = false }
-    }
-    var showPref by remember { mutableStateOf(!prefs.getBoolean("job_pref_seen", false)) }
-    Box(Modifier.fillMaxSize().background(Color(0xFF030A1E)).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { }) {
-        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-            val step = 24.dp.toPx()
-            val fade = Brush.verticalGradient(listOf(Color(0x205B7CFF), Color.Transparent), startY = 0f, endY = size.height * 0.8f)
-            var x = 0f
-            while (x <= size.width) { drawLine(fade, Offset(x, 0f), Offset(x, size.height), 1f); x += step }
-            var y = 0f
-            while (y <= size.height * 0.8f) { drawLine(fade, Offset(0f, y), Offset(size.width, y), 1f); y += step }
-            drawRect(Brush.radialGradient(listOf(Color(0x661A5CFF), Color.Transparent), center = Offset(size.width / 2f, 0f), radius = size.width))
-        }
-        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).clickable { onClose() }, contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(24.dp))
-                }
-                Spacer(Modifier.width(6.dp))
-                Row(
-                    Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(21.dp)).background(Brush.linearGradient(listOf(Color(0xFF5B7CFF), Color(0xFFA846FF)))).padding(1.5.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF0B1033)).padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Outlined.Search, contentDescription = null, tint = Color(0xFF8EA6D9), modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    BasicTextField(
-                        value = q,
-                        onValueChange = { q = it; if (it.isBlank()) results = null },
-                        singleLine = true,
-                        textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
-                        cursorBrush = SolidColor(Color(0xFF2E8BFF)),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { runSearch(q) }),
-                        decorationBox = { inner ->
-                            if (q.isEmpty()) Text("Search jobs or places", color = Color(0xFF6F86B8), fontSize = 15.sp)
-                            inner()
-                        }
-                    )
-                }
-                Spacer(Modifier.width(10.dp))
-                Text("Search", color = Color(0xFF2E8BFF), fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { runSearch(q) })
-            }
-            Spacer(Modifier.height(12.dp))
-            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
-                val rs = results
-                if (loading) {
-                    Text("Searching...", color = Color(0xFF8EA6D9), fontSize = 14.sp, modifier = Modifier.padding(8.dp))
-                } else if (rs != null) {
-                    if (rs.isEmpty()) Text("No posts found", color = Color(0xFF8EA6D9), fontSize = 14.sp, modifier = Modifier.padding(8.dp))
-                    else rs.forEach { p ->
-                        Column(Modifier.fillMaxWidth().clickable { onPick(p) }.padding(vertical = 10.dp, horizontal = 4.dp)) {
-                            Text(if (p.loc.isBlank()) p.title else "${p.title} \u2022 ${p.loc}", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                            Text(p.nick + " \u2022 Expires in ${p.daysLeft} days", color = Color(0xFF8FA3CC), fontSize = 12.sp)
-                        }
-                    }
-                } else {
-                    hist.forEach { h ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Color(0xFF6F86B8), modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(12.dp))
-                            Text(h, color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f).clickable { q = h; runSearch(h) }.padding(vertical = 12.dp))
-                            Box(Modifier.size(36.dp).clickable { saveHist(hist.filter { it != h }) }, contentAlignment = Alignment.Center) {
-                                Icon(Icons.Outlined.Close, contentDescription = "Remove", tint = Color(0xFF6F86B8), modifier = Modifier.size(18.dp))
-                            }
-                        }
-                    }
-                }
-            }
+            }, onAskAi = onChat)
         }
     }
 }
