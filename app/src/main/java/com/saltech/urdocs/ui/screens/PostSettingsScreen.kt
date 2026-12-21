@@ -1,5 +1,9 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.pointer.pointerInput
 import android.widget.Toast
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -90,6 +94,9 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
     var custom by remember { mutableStateOf(listOf<String>()) }
     var query by remember { mutableStateOf("") }
     var other by remember { mutableStateOf(false) }
+    var everyone by remember { mutableStateOf(false) }
+    var delTarget by remember { mutableStateOf<String?>(null) }
+    var hidden by remember { mutableStateOf(setOf<String>()) }
     var typed by remember { mutableStateOf("") }
     var step by remember { mutableStateOf(1) }
     var menu by remember { mutableStateOf(false) }
@@ -132,17 +139,15 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
                         T("Select Target", 49, w = FontWeight.Bold)
                         T("Refine who will see your post", 32, Gray)
                     }
-                    Row(
-                        Modifier.clip(RoundedCornerShape(20.dp)).background(Pale).padding(horizontal = 18.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Filled.GroupAdd, null, tint = Blue, modifier = Modifier.size(34.dp))
-                        Spacer(Modifier.width(12.dp))
-                        T("Premium", 32, Blue, FontWeight.SemiBold)
-                    }
+                                    }
+                Spacer(Modifier.height(16.dp))
+                Row(Modifier.fillMaxWidth().clickable { everyone = !everyone; if (everyone) { roles = emptySet(); delTarget = null; ageMin = 18; ageMax = 65; } }, verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(checked = everyone, onCheckedChange = null)
+                    Spacer(Modifier.width(12.dp))
+                    T("Tick the box to show your post to all users in this app", 30, Gray)
                 }
-                Spacer(Modifier.height(34.dp))
-                Column(Modifier.fillMaxWidth().softCard(26).padding(horizontal = 26.dp, vertical = 22.dp)) {
+                Spacer(Modifier.height(20.dp))
+                Column(Modifier.fillMaxWidth().alpha(if (everyone) 0.4f else 1f).softCard(26).padding(horizontal = 26.dp, vertical = 22.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f).padding(start = 6.dp)) { T("Age range", 37, w = FontWeight.Medium) }
                         Box(Modifier.clip(RoundedCornerShape(16.dp)).background(Pale).padding(horizontal = 22.dp, vertical = 10.dp)) {
@@ -150,7 +155,10 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
                         }
                     }
                     Spacer(Modifier.height(10.dp))
-                    AgeSlider(ageMin, ageMax) { a, b -> ageMin = a; ageMax = b }
+                    Box {
+                        AgeSlider(ageMin, ageMax) { a, b -> ageMin = a; ageMax = b }
+                        if (everyone) Box(Modifier.matchParentSize().pointerInput(Unit) { awaitPointerEventScope { while (true) { awaitPointerEvent().changes.forEach { it.consume() } } } })
+                    }
                     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
                         Box(Modifier.weight(1f)) { T("18", 24, Color(0xFFA5ACBA)) }
                         T("65", 24, Color(0xFFA5ACBA))
@@ -165,14 +173,15 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
                     listOf("Software Developer", "Ads Manager"),
                     listOf("Cook", "Other")
                 )
-                val rows = if (query.isBlank()) base + custom.chunked(2)
-                    else (base.flatten() - "Other" + custom).filter { it.contains(query.trim(), true) }.chunked(2) + listOf(listOf("Other"))
-                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                val baseF = base.map { r -> r.filter { it !in hidden } }.filter { it.isNotEmpty() }
+                val rows = if (query.isBlank()) baseF + custom.chunked(2)
+                    else (baseF.flatten() - "Other" + custom).filter { it.contains(query.trim(), true) }.chunked(2) + listOf(listOf("Other"))
+                Column(Modifier.alpha(if (everyone) 0.4f else 1f), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     rows.forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                             row.forEach { r ->
-                                RoleChip(r, r in roles) {
-                                    if (r == "Other") other = !other
+                                RoleChip(r, r in roles, delTarget == r, r != "Other" && !everyone, { delTarget = r }, { if (r in custom) custom = custom - r else hidden = hidden + r; roles = roles - r; delTarget = null }) {
+                                    if (everyone) { } else if (r == "Other") other = !other
                                     else roles = if (r in roles) roles - r else roles + r
                                 }
                             }
@@ -193,6 +202,7 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
                                 val name = all.firstOrNull { it.equals(t, true) } ?: t
                                 if (name !in all) custom = custom + name
                                 roles = roles + name
+                                hidden = hidden - name
                                 typed = ""
                                 other = false
                             }
@@ -378,16 +388,20 @@ private fun PsInput(value: String, hint: String, modifier: Modifier, onChange: (
     )
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun RoleChip(name: String, on: Boolean, onClick: () -> Unit) {
+private fun RoleChip(name: String, on: Boolean, del: Boolean, canDel: Boolean, onLong: () -> Unit, onDelete: () -> Unit, onClick: () -> Unit) {
     val shape = RoundedCornerShape(24.dp)
     Row(
         Modifier.height(71.dp).clip(shape).background(if (on) Blue else Color.White)
             .border(2.dp, if (on) Blue else Line, shape)
-            .clickable { onClick() }.padding(horizontal = if (on) 30.dp else 37.dp),
+            .combinedClickable(onClick = { if (del) onDelete() else onClick() }, onLongClick = { if (canDel) onLong() }).padding(horizontal = if (on || del) 30.dp else 37.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (on) {
+        if (del) {
+            Icon(Icons.Filled.Delete, null, tint = Color(0xFFE53935), modifier = Modifier.size(36.dp))
+            Spacer(Modifier.width(16.dp))
+        } else if (on) {
             Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(36.dp))
             Spacer(Modifier.width(16.dp))
         }
