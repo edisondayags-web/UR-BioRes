@@ -107,7 +107,6 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
         if (isJobAdmin()) IfmItem(Icons.Outlined.CardGiftcard, "Invite rewards") { closeIt(); page = "adminreward" }
         xMid.forEach { x -> IfmItem(x.icon, x.label) { closeIt(); x.onClick() } }
         if (xLast != null) IfmItem(xLast.icon, xLast.label, Color(0xFFFF6B6B)) { closeIt(); xLast.onClick() }
-        Text("SAL-TECH v1.0", color = Color(0xFF3F5A8F), fontSize = 11.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
     }
     val close = { page = "" }
     val openIt = { id: String -> page = ""; onOpenPost(id) }
