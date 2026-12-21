@@ -80,8 +80,6 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
         IfmDrawerHeader(closeIt)
         IfmSection("Activity")
         IfmItem(Icons.Outlined.BookmarkBorder, "Favorites") { closeIt(); page = "favorites" }
-        IfmItem(Icons.Outlined.PersonAdd, "Following") { closeIt(); page = "following" }
-        IfmItem(Icons.Outlined.People, "Followers") { closeIt(); page = "followers" }
         IfmItem(Icons.Outlined.FavoriteBorder, "Liked posts") { closeIt(); page = "liked" }
         IfmItem(Icons.Outlined.Reply, "Shared posts") { closeIt(); page = "shared" }
         IfmItem(Icons.Outlined.History, "Recently viewed") { closeIt(); page = "recent" }
