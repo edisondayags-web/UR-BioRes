@@ -265,8 +265,7 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
             title = { Text("Buy blue badge", color = Color.White) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BaPlanCard("Monthly", "\$3 per month", "", !yearly) { yearly = false }
-                    BaPlanCard("Yearly", "\$20 per year", "Save 44%", yearly) { yearly = true }
+                    BaPlanCard("Monthly", "\$4 per month", "", true) { yearly = false }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Auto-renew", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -306,10 +305,6 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
             text = {
                 androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
                     Text("Your documents are for verification purposes only. We respect your privacy: all uploaded files will be permanently deleted 15 days after your request is reviewed. No papers? You may buy a badge instead.", color = Color(0xFFDCE6FA))
-                    Text("Once approved:", color = Color.White)
-                    Text("✓ Post anytime", color = Color(0xFFDCE6FA))
-                    Text("✓ No admin approval needed", color = Color(0xFFDCE6FA))
-                    Text("✓ Your posts go live automatically", color = Color(0xFFDCE6FA))
                     Text("Thank you for your cooperation.", color = Color(0xFFDCE6FA))
                 }
             },
