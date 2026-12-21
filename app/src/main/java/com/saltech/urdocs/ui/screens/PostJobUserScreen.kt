@@ -323,6 +323,7 @@ private fun puEnqueue(
     o.put("contact", contact.take(120))
     o.put("body", body.take(2000))
     o.put("bg", bg)
+    o.put("days", puPickedDays)
     o.put("imageUrl", imageUrl)
     o.put("ageMin", puTgtMin)
     o.put("ageMax", puTgtMax)
@@ -447,8 +448,8 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
             "postedDate" to java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()),
             "lastConfirmed" to "",
             "active" to true,
-            "expiresAt" to com.google.firebase.Timestamp(now.seconds + puPickedDays.toLong() * 24 * 3600, 0),
-            "deleteAt" to com.google.firebase.Timestamp(now.seconds + 15L * 24 * 3600, 0)
+            "expiresAt" to com.google.firebase.Timestamp(now.seconds + o.optInt("days", 14).toLong() * 24 * 3600, 0),
+            "deleteAt" to com.google.firebase.Timestamp(now.seconds + (o.optInt("days", 14) + 1L) * 24 * 3600, 0)
         )
         db.collection(if (live) "jobs" else "job_submissions").document(pid).set(data)
             .addOnSuccessListener {
@@ -544,4 +545,4 @@ private fun PuDurSheet(onDismiss: () -> Unit, onPost: () -> Unit, onTarget: (Int
         }
     }
 }
-private var puPickedDays = 14
+internal var puPickedDays = 14

@@ -103,7 +103,7 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
                 RoundBtn(Icons.Filled.MoreHoriz, Modifier.align(Alignment.CenterEnd)) {}
             }
             Spacer(Modifier.height(33.dp))
-            Row(Modifier.fillMaxWidth().padding(start = 157.dp, end = 158.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (sel != 0) Row(Modifier.fillMaxWidth().padding(start = 157.dp, end = 158.dp), verticalAlignment = Alignment.CenterVertically) {
                 Step("1", true)
                 Spacer(Modifier.width(20.dp))
                 T("Duration", 36, w = FontWeight.SemiBold)
@@ -120,6 +120,7 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
                 Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                     for (i in 0..2) DurCard(i, sel == i, price[i], Modifier.weight(1f)) { sel = i }
                 }
+                if (sel != 0) {
                 Spacer(Modifier.height(48.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -202,6 +203,7 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
                         }.padding(12.dp)) { T("Add", 36, Blue, FontWeight.Bold) }
                     }
                 }
+                }
                 Spacer(Modifier.height(30.dp))
             }
         }
@@ -218,7 +220,7 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
                     T(price[sel], 46, w = FontWeight.Bold)
                     T(" / ${days[sel]} days", 30, Gray)
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                if (sel != 0) Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Info, null, tint = Blue, modifier = Modifier.size(28.dp))
                     Spacer(Modifier.width(8.dp))
                     T(reach[sel], 22, Gray)
@@ -229,6 +231,7 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
                 Modifier.width(506.dp).height(125.dp).clip(RoundedCornerShape(24.dp)).background(Blue)
                     .clickable {
                         if (sel == 0) onTarget(18, 65, emptySet()) else onTarget(ageMin, ageMax, roles)
+                        puPickedDays = days[sel]
                         onApply()
                     },
                 horizontalArrangement = Arrangement.Center,
