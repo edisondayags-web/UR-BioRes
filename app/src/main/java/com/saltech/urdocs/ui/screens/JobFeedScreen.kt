@@ -60,6 +60,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
@@ -328,6 +330,8 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xF
 
 @Composable
 internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Unit, lowBar: Boolean = false, autoScrollOk: Boolean = false) {
+    var pEdited by remember(p) { mutableStateOf(p) }
+    val p = pEdited
     var showOwner by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var editText by remember { mutableStateOf("") }
@@ -475,7 +479,8 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 }
             }
         }
-        if (editing) {
+        if (editing) { EditPostDialog(p, shownBody, { editing = false }) { n, t, l, c, b -> pEdited = pEdited.copy(nick = n, title = t, loc = l.split(" ").joinToString(" ") { w -> w.replaceFirstChar { ch -> ch.uppercase() } }, contact = c, body = b); shownBody = b } }
+        if (false && editing) {
             Column(
                 Modifier.align(Alignment.Center).padding(start = 70.dp, end = 70.dp, top = 110.dp, bottom = 190.dp).verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -1097,4 +1102,66 @@ internal fun sheetLinkify(text: String): AnnotatedString = buildAnnotatedString 
         last = m.range.last + 1
     }
     append(text.substring(last))
+}
+
+@Composable
+private fun EpField(label: String, value: String, onChange: (String) -> Unit, minLines: Int = 1) {
+    Text(label, color = Color(0xFF8FA3CC), fontSize = 13.sp, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+    androidx.compose.material3.OutlinedTextField(
+        value = value, onValueChange = onChange, modifier = Modifier.fillMaxWidth(), minLines = minLines,
+        textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
+        shape = RoundedCornerShape(12.dp),
+        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+            focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+            focusedBorderColor = Color(0xFF3D8BFF), unfocusedBorderColor = Color(0xFF1E3A8A),
+            cursorColor = Color(0xFF3D8BFF)
+        )
+    )
+}
+
+@Composable
+internal fun EditPostDialog(p: JobPost, body0: String, onClose: () -> Unit, onSaved: (String, String, String, String, String) -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var nick by remember { mutableStateOf(p.nick) }
+    var title by remember { mutableStateOf(p.title) }
+    var loc by remember { mutableStateOf(p.loc) }
+    var contact by remember { mutableStateOf(p.contact) }
+    var body by remember { mutableStateOf(body0) }
+    var saving by remember { mutableStateOf(false) }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.fillMaxSize().background(Color(0xFF050B24)).statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            Text("Edit post", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            EpField("Your name / Company name", nick, { nick = it.take(40) })
+            EpField("Job title", title, { title = it.take(100) })
+            EpField("Location", loc, { loc = it })
+            EpField("Contact", contact, { contact = it.take(120) })
+            EpField("Description", body, { body = it.take(2000) }, 6)
+            Spacer(Modifier.height(20.dp))
+            androidx.compose.material3.Button(
+                onClick = {
+                    val n = nick.trim(); val t = title.trim(); val l = loc.trim(); val c = contact.trim(); val b = body.trim()
+                    if (n.isBlank() || t.isBlank() || b.isBlank()) {
+                        Toast.makeText(ctx, "Name, title and description can't be empty", Toast.LENGTH_SHORT).show()
+                    } else {
+                        val ch = hashMapOf<String, Any>()
+                        if (n != p.nick) ch["nick"] = n
+                        if (t != p.title) ch["title"] = t
+                        if (l.lowercase() != p.loc.trim().lowercase()) ch["location"] = l.lowercase()
+                        if (c != p.contact) ch["contact"] = c
+                        if (b != body0.trim()) { ch["body"] = b; ch["description"] = b }
+                        if (ch.isEmpty()) { onClose() } else {
+                            saving = true
+                            FirebaseFirestore.getInstance().collection("jobs").document(p.id).update(ch)
+                                .addOnSuccessListener { Toast.makeText(ctx, "Post updated", Toast.LENGTH_SHORT).show(); onSaved(n, t, l, c, b); onClose() }
+                                .addOnFailureListener { saving = false; Toast.makeText(ctx, "Couldn't save: ${it.message}", Toast.LENGTH_LONG).show() }
+                        }
+                    }
+                },
+                enabled = !saving,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF1A5CFF), contentColor = Color.White)
+            ) { Text(if (saving) "Saving..." else "Save", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+        }
+    }
 }
