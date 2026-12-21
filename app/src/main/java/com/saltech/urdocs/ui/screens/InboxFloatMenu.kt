@@ -11,6 +11,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Close
@@ -83,8 +85,8 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
         IfmItem(Icons.Outlined.FavoriteBorder, "Liked posts") { closeIt(); page = "liked" }
         IfmItem(Icons.Outlined.Reply, "Shared posts") { closeIt(); page = "shared" }
         IfmItem(Icons.Outlined.History, "Recently viewed") { closeIt(); page = "recent" }
-        IfmItem(Icons.Outlined.Timeline, "Main activity") { closeIt(); page = "main" }
-        IfmItem(Icons.Outlined.Policy, "Community guidelines") { closeIt(); page = "guidelines" }
+        IfmItem(Icons.Outlined.ShowChart, "Main activity") { closeIt(); page = "main" }
+        IfmItem(Icons.Outlined.VerifiedUser, "Community guidelines") { closeIt(); page = "guidelines" }
         IfmSection("Content")
         IfmItem(Icons.Outlined.ListAlt, "My posts") { closeIt(); page = "posts" }
         IfmItem(Icons.Outlined.VisibilityOff, "Not interested") { closeIt(); page = "hidden" }
@@ -101,11 +103,11 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
             }
             ctx.startActivity(Intent.createChooser(send, "Share profile").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
-        IfmItem(Icons.Outlined.CardGiftcard, "Earn ₱500 challenge") { closeIt(); page = "invite" }
+        IfmEarn { closeIt(); page = "invite" }
         if (isJobAdmin()) IfmItem(Icons.Outlined.CardGiftcard, "Invite rewards") { closeIt(); page = "adminreward" }
         xMid.forEach { x -> IfmItem(x.icon, x.label) { closeIt(); x.onClick() } }
         if (xLast != null) IfmItem(xLast.icon, xLast.label, Color(0xFFFF6B6B)) { closeIt(); xLast.onClick() }
-        Spacer(Modifier.height(16.dp))
+        Text("SAL-TECH v1.0", color = Color(0xFF3F5A8F), fontSize = 11.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
     }
     val close = { page = "" }
     val openIt = { id: String -> page = ""; onOpenPost(id) }
@@ -137,12 +139,37 @@ private fun IfmItem(icon: ImageVector, label: String, tint: Color = Color.White,
     LaunchedEffect(Unit) { delay(minOf(idx, 18) * 45L); shown = true }
     val ifmA by animateFloatAsState(if (shown) 1f else 0f, tween(240), label = "ifm")
     Row(
-        Modifier.graphicsLayer { alpha = ifmA; translationX = (1f - ifmA) * 60f }.clickable { onClick() }.padding(horizontal = 16.dp, vertical = 11.dp),
+        Modifier.fillMaxWidth().graphicsLayer { alpha = ifmA; translationX = (1f - ifmA) * 60f }.clickable { onClick() }.padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
+        Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF06153A)).border(1.dp, Color(0xFF12285C), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp))
+        }
         Spacer(Modifier.width(12.dp))
-        Text(label, color = tint, fontSize = 15.sp)
+        Text(label, color = tint, fontSize = 15.sp, modifier = Modifier.weight(1f))
+        Icon(Icons.Filled.ChevronRight, null, tint = Color(0xFF5A6E99), modifier = Modifier.size(18.dp))
+    }
+}
+
+@Composable
+private fun IfmEarn(onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).clip(shape)
+            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFF0B2270), Color(0xFF25206E), Color(0xFF5A2360))))
+            .border(1.dp, androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFF1D4FC4), Color(0xFFB0609A))), shape)
+            .clickable { onClick() }.padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x33FFFFFF)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.CardGiftcard, null, tint = Color.White, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Earn ₱500 challenge", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text("Complete tasks & claim reward", color = Color(0xFF9DB6E8), fontSize = 11.sp)
+        }
+        Icon(Icons.Filled.ChevronRight, null, tint = Color.White, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -380,8 +407,8 @@ private fun IfmDrawer(visible: Boolean, onClose: () -> Unit, content: @Composabl
         ) {
             val shape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp)
             Column(
-                Modifier.fillMaxHeight().width(280.dp)
-                    .clip(shape).background(Color(0xFF0A1535)).border(1.dp, Color(0xFF1D4FC4), shape)
+                Modifier.fillMaxHeight().width(300.dp)
+                    .clip(shape).background(Color(0xFF020A20)).border(1.dp, Color(0xFF1D4FC4), shape)
                     .statusBarsPadding().navigationBarsPadding()
                     .verticalScroll(rememberScrollState())
             ) { content() }
@@ -394,21 +421,31 @@ private fun IfmDrawerHeader(onClose: () -> Unit) {
     val meUid = JobSocial.uid() ?: ""
     val info by rememberProfile(meUid)
     val nm = JobSocial.myName()
+    val saved = LocalContext.current.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE).getString("username", "") ?: ""
+    val user = saved.ifBlank { info?.username ?: "" }.removePrefix("@")
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 10.dp),
+        Modifier.fillMaxWidth()
+            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, Color(0x330D47C9), Color(0x445A1E78))))
+            .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier.size(42.dp).clip(CircleShape).border(1.5.dp, Color(0xFF8FA3CC), CircleShape).background(Color(0xFF0A1D4A)),
+            Modifier.size(50.dp).clip(CircleShape).background(Color(0xFF0A1D4A))
+                .border(2.dp, androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF3D8BFF), Color(0xFFA45CFF))), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             val ph = info?.photo
             if (ph != null) androidx.compose.foundation.Image(bitmap = ph, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            else Text(nm.take(1).uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            else Text(nm.take(1).uppercase(), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
         }
         Spacer(Modifier.width(12.dp))
-        Text(nm, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.weight(1f))
-        Icon(Icons.Outlined.Close, "Close", tint = Color(0xFF8FA3CC), modifier = Modifier.size(32.dp).clip(CircleShape).clickable { onClose() }.padding(4.dp))
+        Column(Modifier.weight(1f)) {
+            Text(nm, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(if (user.isBlank()) "Member" else "@" + user + "  •  Member", color = Color(0xFF7FA6E8), fontSize = 12.sp, maxLines = 1)
+        }
+        Box(Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF0A1A44)).border(1.dp, Color(0xFF1D3566), CircleShape).clickable { onClose() }, contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Close, "Close", tint = Color.White, modifier = Modifier.size(20.dp))
+        }
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF12224D)))
 }
@@ -416,12 +453,12 @@ private fun IfmDrawerHeader(onClose: () -> Unit) {
 @Composable
 private fun IfmSection(t: String) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 2.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(t, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.width(8.dp))
-        Box(Modifier.weight(1f).height(1.dp).background(Color(0xFF1E3A8A)))
+        Text(t.uppercase(), color = Color(0xFF5B7FC7), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Spacer(Modifier.width(10.dp))
+        Box(Modifier.weight(1f).height(1.dp).background(Color(0xFF12285C)))
     }
 }
 
