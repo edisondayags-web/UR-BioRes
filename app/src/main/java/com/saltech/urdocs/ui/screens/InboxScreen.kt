@@ -200,6 +200,8 @@ fun InboxScreen(
         badgeMsg?.let { bm ->
             if (bm.kind == "badge_approved") {
                 BadgeApprovedScreen(onClose = { badgeMsg = null }, onViewProfile = { badgeMsg = null; onProfile() })
+            } else if (bm.kind == "badge_revoked") {
+                BadgeRevokedScreen(reason = bm.line1, onClose = { badgeMsg = null })
             } else {
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = { badgeMsg = null },
