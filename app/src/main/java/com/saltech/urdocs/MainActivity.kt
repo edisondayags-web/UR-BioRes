@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
 
                 if (blk != null) {
                     BlockedScreen(blk)
-                } else if (isConnected) {
+                } else if (isConnected && !com.saltech.urdocs.ui.screens.AdCache.netBlocked) {
                 androidx.compose.runtime.SideEffect { com.saltech.urdocs.ui.screens.JobSocial.openPost = { id -> com.saltech.urdocs.ui.screens.JobSocial.pendingJobId = id; navController.navigate(Screen.PostJob.route) } }
                 NavHost(navController = navController, startDestination = Screen.PostJob.route) {
                     composable(Screen.Home.route) {
@@ -327,7 +327,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             } else {
-                NoInternetScreen(onRetry = { retryKey.value++ })
+                NoInternetScreen(onRetry = { com.saltech.urdocs.ui.screens.AdCache.netFails = 0; com.saltech.urdocs.ui.screens.AdCache.netBlocked = false; retryKey.value++ })
             }
             }
         }

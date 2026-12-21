@@ -195,6 +195,9 @@ internal object AdCache {
     private var retries = 0
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
+    var netFails = 0
+    var netBlocked by mutableStateOf(false)
+
     fun preload(ctx: Context) {
         val app = ctx.applicationContext
         while (ready.isNotEmpty() && System.currentTimeMillis() - ready[0].second > TTL) ready.removeAt(0).first.destroy()
@@ -205,11 +208,14 @@ internal object AdCache {
                 ready.add(a to System.currentTimeMillis())
                 loading--
                 retries = 0
+                netFails = 0
+                netBlocked = false
                 preload(app)
             }
             .withAdListener(object : AdListener() {
                 override fun onAdFailedToLoad(e: LoadAdError) {
                     loading--
+                    if (e.code == AdRequest.ERROR_CODE_NETWORK_ERROR) { netFails++; if (netFails >= 3) netBlocked = true }
                     if (retries < 5) { retries++; main.postDelayed({ preload(app) }, 4000L * retries) }
                 }
             })
