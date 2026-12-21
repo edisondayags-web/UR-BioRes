@@ -91,6 +91,9 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
     var query by remember { mutableStateOf("") }
     var other by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
+    var step by remember { mutableStateOf(1) }
+    var menu by remember { mutableStateOf(false) }
+    val cur = if (sel == 0) 1 else step
     val price = listOf("Free", "$5", "$10")
     val days = listOf(14, 20, 30)
     val reach = listOf("Standard reach", "Est. reach up to 500 people / day", "Est. reach up to 1k people / day")
@@ -98,29 +101,31 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
     Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(84.dp)) {
-                RoundBtn(Icons.Outlined.ArrowBackIosNew, Modifier.align(Alignment.CenterStart), onDismiss)
+                RoundBtn(Icons.Outlined.ArrowBackIosNew, Modifier.align(Alignment.CenterStart)) { if (cur == 2) step = 1 else onDismiss() }
                 Box(Modifier.align(Alignment.Center)) { T("Post Settings", 50, w = FontWeight.Bold) }
-                RoundBtn(Icons.Filled.MoreHoriz, Modifier.align(Alignment.CenterEnd)) {}
+                RoundBtn(Icons.Filled.MoreHoriz, Modifier.align(Alignment.CenterEnd)) { menu = true }
             }
             Spacer(Modifier.height(33.dp))
             if (sel != 0) Row(Modifier.fillMaxWidth().padding(start = 157.dp, end = 158.dp), verticalAlignment = Alignment.CenterVertically) {
-                Step("1", true)
+                Box(Modifier.clickable { step = 1 }) { Step("1", cur == 1) }
                 Spacer(Modifier.width(20.dp))
-                T("Duration", 36, w = FontWeight.SemiBold)
+                Box(Modifier.clickable { step = 1 }) { T("Duration", 36, if (cur == 1) Ink else Gray, FontWeight.SemiBold) }
                 Box(Modifier.padding(horizontal = 22.dp).weight(1f).height(3.dp).background(Line))
-                Step("2", false)
+                Box(Modifier.clickable { step = 2 }) { Step("2", cur == 2) }
                 Spacer(Modifier.width(20.dp))
-                T("Target", 36, Gray, FontWeight.Medium)
+                Box(Modifier.clickable { step = 2 }) { T("Target", 36, if (cur == 2) Ink else Gray, FontWeight.SemiBold) }
             }
             Spacer(Modifier.height(56.dp))
             Column(Modifier.padding(horizontal = 40.dp)) {
+                if (cur == 1) {
                 T("Select Duration", 49, w = FontWeight.Bold)
                 T("Choose how long your post will be active", 32, Gray)
                 Spacer(Modifier.height(30.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                     for (i in 0..2) DurCard(i, sel == i, price[i], Modifier.weight(1f)) { sel = i }
                 }
-                if (sel != 0) {
+                }
+                if (cur == 2) {
                 Spacer(Modifier.height(48.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -230,6 +235,7 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
             Row(
                 Modifier.width(506.dp).height(125.dp).clip(RoundedCornerShape(24.dp)).background(Blue)
                     .clickable {
+                        if (sel != 0 && cur == 1) { step = 2; return@clickable }
                         if (sel == 0) onTarget(18, 65, emptySet()) else onTarget(ageMin, ageMax, roles)
                         puPickedDays = days[sel]
                         onApply()
@@ -237,10 +243,18 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                T("Apply and post", 42, Color.White, FontWeight.Bold)
+                T(if (sel != 0 && cur == 1) "Next" else "Apply and post", 42, Color.White, FontWeight.Bold)
                 Spacer(Modifier.width(58.dp))
                 Icon(Icons.Filled.ArrowForward, null, tint = Color.White, modifier = Modifier.size(52.dp))
             }
+        }
+    }
+    if (menu) Box(Modifier.fillMaxSize().clickable { menu = false }.systemBarsPadding()) {
+        Column(Modifier.align(Alignment.TopEnd).padding(top = 90.dp, end = 20.dp).width(340.dp).softCard(22)) {
+            Box(Modifier.fillMaxWidth().clickable {
+                sel = 0; step = 1; ageMin = 18; ageMax = 65; roles = emptySet(); custom = emptyList(); query = ""; other = false; typed = ""; menu = false
+            }.padding(30.dp)) { T("Reset", 36) }
+            Box(Modifier.fillMaxWidth().clickable { menu = false; onDismiss() }.padding(30.dp)) { T("Cancel post", 36, Color(0xFFD32F2F)) }
         }
     }
 }
