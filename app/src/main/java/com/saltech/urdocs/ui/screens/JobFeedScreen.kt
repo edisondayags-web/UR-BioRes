@@ -975,6 +975,7 @@ private fun PostOptionsSheet(
 @Composable
 private fun FeedBodySheet(title: String, sub: String, body: String, expires: String, onContact: () -> Unit = {}, onClose: () -> Unit) {
     val st = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val uh = androidx.compose.ui.platform.LocalUriHandler.current
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = onClose,
         sheetState = st,
@@ -997,7 +998,7 @@ private fun FeedBodySheet(title: String, sub: String, body: String, expires: Str
                 }
                 Spacer(Modifier.height(12.dp))
                 Box {
-                    Text(body, color = Color(0xFFB8C4E0), fontSize = 14.sp, lineHeight = 21.sp)
+                    ClickableText(text = sheetLinkify(body), style = androidx.compose.ui.text.TextStyle(color = Color(0xFFB8C4E0), fontSize = 14.sp, lineHeight = 21.sp), onClick = { off -> sheetLinkify(body).getStringAnnotations("URL", off, off).firstOrNull()?.let { uh.openUri(it.item) } })
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -1010,7 +1011,7 @@ private fun FeedBodySheet(title: String, sub: String, body: String, expires: Str
                 ) { Text("Contact", fontSize = 15.sp, fontWeight = FontWeight.Bold) }
             }
             Box {
-                Text(expires, color = Color(0xFF8FA3CC), fontSize = 12.sp,
+                Text(expires, color = Color(0xFFFF4D4D), fontSize = 12.sp,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
             }
@@ -1080,4 +1081,20 @@ private fun FeedSheetBg(modifier: Modifier = Modifier) {
             )
         }
     })
+}
+
+internal fun sheetLinkify(text: String): AnnotatedString = buildAnnotatedString {
+    val re = Regex("(https?://\\S+|www\\.\\S+)")
+    var last = 0
+    for (m in re.findAll(text)) {
+        append(text.substring(last, m.range.first))
+        val raw = m.value
+        val url = raw.trimEnd('.', ',', ')', '!', '?', ';')
+        pushStringAnnotation("URL", if (url.startsWith("http", true)) url else "https://$url")
+        withStyle(SpanStyle(color = Color(0xFFFF4D4D), textDecoration = TextDecoration.Underline)) { append(url) }
+        pop()
+        append(raw.substring(url.length))
+        last = m.range.last + 1
+    }
+    append(text.substring(last))
 }
