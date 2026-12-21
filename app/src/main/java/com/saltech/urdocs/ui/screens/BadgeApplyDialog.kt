@@ -200,6 +200,7 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = BaBg) {
+            if (!loading && locked) BadgeLockedView(company, link, contact, status == "approved", onDismiss) else
             Column(
                 Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
