@@ -66,7 +66,7 @@ internal object FeedRanker {
         val aff = min(1.0, (affinity[p.ownerUid] ?: 0) / 6.0)
         val t = p.title.lowercase()
         val pref = if (prefRoles.isNotEmpty() && prefRoles.any { t.contains(it) }) 1.0 else 0.0
-        val target = if (p.targetTags.any { tag -> prefRoles.any { tag.contains(it) || it.contains(tag) } }) 1.0 else 0.0
+        val target = if (p.targetTags.any { tag -> prefRoles.any { " $tag ".contains(" $it ") || " $it ".contains(" $tag ") } }) 1.0 else 0.0
         return W_PREF * target + W_FRESH * fresh + W_ENGAGE * engage + W_NEAR * near + W_AFFINITY * aff + W_PREF * pref
     }
 
