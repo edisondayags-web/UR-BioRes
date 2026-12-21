@@ -276,7 +276,7 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                         }
                     }
                     Text(
-                        "While your badge is active, your job posts go live right away. When it expires, your posts go back to admin review.",
+                        "Get the blue badge next to your name and company posts. Cancel anytime in Google Play.",
                         color = Color(0xFFDCE6FA), fontSize = 12.sp
                     )
                     Text("Payments are handled by Google Play.", color = BaMuted, fontSize = 11.sp)
