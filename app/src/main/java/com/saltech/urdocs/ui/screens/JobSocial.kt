@@ -189,8 +189,50 @@ internal object JobSocial {
             .addSnapshotListener { s, _ -> onCount(s?.size() ?: 0) }
     }
 
+    fun restoreProfile(ctx: android.content.Context) {
+        val me = uid() ?: return
+        val app = ctx.applicationContext
+        val prefs = app.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE)
+        ProfileSwap.ensureOwner(app, prefs)
+        if (prefs.getBoolean("restored_$me", false)) return
+        val ref = db.collection("users").document(me)
+        ref.get().addOnSuccessListener { d ->
+            ref.collection("private").document("settings").get().addOnSuccessListener { p ->
+                if (uid() != me) return@addOnSuccessListener
+                val e = prefs.edit()
+                fun text(key: String, value: String?) {
+                    if (prefs.getString(key, "").isNullOrBlank() && !value.isNullOrBlank()) e.putString(key, value)
+                }
+                fun image(key: String, file: String, b64: String?) {
+                    val old = prefs.getString(key, null)
+                    if ((old != null && java.io.File(old).exists()) || b64.isNullOrBlank()) return
+                    try {
+                        val f = java.io.File(app.filesDir, file)
+                        f.writeBytes(android.util.Base64.decode(b64, android.util.Base64.DEFAULT))
+                        e.putString(key, f.absolutePath)
+                    } catch (_: Exception) {}
+                }
+                text("nickname", d.getString("nick"))
+                text("username", p.getString("username") ?: d.getString("username"))
+                text("full_name", p.getString("full_name"))
+                image("photo_path", "profile_photo.jpg", d.getString("photo"))
+                image("cover_path", "profile_cover.jpg", d.getString("cover"))
+                e.putBoolean("restored_$me", true).apply()
+                syncMyProfile(prefs)
+            }
+        }
+    }
+
     fun syncMyProfile(prefs: android.content.SharedPreferences) {
         val me = uid() ?: return
+        if (!prefs.getBoolean("restored_$me", false)) return
+        val extra = hashMapOf<String, Any>()
+        for (k in listOf("full_name", "username")) {
+            val v = prefs.getString(k, "") ?: ""
+            if (v.isNotBlank()) extra[k] = v
+        }
+        if (extra.isNotEmpty()) db.collection("users").document(me).collection("private").document("settings")
+            .set(extra, com.google.firebase.firestore.SetOptions.merge())
         val nick = (prefs.getString("nickname", "")?.takeIf { it.isNotBlank() } ?: myName()).take(30)
         val nk = nick.lowercase().filter { it.isLetterOrDigit() || it == '_' || it == '.' || it == '-' }
         if (nk.isNotEmpty() && prefs.getString("nickkey_done", "") != "$me|$nk") {

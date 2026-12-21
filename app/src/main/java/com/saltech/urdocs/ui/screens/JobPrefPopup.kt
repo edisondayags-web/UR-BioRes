@@ -191,6 +191,7 @@ fun AgeGate() {
                 show = false
             } else {
                 val prefs = ctx.getSharedPreferences("ur_prefs", 0)
+                JobSocial.restoreProfile(ctx)
                 val key = "user_age_" + u.uid
                 prefDoc(u.uid).get().addOnSuccessListener { d ->
                     val age = d.getLong("age")?.toInt() ?: 0
