@@ -435,7 +435,7 @@ Box(
                                     Box(Modifier.width(0.5.dp).height(36.dp).background(PfLine))
                                     PfStat("Likes", likes, Modifier.weight(1f))
                                     Box(Modifier.width(0.5.dp).height(36.dp).background(PfLine))
-                                    PfStat("Views", viewsCount, Modifier.weight(1f))
+                                    PfStat("Views", viewsCount, Modifier.weight(1f).clickable { fListSub = "views" })
                                     fListSub?.let { s -> JobSocial.uid()?.let { meId -> FollowListDialog(if (s == "followers") "Followers" else "Following", meId, s) { fListSub = null } } }
                                 }
                             }

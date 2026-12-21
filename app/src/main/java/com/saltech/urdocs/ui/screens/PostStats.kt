@@ -16,6 +16,7 @@ object PostStats {
                 mark.set(hashMapOf<String, Any>("title" to (j.getString("title") ?: ""), "sub" to (j.getString("nick") ?: ""), "at" to System.currentTimeMillis()))
                 if (owner.isNotBlank() && owner != me) {
                     db.collection("users").document(owner).update("views", FieldValue.increment(1))
+                    db.collection("jobs").document(jobId).collection("views").document(me).set(hashMapOf<String, Any>("uid" to me, "createdAt" to FieldValue.serverTimestamp()))
                 }
             }
         }

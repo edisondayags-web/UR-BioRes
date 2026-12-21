@@ -18,7 +18,7 @@ object AccountWipe {
                 }
                 val jobs = Tasks.await(db.collection("jobs").whereEqualTo("ownerUid", uid).get()).documents
                 for (j in jobs) {
-                    for (s in listOf("likes", "shares", "comments", "applications")) {
+                    for (s in listOf("likes", "shares", "comments", "views", "applications")) {
                         val cs = Tasks.await(j.reference.collection(s).get()).documents
                         if (s == "comments") {
                             for (c in cs) addQ(c.reference.collection("likes"))
