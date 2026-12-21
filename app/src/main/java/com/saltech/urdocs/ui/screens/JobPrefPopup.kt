@@ -67,7 +67,7 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
     var savedRoles by remember { mutableStateOf<List<String>>(emptyList()) }
     fun save() {
         val n = age.toIntOrNull()
-        if (n == null || n !in 13..99) { ageError = true; return }
+        if (n == null || n !in 18..65) { ageError = true; return }
         prefs.edit().putInt("user_age_$uid", n).apply()
         val roles = if (other) text.split(",", "\n").map { it.trim() }.filter { it.isNotEmpty() } else emptyList()
         FeedRanker.setPref(ctx, roles)
@@ -96,7 +96,7 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
                 PrefOpt(Icons.Outlined.GridView, "All", !other) { other = false }
                 Spacer(Modifier.height(10.dp))
                 PrefOpt(Icons.Outlined.Keyboard, "Other", other) { other = true }
-                if (other) {
+                run {
                     Spacer(Modifier.height(10.dp))
                     Box(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF0F1B3D))
@@ -104,14 +104,14 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
                     ) {
                         BasicTextField(
                             value = text,
-                            onValueChange = { if (it.length <= 80) text = it },
+                            onValueChange = { if (it.length <= 80) { text = it; other = it.isNotBlank() } },
                             singleLine = true,
                             textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
                             cursorBrush = SolidColor(Color(0xFF2E8BFF)),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { save() }),
                             decorationBox = { inner ->
-                                if (text.isEmpty()) Text("e.g. welder, electrician, IT", color = Color(0xFF6F86B8), fontSize = 16.sp)
+                                if (text.isEmpty()) Text("Type a job, e.g. mason, welder", color = Color(0xFF6F86B8), fontSize = 16.sp)
                                 inner()
                             }
                         )
@@ -137,7 +137,7 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
                         }
                     )
                 }
-                if (ageError) Text("Please enter a valid age (13 to 99).", color = Color(0xFFFF3B30), fontSize = 12.sp)
+                if (ageError) Text("Please enter a valid age (18 to 65).", color = Color(0xFFFF3B30), fontSize = 12.sp)
                 Spacer(Modifier.height(14.dp))
                 Text("OK", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A5CFF)).clickable { save() }.padding(vertical = 12.dp))
