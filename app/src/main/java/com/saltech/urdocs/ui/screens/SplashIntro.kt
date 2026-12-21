@@ -42,7 +42,14 @@ private fun SplashIntro(onDone: () -> Unit) {
         translate((size.width - 1184f * k) / 2f, (size.height - 2096f * k) / 2f) {
             scale(k, pivot = Offset.Zero) {
                 val w = p(1200, 1200)
-                clipRect(0f, 1370f, 1184f * w, 1670f) { pic(1f) }
+                val lift = 60
+                val extra = ((size.width / k - 1184f) / 2f).coerceAtLeast(0f)
+                clipRect(-extra, 1370f - lift, -extra + (1184f + 2f * extra) * w, 1670f - lift) {
+                    drawImage(img,
+                        srcOffset = androidx.compose.ui.unit.IntOffset(150, 1370), srcSize = IntSize(830, 300),
+                        dstOffset = androidx.compose.ui.unit.IntOffset(-extra.toInt(), 1370 - lift), dstSize = IntSize(1184 + 2 * extra.toInt(), 300),
+                        blendMode = BlendMode.Lighten)
+                }
 
                 val d = p(650, 600)
                 val doc = Path().apply {
