@@ -199,13 +199,7 @@ fun InboxScreen(
         PremiumWaveBackground(Modifier.fillMaxSize())
         badgeMsg?.let { bm ->
             if (bm.kind == "badge_approved") {
-                androidx.compose.material3.AlertDialog(
-                    onDismissRequest = { badgeMsg = null },
-                    containerColor = Color(0xFF0A1630),
-                    title = { Text("Congratulations", color = Color.White) },
-                    text = { Text("Your blue badge request has been approved.", color = Color(0xFFDCE6FA)) },
-                    confirmButton = { androidx.compose.material3.TextButton(onClick = { badgeMsg = null }) { Text("Got it", color = Color(0xFF1A5CFF)) } }
-                )
+                BadgeApprovedScreen(onClose = { badgeMsg = null }, onViewProfile = { badgeMsg = null; onProfile() })
             } else {
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = { badgeMsg = null },
