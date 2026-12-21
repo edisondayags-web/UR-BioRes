@@ -228,10 +228,8 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
             Row(
                 Modifier.width(506.dp).height(125.dp).clip(RoundedCornerShape(24.dp)).background(Blue)
                     .clickable {
-                        if (sel == 0) {
-                            onTarget(18, 65, emptySet())
-                            onApply()
-                        } else Toast.makeText(ctx, "Coming soon", Toast.LENGTH_SHORT).show()
+                        if (sel == 0) onTarget(18, 65, emptySet()) else onTarget(ageMin, ageMax, roles)
+                        onApply()
                     },
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
