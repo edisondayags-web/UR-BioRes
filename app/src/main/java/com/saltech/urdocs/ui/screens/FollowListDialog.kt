@@ -60,6 +60,7 @@ private class FlRow(val id: String, val name: String, val photo: ImageBitmap?)
 
 @Composable
 fun FollowListDialog(title: String, uid: String, sub: String, onClose: () -> Unit) {
+    if (sub == "followers") { UrFollowersScreen(uid, onClose); return }
     val ctx = LocalContext.current
     val me = JobSocial.uid()
     val mine = me != null && me == uid
