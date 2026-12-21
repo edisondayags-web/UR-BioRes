@@ -52,18 +52,18 @@ internal fun BadgeApprovedScreen(onClose: () -> Unit, onViewProfile: () -> Unit)
             }
             Column(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(4.dp))
                     BigBadge()
-                    Text("Congratulations", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                    Text("Congratulations", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
-                    Text("Your blue badge request has\nbeen approved.", color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(12.dp))
+                    Text("Your blue badge request has\nbeen approved.", color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(6.dp))
                     Row(Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF06153A)).border(1.dp, Color(0xFF12326E), RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Verified, null, tint = Blue, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Blue Badge", color = Blue, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(8.dp))
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xCC040C20)).border(1.dp, Color(0xFF10234A), RoundedCornerShape(18.dp)).padding(horizontal = 12.dp, vertical = 4.dp)) {
                         Benefit(Icons.Outlined.VerifiedUser, "Verified Profile", "Build trust and credibility with your audience.")
                         Line()
@@ -75,13 +75,13 @@ internal fun BadgeApprovedScreen(onClose: () -> Unit, onViewProfile: () -> Unit)
                     }
                     Spacer(Modifier.height(12.dp))
                 }
-                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     val shape = RoundedCornerShape(14.dp)
-                    Box(Modifier.fillMaxWidth().height(50.dp).clip(shape).background(Brush.verticalGradient(listOf(Color(0xFF0A66FF), Color(0xFF06308C)))).border(1.dp, Color(0xFF3D8BFF), shape).clickable { onClose() }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().height(44.dp).clip(shape).background(Brush.verticalGradient(listOf(Color(0xFF0A66FF), Color(0xFF06308C)))).border(1.dp, Color(0xFF3D8BFF), shape).clickable { onClose() }, contentAlignment = Alignment.Center) {
                         Text("Got it", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.height(10.dp))
-                    Row(Modifier.fillMaxWidth().height(50.dp).clip(shape).background(Color(0xFF030B1F)).border(1.dp, Color(0xFF12326E), shape).clickable { onViewProfile() }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().height(44.dp).clip(shape).background(Color(0xFF030B1F)).border(1.dp, Color(0xFF12326E), shape).clickable { onViewProfile() }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.Person, null, tint = Blue, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("View Profile", color = Blue, fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -100,7 +100,7 @@ internal fun BadgeApprovedScreen(onClose: () -> Unit, onViewProfile: () -> Unit)
 
 @Composable
 private fun BigBadge() {
-    Box(Modifier.size(210.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(130.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val r = size.width / 2
             drawCircle(Brush.radialGradient(listOf(Color(0xAA0D47C9), Color(0x330D47C9), Color.Transparent), center, r), r)
@@ -126,8 +126,8 @@ private fun BigBadge() {
             drawLine(Blue, Offset(size.width * 0.02f, size.height * 0.34f), Offset(size.width * 0.09f, size.height * 0.38f), 3.dp.toPx())
             drawLine(Blue, Offset(size.width * 0.92f, size.height * 0.40f), Offset(size.width * 0.99f, size.height * 0.36f), 3.dp.toPx())
         }
-        Box(Modifier.size(48.dp).background(Color.White, CircleShape))
-        Icon(Icons.Filled.Verified, null, tint = Color(0xFF1765F5), modifier = Modifier.size(96.dp))
+        Box(Modifier.size(30.dp).background(Color.White, CircleShape))
+        Icon(Icons.Filled.Verified, null, tint = Color(0xFF1765F5), modifier = Modifier.size(60.dp))
     }
 }
 
