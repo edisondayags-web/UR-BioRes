@@ -271,9 +271,12 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                     Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Box(Modifier.size(140.dp).background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFF0D47C9), Color.Transparent))), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(80.dp).background(Color(0xFF08235C), androidx.compose.foundation.shape.CircleShape).border(1.dp, Color(0xFF1D4AA8), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.Verified, null, tint = Color.White, modifier = Modifier.size(42.dp))
+                    val ring = androidx.compose.foundation.shape.CircleShape
+                    Box(Modifier.size(200.dp).background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFF0D47C9), Color(0x660D47C9), Color.Transparent))), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(112.dp).background(Color(0x33103C99), ring).border(1.dp, Color(0x661D5BD0), ring), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(94.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF0E3A91), Color(0xFF061B4A))), ring).border(2.dp, Color(0xFF2460D0), ring), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Filled.Verified, null, tint = Color.White, modifier = Modifier.size(48.dp))
+                            }
                         }
                     }
                     Text("Get the blue badge", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
