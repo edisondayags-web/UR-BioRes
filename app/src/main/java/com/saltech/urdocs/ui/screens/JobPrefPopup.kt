@@ -71,6 +71,7 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
         prefs.edit().putInt("user_age_$uid", n).apply()
         val roles = if (other) text.split(",", "\n").map { it.trim() }.filter { it.isNotEmpty() } else emptyList()
         FeedRanker.setPref(ctx, roles)
+        if (uid != "guest") prefDoc(uid).set(mapOf("age" to n, "roles" to roles))
         savedRoles = roles
         done = true
     }
@@ -174,6 +175,10 @@ private fun PrefDone(roles: List<String>, onClose: () -> Unit) {
     }
 }
 
+private fun prefDoc(uid: String) =
+    com.google.firebase.firestore.FirebaseFirestore.getInstance()
+        .collection("users").document(uid).collection("private").document("profile")
+
 @Composable
 fun AgeGate() {
     val ctx = LocalContext.current
@@ -182,8 +187,25 @@ fun AgeGate() {
         val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
         val listener = com.google.firebase.auth.FirebaseAuth.AuthStateListener {
             val u = it.currentUser
-            show = u != null && !u.isAnonymous &&
-                ctx.getSharedPreferences("ur_prefs", 0).getInt("user_age_" + u.uid, 0) == 0
+            if (u == null || u.isAnonymous) {
+                show = false
+            } else {
+                val prefs = ctx.getSharedPreferences("ur_prefs", 0)
+                val key = "user_age_" + u.uid
+                prefDoc(u.uid).get().addOnSuccessListener { d ->
+                    val age = d.getLong("age")?.toInt() ?: 0
+                    val local = prefs.getInt(key, 0)
+                    if (age > 0) {
+                        prefs.edit().putInt(key, age).apply()
+                        FeedRanker.setPref(ctx, (d.get("roles") as? List<*>)?.filterIsInstance<String>() ?: emptyList())
+                        show = false
+                    } else if (local > 0) {
+                        prefDoc(u.uid).set(mapOf("age" to local, "roles" to FeedRanker.prefRoles))
+                    } else {
+                        show = true
+                    }
+                }.addOnFailureListener { show = prefs.getInt(key, 0) == 0 }
+            }
         }
         auth.addAuthStateListener(listener)
         onDispose { auth.removeAuthStateListener(listener) }
