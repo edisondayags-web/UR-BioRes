@@ -355,7 +355,7 @@ private fun IfmMain(onClose: () -> Unit, onOpen: (String) -> Unit) {
                 .orderBy("at", com.google.firebase.firestore.Query.Direction.DESCENDING).limit(20).get()
                 .addOnCompleteListener { t ->
                     if (t.isSuccessful) t.result?.documents?.forEach { d ->
-                        all.add(IfmMainRow(d.id, d.getString("title") ?: "", label, d.getLong("at") ?: 0L))
+                        all.add(IfmMainRow(d.id, d.getString("title") ?: "", label, (d.get("at").let { v -> if (v is Number) v.toLong() else if (v is com.google.firebase.Timestamp) v.toDate().time else 0L })))
                     }
                     left--
                     if (left == 0) {
