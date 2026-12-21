@@ -59,15 +59,23 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
     var other by remember { mutableStateOf(saved.isNotEmpty()) }
     var text by remember { mutableStateOf(saved.joinToString(", ")) }
     var done by remember { mutableStateOf(false) }
+    val uid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: "guest"
+    val prefs = remember { ctx.getSharedPreferences("ur_prefs", 0) }
+    val hasAge = remember { prefs.getInt("user_age_$uid", 0) > 0 }
+    var age by remember { mutableStateOf(prefs.getInt("user_age_$uid", 0).let { if (it > 0) it.toString() else "" }) }
+    var ageError by remember { mutableStateOf(false) }
     var savedRoles by remember { mutableStateOf<List<String>>(emptyList()) }
     fun save() {
+        val n = age.toIntOrNull()
+        if (n == null || n !in 13..99) { ageError = true; return }
+        prefs.edit().putInt("user_age_$uid", n).apply()
         val roles = if (other) text.split(",", "\n").map { it.trim() }.filter { it.isNotEmpty() } else emptyList()
         FeedRanker.setPref(ctx, roles)
         savedRoles = roles
         done = true
     }
     if (done) { PrefDone(savedRoles, onClose); return }
-    Dialog(onDismissRequest = { onClose() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = { if (hasAge) onClose() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color(0xFF0B1A4A))
@@ -75,7 +83,7 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    Box(Modifier.size(34.dp).clip(CircleShape).border(1.dp, Color(0xFF3A4C86), CircleShape).clickable { onClose() }, contentAlignment = Alignment.Center) {
+                    if (hasAge) Box(Modifier.size(34.dp).clip(CircleShape).border(1.dp, Color(0xFF3A4C86), CircleShape).clickable { onClose() }, contentAlignment = Alignment.Center) {
                         Icon(Icons.Filled.Close, null, tint = Color.White, modifier = Modifier.size(18.dp))
                     }
                 }
@@ -108,6 +116,27 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
                         )
                     }
                 }
+                Spacer(Modifier.height(10.dp))
+                Box(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF0F1B3D))
+                        .border(1.dp, if (ageError) Color(0xFFFF3B30) else Color(0xFF1D4FC4), RoundedCornerShape(16.dp))
+                        .padding(horizontal = 14.dp, vertical = 12.dp)
+                ) {
+                    BasicTextField(
+                        value = age,
+                        onValueChange = { v -> age = v.filter { it.isDigit() }.take(2); ageError = false },
+                        singleLine = true,
+                        textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
+                        cursorBrush = SolidColor(Color(0xFF2E8BFF)),
+                        keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth(),
+                        decorationBox = { inner ->
+                            if (age.isEmpty()) Text("Your age (required)", color = Color(0xFF6F86B8), fontSize = 16.sp)
+                            inner()
+                        }
+                    )
+                }
+                if (ageError) Text("Please enter a valid age (13 to 99).", color = Color(0xFFFF3B30), fontSize = 12.sp)
                 Spacer(Modifier.height(14.dp))
                 Text("OK", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A5CFF)).clickable { save() }.padding(vertical = 12.dp))
@@ -143,4 +172,21 @@ private fun PrefDone(roles: List<String>, onClose: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+fun AgeGate() {
+    val ctx = LocalContext.current
+    var show by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) {
+        val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
+        val listener = com.google.firebase.auth.FirebaseAuth.AuthStateListener {
+            val u = it.currentUser
+            show = u != null && !u.isAnonymous &&
+                ctx.getSharedPreferences("ur_prefs", 0).getInt("user_age_" + u.uid, 0) == 0
+        }
+        auth.addAuthStateListener(listener)
+        onDispose { auth.removeAuthStateListener(listener) }
+    }
+    if (show) JobPrefPopup { show = false }
 }

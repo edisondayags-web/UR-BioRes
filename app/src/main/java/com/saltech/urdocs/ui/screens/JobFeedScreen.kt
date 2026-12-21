@@ -815,7 +815,6 @@ internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit) {
             .addOnFailureListener { results = emptyList(); loading = false }
     }
     var showPref by remember { mutableStateOf(!prefs.getBoolean("job_pref_seen", false)) }
-    if (showPref) JobPrefPopup { showPref = false; prefs.edit().putBoolean("job_pref_seen", true).apply() }
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E)).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { }) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             val step = 24.dp.toPx()

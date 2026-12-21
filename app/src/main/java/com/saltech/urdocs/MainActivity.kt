@@ -67,6 +67,7 @@ class MainActivity : ComponentActivity() {
                     BlockedScreen(blk)
                 } else if (isConnected && !com.saltech.urdocs.ui.screens.AdCache.netBlocked) {
                 androidx.compose.runtime.SideEffect { com.saltech.urdocs.ui.screens.JobSocial.openPost = { id -> com.saltech.urdocs.ui.screens.JobSocial.pendingJobId = id; navController.navigate(Screen.PostJob.route) } }
+                com.saltech.urdocs.ui.screens.AgeGate()
                 NavHost(navController = navController, startDestination = Screen.PostJob.route) {
                     composable(Screen.Home.route) {
                         HomeScreen(onNavigate = { route -> if (route == Screen.PostJob.route) { if (!navController.popBackStack(Screen.PostJob.route, false)) navController.navigate(route) } else navController.navigate(route) })
