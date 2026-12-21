@@ -165,7 +165,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                 Toast.makeText(ctx, "You've reached 20 posts in 24 hours luv. Come back later!", Toast.LENGTH_LONG).show()
                 sending = false
             } else {
-                Toast.makeText(ctx, "Saved luv! Will send when you're online, then wait for approval", Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, "Saved luv! Your post will go live when you're online", Toast.LENGTH_LONG).show()
                 flushPostQueue(ctx)
                 onBack()
             }
