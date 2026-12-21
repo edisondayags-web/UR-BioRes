@@ -440,7 +440,7 @@ private fun IfmDrawerHeader(onClose: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(nm, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            if (user.isNotBlank()) Text("@" + user, color = Color(0xFF7FA6E8), fontSize = 12.sp, maxLines = 1)
+            if (user.isNotBlank()) Text("@" + user, color = Color(0xFF7FA6E8), fontSize = 12.sp, maxLines = 1) else SalTechSticker()
         }
         Box(Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF0A1A44)).border(1.dp, Color(0xFF1D3566), CircleShape).clickable { onClose() }, contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.Close, "Close", tint = Color.White, modifier = Modifier.size(20.dp))

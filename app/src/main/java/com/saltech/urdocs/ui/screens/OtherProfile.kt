@@ -219,7 +219,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                     Spacer(Modifier.height(10.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { Text(name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center); if (ob) { Spacer(Modifier.width(6.dp)); VerifiedBadge(22.dp, gold = rememberIsGold(uid)) } }
                     val un = info?.username ?: ""
-                    if (un.isNotBlank()) { Spacer(Modifier.height(2.dp)); Text("@" + un.removePrefix("@"), color = Color(0xFF8FA3CC), fontSize = 14.sp) }
+                    if (info != null) { Spacer(Modifier.height(2.dp)); if (un.isBlank()) SalTechSticker() else Text("@" + un.removePrefix("@"), color = Color(0xFF8FA3CC), fontSize = 14.sp) }
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth().statsGlass().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OpStat("Followers", followers, Modifier.weight(1f).clickable { fListSub = "followers" })

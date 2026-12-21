@@ -421,9 +421,9 @@ Box(
                         }
                         Spacer(Modifier.height(10.dp))
                         PfStag(1) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Text(nickname, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium); if (myBadge || user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) VerifiedBadge(22.dp, gold = user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) } }
-                        if (username.isNotBlank()) {
+                        run {
                             Spacer(Modifier.height(2.dp))
-                            Text("@" + username.removePrefix("@"), color = PfMuted, fontSize = 14.sp)
+                            if (username.isBlank()) SalTechSticker() else Text("@" + username.removePrefix("@"), color = PfMuted, fontSize = 14.sp)
                         }
                         Spacer(Modifier.height(12.dp))
                         PfStag(3) {
