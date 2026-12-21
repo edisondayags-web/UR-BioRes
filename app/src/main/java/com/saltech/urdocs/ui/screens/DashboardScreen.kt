@@ -387,6 +387,13 @@ fun DashboardDialog(onDismiss: () -> Unit) {
         load("no_result_searches") { misses = it }
     }
 
+    if (apShowPending) PendingScreen(
+        badges = badgeReqs, jobs = pending, busy = busy,
+        onClose = { apShowPending = false; dsActive = "" },
+        onBadge = { u, ok, w -> decideBadge(u, ok, w) },
+        onJob = { i, d, ok -> decide(i, d, ok) }
+    )
+
     val fb = feedback
     val rt = ratings
     val ms = misses
@@ -591,181 +598,11 @@ fun DashboardDialog(onDismiss: () -> Unit) {
                         onRecent = { dsActive = "recent"; apShown = 10; apSheet = "recent" },
                         onOld = { dsActive = "old"; apShown = 10; apSheet = "old" },
                         onExpired = { dsActive = "expired"; showExpired = true },
-                        onPending = { dsActive = "pending"; apShowPending = !apShowPending },
+                        onPending = { dsActive = "pending"; apShowPending = true },
                         onClear = { dsActive = ""; apQuery = ""; apShowPending = false }
                     )
                 }
-                if (apShowPending) {
-                item { Text("Badge requests (${badgeReqs.size})", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
-                if (badgeReqs.isEmpty()) {
-                    item { Text("No badge requests.", color = DashDim, fontSize = 13.sp) }
-                }
-                items(badgeReqs, key = { "badge_" + it.first }) { (bid, bd) ->
-                    val why = remember { mutableStateOf("") }
-                    val docImg = remember(bid) { dashB64(bd["proofDoc"] as? String) }
-                    val idImg = remember(bid) { dashB64(bd["proofId"] as? String) }
-                    Column(
-                        modifier = Modifier.fillMaxWidth()
-                            .background(DashCard, RoundedCornerShape(10.dp))
-                            .padding(12.dp)
-                    ) {
-                        Text((bd["company"] as? String) ?: "-", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        Text("Email: " + ((bd["email"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
-                        androidx.compose.foundation.layout.Column {
-                            val lk = ((bd["link"] as? String) ?: "").trim()
-                            val uh = androidx.compose.ui.platform.LocalUriHandler.current
-                            if (lk.isBlank()) Text("Link: -", color = DashDim, fontSize = 13.sp)
-                            else Text(
-                                "Link: " + lk,
-                                color = Color(0xFFFF6B6B),
-                                fontSize = 13.sp,
-                                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                                modifier = Modifier.clickable {
-                                    val u = if (lk.startsWith("http://", true) || lk.startsWith("https://", true)) lk else "https://" + lk
-                                    runCatching { uh.openUri(u) }
-                                }
-                            )
-                        }
-                        Text("Contact: " + ((bd["contact"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
-                        if (docImg != null) {
-                            Text("Business document", color = DashDim, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
-                            androidx.compose.foundation.Image(docImg, null, modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp).padding(top = 4.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-                        }
-                        if (idImg != null) {
-                            Text("Valid ID", color = DashDim, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
-                            androidx.compose.foundation.Image(idImg, null, modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp).padding(top = 4.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-                        }
-                        androidx.compose.material3.OutlinedTextField(
-                            value = why.value,
-                            onValueChange = { why.value = it.take(200) },
-                            placeholder = { Text("Decline reason (shown to applicant)", color = DashDim, fontSize = 13.sp) },
-                            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedTextColor = DashWhite, unfocusedTextColor = DashWhite),
-                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier.weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFFC62828))
-                                    .clickable(enabled = !busy) {
-                                        if (why.value.isBlank()) Toast.makeText(ctx, "Type the decline reason first", Toast.LENGTH_SHORT).show()
-                                        else decideBadge(bid, false, why.value)
-                                    }
-                                    .padding(vertical = 10.dp),
-                                contentAlignment = Alignment.Center
-                            ) { Text("Decline", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-                            Box(
-                                modifier = Modifier.weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFF2E7D32))
-                                    .clickable(enabled = !busy) { confirmAction = Pair("Approve the badge of " + ((bd["company"] as? String) ?: "-") + "?", { decideBadge(bid, true, "") }) }
-                                    .padding(vertical = 10.dp),
-                                contentAlignment = Alignment.Center
-                            ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-                        }
-                    }
-                }
-                item {
-                    Text("Pending job posts (${pending.size})", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                }
-                if (pending.isEmpty()) {
-                    item { Text("Nothing pending.", color = DashDim, fontSize = 13.sp) }
-                }
-                items(pending, key = { it.first }) { (id, d) ->
-                    val showView = remember { mutableStateOf(false) }
-                    Column(
-                        modifier = Modifier.fillMaxWidth()
-                            .background(DashCard, RoundedCornerShape(10.dp))
-                            .padding(12.dp)
-                    ) {
-                        Text((d["jobType"] as? String) ?: "-", color = DashWhite, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        Text("Location: " + ((d["location"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
-                        Text("Contact: " + ((d["contact"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
-                        Text("Address: " + ((d["address"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
-                        Text("When to hire: " + ((d["whenToHire"] as? String) ?: "-"), color = DashDim, fontSize = 13.sp)
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier.weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFF1565C0))
-                                    .clickable(enabled = !busy) { showView.value = true }
-                                    .padding(vertical = 10.dp),
-                                contentAlignment = Alignment.Center
-                            ) { Text("View", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-                            Box(
-                                modifier = Modifier.weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFFC62828))
-                                    .clickable(enabled = !busy) { decide(id, d, false) }
-                                    .padding(vertical = 10.dp),
-                                contentAlignment = Alignment.Center
-                            ) { Text("Decline", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-                            Box(
-                                modifier = Modifier.weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFF2E7D32))
-                                    .clickable(enabled = !busy) { confirmAction = Pair("Approve this post?", { decide(id, d, true) }) }
-                                    .padding(vertical = 10.dp),
-                                contentAlignment = Alignment.Center
-                            ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-                        }
-                        if (showView.value) {
-                            androidx.compose.ui.window.Dialog(onDismissRequest = { showView.value = false }) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth()
-                                        .heightIn(max = 560.dp)
-                                        .background(DashCard, RoundedCornerShape(14.dp))
-                                        .padding(16.dp)
-                                ) {
-                                    Column(
-                                        modifier = Modifier.weight(1f, fill = false)
-                                            .verticalScroll(rememberScrollState())
-                                    ) {
-                                        val img = (d["imageUrl"] as? String).orEmpty()
-                                        if (img.isNotBlank()) {
-                                            coil.compose.AsyncImage(model = img, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp).padding(bottom = 10.dp))
-                                        }
-                                        d.entries.forEach { (k, v) ->
-                                            val s = v?.toString()?.trim().orEmpty()
-                                            if (s.isNotEmpty() && k !in setOf("imageUrl", "uid", "bg", "status")) {
-                                                Text(k, color = DashDim, fontSize = 12.sp)
-                                                Text(s, color = DashWhite, fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
-                                            }
-                                        }
-                                    }
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                            Box(
-                                modifier = Modifier.weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFFC62828))
-                                    .clickable(enabled = !busy) { showView.value = false; decide(id, d, false) }
-                                    .padding(vertical = 10.dp),
-                                contentAlignment = Alignment.Center
-                            ) { Text("Decline", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-                            Box(
-                                modifier = Modifier.weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFF2E7D32))
-                                    .clickable(enabled = !busy) { showView.value = false; confirmAction = Pair("Approve this post?", { decide(id, d, true) }) }
-                                    .padding(vertical = 10.dp),
-                                contentAlignment = Alignment.Center
-                            ) { Text("Approve", color = DashWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                }
+                
                 val dsDays = (6 downTo 0).map { d ->
                     val lo = dsNow - (d + 1) * 86400L
                     val hi = dsNow - d * 86400L
