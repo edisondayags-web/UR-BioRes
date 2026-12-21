@@ -181,8 +181,14 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
             )
         ).addOnSuccessListener {
             sending = false; status = "pending"; reason = ""; docB64 = null; idB64 = null
-        }.addOnFailureListener {
-            sending = false; error = "Could not send. Check your connection and try again."
+        }.addOnFailureListener { e ->
+            sending = false
+            val code = (e as? com.google.firebase.firestore.FirebaseFirestoreException)?.code
+            error = when (code) {
+                com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED -> "You can only request a badge once every 48 hours to prevent spam. Please try again later."
+                com.google.firebase.firestore.FirebaseFirestoreException.Code.UNAVAILABLE -> "No internet. Check your connection."
+                else -> "Could not send (${code ?: "unknown"})."
+            }
         }
     }
 
