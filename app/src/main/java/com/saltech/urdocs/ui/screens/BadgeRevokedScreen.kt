@@ -65,23 +65,23 @@ internal fun BadgeRevokedScreen(reason: String, onClose: () -> Unit) {
                     Spacer(Modifier.width(42.dp))
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(140.dp).background(Brush.radialGradient(listOf(Color(0x99C2182B), Color.Transparent))), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(90.dp).background(Color(0xFF2A0710), CircleShape).border(5.dp, Color(0x66A01826), CircleShape), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.GppMaybe, null, tint = RvRed, modifier = Modifier.size(54.dp))
+                    Box(Modifier.size(100.dp).background(Brush.radialGradient(listOf(Color(0x99C2182B), Color.Transparent))), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(64.dp).background(Color(0xFF2A0710), CircleShape).border(5.dp, Color(0x66A01826), CircleShape), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.GppMaybe, null, tint = RvRed, modifier = Modifier.size(38.dp))
                         }
                     }
-                    Text("Badge revoked", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                    Text("Badge revoked", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
-                    Text("Your blue badge was removed\nfrom your account.", color = RvMuted, fontSize = 15.sp, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(10.dp))
+                    Text("Your blue badge was removed\nfrom your account.", color = RvMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(6.dp))
                     Row(Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF26080F)).border(1.dp, Color(0xFF6E1C26), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Warning, null, tint = RvRed, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Blue Badge • Verified Status", color = RvRed, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
-                    Spacer(Modifier.height(18.dp))
+                    Spacer(Modifier.height(8.dp))
                     val card = RoundedCornerShape(18.dp)
-                    Column(Modifier.fillMaxWidth().clip(card).background(Brush.linearGradient(listOf(Color(0xFF2A0A16), Color(0xFF07122A), Color(0xFF07122A)))).border(1.dp, Color(0xFF3A1C30), card).padding(14.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(card).background(Brush.linearGradient(listOf(Color(0xFF2A0A16), Color(0xFF07122A), Color(0xFF07122A)))).border(1.dp, Color(0xFF3A1C30), card).padding(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(34.dp).background(Color(0xFF3A0E18), CircleShape), contentAlignment = Alignment.Center) {
                                 Icon(Icons.Outlined.VisibilityOff, null, tint = Color.White, modifier = Modifier.size(18.dp))
@@ -90,14 +90,14 @@ internal fun BadgeRevokedScreen(reason: String, onClose: () -> Unit) {
                             Text("REASON FOR REMOVAL", color = RvMuted, fontSize = 12.sp, letterSpacing = 1.sp, modifier = Modifier.weight(1f))
                             Text("Removed", color = Color(0xFFFFB3B8), fontSize = 12.sp, modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFF3A0E18)).padding(horizontal = 10.dp, vertical = 5.dp))
                         }
-                        Spacer(Modifier.height(12.dp))
-                        Text(reason.ifBlank { "No reason given" }, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(6.dp))
+                        Text(reason.ifBlank { "No reason given" }, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(5.dp))
                         Box(Modifier.width(40.dp).height(3.dp).background(RvRed))
-                        Spacer(Modifier.height(8.dp))
-                        Text("An admin removed your badge for this reason.", color = RvMuted, fontSize = 13.sp)
-                        Spacer(Modifier.height(12.dp))
-                        Row(Modifier.fillMaxWidth().border(1.dp, Color(0xFF16264A), RoundedCornerShape(12.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Spacer(Modifier.height(4.dp))
+                        Text("An admin removed your badge for this reason.", color = RvMuted, fontSize = 12.sp)
+                        Spacer(Modifier.height(6.dp))
+                        Row(Modifier.fillMaxWidth().border(1.dp, Color(0xFF16264A), RoundedCornerShape(12.dp)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.Shield, null, tint = RvMuted, modifier = Modifier.size(24.dp))
                             Spacer(Modifier.width(12.dp))
                             Column {
@@ -106,18 +106,18 @@ internal fun BadgeRevokedScreen(reason: String, onClose: () -> Unit) {
                             }
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(8.dp))
                     Column(Modifier.fillMaxWidth().clip(card).background(Color(0xFF07122A)).border(1.dp, Color(0xFF16264A), card)) {
-                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.Info, null, tint = Color(0xFF3D8BFF))
                             Spacer(Modifier.width(12.dp))
-                            Text("What happens next", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                            Text("What happens next", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         }
                         RvStep("1", "Loss of verified badge", "Your profile will no longer show the blue badge.")
                         RvStep("2", "No badge on posts", "Your posts will no longer show the blue badge.")
                         RvStep("3", "You may appeal", "If you believe this was a mistake, you can email us for review.")
                     }
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.VerifiedUser, null, tint = RvMuted, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
@@ -125,20 +125,20 @@ internal fun BadgeRevokedScreen(reason: String, onClose: () -> Unit) {
                     }
                     Spacer(Modifier.height(12.dp))
                 }
-                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     val btn = RoundedCornerShape(14.dp)
                     Row(Modifier.fillMaxWidth()) {
-                        Box(Modifier.weight(1f).height(48.dp).clip(btn).background(Color(0xFF060C1E)).border(1.dp, Color(0xFF1B2A4F), btn).clickable { onClose() }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.weight(1f).height(42.dp).clip(btn).background(Color(0xFF060C1E)).border(1.dp, Color(0xFF1B2A4F), btn).clickable { onClose() }, contentAlignment = Alignment.Center) {
                             Text("Close", color = RvMuted, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         }
                         Spacer(Modifier.width(12.dp))
-                        Row(Modifier.weight(1f).height(48.dp).clip(btn).background(Brush.verticalGradient(listOf(Color(0xFF1593FF), Color(0xFF0A55C8)))).clickable { rvMail(ctx, "Blue badge appeal") }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.weight(1f).height(42.dp).clip(btn).background(Brush.verticalGradient(listOf(Color(0xFF1593FF), Color(0xFF0A55C8)))).clickable { rvMail(ctx, "Blue badge appeal") }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.VerifiedUser, null, tint = Color.White, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text("Appeal Badge", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                    Row(Modifier.padding(top = 10.dp).clickable { rvMail(ctx, "Blue badge support") }.padding(6.dp)) {
+                    Row(Modifier.padding(top = 4.dp).clickable { rvMail(ctx, "Blue badge support") }.padding(6.dp)) {
                         Text("Need help? ", color = RvMuted, fontSize = 13.sp)
                         Text("Contact Support", color = Color(0xFF3D8BFF), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
@@ -151,8 +151,8 @@ internal fun BadgeRevokedScreen(reason: String, onClose: () -> Unit) {
 @Composable
 private fun RvStep(n: String, title: String, sub: String) {
     Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF12224A)))
-    Row(Modifier.fillMaxWidth().padding(14.dp)) {
-        Box(Modifier.size(32.dp).background(Color(0xFF0A1C45), CircleShape), contentAlignment = Alignment.Center) {
+    Row(Modifier.fillMaxWidth().padding(9.dp)) {
+        Box(Modifier.size(28.dp).background(Color(0xFF0A1C45), CircleShape), contentAlignment = Alignment.Center) {
             Text(n, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.width(12.dp))
