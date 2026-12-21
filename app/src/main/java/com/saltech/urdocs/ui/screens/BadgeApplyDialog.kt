@@ -209,7 +209,7 @@ fun BadgeApplyDialog(onDismiss: () -> Unit) {
                     IconButton(onClick = onDismiss) { Icon(Icons.Outlined.Close, "Close", tint = Color.White) }
                 }
                 Text(
-                    "For real companies that post jobs. An admin will review your request once you approve you can post anytime with/out admin approval.",
+                    "For real companies that post jobs. An admin will review your request. Once approved, you get the blue badge next to your name and company posts.",
                     color = BaMuted, fontSize = 13.sp
                 )
                 if (loading) {
