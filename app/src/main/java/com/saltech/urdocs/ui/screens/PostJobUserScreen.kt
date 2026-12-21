@@ -447,7 +447,7 @@ private fun puSendNext(app: android.content.Context, prefs: android.content.Shar
             "postedDate" to java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()),
             "lastConfirmed" to "",
             "active" to true,
-            "expiresAt" to com.google.firebase.Timestamp(now.seconds + 14L * 24 * 3600, 0),
+            "expiresAt" to com.google.firebase.Timestamp(now.seconds + puPickedDays.toLong() * 24 * 3600, 0),
             "deleteAt" to com.google.firebase.Timestamp(now.seconds + 15L * 24 * 3600, 0)
         )
         db.collection(if (live) "jobs" else "job_submissions").document(pid).set(data)
@@ -502,6 +502,7 @@ private fun PuDurSheet(onDismiss: () -> Unit, onPost: () -> Unit, onTarget: (Int
     var tAge by remember { mutableStateOf(18f..65f) }
     var tRoles by remember { mutableStateOf(setOf<String>()) }
     val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.9f).dp
+    var sel by remember { puPickedDays = 14; mutableStateOf(0) }
     val soon = { Toast.makeText(ctx, "Coming soon", Toast.LENGTH_SHORT).show() }
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
@@ -517,10 +518,9 @@ private fun PuDurSheet(onDismiss: () -> Unit, onPost: () -> Unit, onTarget: (Int
                 Text("Choose how long your post will be active", color = Color(0xFF8FA3CC), fontSize = 12.sp)
                 Spacer(Modifier.height(14.dp))
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                PuDurOpt(0, "14D", "Free, default", true, false) { }
-                PuDurOpt(1, "20D", "\$3 • Est. reach up to 500 / day", false, true) { soon() }
-                PuDurOpt(2, "30D", "\$6 • Est. reach up to 1k / day", false, true) { soon() }
-                PuDurOpt(3, "60D", "\$15 • Est. reach up to 2k / day", false, true) { soon() }
+                PuDurOpt(0, "14D", "Free, default", sel == 0, false) { sel = 0; puPickedDays = 14 }
+                PuDurOpt(1, "20D", "$5 • Est. reach up to 500 people / day", sel == 1, false) { sel = 1; puPickedDays = 20 }
+                PuDurOpt(2, "30D", "$10 • Est. reach up to 1k people / day", sel == 2, false) { sel = 2; puPickedDays = 30 }
                 Spacer(Modifier.height(10.dp))
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF0A1535))
@@ -529,7 +529,7 @@ private fun PuDurSheet(onDismiss: () -> Unit, onPost: () -> Unit, onTarget: (Int
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text("Select Target", color = Color(0xFF8FA3CC), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text("Premium: choose who sees your post with 20D, 30D or 60D", color = Color(0xFF8FA3CC), fontSize = 12.sp)
+                        Text("Premium: choose who sees your post with 20D or 30D", color = Color(0xFF8FA3CC), fontSize = 12.sp)
                     }
                     Icon(Icons.Outlined.Lock, null, tint = Color(0xFF8FA3CC), modifier = Modifier.size(18.dp))
                 }
@@ -542,3 +542,4 @@ private fun PuDurSheet(onDismiss: () -> Unit, onPost: () -> Unit, onTarget: (Int
         }
     }
 }
+private var puPickedDays = 14
