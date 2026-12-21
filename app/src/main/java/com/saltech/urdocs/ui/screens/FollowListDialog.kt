@@ -143,7 +143,9 @@ fun FollowListDialog(title: String, uid: String, sub: String, onClose: () -> Uni
                             Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF1A5CFF)),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (row.photo != null) Image(bitmap = row.photo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(40.dp))
+                            val info by rememberProfile(row.id)
+                            val pic = info?.photo ?: row.photo
+                            if (pic != null) Image(bitmap = pic, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(40.dp))
                             else Text(row.name.take(2).uppercase(), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                         }
                         Spacer(Modifier.width(12.dp))
