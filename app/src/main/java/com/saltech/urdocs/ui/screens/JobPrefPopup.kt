@@ -96,7 +96,7 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
                 PrefOpt(Icons.Outlined.GridView, "All", !other) { other = false }
                 Spacer(Modifier.height(10.dp))
                 PrefOpt(Icons.Outlined.Keyboard, "Other", other) { other = true }
-                run {
+                if (other) {
                     Spacer(Modifier.height(10.dp))
                     Box(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF0F1B3D))
@@ -104,7 +104,7 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
                     ) {
                         BasicTextField(
                             value = text,
-                            onValueChange = { if (it.length <= 80) { text = it; other = it.isNotBlank() } },
+                            onValueChange = { if (it.length <= 80) text = it },
                             singleLine = true,
                             textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
                             cursorBrush = SolidColor(Color(0xFF2E8BFF)),
