@@ -56,11 +56,19 @@ suspend fun pingServer(): Boolean = kotlinx.coroutines.withContext(kotlinx.corou
 fun rememberRealConnectivityState(retryKey: Int = 0): State<Boolean> {
     val networkState = rememberConnectivityState()
     val real = remember { mutableStateOf(true) }
+    val vpnCtx = LocalContext.current
     androidx.compose.runtime.LaunchedEffect(networkState.value, retryKey) {
         while (true) {
-            real.value = if (!networkState.value) false else pingServer()
+            real.value = if (!networkState.value || isVpnActive(vpnCtx)) false else pingServer()
             kotlinx.coroutines.delay(if (real.value) 15000L else 3000L)
         }
     }
     return real
+}
+
+fun isVpnActive(context: Context): Boolean {
+    val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    val network = cm.activeNetwork ?: return false
+    val caps = cm.getNetworkCapabilities(network) ?: return false
+    return caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
 }
