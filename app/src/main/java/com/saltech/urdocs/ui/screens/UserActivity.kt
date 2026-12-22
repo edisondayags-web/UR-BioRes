@@ -10,6 +10,12 @@ object UserActivity {
 
     fun add(c: String, id: String, title: String, sub: String = "") {
         col(c)?.document(id)?.set(hashMapOf<String, Any>("title" to title, "sub" to sub, "at" to System.currentTimeMillis()))
+            ?.addOnSuccessListener { if (c == "liked" || c == "shared" || c == "commented") trim(c) }
+    }
+
+    private fun trim(c: String) {
+        col(c)?.orderBy("at", Query.Direction.DESCENDING)?.get()
+            ?.addOnSuccessListener { sn -> sn.documents.drop(50).forEach { it.reference.delete() } }
     }
 
     fun remove(c: String, id: String) { col(c)?.document(id)?.delete() }

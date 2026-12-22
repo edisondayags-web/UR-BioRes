@@ -43,7 +43,7 @@ fun IfmActivityTabs(onClose: () -> Unit, onOpen: (String) -> Unit) {
     LaunchedEffect(Unit) {
         val me = JobSocial.uid() ?: return@LaunchedEffect
         val db = FirebaseFirestore.getInstance()
-        listOf(0 to "viewed", 1 to "shared", 4 to "applied").forEach { (t, col) ->
+        listOf(0 to "viewed", 1 to "shared", 4 to "applied", 2 to "liked", 3 to "commented").forEach { (t, col) ->
             busy++
             db.collection("users").document(me).collection(col).orderBy("at", Query.Direction.DESCENDING).limit(50).get().addOnCompleteListener { res ->
                 if (!res.isSuccessful) failed = true
@@ -57,30 +57,7 @@ fun IfmActivityTabs(onClose: () -> Unit, onOpen: (String) -> Unit) {
                 busy--
             }
         }
-        busy++
-        db.collection("jobs").whereEqualTo("ownerUid", me).get().addOnCompleteListener { jobs ->
-            if (!jobs.isSuccessful) failed = true
-            else jobs.result?.documents?.forEach { p ->
-                listOf(2 to "likes", 3 to "comments").forEach { (t, col) ->
-                    busy++
-                    p.reference.collection(col).get().addOnCompleteListener { res ->
-                        if (!res.isSuccessful) failed = true
-                        else res.result?.documents?.forEach { d ->
-                            val uid = d.getString("uid") ?: d.id
-                            if (uid != me) {
-                                val key = t.toString() + p.id + d.id
-                                rows.add(MaRow(key, t, p.id, d.getString("name") ?: "User", p.getString("title") ?: "Post", d.getString("text") ?: "", d.getTimestamp("createdAt")?.toDate()?.time ?: 0L, uid))
-                                if (d.getString("name") == null) db.collection("users").document(uid).get().addOnSuccessListener { u ->
-                                    change(key) { it.copy(title = u.getString("nick") ?: u.getString("name") ?: "User") }
-                                }
-                            }
-                        }
-                        busy--
-                    }
-                }
-            }
-            busy--
-        }
+
     }
     val ctx = LocalContext.current
     val logo = remember { ctx.resources.getIdentifier("st_logo", "drawable", ctx.packageName) }
@@ -96,7 +73,7 @@ fun IfmActivityTabs(onClose: () -> Unit, onOpen: (String) -> Unit) {
                     Spacer(Modifier.width(14.dp))
                     Column {
                         Text("Main Activity", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Text(listOf("Track your recent actions", "Shares", "Likes on your posts", "Comments on your posts", "Track your job applications")[tab], color = Color(0xFF7FA6E8), fontSize = 11.sp)
+                        Text(listOf("Track your recent actions", "Shares", "Posts you liked", "Posts you commented on", "Track your job applications")[tab], color = Color(0xFF7FA6E8), fontSize = 11.sp)
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
@@ -133,8 +110,6 @@ fun IfmActivityTabs(onClose: () -> Unit, onOpen: (String) -> Unit) {
                                     Spacer(Modifier.width(10.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(r.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                        if (tab == 2) Text("liked your post", color = Color.White, fontSize = 12.sp)
-                                        if (tab == 3) Text(r.text, color = Color.White, fontSize = 12.sp)
                                         if (r.sub.isNotBlank()) Text(r.sub, color = Color(0xFF7FA6E8), fontSize = 11.sp)
                                         if (r.at > 0) Text(android.text.format.DateUtils.getRelativeTimeSpanString(r.at).toString(), color = Color(0xFF5B7FC7), fontSize = 10.sp)
                                     }

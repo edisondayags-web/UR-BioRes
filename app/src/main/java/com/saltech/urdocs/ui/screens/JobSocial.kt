@@ -124,6 +124,7 @@ internal object JobSocial {
         db.collection("jobs").document(jobId).collection("comments").add(doc)
             .addOnSuccessListener { r ->
                 onResult(r.id)
+                db.collection("jobs").document(jobId).get().addOnSuccessListener { j -> UserActivity.add("commented", jobId, title, j.getString("nick") ?: "") }
                 bumpCount(jobId, "commentCount", 1)
                 FeedRanker.bump(ownerUid, 2)
                 notifyMentions(jobId, text, "comment")
