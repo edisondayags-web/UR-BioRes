@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.ui.draw.paint
 import androidx.compose.material.icons.outlined.Policy
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -405,7 +406,7 @@ private fun IfmDrawer(visible: Boolean, onClose: () -> Unit, content: @Composabl
             val shape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp)
             Column(
                 Modifier.fillMaxHeight().width(300.dp)
-                    .clip(shape).background(Color(0xFF020A20)).border(1.dp, Color(0xFF1D4FC4), shape)
+                    .clip(shape).paint(androidx.compose.ui.res.painterResource(com.saltech.urdocs.R.drawable.drawer_bg), sizeToIntrinsics = false, contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopStart).border(1.dp, Color(0xFF1D4FC4), shape)
                     .statusBarsPadding().navigationBarsPadding()
                     .verticalScroll(rememberScrollState())
             ) { content() }
