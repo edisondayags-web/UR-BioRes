@@ -87,7 +87,7 @@ fun InviteChallenge(onClose: () -> Unit) {
         db.collection("invites").document(uid).get().addOnSuccessListener { hasInviter = it.exists() }
         db.collection("invite_claims").document(uid).get().addOnSuccessListener { status = it.getString("status") ?: "" }
         db.collection("invites").whereEqualTo("inviterUid", uid).get().addOnSuccessListener { sn ->
-            val ids = sn.documents.filter { (it.getLong("at") ?: 0L) >= start }.map { it.id }
+            val ids = sn.documents.filter { (it.atMillis() ?: 0L) >= start }.map { it.id }
             inv = ids.size
             friends = ids
             var left = ids.size

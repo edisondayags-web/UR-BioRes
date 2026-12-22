@@ -56,13 +56,13 @@ fun UrFollowingScreen(uid: String, onClose: () -> Unit) {
         db.collection("users").document(uid).collection("following").get()
             .addOnSuccessListener { sn ->
                 total = sn.size()
-                sn.documents.sortedByDescending { it.getLong("at") ?: 0L }.take(100).forEach { f ->
+                sn.documents.sortedByDescending { it.atMillis() ?: 0L }.take(100).forEach { f ->
                     db.collection("users").document(f.id).get().addOnSuccessListener { u ->
                         val ph = try {
                             val by = Base64.decode(u.getString("photo") ?: "", Base64.DEFAULT)
                             BitmapFactory.decodeByteArray(by, 0, by.size)?.asImageBitmap()
                         } catch (_: Exception) { null }
-                        rows.add(FgRow(f.id, u.getString("nick") ?: u.getString("name") ?: "User", (u.getString("username") ?: "").removePrefix("@"), ph, BadgeUtil.on(u), f.getLong("at") ?: 0L))
+                        rows.add(FgRow(f.id, u.getString("nick") ?: u.getString("name") ?: "User", (u.getString("username") ?: "").removePrefix("@"), ph, BadgeUtil.on(u), f.atMillis() ?: 0L))
                     }
                 }
             }
@@ -204,3 +204,10 @@ fun UrFollowingScreen(uid: String, onClose: () -> Unit) {
         }
     }
 }
+
+internal fun com.google.firebase.firestore.DocumentSnapshot.atMillis(): Long? =
+    when (val v = get("at")) {
+        is com.google.firebase.Timestamp -> v.toDate().time
+        is Number -> v.toLong()
+        else -> null
+    }

@@ -49,7 +49,7 @@ fun IfmActivityTabs(onClose: () -> Unit, onOpen: (String) -> Unit) {
                 if (!res.isSuccessful) failed = true
                 else res.result?.documents?.forEach { d ->
                     val key = t.toString() + d.id
-                    rows.add(MaRow(key, t, d.id, d.getString("title") ?: "Post", d.getString("sub") ?: "", "", d.getLong("at") ?: 0L))
+                    rows.add(MaRow(key, t, d.id, d.getString("title") ?: "Post", d.getString("sub") ?: "", "", d.atMillis() ?: 0L))
                     if (t == 4) db.collection("jobs").document(d.id).collection("applications").document(me).get().addOnSuccessListener { a ->
                         change(key) { it.copy(text = a.getString("status") ?: "pending") }
                     }
