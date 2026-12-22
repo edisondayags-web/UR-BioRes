@@ -1,5 +1,7 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.ui.graphics.asImageBitmap
+
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.gestures.calculatePan
@@ -621,6 +623,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, onPost: () -> Unit, onInbox: () -> Unit, onProfile: () -> Unit = {}) {
+    rememberSheetBg()
     BackHandler { onBack() }
     var posts by remember { mutableStateOf<List<JobPost>?>(null) }
     var failed by remember { mutableStateOf(false) }
@@ -970,10 +973,32 @@ private class FeedZoomFit(private val lift: Float) : androidx.compose.ui.layout.
 }
 
 
+private var sheetBgCache: androidx.compose.ui.graphics.ImageBitmap? = null
+
+@Composable
+private fun rememberSheetBg(): androidx.compose.ui.graphics.ImageBitmap? {
+    val res = androidx.compose.ui.platform.LocalContext.current.applicationContext.resources
+    var bmp by remember { mutableStateOf(sheetBgCache) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (bmp == null) bmp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val id = com.saltech.urdocs.R.drawable.post_bg
+            val o = android.graphics.BitmapFactory.Options().apply { inScaled = false; inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeResource(res, id, o)
+            var n = 1
+            while (o.outWidth / (n * 2) >= 720) n *= 2
+            o.inJustDecodeBounds = false
+            o.inSampleSize = n
+            android.graphics.BitmapFactory.decodeResource(res, id, o)?.also { it.prepareToDraw() }?.asImageBitmap()
+        }.also { sheetBgCache = it }
+    }
+    return bmp
+}
+
 @Composable
 private fun FeedSheetBg(modifier: Modifier = Modifier) {
-    androidx.compose.foundation.Image(
-        painter = androidx.compose.ui.res.painterResource(com.saltech.urdocs.R.drawable.post_bg),
+    val bmp = rememberSheetBg()
+    if (bmp != null) androidx.compose.foundation.Image(
+        bitmap = bmp,
         contentDescription = null,
         contentScale = androidx.compose.ui.layout.ContentScale.Crop,
         modifier = modifier
