@@ -81,12 +81,12 @@ internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit, on
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.ArrowBack, "Back", tint = Color.White, modifier = Modifier.clickable { onClose() }.padding(8.dp))
-                Box(Modifier.weight(1f).padding(horizontal = 6.dp).clip(RoundedCornerShape(21.dp)).background(Color(0xFF0B1033)).border(1.5.dp, Color(0xFF7A5CFF), RoundedCornerShape(21.dp)).padding(horizontal = 14.dp, vertical = 11.dp)) {
+                Box(Modifier.weight(1f).padding(horizontal = 6.dp).clip(RoundedCornerShape(21.dp)).background(Color(0xFF12171F)).border(1.dp, Color(0xFF2C333D), RoundedCornerShape(21.dp)).padding(horizontal = 14.dp, vertical = 11.dp)) {
                     BasicTextField(q, { q = it; asked = "" }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         textStyle = TextStyle(color = Color.White, fontSize = 15.sp), cursorBrush = SolidColor(Blue),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { run(q.ifBlank { hint }) }),
-                        decorationBox = { inner -> if (q.isEmpty()) Text(hint.ifBlank { "Search" }, color = Dim, fontSize = 15.sp, maxLines = 1); inner() })
+                        decorationBox = { inner -> if (q.isEmpty()) Text(hint.ifBlank { "Search" }, color = Color(0xFF8A94A6), fontSize = 15.sp, maxLines = 1); inner() })
                 }
                 Text("Search", color = Blue, fontSize = 15.sp, modifier = Modifier.clickable { run(q.ifBlank { hint }) }.padding(6.dp))
             }
@@ -144,8 +144,11 @@ internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit, on
                 }
             }
         }
-        ExtendedFloatingActionButton(onClick = onAskAi, containerColor = Color(0xFF1A5CFF), contentColor = Color.White,
-            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp)) { Text("✦ Ask AI") }
+        Box(Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp)
+            .clip(RoundedCornerShape(50)).background(Color(0xFF0C0D10)).border(1.dp, Color(0xFF2A2D33), RoundedCornerShape(50))
+            .clickable { onAskAi() }.padding(horizontal = 22.dp, vertical = 14.dp)) {
+            Text("✦ Ask AI", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        }
     }
 }
 
