@@ -905,13 +905,12 @@ private fun FeedBodySheet(title: String, sub: String, body: String, expires: Str
         containerColor = Color.Black,
         scrimColor = Color(0x8C000000),
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        dragHandle = {
-            Box(Modifier.padding(top = 10.dp, bottom = 6.dp).width(36.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF3A3A3A)))
-        }
+        dragHandle = null
     ) {
         Box(Modifier.fillMaxWidth()) {
         FeedSheetBg(Modifier.matchParentSize())
-        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+        Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp).width(36.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF3A3A3A)))
+        Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 30.dp)) {
             Column(Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
                 Box {
                     Column {
