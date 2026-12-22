@@ -113,7 +113,7 @@ fun IfmActivityTabs(onClose: () -> Unit, onOpen: (String) -> Unit) {
                 key(tab) {
                     LazyColumn(Modifier.fillMaxSize(), state = states[tab], contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         if (list.isEmpty()) item {
-                            Text(if (busy > 0) "Loading..." else if (failed) "Hindi ma-load" else "Nothing here yet", color = Color(0xFF8FA3C7), modifier = Modifier.padding(16.dp))
+                            Text(if (busy > 0) "Loading..." else if (failed) "Couldn't load" else "Nothing here yet", color = Color(0xFF8FA3C7), modifier = Modifier.padding(16.dp))
                         }
                         items(list, key = { it.key }) { r ->
                             val shape = RoundedCornerShape(14.dp)

@@ -1,6 +1,9 @@
 package com.saltech.urdocs.ui.screens
 
 import android.content.Intent
+import androidx.compose.animation.core.*
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -98,12 +101,22 @@ fun UrViewsScreen(uid: String, onClose: () -> Unit) {
     val prev = rows.count { it.at >= start - 13 * day && it.at < start - 6 * day }
     val growth = if (prev == 0) (if (week > 0) 100 else 0) else (week - prev) * 100 / prev
     val arrow = if (growth < 0) "▼ " else "▲ "
-    val pct = arrow + kotlin.math.abs(growth) + "%"
+    val pct = if (prev == 0 && week > 0) "▲ New" else arrow + kotlin.math.abs(growth) + "%"
     val fmt = SimpleDateFormat("MMM d", Locale.US)
     val sorted = rows.sortedByDescending { it.at }
     val logo = remember { ctx.resources.getIdentifier("st_logo", "drawable", ctx.packageName) }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(Color(0xFF020A20)).padding(horizontal = 14.dp)) {
+        Column(Modifier.fillMaxSize().drawBehind {
+            drawRect(Color(0xFF020A20))
+            val w = size.width
+            val h = size.height
+            fun glow(c: Color, x0: Float, y0: Float, x1: Float, y1: Float, x2: Float, y2: Float) {
+                val g = Path().apply { moveTo(w * x0, h * y0); quadraticBezierTo(w * x1, h * y1, w * x2, h * y2) }
+                listOf(22.dp to 0.06f, 9.dp to 0.14f, 2.dp to 0.8f).forEach { (t, al) -> drawPath(g, c.copy(alpha = al), style = Stroke(t.toPx())) }
+            }
+            glow(Color(0xFF2F7BFF), 0.6f, 0.12f, 0.8f, 0.05f, 1.05f, 0.04f)
+            glow(Color(0xFFD03CE8), -0.05f, 0.21f, 0.05f, 0.18f, 0.2f, 0.11f)
+        }.padding(horizontal = 14.dp)) {
             Box(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
                 VwCircle(Icons.Filled.KeyboardArrowLeft, "Back", onClose)
                 Column(Modifier.align(Alignment.TopCenter), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -119,9 +132,9 @@ fun UrViewsScreen(uid: String, onClose: () -> Unit) {
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 item {
                     val shape = RoundedCornerShape(16.dp)
-                    Column(Modifier.fillMaxWidth().clip(shape).background(Color(0xFF06102C)).border(1.dp, vwGrad, shape)) {
-                        Box(Modifier.fillMaxWidth().height(118.dp).padding(13.dp)) {
-                            if (logo != 0) Image(painterResource(logo), null, Modifier.align(Alignment.TopEnd).size(128.dp).alpha(0.3f))
+                    Column(Modifier.fillMaxWidth().clip(shape).background(Brush.verticalGradient(listOf(Color(0xFF0A1440), Color(0xFF050B26)))).border(1.5.dp, vwGrad, shape)) {
+                        Box(Modifier.fillMaxWidth().height(134.dp).padding(13.dp)) {
+                            if (logo != 0) Image(painterResource(logo), null, Modifier.align(Alignment.TopEnd).size(128.dp).graphicsLayer { scaleX = 1.45f; scaleY = 1.45f; translationX = -16.dp.toPx() }.alpha(0.4f))
                             Column {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text("TOTAL VIEWS", color = vwSoft, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
@@ -160,12 +173,15 @@ fun UrViewsScreen(uid: String, onClose: () -> Unit) {
                             Box {
                                 Text("Last " + days + " days  ⌄", color = Color.White, fontSize = 11.sp, modifier = Modifier.border(1.dp, vwLine, RoundedCornerShape(9.dp)).clickable { drop = true }.padding(horizontal = 9.dp, vertical = 5.dp))
                                 DropdownMenu(expanded = drop, onDismissRequest = { drop = false }) {
-                                    listOf(7, 30).forEach { n -> DropdownMenuItem(text = { Text("Last " + n + " days") }, onClick = { days = n; pick = -1; drop = false }) }
+                                    listOf(7, 30, 90).forEach { n -> DropdownMenuItem(text = { Text("Last " + n + " days") }, onClick = { days = n; pick = -1; drop = false }) }
                                 }
                             }
                         }
                         val top = maxOf(4, (counts.maxOrNull() ?: 0).let { it + it % 2 })
                         val sel = if (pick in counts.indices) pick else counts.indexOf(counts.maxOrNull() ?: 0)
+                        val reveal = remember { Animatable(0f) }
+                        LaunchedEffect(days, rows.size) { reveal.snapTo(0f); reveal.animateTo(1f, tween(1200)) }
+                        val pulse by rememberInfiniteTransition(label = "p").animateFloat(0f, 1f, infiniteRepeatable(tween(1400)), label = "r")
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp).height(122.dp)) {
                             Column(Modifier.width(18.dp).fillMaxHeight().padding(top = 22.dp), verticalArrangement = Arrangement.SpaceBetween) {
                                 listOf(top, top / 2, 0).forEach { Text(it.toString(), color = vwSoft, fontSize = 9.sp) }
@@ -188,13 +204,16 @@ fun UrViewsScreen(uid: String, onClose: () -> Unit) {
                                         }
                                     }
                                     val fill = Path().apply { addPath(path); lineTo(pts.last().x, lo); lineTo(pts.first().x, lo); close() }
+                                    clipRect(right = size.width * reveal.value) {
                                     drawPath(fill, Brush.verticalGradient(listOf(Color(0x885A2CE8), Color(0x000A1A50)), startY = hi, endY = lo))
                                     drawPath(path, vwGrad, style = Stroke(2.dp.toPx()))
                                     pts.forEachIndexed { i, p ->
                                         if (days == 7 || i == sel) {
                                             drawCircle(Color(0xFF6A4CFF), if (i == sel) 6.dp.toPx() else 4.dp.toPx(), p)
                                             drawCircle(Color.White, 2.dp.toPx(), p)
+                                            if (i == sel) drawCircle(Color(0xFF9A6CFF).copy(alpha = 1f - pulse), (6f + 10f * pulse).dp.toPx(), p)
                                         }
+                                    }
                                     }
                                 }
                                 val x = (step * (sel + 0.5f) - 25.dp).coerceIn(0.dp, maxWidth - 50.dp)
@@ -226,7 +245,7 @@ fun UrViewsScreen(uid: String, onClose: () -> Unit) {
                         Text(if (all) "Show less" else "See all  ›", color = vwBlue, fontSize = 12.sp, modifier = Modifier.clickable { all = !all })
                     }
                 }
-                if (rows.isEmpty()) item { Text(if (failed) "Hindi ma-load" else "No viewers yet", color = vwSoft, fontSize = 12.sp) }
+                if (rows.isEmpty()) item { Text(if (failed) "Couldn't load viewers" else "No viewers yet", color = vwSoft, fontSize = 12.sp) }
                 items(if (all) sorted else sorted.take(5), key = { it.post + it.uid }) { r ->
                     val info by rememberProfile(r.uid)
                     var nm by remember { mutableStateOf("User") }
