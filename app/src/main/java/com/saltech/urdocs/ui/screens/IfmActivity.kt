@@ -121,8 +121,12 @@ fun IfmActivityTabs(onClose: () -> Unit, onOpen: (String) -> Unit) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Box(Modifier.size(38.dp).background(grad, CircleShape), contentAlignment = Alignment.Center) {
                                         Text(r.title.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
-                                        if (r.uid.isNotBlank()) {
-                                            val info by rememberProfile(r.uid)
+                                        val who by produceState(r.uid, r.key) {
+                                            if (r.uid.isBlank()) FirebaseFirestore.getInstance().collection("jobs").document(r.jobId).get()
+                                                .addOnSuccessListener { value = it.getString("ownerUid") ?: "" }
+                                        }
+                                        if (who.isNotBlank()) {
+                                            val info by rememberProfile(who)
                                             info?.photo?.let { Image(it, null, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop) }
                                         }
                                     }
