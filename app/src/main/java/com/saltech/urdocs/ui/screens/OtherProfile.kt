@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -224,8 +225,8 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OpStat("Followers", followers, Modifier.weight(1f).clickable { fListSub = "followers" })
                         OpStat("Following", followingCount, Modifier.weight(1f).clickable { fListSub = "following" })
-                        OpStat("Likes", likes, Modifier.weight(1f))
-                        OpStat("Views", viewsCount, Modifier.weight(1f))
+                        OpStat("Likes", likes, Modifier.weight(1f).clickable { fListSub = "likes" })
+                        OpStat("Views", viewsCount, Modifier.weight(1f).clickable { fListSub = "views" })
                                     fListSub?.let { s -> uid.let { meId -> FollowListDialog(if (s == "followers") "Followers" else "Following", meId, s) { fListSub = null } } }
                     }
                     if (!isMe) {
