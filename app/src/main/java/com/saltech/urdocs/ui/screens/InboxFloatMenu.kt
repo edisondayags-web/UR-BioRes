@@ -418,7 +418,7 @@ private fun IfmDrawer(visible: Boolean, onClose: () -> Unit, content: @Composabl
 private fun IfmDrawerHeader(onClose: () -> Unit) {
     val meUid = JobSocial.uid() ?: ""
     val info by rememberProfile(meUid)
-    val nm = JobSocial.myName()
+    val nm = LocalContext.current.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE).getString("nickname", "")?.takeIf { it.isNotBlank() } ?: JobSocial.myName()
     val saved = LocalContext.current.getSharedPreferences("ur_profile", android.content.Context.MODE_PRIVATE).getString("username", "") ?: ""
     val user = saved.ifBlank { info?.username ?: "" }.removePrefix("@")
     Row(

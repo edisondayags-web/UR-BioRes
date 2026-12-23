@@ -335,14 +335,14 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.Whi
         modifier = Modifier.width(64.dp).clickable(
             interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
             indication = null
-        ) { taps++; onClick() }.padding(vertical = 2.dp)
+        ) { taps++; onClick() }.padding(vertical = 0.dp)
     ) {
-        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
             val sc = scale * pop.value
             val sx = sc * (if (mirror) -1f else 1f)
-            Icon(icon, null, tint = Color.Black.copy(alpha = 0.45f), modifier = Modifier.size(36.dp)
+            Icon(icon, null, tint = Color.Black.copy(alpha = 0.45f), modifier = Modifier.size(32.dp)
                 .offset(y = 1.5.dp).graphicsLayer(scaleX = sx * 1.08f, scaleY = sc * 1.08f))
-            Icon(icon, label, tint = tint, modifier = Modifier.size(36.dp)
+            Icon(icon, label, tint = tint, modifier = Modifier.size(32.dp)
                 .graphicsLayer {
                     scaleX = sx; scaleY = sc
                     compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
@@ -362,7 +362,7 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.Whi
                     }
                 })
         }
-        Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+        Text(label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
             style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 1f), 6f)))
     }
 }
