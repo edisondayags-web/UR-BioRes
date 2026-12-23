@@ -311,25 +311,39 @@ private fun JobCenterMsg(t: String) {
 }
 
 @Composable
-private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color(0xFF3D8BFF), scale: Float = 1f, index: Int = 0, outlined: Boolean = false, mirror: Boolean = false, divider: Boolean = false, onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                
-                .width(64.dp).clip(CircleShape).clickable { onClick() }.padding(vertical = 8.dp)
-        ) {
-            if (outlined) {
-                Box(Modifier.size(26.dp).graphicsLayer(scaleX = scale, scaleY = scale), contentAlignment = Alignment.Center) {
-                    Icon(icon, null, tint = Color.White, modifier = Modifier.size(26.dp))
-                    Icon(icon, label, tint = Color.Black, modifier = Modifier.size(20.dp))
-                }
-            } else {
-                Icon(icon, label, tint = tint, modifier = Modifier.size(26.dp).graphicsLayer(scaleX = if (mirror) -scale else scale, scaleY = scale))
-            }
-            Text(label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.White, scale: Float = 1f, index: Int = 0, outlined: Boolean = false, mirror: Boolean = false, divider: Boolean = false, onClick: () -> Unit) {
+    var taps by remember { mutableStateOf(0) }
+    val color by androidx.compose.runtime.rememberUpdatedState(tint)
+    val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+    val ring = remember { androidx.compose.animation.core.Animatable(1f) }
+    androidx.compose.runtime.LaunchedEffect(taps) {
+        if (taps > 0 && color != Color.White) {
+            ring.snapTo(0f)
+            pop.snapTo(0.6f)
+            pop.animateTo(1.3f, androidx.compose.animation.core.tween(180))
+            pop.animateTo(1f, androidx.compose.animation.core.tween(140))
+            ring.animateTo(1f, androidx.compose.animation.core.tween(300))
         }
-        if (divider) Box(Modifier.size(width = 36.dp, height = 1.dp).background(Color(0xFF2563EB)))
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.width(64.dp).clickable(
+            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+            indication = null
+        ) { taps++; onClick() }.padding(vertical = 3.dp)
+    ) {
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(48.dp)
+                .background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xCC151515), Color(0xCC555555))), CircleShape)
+                .border(1.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.12f))), CircleShape))
+            if (ring.value < 1f) Box(Modifier.size(48.dp)
+                .graphicsLayer(scaleX = 0.7f + ring.value * 0.8f, scaleY = 0.7f + ring.value * 0.8f, alpha = 1f - ring.value)
+                .border(3.dp, tint, CircleShape))
+            Icon(icon, label, tint = tint, modifier = Modifier.size(26.dp)
+                .graphicsLayer(scaleX = scale * pop.value * (if (mirror) -1f else 1f), scaleY = scale * pop.value))
+        }
+        Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+            style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 1f), 6f)))
     }
 }
 
@@ -536,7 +550,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 FeedOwnerAvatar(p.ownerUid, p.nick.ifBlank { "User" })
                 Spacer(Modifier.height(8.dp))
             }
-            FeedAction(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, if (likeCount > 0) "$likeCount" else "Like", if (liked) Color(0xFF3D8BFF) else Color.White, heartScale, 0) {
+            FeedAction(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, if (likeCount > 0) "$likeCount" else "Like", if (liked) Color(0xFFFF3040) else Color.White, heartScale, 0) {
                 if (JobSocial.uid() == null) {
                     Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()
                 } else {
@@ -558,7 +572,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             }
             var fav by remember(p.id) { mutableStateOf(false) }
             androidx.compose.runtime.LaunchedEffect(p.id) { UserActivity.has("favorites", p.id) { fav = it } }
-            FeedAction(if (fav) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, "Favorite", tint = if (fav) Color(0xFF3D8BFF) else Color.White, index = 3) {
+            FeedAction(if (fav) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, "Favorite", tint = if (fav) Color(0xFFFFC107) else Color.White, index = 3) {
                 if (JobSocial.uid() == null) {
                     Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()
                 } else {
@@ -566,22 +580,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                     if (fav) UserActivity.add("favorites", p.id, p.title, p.nick) else UserActivity.remove("favorites", p.id)
                 }
             }
-            if (!isOwner) {
-                var applied by remember(p.id) { mutableStateOf(false) }
-                androidx.compose.runtime.LaunchedEffect(p.id) { UserActivity.has("applied", p.id) { applied = it } }
-                FeedAction(Icons.Outlined.WorkOutline, if (applied) "Applied" else "Apply", tint = if (applied) Color(0xFF3D8BFF) else Color.White, index = 3) {
-                    val me = JobSocial.uid()
-                    if (me == null) Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()
-                    else if (!applied) {
-                        applied = true
-                        FirebaseFirestore.getInstance().collection("jobs").document(p.id).collection("applications").document(me)
-                            .set(hashMapOf<String, Any>("uid" to me, "name" to JobSocial.myName(), "status" to "pending", "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()))
-                            .addOnSuccessListener { UserActivity.add("applied", p.id, p.title, p.nick) }
-                            .addOnFailureListener { applied = false; Toast.makeText(ctx, "Hindi na-send ang application", Toast.LENGTH_SHORT).show() }
-                    }
-                }
-            }
-            FeedAction(Icons.Outlined.Phone, "Contact", tint = Color.White, index = 3) {
+            FeedAction(Icons.Outlined.WorkOutline, "Apply", tint = Color.White, index = 3) {
                 jobOpenContact(ctx, p.contact)
                 FeedRanker.bump(p.ownerUid, 3)
                 JobSocial.sendNotif(p.ownerUid, "contact", p.id, "contacted you about: ${p.title}")
