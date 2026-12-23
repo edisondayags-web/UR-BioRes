@@ -38,13 +38,20 @@ fun TemplatesMenu(onDismiss: () -> Unit, onPick: (String) -> Unit, bar: @Composa
         TplItem("Make me a letter", "letters", Icons.Outlined.Mail, Color(0xFFE8467F))
     )
     var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { shown = true }
-    val pulse = rememberInfiniteTransition(label = "pulse").animateFloat(
-        0.55f, 1f, infiniteRepeatable(tween(1300), RepeatMode.Reverse), label = "p"
-    )
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        withFrameNanos { }
+        shown = true
+        kotlinx.coroutines.delay(300)
+        settled = true
+    }
+    val rise = animateFloatAsState(if (shown) 1f else 0f, tween(220, easing = FastOutSlowInEasing), label = "rise")
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        val view = androidx.compose.ui.platform.LocalView.current
+        SideEffect { (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setWindowAnimations(0) }
         Box(Modifier.fillMaxSize().background(Color.Black)) {
-            PremiumWaveBackground(Modifier.fillMaxSize())
+            PremiumWaveBackground(Modifier.fillMaxSize(), animate = settled)
             Box(
                 Modifier.statusBarsPadding().padding(14.dp).size(40.dp).clip(CircleShape)
                     .background(Color(0xFF0E1430)).border(1.5.dp, Color(0xFF3D6BFF), CircleShape)
@@ -53,18 +60,20 @@ fun TemplatesMenu(onDismiss: () -> Unit, onPick: (String) -> Unit, bar: @Composa
             ) {
                 Icon(Icons.Outlined.ArrowBack, "Back", tint = Color(0xFF6B95FF), modifier = Modifier.size(22.dp))
             }
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxSize().graphicsLayer {
+                compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+                alpha = rise.value
+                translationY = (1f - rise.value) * 60f
+            }, verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 items.forEachIndexed { i, item ->
-                    val a by animateFloatAsState(if (shown) 1f else 0f, tween(250, delayMillis = 40 + i * 60), label = "a$i")
                     val shape = RoundedCornerShape(27.dp)
                     Row(
-                        Modifier.graphicsLayer { alpha = a; translationY = (1f - a) * 80f }
-                            .width(260.dp).height(54.dp).clip(shape)
+                        Modifier.width(260.dp).height(54.dp).clip(shape)
                             .background(Color(0xFF0E1430))
                             .drawBehind {
                                 val sw = 1.5.dp.toPx()
                                 drawRoundRect(
-                                    color = item.color.copy(alpha = pulse.value),
+                                    color = item.color.copy(alpha = 0.8f),
                                     topLeft = androidx.compose.ui.geometry.Offset(sw / 2, sw / 2),
                                     size = androidx.compose.ui.geometry.Size(size.width - sw, size.height - sw),
                                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(27.dp.toPx() - sw / 2),

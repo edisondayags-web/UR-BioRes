@@ -18,11 +18,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import kotlin.math.sin
 
 @Composable
-fun PremiumWaveBackground(modifier: Modifier = Modifier) {
+fun PremiumWaveBackground(modifier: Modifier = Modifier, animate: Boolean = true) {
     val imeOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val phaseState = remember { mutableStateOf(0f) }
-    LaunchedEffect(imeOpen) {
-        if (imeOpen) return@LaunchedEffect
+    LaunchedEffect(imeOpen, animate) {
+        if (imeOpen || !animate) return@LaunchedEffect
         var last = withFrameNanos { it }
         val full = (2 * Math.PI).toFloat()
         while (true) {
