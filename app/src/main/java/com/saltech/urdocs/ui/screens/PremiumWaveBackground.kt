@@ -2,6 +2,9 @@ package com.saltech.urdocs.ui.screens
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
@@ -16,16 +19,19 @@ import kotlin.math.sin
 
 @Composable
 fun PremiumWaveBackground(modifier: Modifier = Modifier) {
-    val infiniteTransition = rememberInfiniteTransition(label = "wave_anim")
-    val phaseState = infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = (2 * Math.PI).toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(12000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "phase"
-    )
+    val imeOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val phaseState = remember { mutableStateOf(0f) }
+    LaunchedEffect(imeOpen) {
+        if (imeOpen) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        val full = (2 * Math.PI).toFloat()
+        while (true) {
+            withFrameNanos { now ->
+                phaseState.value = (phaseState.value + (now - last) / 1e9f * full / 12f) % full
+                last = now
+            }
+        }
+    }
 
     Box(
         modifier = modifier.fillMaxSize().background(Color.Black).drawWithCache {
