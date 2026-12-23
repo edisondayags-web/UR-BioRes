@@ -316,14 +316,11 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.Whi
     var taps by remember { mutableStateOf(0) }
     val color by androidx.compose.runtime.rememberUpdatedState(tint)
     val pop = remember { androidx.compose.animation.core.Animatable(1f) }
-    val ring = remember { androidx.compose.animation.core.Animatable(1f) }
     androidx.compose.runtime.LaunchedEffect(taps) {
         if (taps > 0 && color != Color.White) {
             pop.snapTo(0.6f)
             pop.animateTo(1.3f, androidx.compose.animation.core.tween(180))
             pop.animateTo(1f, androidx.compose.animation.core.tween(140))
-            ring.snapTo(0f)
-            ring.animateTo(1f, androidx.compose.animation.core.tween(300))
         }
     }
     Column(
@@ -336,9 +333,6 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.Whi
         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
             val sc = scale * pop.value
             val sx = sc * (if (mirror) -1f else 1f)
-            if (ring.value < 1f) Box(Modifier.size(40.dp)
-                .graphicsLayer(scaleX = 0.7f + ring.value * 0.8f, scaleY = 0.7f + ring.value * 0.8f, alpha = 1f - ring.value)
-                .border(3.dp, tint, CircleShape))
             Icon(icon, null, tint = Color.Black.copy(alpha = 0.45f), modifier = Modifier.size(36.dp)
                 .offset(y = 1.5.dp).graphicsLayer(scaleX = sx * 1.08f, scaleY = sc * 1.08f))
             Icon(icon, label, tint = tint, modifier = Modifier.size(36.dp)
