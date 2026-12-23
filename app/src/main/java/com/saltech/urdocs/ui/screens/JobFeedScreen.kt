@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.ui.graphics.asImageBitmap
 
@@ -316,10 +317,16 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.Whi
     var taps by remember { mutableStateOf(0) }
     val color by androidx.compose.runtime.rememberUpdatedState(tint)
     val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+    val shine = remember { androidx.compose.animation.core.Animatable(1f) }
     androidx.compose.runtime.LaunchedEffect(taps) {
-        if (taps > 0 && color != Color.White) {
-            pop.snapTo(0.6f)
-            pop.animateTo(1.3f, androidx.compose.animation.core.tween(180))
+        if (taps > 0) {
+            if (color != Color.White) launch {
+                shine.snapTo(0f)
+                shine.animateTo(1f, androidx.compose.animation.core.tween(550, delayMillis = 120))
+            }
+            pop.snapTo(0.7f)
+            pop.animateTo(1.28f, androidx.compose.animation.core.tween(180))
+            pop.animateTo(0.92f, androidx.compose.animation.core.tween(130))
             pop.animateTo(1f, androidx.compose.animation.core.tween(140))
         }
     }
@@ -336,7 +343,24 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.Whi
             Icon(icon, null, tint = Color.Black.copy(alpha = 0.45f), modifier = Modifier.size(36.dp)
                 .offset(y = 1.5.dp).graphicsLayer(scaleX = sx * 1.08f, scaleY = sc * 1.08f))
             Icon(icon, label, tint = tint, modifier = Modifier.size(36.dp)
-                .graphicsLayer(scaleX = sx, scaleY = sc))
+                .graphicsLayer {
+                    scaleX = sx; scaleY = sc
+                    compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+                }
+                .drawWithContent {
+                    drawContent()
+                    if (shine.value < 1f) {
+                        val start = size.width * (shine.value * 2.6f - 0.8f)
+                        drawRect(
+                            brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(Color.Transparent, Color.White.copy(alpha = 0.9f), Color.Transparent),
+                                start = androidx.compose.ui.geometry.Offset(start, 0f),
+                                end = androidx.compose.ui.geometry.Offset(start + size.width * 0.6f, size.height * 0.4f)
+                            ),
+                            blendMode = androidx.compose.ui.graphics.BlendMode.SrcAtop
+                        )
+                    }
+                })
         }
         Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
             style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 1f), 6f)))
