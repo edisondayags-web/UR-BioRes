@@ -343,11 +343,7 @@ fun MyProfileScreen(
     }
 
     Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
-        if (pulling || pullPx > 0f) {
-            Box(Modifier.align(Alignment.TopCenter).zIndex(10f).padding(top = 48.dp).graphicsLayer { translationY = (if (pulling) pullThr else pullPx) * 0.5f }) {
-                androidx.compose.material3.CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
-            }
-        }
+        PullRing({ pullPx }, { pulling }, pullThr, Modifier.align(Alignment.TopCenter).zIndex(10f).padding(top = 48.dp))
         Box(
             Modifier.fillMaxSize().graphicsLayer { alpha = glowA * 0.8f }
                 .background(Brush.radialGradient(listOf(Color(0x661A5CFF), Color.Transparent), center = Offset(500f, 0f), radius = 900f))

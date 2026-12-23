@@ -793,18 +793,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
             }
         }
         val showPull by remember { androidx.compose.runtime.derivedStateOf { refreshing || pullPx > 0f } }
-        if (showPull) {
-            Box(
-                Modifier.align(Alignment.TopCenter)
-                    .padding(top = 48.dp)
-                    .offset { IntOffset(0, ((if (refreshing) refreshThresholdPx else pullPx) * 0.5f).toInt()) }
-                    .size(40.dp).clip(CircleShape).background(Color(0xFF0B1B3F)),
-                contentAlignment = Alignment.Center
-            ) {
-                if (refreshing) CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
-                else Text("↻", color = Color.White, fontSize = 22.sp, modifier = Modifier.graphicsLayer { rotationZ = (pullPx / refreshThresholdPx).coerceAtMost(1f) * 270f })
-            }
-        }
+        PullRing({ pullPx }, { refreshing }, refreshThresholdPx, Modifier.align(Alignment.TopCenter).padding(top = 48.dp))
         androidx.compose.runtime.LaunchedEffect(SearchTrigger.pending) { if (SearchTrigger.pending) { showSearch = true; SearchTrigger.pending = false } }
         val barA by androidx.compose.animation.core.animateFloatAsState(if (TopViewIntro.active && !TopViewIntro.barOn) 0f else 1f, androidx.compose.animation.core.tween<Float>(700), label = "bar")
         if (!FeedUi.clear) AppBottomBar(selected = "home", transparent = true, onProfile = onProfile, modifier = Modifier.align(Alignment.BottomCenter).graphicsLayer { alpha = barA }, onChat = onChat, onPost = onPost, onInbox = onInbox)
