@@ -86,7 +86,8 @@ fun HomeScreen(
 
     var messages by remember { mutableStateOf(listOf<ChatMessage>()) }
     var history by remember { mutableStateOf(listOf<Pair<String, String>>()) }
-    var inputText by remember { mutableStateOf("") }
+    val inputState = remember { mutableStateOf("") }
+    var inputText by inputState
     var isTyping by remember { mutableStateOf(false) }
     var showFeedback by remember { mutableStateOf(false) }
     val resumeCtx = androidx.compose.ui.platform.LocalContext.current
@@ -382,55 +383,15 @@ fun HomeScreen(
             }
 
             // Input bar
-            Row(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 14.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(HcInputBg)
-                    .border(1.2.dp, Brush.horizontalGradient(listOf(HcBlue, HcBlueDeep)), RoundedCornerShape(28.dp))
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Filled.Add, contentDescription = "Attach photo", tint = HcBlue,
-                    modifier = Modifier.size(28.dp).clip(CircleShape).clickable(enabled = !isTyping && !chatLocked) { picker.launch("image/*") }
-                )
-                Spacer(Modifier.width(8.dp))
-                TextField(
-                    value = inputText,
-                    onValueChange = { inputText = it },
-                    placeholder = { Text(if (chatLocked) "Chat locked. Start a new chat." else "Ask Anything You Want", color = HcGray, fontSize = 13.sp) },
-                    modifier = Modifier.weight(1f), enabled = !chatLocked,
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
-                    ),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = { send(inputText) }),
-                    maxLines = 5,
-                )
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if ((inputText.isNotBlank() || attached != null) && !isTyping && !chatLocked)
-                                Brush.verticalGradient(listOf(HcBlue, Color(0xFF1E4FD6)))
-                            else
-                                Brush.verticalGradient(listOf(Color(0xFF2A2A2A), Color(0xFF2A2A2A)))
-                        )
-                        .clickable(enabled = (inputText.isNotBlank() || attached != null) && !isTyping && !chatLocked) { send(inputText) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Filled.Send, contentDescription = "Send", tint = Color.White, modifier = Modifier.size(18.dp))
-                }
-            }
+            HomeInputBar(
+                input = inputState,
+                hasAttach = attached != null,
+                isTyping = isTyping,
+                chatLocked = chatLocked,
+                onAttach = { picker.launch("image/*") },
+                onSend = { send(inputText) },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
 
         }
     }
@@ -703,5 +664,64 @@ private fun PickedFull(uri: android.net.Uri) {
     }
     bmp?.let {
         Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun HomeInputBar(
+    input: androidx.compose.runtime.MutableState<String>,
+    hasAttach: Boolean,
+    isTyping: Boolean,
+    chatLocked: Boolean,
+    onAttach: () -> Unit,
+    onSend: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val canSend = (input.value.isNotBlank() || hasAttach) && !isTyping && !chatLocked
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 14.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(HcInputBg)
+            .border(1.2.dp, Brush.horizontalGradient(listOf(HcBlue, HcBlueDeep)), RoundedCornerShape(28.dp))
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            Icons.Filled.Add, contentDescription = "Attach photo", tint = HcBlue,
+            modifier = Modifier.size(28.dp).clip(CircleShape).clickable(enabled = !isTyping && !chatLocked) { onAttach() }
+        )
+        Spacer(Modifier.width(8.dp))
+        TextField(
+            value = input.value,
+            onValueChange = { input.value = it },
+            placeholder = { Text(if (chatLocked) "Chat locked. Start a new chat." else "Ask Anything You Want", color = HcGray, fontSize = 13.sp) },
+            modifier = Modifier.weight(1f), enabled = !chatLocked,
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White
+            ),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+            keyboardActions = KeyboardActions(onSend = { onSend() }),
+            maxLines = 5,
+        )
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(CircleShape)
+                .background(
+                    if (canSend) Brush.verticalGradient(listOf(HcBlue, Color(0xFF1E4FD6)))
+                    else Brush.verticalGradient(listOf(Color(0xFF2A2A2A), Color(0xFF2A2A2A)))
+                )
+                .clickable(enabled = canSend) { onSend() },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Filled.Send, contentDescription = "Send", tint = Color.White, modifier = Modifier.size(18.dp))
+        }
     }
 }
