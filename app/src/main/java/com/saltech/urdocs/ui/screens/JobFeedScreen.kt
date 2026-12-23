@@ -1,5 +1,6 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.material.icons.filled.Work
 import androidx.compose.ui.graphics.asImageBitmap
 
 import androidx.compose.runtime.rememberCoroutineScope
@@ -330,17 +331,18 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.Whi
         modifier = Modifier.width(64.dp).clickable(
             interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
             indication = null
-        ) { taps++; onClick() }.padding(vertical = 3.dp)
+        ) { taps++; onClick() }.padding(vertical = 2.dp)
     ) {
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(48.dp)
-                .background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xCC151515), Color(0xCC555555))), CircleShape)
-                .border(1.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.12f))), CircleShape))
-            if (ring.value < 1f) Box(Modifier.size(48.dp)
+        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+            val sc = scale * pop.value
+            val sx = sc * (if (mirror) -1f else 1f)
+            if (ring.value < 1f) Box(Modifier.size(40.dp)
                 .graphicsLayer(scaleX = 0.7f + ring.value * 0.8f, scaleY = 0.7f + ring.value * 0.8f, alpha = 1f - ring.value)
                 .border(3.dp, tint, CircleShape))
-            Icon(icon, label, tint = tint, modifier = Modifier.size(26.dp)
-                .graphicsLayer(scaleX = scale * pop.value * (if (mirror) -1f else 1f), scaleY = scale * pop.value))
+            Icon(icon, null, tint = Color.Black.copy(alpha = 0.45f), modifier = Modifier.size(36.dp)
+                .offset(y = 1.5.dp).graphicsLayer(scaleX = sx * 1.08f, scaleY = sc * 1.08f))
+            Icon(icon, label, tint = tint, modifier = Modifier.size(36.dp)
+                .graphicsLayer(scaleX = sx, scaleY = sc))
         }
         Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
             style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 1f), 6f)))
@@ -550,7 +552,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 FeedOwnerAvatar(p.ownerUid, p.nick.ifBlank { "User" })
                 Spacer(Modifier.height(8.dp))
             }
-            FeedAction(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, if (likeCount > 0) "$likeCount" else "Like", if (liked) Color(0xFFFF3040) else Color.White, heartScale, 0) {
+            FeedAction(if (liked) Icons.Filled.Favorite else Icons.Filled.Favorite, if (likeCount > 0) "$likeCount" else "Like", if (liked) Color(0xFFFF3040) else Color.White, heartScale, 0) {
                 if (JobSocial.uid() == null) {
                     Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()
                 } else {
@@ -560,9 +562,9 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                     if (liked) UserActivity.add("liked", p.id, p.title, p.nick) else UserActivity.remove("liked", p.id)
                 }
             }
-            FeedAction(RoundIcons.Bubble, if (maxOf(p.commentCount, cs.total()) > 0) "${maxOf(p.commentCount, cs.total())}" else "Comment", tint = Color.White, index = 1) { showComments = true; JobSocial.loadComments(p.id) { cs.setAll(it) } }
+            FeedAction(TikBubble, if (maxOf(p.commentCount, cs.total()) > 0) "${maxOf(p.commentCount, cs.total())}" else "Comment", tint = Color.White, index = 1) { showComments = true; JobSocial.loadComments(p.id) { cs.setAll(it) } }
             if (showComments) JobCommentSheet(cs, p.id, p.ownerUid, p.title) { showComments = false }
-            FeedAction(Icons.Outlined.Reply, if (shareCount > 0) "$shareCount" else "Share", tint = Color.White, index = 2, mirror = true) {
+            FeedAction(TikShare, if (shareCount > 0) "$shareCount" else "Share", tint = Color.White, index = 2) {
                 jobShare(ctx, p)
                 if (JobSocial.uid() != null) {
                     JobSocial.addShare(p.id) { JobSocial.shareCountOf(p.id) { shareCount = it } }
@@ -572,7 +574,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             }
             var fav by remember(p.id) { mutableStateOf(false) }
             androidx.compose.runtime.LaunchedEffect(p.id) { UserActivity.has("favorites", p.id) { fav = it } }
-            FeedAction(if (fav) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, "Favorite", tint = if (fav) Color(0xFFFFC107) else Color.White, index = 3) {
+            FeedAction(if (fav) Icons.Filled.Bookmark else Icons.Filled.Bookmark, "Favorite", tint = if (fav) Color(0xFFFFC107) else Color.White, index = 3) {
                 if (JobSocial.uid() == null) {
                     Toast.makeText(ctx, "Please log in with Google first", Toast.LENGTH_SHORT).show()
                 } else {
@@ -580,7 +582,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                     if (fav) UserActivity.add("favorites", p.id, p.title, p.nick) else UserActivity.remove("favorites", p.id)
                 }
             }
-            FeedAction(Icons.Outlined.WorkOutline, "Apply", tint = Color.White, index = 3) {
+            FeedAction(Icons.Filled.Work, "Apply", tint = Color.White, index = 3) {
                 jobOpenContact(ctx, p.contact)
                 FeedRanker.bump(p.ownerUid, 3)
                 JobSocial.sendNotif(p.ownerUid, "contact", p.id, "contacted you about: ${p.title}")
@@ -1080,3 +1082,15 @@ internal fun EditPostDialog(p: JobPost, body0: String, onClose: () -> Unit, onSa
         }
     }
 }
+
+private fun tikIcon(d: String): ImageVector =
+    ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+        .addPath(
+            pathData = androidx.compose.ui.graphics.vector.PathParser().parsePathString(d).toNodes(),
+            pathFillType = androidx.compose.ui.graphics.PathFillType.EvenOdd,
+            fill = androidx.compose.ui.graphics.SolidColor(Color.Black)
+        ).build()
+
+private val TikBubble = tikIcon("M12 3C6.5 3 2 6.6 2 11c0 4.2 4 7.6 9 8v3c6-2.5 11-6 11-11 0-4.4-4.5-8-10-8zM5.6 11a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM10.6 11a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM15.6 11a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0z")
+
+private val TikShare = tikIcon("M13 3l10 8.5L13 20v-5c-6 0-9 2-11 6 0-7 3-12.5 11-13z")
