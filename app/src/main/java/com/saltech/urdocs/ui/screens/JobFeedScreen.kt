@@ -319,10 +319,10 @@ private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.Whi
     val ring = remember { androidx.compose.animation.core.Animatable(1f) }
     androidx.compose.runtime.LaunchedEffect(taps) {
         if (taps > 0 && color != Color.White) {
-            ring.snapTo(0f)
             pop.snapTo(0.6f)
             pop.animateTo(1.3f, androidx.compose.animation.core.tween(180))
             pop.animateTo(1f, androidx.compose.animation.core.tween(140))
+            ring.snapTo(0f)
             ring.animateTo(1f, androidx.compose.animation.core.tween(300))
         }
     }
