@@ -916,17 +916,17 @@ private fun PostOptionsSheet(
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun FeedBodySheet(title: String, sub: String, body: String, expires: String, onContact: () -> Unit = {}, onClose: () -> Unit) {
-    val st = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val uh = androidx.compose.ui.platform.LocalUriHandler.current
-    androidx.compose.material3.ModalBottomSheet(
-        onDismissRequest = onClose,
-        sheetState = st,
-        containerColor = Color.Black,
-        scrimColor = Color(0x8C000000),
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        dragHandle = null
-    ) {
-        Box(Modifier.fillMaxWidth()) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        val slide = remember { androidx.compose.animation.core.Animatable(1f) }
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            androidx.compose.runtime.withFrameNanos { }
+            slide.animateTo(0f, androidx.compose.animation.core.tween(220))
+        }
+        Box(Modifier.fillMaxSize().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { onClose() }, contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxWidth().graphicsLayer { translationY = slide.value * size.height }
+            .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(Color.Black)
+            .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { }) {
         FeedSheetBg(Modifier.matchParentSize())
         Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp).width(36.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF3A3A3A)))
         Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 30.dp)) {
@@ -959,6 +959,7 @@ private fun FeedBodySheet(title: String, sub: String, body: String, expires: Str
             Spacer(Modifier.height(28.dp))
         }
         }
+    }
     }
 }
 
