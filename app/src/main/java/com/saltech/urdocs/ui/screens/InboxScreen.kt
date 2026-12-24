@@ -235,8 +235,8 @@ fun InboxScreen(
                     Row(
                         Modifier.weight(1f).height(52.dp)
                             .clip(RoundedCornerShape(26.dp))
-                            .background(Color(0xFF08122B))
-                            .border(1.dp, Color(0xFF16264A), RoundedCornerShape(26.dp))
+                            .background(Color(0xFF0A0D14))
+                            .border(1.dp, Color(0xFF1C2230), RoundedCornerShape(26.dp))
                             .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
