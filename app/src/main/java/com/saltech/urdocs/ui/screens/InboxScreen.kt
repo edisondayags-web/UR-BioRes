@@ -278,8 +278,13 @@ fun InboxScreen(
                         )
                     } else {
                         Icon(
-                            Icons.Outlined.Edit, "Edit",
-                            tint = if (all.isEmpty()) Color(0xFF3A4A6B) else Color(0xFF2E8BFF),
+                            androidx.compose.ui.graphics.vector.ImageVector.Builder("pen", 24.dp, 24.dp, 24f, 24f).addPath(
+                                pathData = androidx.compose.ui.graphics.vector.addPathNodes("M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"),
+                                stroke = SolidColor(Color.White), strokeLineWidth = 2f,
+                                strokeLineCap = androidx.compose.ui.graphics.StrokeCap.Round,
+                                strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
+                            ).build(), "Edit",
+                            tint = if (all.isEmpty()) Color(0xFF3A4A6B) else Color.White,
                             modifier = Modifier.size(28.dp).clip(CircleShape).clickable(enabled = all.isNotEmpty()) { selecting = true; picked.clear() }
                         )
                     }
@@ -288,22 +293,51 @@ fun InboxScreen(
             Spacer(Modifier.height(14.dp))
             StaggerIn(160) {
                 Row(
-                    Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(42.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFF0E1422))
+                        .border(1.dp, Color(0xFF1F2A40), RoundedCornerShape(12.dp))
+                        .padding(3.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    InboxPill("All", all.size, Icons.Outlined.ChatBubbleOutline, tab == 0, Modifier.weight(1f)) { tab = 0 }
-                    InboxPill("Unread", all.count { it.unread }, Icons.Outlined.Notifications, tab == 1, Modifier.weight(1.2f)) { tab = 1 }
-                    InboxPill("Mark all read", all.count { it.unread }, Icons.Outlined.DoneAll, false, Modifier.weight(1.5f)) {
-                        for (i in all.indices) {
-                            if (all[i].unread) {
-                                val nid = all[i].id
-                                all[i] = all[i].copy(unread = false)
-                                JobSocial.markRead(nid)
-                            }
+                    val unread = all.count { it.unread }
+                    Box(
+                        Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(9.dp))
+                            .background(if (tab == 0) Color(0xFF253047) else Color.Transparent)
+                            .clickable { tab = 0 },
+                        contentAlignment = Alignment.Center
+                    ) { Text("All ${all.size}", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                    Row(
+                        Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(9.dp))
+                            .background(if (tab == 1) Color(0xFF253047) else Color.Transparent)
+                            .clickable { tab = 1 },
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Unread", color = Color.White, fontSize = 14.sp)
+                        if (unread > 0) {
+                            Spacer(Modifier.width(6.dp))
+                            Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFFFF2D3A)))
                         }
                     }
+                    Box(Modifier.width(1.dp).height(22.dp).background(Color(0xFF2A3550)))
+                    Box(
+                        Modifier.weight(1.2f).height(36.dp).clip(RoundedCornerShape(9.dp))
+                            .clickable {
+                                for (i in all.indices) {
+                                    if (all[i].unread) {
+                                        val nid = all[i].id
+                                        all[i] = all[i].copy(unread = false)
+                                        JobSocial.markRead(nid)
+                                    }
+                                }
+                            },
+                        contentAlignment = Alignment.Center
+                    ) { Text("Mark all read", color = Color.White, fontSize = 14.sp) }
                 }
             }
+            Spacer(Modifier.height(36.dp))
+            Text("Notifications", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
             Spacer(Modifier.height(12.dp))
             if (shown.isEmpty()) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
