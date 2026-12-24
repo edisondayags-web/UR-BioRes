@@ -124,9 +124,11 @@ internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit, on
                         }
                     }
                     if (!more && hist.size > 3) Text("See more", color = Dim, modifier = Modifier.align(Alignment.CenterHorizontally).clickable { more = true }.padding(10.dp))
+                    Text(if (hide) "" else "You may like", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 10.dp))
+                    androidx.compose.material3.Divider(Modifier.padding(horizontal = 12.dp), thickness = 1.dp, color = Color(0xFF2A2D33))
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (hide) "" else "You may like", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         if (!hide) Text("↻ Refresh", color = Dim, modifier = Modifier.clickable { tick++ }.padding(8.dp))
+                        androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                         Box {
                             Icon(Icons.Filled.MoreVert, "More", tint = Dim, modifier = Modifier.clickable { menu = true }.padding(8.dp))
                             DropdownMenu(menu, { menu = false }) {
