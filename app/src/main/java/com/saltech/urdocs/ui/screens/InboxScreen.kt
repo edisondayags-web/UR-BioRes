@@ -301,20 +301,21 @@ fun InboxScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val unread = all.count { it.unread }
+                    val marked = remember { mutableStateOf(false) }
                     Box(
                         Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(9.dp))
-                            .background(if (tab == 0) Color(0xFF253047) else Color.Transparent)
-                            .clickable { tab = 0 },
+                            .background(if (tab == 0 && !marked.value) Color.White else Color.Transparent)
+                            .clickable { tab = 0; marked.value = false },
                         contentAlignment = Alignment.Center
-                    ) { Text("All ${all.size}", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                    ) { Text("All ${all.size}", color = if (tab == 0 && !marked.value) Color.Black else Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                     Row(
                         Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(9.dp))
-                            .background(if (tab == 1) Color(0xFF253047) else Color.Transparent)
-                            .clickable { tab = 1 },
+                            .background(if (tab == 1 && !marked.value) Color.White else Color.Transparent)
+                            .clickable { tab = 1; marked.value = false },
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Unread", color = Color.White, fontSize = 14.sp)
+                        Text("Unread", color = if (tab == 1 && !marked.value) Color.Black else Color.White, fontSize = 14.sp)
                         if (unread > 0) {
                             Spacer(Modifier.width(6.dp))
                             Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFFFF2D3A)))
@@ -322,8 +323,10 @@ fun InboxScreen(
                     }
                     Box(Modifier.width(1.dp).height(22.dp).background(Color(0xFF2A3550)))
                     Box(
-                        Modifier.weight(1.2f).height(36.dp).clip(RoundedCornerShape(9.dp))
+                        Modifier.weight(1.4f).height(36.dp).clip(RoundedCornerShape(9.dp))
+                            .background(if (marked.value) Color.White else Color.Transparent)
                             .clickable {
+                                marked.value = true
                                 for (i in all.indices) {
                                     if (all[i].unread) {
                                         val nid = all[i].id
@@ -333,7 +336,7 @@ fun InboxScreen(
                                 }
                             },
                         contentAlignment = Alignment.Center
-                    ) { Text("Mark all read", color = Color.White, fontSize = 14.sp) }
+                    ) { Text("Mark all as Read", color = if (marked.value) Color.Black else Color.White, fontSize = 14.sp) }
                 }
             }
             Spacer(Modifier.height(36.dp))
