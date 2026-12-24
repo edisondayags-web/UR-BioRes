@@ -132,12 +132,8 @@ fun InboxFloatMenu(modifier: Modifier, onOpenPost: (String) -> Unit, onPost: () 
 
 @Composable
 private fun IfmItem(icon: ImageVector, label: String, tint: Color = Color.White, onClick: () -> Unit) {
-    val idx = remember { ifmCtr++ }
-    var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { delay(minOf(idx, 18) * 45L); shown = true }
-    val ifmA by animateFloatAsState(if (shown) 1f else 0f, tween(240), label = "ifm")
     Row(
-        Modifier.fillMaxWidth().graphicsLayer { alpha = ifmA; translationX = (1f - ifmA) * 60f }.clickable { onClick() }.padding(horizontal = 16.dp, vertical = 4.dp),
+        Modifier.fillMaxWidth().clickable { onClick() }.padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF06153A)).border(1.dp, Color(0xFF12285C), CircleShape), contentAlignment = Alignment.Center) {
@@ -386,31 +382,21 @@ private fun IfmMain(onClose: () -> Unit, onOpen: (String) -> Unit) {
 @Composable
 private fun IfmDrawer(visible: Boolean, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     androidx.activity.compose.BackHandler(enabled = visible) { onClose() }
+    val p = animateFloatAsState(if (visible) 1f else 0f, tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "ifmDrawer")
+    val scrim by remember { derivedStateOf { p.value > 0f } }
     Box(Modifier.fillMaxSize().zIndex(11f)) {
-        androidx.compose.animation.AnimatedVisibility(
-            visible = visible,
-            enter = androidx.compose.animation.fadeIn(tween(220)),
-            exit = androidx.compose.animation.fadeOut(tween(200))
-        ) {
-            Box(
-                Modifier.fillMaxSize().background(Color(0x8C000000))
-                    .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { onClose() }
-            )
-        }
-        androidx.compose.animation.AnimatedVisibility(
-            visible = visible,
-            modifier = Modifier.align(Alignment.CenterEnd),
-            enter = androidx.compose.animation.slideInHorizontally(tween(320)) { it },
-            exit = androidx.compose.animation.slideOutHorizontally(tween(260)) { it }
-        ) {
-            val shape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp)
-            Column(
-                Modifier.fillMaxHeight().width(300.dp)
-                    .clip(shape).paint(androidx.compose.ui.res.painterResource(com.saltech.urdocs.R.drawable.drawer_bg), sizeToIntrinsics = false, contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopStart).border(1.dp, Color(0xFF1D4FC4), shape)
-                    .statusBarsPadding().navigationBarsPadding()
-                    .verticalScroll(rememberScrollState())
-            ) { content() }
-        }
+        if (scrim) Box(
+            Modifier.fillMaxSize().graphicsLayer { alpha = p.value }.background(Color(0x8C000000))
+                .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { onClose() }
+        )
+        val shape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp)
+        Column(
+            Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(300.dp)
+                .graphicsLayer { translationX = (1f - p.value) * size.width; alpha = if (p.value > 0f) 1f else 0f }
+                .clip(shape).paint(androidx.compose.ui.res.painterResource(com.saltech.urdocs.R.drawable.drawer_bg), sizeToIntrinsics = false, contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopStart).border(1.dp, Color(0xFF1D4FC4), shape)
+                .statusBarsPadding().navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+        ) { content() }
     }
 }
 
