@@ -297,10 +297,10 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(44.dp, Alignment.CenterVertically)
                 ) {
-                    HomeChip(Icons.Outlined.Search, "Search a job near me", Color(0xFF4C8DFF), Color(0xFF5B7CFF)) { val chipUser = authUser; messages = messages + ChatMessage(if (chipUser == null || chipUser.isAnonymous) "You need to log in first luv🩵" else "What job and place are you looking for luv? Example: cashier in Cebu.", false) }
-                    HomeChip(Icons.Outlined.Description, "Make a resume", Color(0xFF5B7CFF), Color(0xFF9B5BFF)) { messages = messages + ChatMessage("Just tap the 3 bars at the top luv, then find what you want, like Biodata, Resume, Letter, or Interview.", false) }
-                    HomeChip(Icons.Outlined.Badge, "Make me a biodata", Color(0xFFA855D6), Color(0xFFE0508F)) { messages = messages + ChatMessage("Just tap the 3 bars at the top luv, then find what you want, like Biodata, Resume, Letter, or Interview.", false) }
-                    HomeChip(Icons.Outlined.Mail, "Make me a letter", Color(0xFFE0508F), Color(0xFFFF3B5C)) { messages = messages + ChatMessage("Just tap the 3 bars at the top luv, then find what you want, like Biodata, Resume, Letter, or Interview.", false) }
+                    HomeChip(Icons.Outlined.Search, "Search a job near me", Color(0xFF4C8DFF), Color(0xFF5B7CFF), 0, drawerState.targetValue == DrawerValue.Open) { val chipUser = authUser; messages = messages + ChatMessage(if (chipUser == null || chipUser.isAnonymous) "You need to log in first luv🩵" else "What job and place are you looking for luv? Example: cashier in Cebu.", false) }
+                    HomeChip(Icons.Outlined.Description, "Make a resume", Color(0xFF5B7CFF), Color(0xFF9B5BFF), 1, drawerState.targetValue == DrawerValue.Open) { messages = messages + ChatMessage("Just tap the 3 bars at the top luv, then find what you want, like Biodata, Resume, Letter, or Interview.", false) }
+                    HomeChip(Icons.Outlined.Badge, "Make me a biodata", Color(0xFFA855D6), Color(0xFFE0508F), 2, drawerState.targetValue == DrawerValue.Open) { messages = messages + ChatMessage("Just tap the 3 bars at the top luv, then find what you want, like Biodata, Resume, Letter, or Interview.", false) }
+                    HomeChip(Icons.Outlined.Mail, "Make me a letter", Color(0xFFE0508F), Color(0xFFFF3B5C), 3, drawerState.targetValue == DrawerValue.Open) { messages = messages + ChatMessage("Just tap the 3 bars at the top luv, then find what you want, like Biodata, Resume, Letter, or Interview.", false) }
                 }
             } else {
                 LazyColumn(
@@ -398,12 +398,18 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeChip(icon: ImageVector, label: String, accent: Color, accent2: Color, onClick: () -> Unit) {
+private fun HomeChip(icon: ImageVector, label: String, accent: Color, accent2: Color, order: Int, open: Boolean, onClick: () -> Unit) {
+    val p by animateFloatAsState(
+        targetValue = if (open) 1f else 0f,
+        animationSpec = tween(350, delayMillis = order * 90, easing = FastOutSlowInEasing),
+        label = "chipShrink"
+    )
     val shape = RoundedCornerShape(50)
     Row(
         modifier = Modifier
             .fillMaxWidth(0.58f)
             .height(56.dp)
+            .graphicsLayer { scaleX = 1f - 0.2f * p; scaleY = 1f - 0.2f * p }
             .shadow(16.dp, shape, ambientColor = accent2, spotColor = accent)
             .clip(shape)
             .background(Color(0xFF0E1226))
