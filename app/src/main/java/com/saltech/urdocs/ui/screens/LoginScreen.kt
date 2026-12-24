@@ -110,7 +110,7 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
             Text("𝐇𝐄𝐋𝐋𝐎 𝐋𝐔𝐕✦", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Text(
-                "✦ 𝑳𝑶𝑮 𝑰𝑵 𝑲𝑨𝑳𝑨𝑵𝑮 ✦",
+                "✦ 𝑳𝑶𝑮 𝑰𝑵 𝑲𝑨 𝑳𝑨𝑵𝑮 ✦",
                 color = LGray, fontSize = 14.sp, textAlign = TextAlign.Center
             )
         }
@@ -148,7 +148,20 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
                     color = Color.Black, fontSize = 17.sp, fontWeight = FontWeight.SemiBold
                 )
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.Divider(Modifier.weight(1f), color = Color(0xFF3A3A3A))
+                Text("OR", color = LGray, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp))
+                androidx.compose.material3.Divider(Modifier.weight(1f), color = Color(0xFF3A3A3A))
+            }
+            Spacer(Modifier.height(10.dp))
+            androidx.compose.material3.OutlinedButton(
+                onClick = onBack,
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                shape = RoundedCornerShape(50),
+                border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFFFF2D3A))
+            ) { Text("CANCEL", color = Color(0xFFFF2D3A), fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+            Spacer(Modifier.height(16.dp))
             val uriHandler = LocalUriHandler.current
             val termsUrl = "https://sites.google.com/view/urjobrestermsofuse/home"
             val privacyUrl = "https://sites.google.com/view/ur-jobres-privacy-policy/home"
@@ -174,7 +187,6 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
                 }
             )
             Spacer(Modifier.height(4.dp))
-            TextButton(onClick = onBack) { Text("CANCEL", color = LGray) }
         }
     }
 }
