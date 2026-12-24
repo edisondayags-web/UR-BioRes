@@ -42,15 +42,24 @@ private fun SplashIntro(onDone: () -> Unit) {
         translate((size.width - 1184f * k) / 2f, (size.height - 2096f * k) / 2f) {
             scale(k, pivot = Offset.Zero) {
                 val w = p(1200, 1200)
-                val lift = 60
                 val extra = ((size.width / k - 1184f) / 2f).coerceAtLeast(0f)
-                clipRect(-extra, 1370f - lift, -extra + (1184f + 2f * extra) * w, 1670f - lift) {
-                    drawImage(img,
-                        srcOffset = androidx.compose.ui.unit.IntOffset(150, 1370), srcSize = IntSize(830, 300),
-                        dstOffset = androidx.compose.ui.unit.IntOffset(-extra.toInt(), 1370 - lift), dstSize = IntSize(1184 + 2 * extra.toInt(), 300),
-                        blendMode = BlendMode.Lighten)
+                val x0 = -extra
+                val span = 1184f + 2f * extra
+                clipRect(x0, 1300f, x0 + span * w, 1700f) {
+                    listOf(
+                        Triple(0f, 3.5f, Color(0xFF2878FF)),
+                        Triple(45f, 2.5f, Color(0xFF1646AA)),
+                        Triple(85f, 2f, Color(0xFF0E2D73))
+                    ).forEach { (off, width, color) ->
+                        val line = Path().apply {
+                            moveTo(x0, 1370f + off)
+                            cubicTo(x0 + span * 0.25f, 1600f + off, x0 + span * 0.6f, 1560f + off, x0 + span, 1330f + off)
+                        }
+                        drawPath(line, color, style = Stroke(width, cap = StrokeCap.Round))
+                    }
                 }
 
+                scale(1.15f, pivot = Offset(592f, 1045f)) {
                 val d = p(650, 600)
                 val doc = Path().apply {
                     moveTo(625f, 725f); lineTo(850f, 725f); lineTo(850f, 950f); lineTo(742f, 950f)
@@ -77,6 +86,8 @@ private fun SplashIntro(onDone: () -> Unit) {
                 val g = p(1500, 500)
                 translate(0f, 25f * (1f - g)) {
                     clipRect(280f, 1310f, 910f, 1366f) { pic(g) }
+                }
+
                 }
 
                 val b = p(1800, 500)
