@@ -1,5 +1,7 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -289,10 +291,13 @@ fun HomeScreen(
                 }
                 .background(Color.Black)
         ) {
-            androidx.compose.animation.Crossfade(targetState = messages.isEmpty() && !isTyping, animationSpec = androidx.compose.animation.core.tween(450), label = "chatBg") { empty ->
-                if (empty) PremiumWaveBackground()
-                else androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.saltech.urdocs.R.drawable.drawer_bg), null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
-            }
+            val bgP by androidx.compose.animation.core.animateFloatAsState(if (messages.isEmpty() && !isTyping) 0f else 1f, androidx.compose.animation.core.tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "chatBg")
+            if (bgP < 1f) PremiumWaveBackground()
+            if (bgP > 0f) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.saltech.urdocs.R.drawable.drawer_bg), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize().drawWithContent {
+                val c = androidx.compose.ui.geometry.Offset(size.width - 45.dp.toPx(), size.height - 45.dp.toPx())
+                val circle = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(c, kotlin.math.hypot(c.x, c.y) * bgP)) }
+                clipPath(circle) { this@drawWithContent.drawContent() }
+            })
 
             if (messages.isEmpty() && !isTyping) {
                 Column(
