@@ -928,7 +928,8 @@ private fun FeedBodySheet(title: String, sub: String, body: String, expires: Str
                 }
                 Spacer(Modifier.height(12.dp))
                 Box {
-                    ClickableText(text = sheetLinkify(body), style = androidx.compose.ui.text.TextStyle(color = Color(0xFFB8C4E0), fontSize = 14.sp, lineHeight = 21.sp), onClick = { off -> sheetLinkify(body).getStringAnnotations("URL", off, off).firstOrNull()?.let { uh.openUri(it.item) } })
+                    val linked = remember(body) { sheetLinkify(body) }
+                    ClickableText(text = linked, modifier = Modifier.graphicsLayer(), style = androidx.compose.ui.text.TextStyle(color = Color(0xFFB8C4E0), fontSize = 14.sp, lineHeight = 21.sp), onClick = { off -> linked.getStringAnnotations("URL", off, off).firstOrNull()?.let { uh.openUri(it.item) } })
                 }
             }
             Spacer(Modifier.height(16.dp))
