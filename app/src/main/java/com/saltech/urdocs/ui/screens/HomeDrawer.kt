@@ -87,7 +87,7 @@ fun HomeDrawerContent(
         val fn = pp.getString("full_name", "") ?: ""
         if (nn.isNotBlank()) nn else fn
     }
-    val shape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+    val shape = RoundedCornerShape(0.dp)
     val trace = rememberTrace(isOpen)
     ModalDrawerSheet(
         modifier = Modifier.width(300.dp).traceBorder(trace),
@@ -269,12 +269,8 @@ private fun Modifier.traceBorder(trace: EnterAnim): Modifier = this.drawWithCont
     val w = size.width
     val h = size.height
     val path = androidx.compose.ui.graphics.Path().apply {
-        moveTo(0f, e)
-        lineTo(w - r - e, e)
-        arcTo(androidx.compose.ui.geometry.Rect(w - 2f * r - e, e, w - e, e + 2f * r), -90f, 90f, false)
-        lineTo(w - e, h - r - e)
-        arcTo(androidx.compose.ui.geometry.Rect(w - 2f * r - e, h - 2f * r - e, w - e, h - e), 0f, 90f, false)
-        lineTo(0f, h - e)
+        moveTo(w - e, 0f)
+        lineTo(w - e, h)
     }
     val tv = trace.value
     val color = DBlue.copy(alpha = 0.6f)

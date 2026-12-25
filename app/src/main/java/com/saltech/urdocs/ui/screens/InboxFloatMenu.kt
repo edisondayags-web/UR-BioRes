@@ -5,6 +5,7 @@ import androidx.compose.material.icons.outlined.Policy
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -382,18 +383,25 @@ private fun IfmMain(onClose: () -> Unit, onOpen: (String) -> Unit) {
 @Composable
 private fun IfmDrawer(visible: Boolean, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     androidx.activity.compose.BackHandler(enabled = visible) { onClose() }
-    val p = animateFloatAsState(if (visible) 1f else 0f, tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "ifmDrawer")
+    val p = animateFloatAsState(if (visible) 1f else 0f, tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "ifmDrawer")
     val scrim by remember { derivedStateOf { p.value > 0f } }
     Box(Modifier.fillMaxSize().zIndex(11f)) {
         if (scrim) Box(
             Modifier.fillMaxSize().graphicsLayer { alpha = p.value }.background(Color(0x8C000000))
                 .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { onClose() }
         )
-        val shape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp)
+        val shape = RoundedCornerShape(0.dp)
         Column(
             Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(300.dp)
-                .graphicsLayer { translationX = (1f - p.value) * size.width; alpha = if (p.value > 0f) 1f else 0f }
-                .clip(shape).paint(androidx.compose.ui.res.painterResource(com.saltech.urdocs.R.drawable.drawer_bg), sizeToIntrinsics = false, contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopStart).border(1.dp, Color(0xFF1D4FC4), shape)
+                .graphicsLayer {
+                    val v = p.value
+                    val z = 0.3f + 0.7f * v
+                    scaleX = z; scaleY = z; alpha = v
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0.08f)
+                    translationX = if (v == 0f) size.width else 0f
+                    compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+                }
+                .clip(shape).paint(androidx.compose.ui.res.painterResource(com.saltech.urdocs.R.drawable.drawer_bg), sizeToIntrinsics = false, contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopStart).drawWithContent { drawContent(); drawLine(Color(0xFF1D4FC4), androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(0f, size.height), 1.dp.toPx()) }
                 .statusBarsPadding().navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
         ) { content() }
