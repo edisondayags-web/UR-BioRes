@@ -726,7 +726,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
                 }
                 return Offset.Zero
             }
-            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+            override suspend fun onPreFling(available: Velocity): Velocity {
                 if (!refreshing) { if (pullPx >= refreshThresholdPx) refresh() else pullPx = 0f }
                 return Velocity.Zero
             }
