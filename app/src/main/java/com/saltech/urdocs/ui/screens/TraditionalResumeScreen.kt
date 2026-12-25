@@ -117,7 +117,7 @@ fun TraditionalResumeScreen(
 //            AlertDialog(
  //               onDismissRequest = { showPaymentDialog = false },
   //              title = { Text("₱5 to Continue 💙") },
-  //              text = { Text("paste mo lang tong nasa clipboard mo. Send Money → Bank Transfer/InstaPay → Tonik Bank. I-paste mo na lang sa GCash/bank app mo.") },
+  //              text = { Text("Just paste what is on your clipboard. Send Money → Bank Transfer/InstaPay → Tonik Bank. Paste it in your GCash/bank app.") },
        //         confirmButton = {
           //          Button(onClick = {
           //              clipboardManager.setText(AnnotatedString("60843949330007"))

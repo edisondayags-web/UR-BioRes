@@ -207,7 +207,7 @@ fun HomeScreen(
             } else try {
                 repository.chat(history, LetterType.CUSTOM)
             } catch (e: Exception) {
-                "Nagka-error luv, subukan ulit."
+                "Something went wrong luv, please try again."
             }
             history = history + ("model" to reply)
             isTyping = false
