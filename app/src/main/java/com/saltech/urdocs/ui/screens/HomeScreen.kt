@@ -348,8 +348,8 @@ fun HomeScreen(
                                         val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { UrAiRepo.ask(history, null, resumeCtx) }
                                         history = history + ("model" to r)
                                         isTyping = false
-                                        val s = r.replace("###LETTER_START###", "").replace("###LETTER_END###", "").replace("###ASK_LANGUAGE###", "").trim()
-                                        messages = messages + ChatMessage(if (s.isBlank()) "..." else s, false, sources = UrAiRepo.lastSources)
+                                        val s = r.replace("###LETTER_START###", "").replace("###LETTER_END###", "").replace("###ASK_LANGUAGE###", "").replace("###ABUSE###", "").trim()
+                                        messages = messages + ChatMessage((if (s.isBlank()) "..." else s) + (if (r.contains("###ABUSE###")) abuseTag else ""), false, sources = UrAiRepo.lastSources)
             ResumeFillStore.takeReady(resumeCtx.assets.list("templates")?.toSet() ?: emptySet())?.let { f ->
                 kotlinx.coroutines.delay(900)
                 onNavigate(if (f.startsWith("route:")) f.removePrefix("route:") else "ai_template/$f")
