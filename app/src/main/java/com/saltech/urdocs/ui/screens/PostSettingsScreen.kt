@@ -88,8 +88,10 @@ fun PostSettingsScreen(
 private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int, Int, Set<String>) -> Unit) {
     val ctx = LocalContext.current
     var sel by remember { mutableStateOf(0) }
-    var ageMin by remember { mutableStateOf(18) }
-    var ageMax by remember { mutableStateOf(65) }
+    val minS = remember { mutableStateOf(18) }
+    var ageMin by minS
+    val maxS = remember { mutableStateOf(65) }
+    var ageMax by maxS
     var roles by remember { mutableStateOf(setOf<String>()) }
     var custom by remember { mutableStateOf(listOf<String>()) }
     var query by remember { mutableStateOf("") }
@@ -151,12 +153,12 @@ private fun PsContent(onDismiss: () -> Unit, onApply: () -> Unit, onTarget: (Int
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f).padding(start = 6.dp)) { T("Age range", 37, w = FontWeight.Medium) }
                         Box(Modifier.clip(RoundedCornerShape(16.dp)).background(Pale).padding(horizontal = 22.dp, vertical = 10.dp)) {
-                            T("$ageMin - $ageMax", 37, w = FontWeight.Bold)
+                            AgeLabel(minS, maxS)
                         }
                     }
                     Spacer(Modifier.height(10.dp))
                     Box {
-                        AgeSlider(ageMin, ageMax) { a, b -> ageMin = a; ageMax = b }
+                        AgeSliderHost(minS, maxS)
                         if (everyone) Box(Modifier.matchParentSize().pointerInput(Unit) { awaitPointerEventScope { while (true) { awaitPointerEvent().changes.forEach { it.consume() } } } })
                     }
                     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
@@ -407,4 +409,14 @@ private fun RoleChip(name: String, on: Boolean, del: Boolean, canDel: Boolean, o
         }
         T(name, 37, if (on) Color.White else Color(0xFF465066), FontWeight.Medium)
     }
+}
+
+@Composable
+private fun AgeLabel(lo: androidx.compose.runtime.MutableState<Int>, hi: androidx.compose.runtime.MutableState<Int>) {
+    T("${lo.value} - ${hi.value}", 37, w = FontWeight.Bold)
+}
+
+@Composable
+private fun AgeSliderHost(lo: androidx.compose.runtime.MutableState<Int>, hi: androidx.compose.runtime.MutableState<Int>) {
+    AgeSlider(lo.value, hi.value) { a, b -> lo.value = a; hi.value = b }
 }
