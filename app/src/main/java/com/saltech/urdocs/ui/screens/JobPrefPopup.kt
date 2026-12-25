@@ -1,5 +1,10 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.rememberScrollState
@@ -101,6 +106,15 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.height(20.dp))
+                if (!hasAge) {
+                    val y by rememberInfiniteTransition(label = "step").animateFloat(0f, 0f, infiniteRepeatable(keyframes {
+                        durationMillis = 1800
+                        0f at 0; -22f at 360; 0f at 720; -9f at 990; 0f at 1220
+                    }), label = "y")
+                    Text("One more step to see your job feed", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                        modifier = Modifier.graphicsLayer { translationY = y * density })
+                    Spacer(Modifier.height(16.dp))
+                }
                 Box(Modifier.size(88.dp).clip(CircleShape).border(1.dp, Color(0xFF1B2740), CircleShape), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.Work, null, tint = Color(0xFF2E8BFF), modifier = Modifier.size(44.dp))
                 }
@@ -108,7 +122,7 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
                 Text("What Jobs", color = Color(0xFF2E8BFF), fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 Text("you want to search?", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(10.dp))
-                Text("Select a category and enter your age to personalize job results.", color = Color(0xFF9AA0AC), fontSize = 14.sp, textAlign = TextAlign.Center)
+                Text("Choose the jobs you want and enter your age, so we can show jobs that fit you.", color = Color(0xFF9AA0AC), fontSize = 14.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(22.dp))
                 PrefOpt(Icons.Outlined.GridView, "All", !other) { other = false }
                 Spacer(Modifier.height(10.dp))
