@@ -66,7 +66,7 @@ fun UrFollowingScreen(uid: String, onClose: () -> Unit) {
                     }
                 }
             }
-            .addOnFailureListener { total = 0; Toast.makeText(ctx, "Hindi ma-load", Toast.LENGTH_SHORT).show() }
+            .addOnFailureListener { total = 0; Toast.makeText(ctx, "Couldn't load", Toast.LENGTH_SHORT).show() }
     }
     fun follow(r: FgRow) {
         val m = me ?: return
