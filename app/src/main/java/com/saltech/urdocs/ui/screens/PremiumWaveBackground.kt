@@ -13,6 +13,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import kotlin.math.sin
@@ -26,6 +27,7 @@ fun PremiumWaveBackground(modifier: Modifier = Modifier, animate: Boolean = true
         var last = withFrameNanos { it }
         val full = (2 * Math.PI).toFloat()
         while (true) {
+            kotlinx.coroutines.delay(25)
             withFrameNanos { now ->
                 phaseState.value = (phaseState.value + (now - last) / 1e9f * full / 12f) % full
                 last = now
@@ -34,7 +36,7 @@ fun PremiumWaveBackground(modifier: Modifier = Modifier, animate: Boolean = true
     }
 
     Box(
-        modifier = modifier.fillMaxSize().background(Color.Black).drawWithCache {
+        modifier = modifier.fillMaxSize().graphicsLayer().background(Color.Black).drawWithCache {
             val w = size.width
             val h = size.height
             val step = w / 20f
