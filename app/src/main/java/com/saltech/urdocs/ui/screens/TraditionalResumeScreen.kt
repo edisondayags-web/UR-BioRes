@@ -113,24 +113,6 @@ fun TraditionalResumeScreen(
     LaunchedEffect(processedSelfie) {
         if (processedSelfie != null) rawSource = processedSelfie
     }
- //   if (showPaymentDialog) {
-//            AlertDialog(
- //               onDismissRequest = { showPaymentDialog = false },
-  //              title = { Text("₱5 to Continue 💙") },
-  //              text = { Text("Just paste what is on your clipboard. Send Money → Bank Transfer/InstaPay → Tonik Bank. Paste it in your GCash/bank app.") },
-       //         confirmButton = {
-          //          Button(onClick = {
-          //              clipboardManager.setText(AnnotatedString("60843949330007"))
-          //              android.widget.Toast.makeText(context, "Number copied! 📋", android.widget.Toast.LENGTH_SHORT).show()
-           //         }) { Text("Copy Number") }
-          //      },
-          //      dismissButton = {
-          //          TextButton(onClick = { hasPaid = true; showPaymentDialog = false }) {
-          //              Text("I've Paid ✅")
-         //           }
-        //        }
-         //    )
-  //  }
 
     val uploadLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent()
