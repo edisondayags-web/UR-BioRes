@@ -1,5 +1,7 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import android.widget.Toast
@@ -172,8 +174,22 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colorStops = arrayOf(0f to Color(0x26030A1E), 0.30f to Color(0x4D030A1E), 0.50f to Color(0xB3030A1E), 0.72f to Color(0xFF030A1E)))))
             }
         }
+        val coverOpen = remember { mutableStateOf(false) }
+        val coverTop = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 222.dp + 88.dp
+        if (coverOpen.value && coverBmp != null) androidx.compose.ui.window.Dialog(
+            onDismissRequest = { coverOpen.value = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Box(Modifier.fillMaxSize().background(Color(0xE6000000)).clickable { coverOpen.value = false }, contentAlignment = Alignment.Center) {
+                Image(bitmap = coverBmp, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            }
+        }
         LazyColumn(
-            Modifier.fillMaxSize(),
+            Modifier.fillMaxSize().pointerInput(coverBmp) {
+                detectTapGestures { pos ->
+                    if (coverBmp != null && listState.firstVisibleItemIndex == 0 && pos.y < coverTop.toPx() - listState.firstVisibleItemScrollOffset) coverOpen.value = true
+                }
+            },
             state = listState,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 222.dp, bottom = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally
