@@ -712,9 +712,9 @@ private fun HomeInputBar(
                 focusedTextColor = Color.White,
                 unfocusedTextColor = Color.White
             ),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-            keyboardActions = KeyboardActions(onSend = { onSend() }),
-            maxLines = 5,
+            keyboardOptions = KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences, imeAction = ImeAction.Default),
+            
+            maxLines = 6,
         )
         Box(
             modifier = Modifier
