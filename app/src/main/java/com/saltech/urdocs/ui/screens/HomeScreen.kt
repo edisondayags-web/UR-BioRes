@@ -102,6 +102,23 @@ fun HomeScreen(
     var authUser by remember { mutableStateOf(FirebaseAuth.getInstance().currentUser) }
     val chatUid = authUser?.takeIf { !it.isAnonymous }?.uid
     var chats by remember(chatUid) { mutableStateOf(if (chatUid == null) listOf<SavedChat>() else loadSavedChats(chatCtx, chatUid)) }
+    LaunchedEffect(chatUid) {
+        val id = chatUid ?: return@LaunchedEffect
+        val prefs = chatCtx.getSharedPreferences("home_chats_$id", android.content.Context.MODE_PRIVATE)
+        if (prefs.getBoolean("restored", false)) return@LaunchedEffect
+        com.google.firebase.firestore.FirebaseFirestore.getInstance()
+            .collection("users").document(id).collection("chats").get()
+            .addOnSuccessListener { snap ->
+                if (snap.metadata.isFromCache) return@addOnSuccessListener
+                val arr = org.json.JSONArray()
+                snap.documents.forEach { d -> d.getString("data")?.let { arr.put(org.json.JSONObject(it)) } }
+                val temp = chatCtx.getSharedPreferences("home_chats_restore_$id", android.content.Context.MODE_PRIVATE)
+                temp.edit().putString("data", arr.toString()).commit()
+                val cloud = loadSavedChats(chatCtx, "restore_$id")
+                chats = (chats + cloud).distinctBy { it.id }.sortedByDescending { it.id }.take(20)
+                prefs.edit().putBoolean("restored", true).apply()
+            }
+    }
     var currentId by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(chatUid) { messages = emptyList(); history = emptyList(); currentId = System.currentTimeMillis() }
     LaunchedEffect(chatUid) { if (chatUid != null) FounderFollow.run() }
@@ -617,8 +634,20 @@ private fun persistChats(ctx: android.content.Context, uid: String, chats: List<
             o.put("h", hs)
             arr.put(o)
         }
-        ctx.getSharedPreferences("home_chats_$uid", android.content.Context.MODE_PRIVATE)
-            .edit().putString("data", arr.toString()).apply()
+        val prefs = ctx.getSharedPreferences("home_chats_$uid", android.content.Context.MODE_PRIVATE)
+        val raw = prefs.getString("data", null)
+        if (raw == null && chats.isEmpty()) return
+        val old = org.json.JSONArray(raw ?: "[]")
+        val oldIds = (0 until old.length()).map { old.getJSONObject(it).getLong("id") }
+        prefs.edit().putString("data", arr.toString()).apply()
+        val cloud = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+            .collection("users").document(uid).collection("chats")
+        (0 until arr.length()).forEach { i ->
+            val c = arr.getJSONObject(i)
+            cloud.document(c.getLong("id").toString()).set(mapOf("data" to c.toString()))
+        }
+        val keep = chats.take(20).map { it.id }.toSet()
+        oldIds.filter { it !in keep }.forEach { cloud.document(it.toString()).delete() }
     } catch (e: Exception) {
     }
 }
