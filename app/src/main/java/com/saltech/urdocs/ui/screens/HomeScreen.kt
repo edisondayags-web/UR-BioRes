@@ -293,7 +293,7 @@ fun HomeScreen(
         ) {
             val bgP by androidx.compose.animation.core.animateFloatAsState(if (messages.isEmpty() && !isTyping) 0f else 1f, androidx.compose.animation.core.tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "chatBg")
             if (bgP < 1f) PremiumWaveBackground()
-            if (bgP > 0f) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.saltech.urdocs.R.drawable.drawer_bg), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize().drawWithContent {
+            if (bgP > 0f) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.saltech.urdocs.R.drawable.chat_ai), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize().drawWithContent {
                 val c = androidx.compose.ui.geometry.Offset(size.width - 45.dp.toPx(), size.height - 45.dp.toPx())
                 val circle = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(c, kotlin.math.hypot(c.x, c.y) * bgP)) }
                 clipPath(circle) { this@drawWithContent.drawContent() }
