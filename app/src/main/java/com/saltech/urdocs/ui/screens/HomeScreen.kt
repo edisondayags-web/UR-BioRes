@@ -289,7 +289,10 @@ fun HomeScreen(
                 }
                 .background(Color.Black)
         ) {
-            PremiumWaveBackground()
+            androidx.compose.animation.Crossfade(targetState = messages.isEmpty() && !isTyping, animationSpec = androidx.compose.animation.core.tween(450), label = "chatBg") { empty ->
+                if (empty) PremiumWaveBackground()
+                else androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.saltech.urdocs.R.drawable.drawer_bg), null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            }
 
             if (messages.isEmpty() && !isTyping) {
                 Column(
