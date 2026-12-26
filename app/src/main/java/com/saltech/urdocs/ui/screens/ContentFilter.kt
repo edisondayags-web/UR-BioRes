@@ -48,7 +48,8 @@ internal object ContentFilter {
         "nigger", "nigga", "faggot", "porn", "porno", "pornhub", "nudes", "hubad",
         "puki", "pukinang", "pekpek", "titi", "etits", "bayag", "tamod", "burat", "iyot", "iyutan", "pokpok",
         "kantot", "jakol", "salsal",
-        "bilat", "oten", "otin", "bigaon", "amaw", "pisot"
+        "bilat", "oten", "otin", "bigaon", "amaw", "pisot",
+        "bwisit", "buwisit", "lintik", "leche", "walanghiya", "bastos", "tae"
     )
 
     private val blockSubs = listOf(
@@ -58,7 +59,7 @@ internal object ContentFilter {
 
     private val blockPhrases = listOf(
         " mamatay ka ", " patayin kita ", " ipapatay kita ", " ipapapatay ", " hayop ka ", " animal ka ",
-        " walang kwenta ka ", " pangit ka ", " putang ina ", " puking ina ", " pisteng yawa "
+        " walang kwenta ka ", " pangit ka ", " putang ina ", " puking ina ", " pisteng yawa ", " walang kwenta ", " walang modo ", " walang mudo ", " walang hiya ", " walay modo ", " walay ulaw "
     )
 
     private val flagTokens = w("bwisit", "buwisit", "lintik", "leche", "walanghiya", "bastos", "shet", "tae", "hudas")
