@@ -165,6 +165,7 @@ internal fun JobPrefPopup(onClose: () -> Unit) {
                     }
                 }
                 if (ageError) Text("Please enter a valid age (18 to 65).", color = Color(0xFFFF3B30), fontSize = 12.sp)
+                Text("This is required so you'll also be one of the people who can see urgent hiring posts targeting your age, like 18-65. But you can still see many other hiring posts.", color = Color(0xFF9AA0AC), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
             }
             Spacer(Modifier.height(12.dp))
             Text("Save", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
