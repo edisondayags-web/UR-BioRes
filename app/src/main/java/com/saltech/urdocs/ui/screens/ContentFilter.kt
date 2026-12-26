@@ -47,7 +47,8 @@ internal object ContentFilter {
         "fck", "fuk", "fuck", "fucker", "shit", "bitch", "cunt", "dick", "pussy", "whore", "slut", "retard", "retarded",
         "nigger", "nigga", "faggot", "porn", "porno", "pornhub", "nudes", "hubad",
         "puki", "pukinang", "pekpek", "titi", "etits", "bayag", "tamod", "burat", "iyot", "iyutan", "pokpok",
-        "kantot", "jakol", "salsal"
+        "kantot", "jakol", "salsal",
+        "bilat", "oten", "otin", "bigaon", "amaw", "pisot"
     )
 
     private val blockSubs = listOf(
