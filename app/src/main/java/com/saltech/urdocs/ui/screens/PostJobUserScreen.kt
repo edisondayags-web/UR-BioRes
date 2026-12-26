@@ -58,21 +58,21 @@ private fun PuField(label: String, value: String, hint: String, maxLen: Int, bad
         }
     }
     Column(Modifier.graphicsLayer { translationX = sx.value }) {
-        Text(label, color = Color(0xFF7F8AA3), fontSize = 12.sp)
+        Text(label, color = Color(0xFF7F8AA3), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(4.dp))
         BasicTextField(
             value = value,
             onValueChange = { if (it.length <= maxLen) onChange(it) },
             singleLine = true,
-            textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
+            textStyle = TextStyle(color = Color.White, fontSize = 16.sp, textAlign = TextAlign.Center),
             cursorBrush = SolidColor(Color(0xFF2E8BFF)),
             modifier = Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color(0xFF08122B))
-                .border(1.dp, if (flash) Color(0xFFFF3B30) else Color(0xFF1E2A4A), RoundedCornerShape(12.dp))
+                .background(Color(0xFF111113))
+                .border(1.dp, if (flash) Color(0xFFFF3B30) else Color(0xFF2A2A2E), RoundedCornerShape(12.dp))
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             decorationBox = { inner ->
-                Box {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     if (value.isEmpty()) Text(hint, color = Color(0xFF55607A), fontSize = 16.sp)
                     inner()
                 }
@@ -184,7 +184,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
     }
 
     Column(
-        Modifier.fillMaxSize().background(Color(0xFF030A1E))
+        Modifier.fillMaxSize().background(Color.Black)
             .statusBarsPadding().imePadding()
             .verticalScroll(rememberScrollState()).padding(16.dp)
     ) {
@@ -200,16 +200,16 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
         Spacer(Modifier.height(16.dp))
         Box(
             Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(14.dp))
-                .drawBehind { drawRoundRect(color = Color(0xFF2E8BFF), cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(18f, 12f)))) }
+                .drawBehind { drawRoundRect(color = Color(0xFF2A2A2E), cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(18f, 12f)))) }
                 .clickable { pick.launch("image/*") },
             contentAlignment = Alignment.Center
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.AddPhotoAlternate, null, tint = Color(0xFF2E8BFF), modifier = Modifier.size(34.dp))
+                Icon(Icons.Outlined.AddPhotoAlternate, null, tint = Color(0xFF8E8E93), modifier = Modifier.size(34.dp))
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text("Add Image (Optional)", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text("Tap to choose an image", color = Color(0xFF8FA3CC), fontSize = 12.sp)
+                    Text("Tap to choose an image", color = Color(0xFF8E8E93), fontSize = 12.sp)
                 }
             }
         }
@@ -238,7 +238,7 @@ fun PostJobUserScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(16.dp)).border(2.dp, Color(0xFF2E8BFF), RoundedCornerShape(16.dp)).clickable { preview = true }) {
+            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(16.dp)).border(2.dp, Color(0xFF2A2A2E), RoundedCornerShape(16.dp)).clickable { preview = true }) {
                 coil.compose.AsyncImage(model = u, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 Text("1 / 1", color = Color.White, fontSize = 13.sp, modifier = Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x99000000)).padding(horizontal = 10.dp, vertical = 5.dp))
                 Icon(Icons.Filled.Close, "Remove", tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(30.dp).clip(RoundedCornerShape(50)).background(Color(0x99000000)).clickable { imageUri = null }.padding(5.dp))
