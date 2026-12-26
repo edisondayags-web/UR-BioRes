@@ -907,10 +907,12 @@ private fun PostOptionsSheet(
 private fun FeedBodySheet(title: String, sub: String, body: String, expires: String, onContact: () -> Unit = {}, onClose: () -> Unit) {
     val uh = androidx.compose.ui.platform.LocalUriHandler.current
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setWindowAnimations(0)
         val slide = remember { androidx.compose.animation.core.Animatable(1f) }
         androidx.compose.runtime.LaunchedEffect(Unit) {
             androidx.compose.runtime.withFrameNanos { }
-            slide.animateTo(0f, androidx.compose.animation.core.tween(220))
+            androidx.compose.runtime.withFrameNanos { }
+            slide.animateTo(0f, androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
         }
         Box(Modifier.fillMaxSize().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { onClose() }, contentAlignment = Alignment.BottomCenter) {
         Box(Modifier.fillMaxWidth().graphicsLayer { translationY = slide.value * size.height }
