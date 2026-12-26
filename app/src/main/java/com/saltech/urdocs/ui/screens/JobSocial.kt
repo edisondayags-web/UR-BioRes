@@ -131,8 +131,12 @@ internal object JobSocial {
                 if (parentId.isEmpty()) {
                     sendNotif(ownerUid, "comment", jobId, "commented: $text", r.id)
                 } else {
-                    sendNotif(parentUid, "reply", jobId, "replied: $text", r.id)
-                    if (ownerUid != parentUid) sendNotif(ownerUid, "comment", jobId, "commented: $text", r.id)
+                    db.collection("users").document(ownerUid.ifBlank { "_" }).get().addOnCompleteListener { t ->
+                        val u = if (t.isSuccessful) t.result else null
+                        val acc = u?.getString("username")?.removePrefix("@")?.takeIf { it.isNotBlank() } ?: u?.getString("nick")?.takeIf { it.isNotBlank() } ?: "this account"
+                        sendNotif(parentUid, "reply", jobId, "replied to your comment on $acc", r.id)
+                    }
+                    if (ownerUid != parentUid) sendNotif(ownerUid, "reply", jobId, "replied to a comment on your post", r.id)
                 }
             }
             .addOnFailureListener { onResult(null) }
