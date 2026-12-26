@@ -606,6 +606,7 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
                 JobSocial.sendNotif(p.ownerUid, "contact", p.id, "contacted you about: ${p.title}")
             }
         }
+        var more by remember(p.id) { mutableStateOf(false) }
         Column(
             Modifier.align(Alignment.BottomStart).padding(start = 26.dp, end = 84.dp, bottom = if (lowBar) 28.dp else 96.dp).graphicsLayer { alpha = uiA }
         ) {
@@ -617,25 +618,24 @@ internal fun JobCard(p: JobPost, onCreate: () -> Unit, onDeleted: (String) -> Un
             if (sub.isNotBlank()) Text(sub, color = Color(0xFFE3E9F7), fontSize = 12.sp, style = sh, maxLines = 1, overflow = ell,
                 modifier = Modifier.clickable(enabled = p.ownerUid.isNotBlank()) { showOwner = true })
             if (hasImg && shownBody.isNotBlank()) {
-                var more by remember(p.id) { mutableStateOf(false) }
                 val short = shownBody.replace("\n", " ").trim().let { if (it.length > 24) it.take(24) + "..." else it }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(short, color = Color(0xFFD0D9EE), fontSize = 12.sp, style = sh, maxLines = 1)
                     Text("See more", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, style = sh,
                         modifier = Modifier.clickable { more = true }.padding(start = 6.dp, top = 4.dp, bottom = 4.dp))
                 }
+            }
+        }
+        Text("Expires in ${p.daysLeft} days", color = Color(0xFFFF4D4D), fontSize = 12.sp,
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.dp, bottom = if (lowBar) 8.dp else 74.dp).graphicsLayer { alpha = uiA })
                 if (more) {
                     val cx = androidx.compose.ui.platform.LocalContext.current
-                    FeedBodySheet(p.title, sub, shownBody, "Expires in ${p.daysLeft} days", onContact = {
+                    FeedBodySheet(p.title, if (p.loc.isBlank()) p.nick else p.nick + " \u2022 " + p.loc, shownBody, "Expires in ${p.daysLeft} days", onContact = {
                         jobOpenContact(cx, p.contact)
                         FeedRanker.bump(p.ownerUid, 3)
                         JobSocial.sendNotif(p.ownerUid, "contact", p.id, "contacted you about: ${p.title}")
                     }) { more = false }
                 }
-            }
-        }
-        Text("Expires in ${p.daysLeft} days", color = Color(0xFFFF4D4D), fontSize = 12.sp,
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.dp, bottom = if (lowBar) 8.dp else 74.dp).graphicsLayer { alpha = uiA })
     }
 }
 
@@ -906,15 +906,15 @@ private fun PostOptionsSheet(
 @Composable
 private fun FeedBodySheet(title: String, sub: String, body: String, expires: String, onContact: () -> Unit = {}, onClose: () -> Unit) {
     val uh = androidx.compose.ui.platform.LocalUriHandler.current
-    androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setWindowAnimations(0)
+    androidx.activity.compose.BackHandler(onBack = onClose)
+    run {
         val slide = remember { androidx.compose.animation.core.Animatable(1f) }
         androidx.compose.runtime.LaunchedEffect(Unit) {
             androidx.compose.runtime.withFrameNanos { }
             androidx.compose.runtime.withFrameNanos { }
             slide.animateTo(0f, androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
         }
-        Box(Modifier.fillMaxSize().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { onClose() }, contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { onClose() }, contentAlignment = Alignment.BottomCenter) {
         Box(Modifier.fillMaxWidth().graphicsLayer { translationY = slide.value * size.height }
             .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(Color.Black)
             .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { }) {
