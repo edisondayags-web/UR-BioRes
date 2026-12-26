@@ -136,7 +136,7 @@ internal object JobSocial {
                         val acc = u?.getString("username")?.removePrefix("@")?.takeIf { it.isNotBlank() } ?: u?.getString("nick")?.takeIf { it.isNotBlank() } ?: "this account"
                         sendNotif(parentUid, "reply", jobId, "replied to your comment on $acc", r.id)
                     }
-                    if (ownerUid != parentUid) sendNotif(ownerUid, "reply", jobId, "replied to a comment on your post", r.id)
+                    if (ownerUid != parentUid) sendNotif(ownerUid, "comment", jobId, "commented: $text", r.id)
                 }
             }
             .addOnFailureListener { onResult(null) }

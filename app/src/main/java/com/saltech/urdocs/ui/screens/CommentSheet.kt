@@ -241,6 +241,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
     val shakeX = remember { androidx.compose.animation.core.Animatable(0f) }
     var badFlash by remember { mutableStateOf(false) }
     var replyTo by remember { mutableStateOf<JobComment?>(null) }
+    var replyUid by remember { mutableStateOf("") }
     val follows = remember { mutableStateListOf<Pair<String, String>>() }
     val mentions = remember { androidx.compose.runtime.mutableStateMapOf<String, String>() }
     LaunchedEffect(Unit) {
@@ -299,7 +300,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
             return
         }
         val r = replyTo
-        JobSocial.addComment(jobId, ownerUid, postTitle, t, r?.id ?: "", r?.uid ?: "") { newId ->
+        JobSocial.addComment(jobId, ownerUid, postTitle, t, r?.id ?: "", if (r == null) "" else replyUid) { newId ->
             if (newId == null) {
                 Toast.makeText(ctx, "Failed to send luv", Toast.LENGTH_SHORT).show()
             } else {
@@ -393,7 +394,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                         LazyColumn(Modifier.weight(1f), state = listState) {
                             itemsIndexed(state.items) { i, c ->
                                 Column {
-                                    CStagger(i, settled) { CItem(c, false, jobId, { reportTarget = c }, { deleteTarget = c }) { replyTo = c } }
+                                    CStagger(i, settled) { CItem(c, false, jobId, { reportTarget = c }, { deleteTarget = c }) { replyTo = c; replyUid = c.uid } }
                                     if (c.replies.isNotEmpty()) {
                                         Row(
                                             Modifier.padding(start = 60.dp, bottom = 4.dp)
@@ -413,7 +414,7 @@ internal fun JobCommentSheet(state: JobCommentsState, jobId: String, ownerUid: S
                                             enter = expandVertically() + fadeIn(),
                                             exit = shrinkVertically() + fadeOut()
                                         ) {
-                                            Column { c.replies.forEach { r -> CItem(r, true, jobId, { reportTarget = r }, { deleteTarget = r }) { replyTo = c } } }
+                                            Column { c.replies.forEach { r -> CItem(r, true, jobId, { reportTarget = r }, { deleteTarget = r }) { replyTo = c; replyUid = r.uid } } }
                                         }
                                     }
                                 }
