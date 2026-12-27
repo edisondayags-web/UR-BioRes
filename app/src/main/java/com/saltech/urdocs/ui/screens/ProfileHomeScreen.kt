@@ -528,7 +528,7 @@ Box(
                     }
                 } else {
                     itemsIndexed(list.filter { (tab == 0) == it.imageUrl.isBlank() }, span = { _, p -> GridItemSpan(if (p.imageUrl.isBlank()) 3 else 2) }) { _, p ->
-                        val ix = list.indexOf(p); if (tab == 1) JwTile("me", p.id) { PhotoWithViews(p.imageUrl, modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { viewIndex = ix }) } else PfStag(if (ix < 6) 6 + ix else 0) { JwTile("me", p.id) { PfPostCard(p, badge = myBadge || user?.email.equals("edisondayags@gmail.com", ignoreCase = true), gold = user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) { viewIndex = ix } } }
+                        val ix = list.indexOf(p); if (tab == 1) JwTile("me", p.id) { PhotoWithViews(p.imageUrl, modifier = Modifier.fillMaxWidth().aspectRatio(0.75f).clip(RoundedCornerShape(8.dp)).clickable { viewIndex = ix }) } else PfStag(if (ix < 6) 6 + ix else 0) { JwTile("me", p.id) { PfPostCard(p, badge = myBadge || user?.email.equals("edisondayags@gmail.com", ignoreCase = true), gold = user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) { viewIndex = ix } } }
                     }
                 }
             }

@@ -294,7 +294,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                         repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
-                if (tab == 1) itemsIndexed(jobs.filter { it.imageUrl.isNotBlank() }.chunked(3)) { _, row -> Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { row.forEach { jp -> JwTile("$uid", jp.id, Modifier.weight(1f)) { PhotoWithViews(jp.imageUrl, modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { viewIndex = jobs.indexOf(jp) }) } }; repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } }
+                if (tab == 1) itemsIndexed(jobs.filter { it.imageUrl.isNotBlank() }.chunked(3)) { _, row -> Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { row.forEach { jp -> JwTile("$uid", jp.id, Modifier.weight(1f)) { PhotoWithViews(jp.imageUrl, modifier = Modifier.fillMaxWidth().aspectRatio(0.75f).clip(RoundedCornerShape(8.dp)).clickable { viewIndex = jobs.indexOf(jp) }) } }; repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } }
             }
         }
         if (collapsed) {
