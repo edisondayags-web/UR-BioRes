@@ -528,7 +528,7 @@ Box(
                     }
                 } else {
                     itemsIndexed(list.filter { (tab == 0) == it.imageUrl.isBlank() }, span = { _, p -> GridItemSpan(if (p.imageUrl.isBlank()) 3 else 2) }) { _, p ->
-                        val ix = list.indexOf(p); if (tab == 1) PhotoWithViews(p.imageUrl, modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { viewIndex = ix }) else PfStag(if (ix < 6) 6 + ix else 0) { PfPostCard(p, badge = myBadge || user?.email.equals("edisondayags@gmail.com", ignoreCase = true), gold = user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) { viewIndex = ix } }
+                        val ix = list.indexOf(p); if (tab == 1) JwTile("me", p.id) { PhotoWithViews(p.imageUrl, modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { viewIndex = ix }) } else PfStag(if (ix < 6) 6 + ix else 0) { JwTile("me", p.id) { PfPostCard(p, badge = myBadge || user?.email.equals("edisondayags@gmail.com", ignoreCase = true), gold = user?.email.equals("edisondayags@gmail.com", ignoreCase = true)) { viewIndex = ix } } }
                     }
                 }
             }
@@ -621,9 +621,11 @@ Box(
             )
         }
 
+        if (viewIndex < 0) JwButton("me", list.map { it.id }, gridState) { id -> tab = if (list.first { it.id == id }.imageUrl.isBlank()) 0 else 1 }
         if (viewIndex >= 0 && list.isNotEmpty()) {
             BackHandler { viewIndex = -1 }
             val pager = rememberPagerState(initialPage = viewIndex.coerceIn(0, list.lastIndex), pageCount = { list.size })
+            androidx.compose.runtime.LaunchedEffect(pager.currentPage) { list.getOrNull(pager.currentPage)?.let { Jw.last["me"] = it.id } }
             Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
                 VerticalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
                     JobCard(

@@ -289,12 +289,12 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                 itemsIndexed((if (tab == 0) jobs.filter { it.imageUrl.isBlank() } else emptyList()).chunked(2)) { ri, row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEachIndexed { ci, jp ->
-                            Box(Modifier.weight(1f)) { PfPostCard(jp, badge = ob, gold = rememberIsGold(uid)) { viewIndex = jobs.indexOf(jp) } }
+                            JwTile("$uid", jp.id, Modifier.weight(1f)) { PfPostCard(jp, badge = ob, gold = rememberIsGold(uid)) { viewIndex = jobs.indexOf(jp) } }
                         }
                         repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
-                if (tab == 1) itemsIndexed(jobs.filter { it.imageUrl.isNotBlank() }.chunked(3)) { _, row -> Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { row.forEach { jp -> PhotoWithViews(jp.imageUrl, modifier = Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { viewIndex = jobs.indexOf(jp) }) }; repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } }
+                if (tab == 1) itemsIndexed(jobs.filter { it.imageUrl.isNotBlank() }.chunked(3)) { _, row -> Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { row.forEach { jp -> JwTile("$uid", jp.id, Modifier.weight(1f)) { PhotoWithViews(jp.imageUrl, modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { viewIndex = jobs.indexOf(jp) }) } }; repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } }
             }
         }
         if (collapsed) {
@@ -352,9 +352,11 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
             }) { Text("Hold", color = Color(0xFFFF6B6B)) } },
             dismissButton = { androidx.compose.material3.TextButton(onClick = { showHold = false }) { Text("Cancel") } }
         )
+        if (viewIndex < 0) JwButton("$uid", jobs.map { it.id }, listState) { id -> tab = if (jobs.first { it.id == id }.imageUrl.isBlank()) 0 else 1 }
         if (viewIndex >= 0 && jobs.isNotEmpty()) {
             BackHandler { viewIndex = -1 }
             val pager = rememberPagerState(initialPage = viewIndex.coerceIn(0, jobs.lastIndex), pageCount = { jobs.size })
+            androidx.compose.runtime.LaunchedEffect(pager.currentPage) { jobs.getOrNull(pager.currentPage)?.let { Jw.last["$uid"] = it.id } }
             Box(Modifier.fillMaxSize().background(Color(0xFF030A1E))) {
                 VerticalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
                     JobCard(jobs[page], onCreate = {}, lowBar = true, onDeleted = { id -> jobs = jobs.filter { it.id != id }; viewIndex = -1 })
