@@ -294,7 +294,7 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                         repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
-                if (tab == 1) itemsIndexed(jobs.filter { it.imageUrl.isNotBlank() }.chunked(3)) { _, row -> Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { row.forEach { jp -> coil.compose.AsyncImage(model = jp.imageUrl, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { viewIndex = jobs.indexOf(jp) }) }; repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } }
+                if (tab == 1) itemsIndexed(jobs.filter { it.imageUrl.isNotBlank() }.chunked(3)) { _, row -> Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { row.forEach { jp -> PhotoWithViews(jp.imageUrl, modifier = Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { viewIndex = jobs.indexOf(jp) }) }; repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } }
             }
         }
         if (collapsed) {
