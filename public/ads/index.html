@@ -10,7 +10,7 @@ button{width:100%;padding:15px;margin-top:12px;border-radius:30px;border:1px sol
 button.w{background:#f4f4f4;color:#000}a{color:#fff;cursor:pointer}
 .r{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:14px}
 .t{display:flex;margin-top:14px}.t div{flex:1;padding:10px;border-bottom:1px solid #333;text-align:center}.t div:first-child{border-bottom:2px solid #fff}
-#ai{position:fixed;right:18px;bottom:18px;width:auto;padding:13px 20px;background:#fff;color:#000}
+#ai{z-index:10;position:fixed;right:18px;bottom:18px;width:auto;padding:13px 20px;background:#fff;color:#000}
 @media(min-width:900px){#login{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}main{max-width:1000px}}
 </style></head><body>
 <svg id="bg" viewBox="0 0 100 90"><path id="st" fill="#fff" d="M14 30L26 20H56L50 29H28L25 33L52 46V62L40 72H4L12 63H38L41 59L14 46ZM54 20H94L86 29H76V66L65 76V29H47Z"/></svg>
@@ -58,4 +58,4 @@ $('go').onclick=()=>a.signInWithPopup(new firebase.auth.GoogleAuthProvider()).ca
 $('out').onclick=()=>a.signOut();
 a.onAuthStateChanged(u=>{$('login').style.display=u?'none':'';$('home').hidden=!u;if(u)$('who').textContent=u.email});
 }catch(e){say('Hindi pa konektado ang Firebase.')}
-</script></body></html>
+</script><script src="/ads/home.js"></script></body></html>
