@@ -56,3 +56,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #app .card{margin-top:30px;padding:28px}
 #main{padding-bottom:160px}
 </style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>
+#app #body{display:block;position:relative}
+#app #side{display:none}
+#app.menu #side{display:flex;flex-direction:column;position:absolute;top:0;left:0;bottom:0;width:55%;background:#0d0d0d;border-right:1px solid #333;z-index:20}
+#app #top>span:first-child{font-size:30px;padding:4px 10px;cursor:pointer}
+</style>`);
+document.getElementById('app').addEventListener('click',e=>{
+const a=document.getElementById('app');
+if(e.target.closest('#top>span:first-child'))a.classList.toggle('menu');else a.classList.remove('menu');
+});
