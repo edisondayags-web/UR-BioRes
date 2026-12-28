@@ -49,3 +49,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #app h1{font-size:46px;line-height:1.2;margin:20px 0 8px}#app h2{font-size:32px;margin:10px 0}
 #app .two{grid-template-columns:1fr}}
 </style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>
+#app .two{display:grid;grid-template-columns:1fr;gap:80px}
+#app .two>.c{min-height:80vh}
+#app .two .row>div{width:100%!important;background:#101010;border:1px solid #262626;border-radius:14px;padding:24px;margin-bottom:20px}
+#app .card{margin-top:30px;padding:28px}
+#main{padding-bottom:160px}
+</style>`);
