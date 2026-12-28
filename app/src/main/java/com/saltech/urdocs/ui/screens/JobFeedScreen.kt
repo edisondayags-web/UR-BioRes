@@ -796,6 +796,7 @@ fun JobFeedScreen(onBack: () -> Unit, onCreate: () -> Unit, onChat: () -> Unit, 
         PullRing({ pullPx }, { refreshing }, refreshThresholdPx, Modifier.align(Alignment.TopCenter).padding(top = 48.dp))
         androidx.compose.runtime.LaunchedEffect(SearchTrigger.pending) { if (SearchTrigger.pending) { showSearch = true; SearchTrigger.pending = false } }
         val barA by androidx.compose.animation.core.animateFloatAsState(if (TopViewIntro.active && !TopViewIntro.barOn) 0f else 1f, androidx.compose.animation.core.tween<Float>(700), label = "bar")
+        TopViewIntroOverlay()
         if (!FeedUi.clear) AppBottomBar(selected = "home", transparent = true, onProfile = onProfile, modifier = Modifier.align(Alignment.BottomCenter).graphicsLayer { alpha = barA }, onChat = onChat, onPost = onPost, onInbox = onInbox)
         androidx.compose.animation.AnimatedVisibility(
             visible = showSearch,

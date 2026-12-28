@@ -159,7 +159,7 @@ internal fun TopViewIntroOverlay() {
         }
         LaunchedEffect(ad) {
             if (ad != null) {
-                kotlinx.coroutines.delay(4000)
+                kotlinx.coroutines.delay(3000)
                 TopViewIntro.barOn = true
                 showSkip = true
             }
@@ -173,7 +173,7 @@ internal fun TopViewIntroOverlay() {
                 enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween<Float>(600))
             ) {
                 androidx.compose.material3.Text(
-                    "Skip ad",
+                    "Skip ad \u00b7 TEST",
                     color = androidx.compose.ui.graphics.Color.White,
                     fontSize = 14.sp,
                     modifier = Modifier.statusBarsPadding().padding(12.dp)
