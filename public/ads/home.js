@@ -42,3 +42,10 @@ save();draw()};
 el.oninput=e=>{if(e.target.id=='q'){q=e.target.value;document.getElementById('list').innerHTML=list()}};
 firebase.auth().onAuthStateChanged(u=>{user=u;el.hidden=!u;if(!u)return;try{ads=JSON.parse(localStorage.getItem(key())||'[]')}catch(e){ads=[]}view=ads.length?'camp':'over';draw()});
 })();
+document.head.insertAdjacentHTML('beforeend',`<style>
+#app{display:flex;flex-direction:column}#app[hidden]{display:none}#body{flex:1}
+@media(orientation:portrait) and (min-width:900px){
+#app{font-size:21px}#app button,#app input{font-size:20px;padding:14px 26px}
+#app h1{font-size:46px;line-height:1.2;margin:20px 0 8px}#app h2{font-size:32px;margin:10px 0}
+#app .two{grid-template-columns:1fr}}
+</style>`);
