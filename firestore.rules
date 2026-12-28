@@ -110,6 +110,11 @@ service cloud.firestore {
       }
     }
 
+    match /test_ads/{adId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /jobs/{jobId} {
       allow read: if true;
 
