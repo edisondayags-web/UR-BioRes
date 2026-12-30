@@ -13,6 +13,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -60,22 +62,37 @@ internal fun TopViewIntroOverlay() {
                 update = { if (ready && TopViewIntro.splashDone && !it.isPlaying) it.start() },
                 modifier = Modifier.align(Alignment.Center).fillMaxWidth())
         }
+        if (!ui) Text("UR JobRes", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+            modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp))
         if (ui) {
+            val brand = doc?.getString("name") ?: ""
+            var logo by remember { mutableStateOf<ImageBitmap?>(null) }
+            LaunchedEffect(doc) {
+                doc?.getString("logo")?.let { u -> logo = withContext(Dispatchers.IO) {
+                    runCatching { java.net.URL(u).openStream().use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
+                } }
+            }
+            Box(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 170.dp).size(48.dp)
+                .background(Color.Black, CircleShape), contentAlignment = Alignment.Center) {
+                val img = logo
+                if (img != null) Image(img, brand, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+                else Text(brand.take(1), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            }
             Text("Skip ad", color = Color.White,
                 modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp)
                     .background(Color(0x99000000), RoundedCornerShape(16.dp))
                     .clickable { TopViewIntro.active = false }
                     .padding(horizontal = 14.dp, vertical = 8.dp))
             Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, bottom = 100.dp)) {
-                Text(doc?.getString("name") ?: "", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                .padding(start = 16.dp, end = 72.dp, bottom = 100.dp)) {
+                Text(brand + if (doc?.getBoolean("verified") == true) "  ✓" else "", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Text(doc?.getString("text") ?: "", color = Color.White)
                 Text("Sponsored", color = Color.LightGray, fontSize = 11.sp)
                 Button({
                     doc?.getString("link")?.let {
                         runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
                     }
-                }, Modifier.fillMaxWidth(0.82f), shape = RoundedCornerShape(8.dp),
+                }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFE2C55), contentColor = Color.White)) {
                     Text(doc?.getString("button") ?: "Learn more")
                 }
