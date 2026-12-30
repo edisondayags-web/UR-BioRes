@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -47,7 +48,8 @@ internal fun TopViewIntroOverlay() {
     }
     BackHandler { TopViewIntro.active = false }
 
-    Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { detectTapGestures { } }) {
+    Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { detectTapGestures { } }
+        .pointerInput(Unit) { var dy = 0f; detectVerticalDragGestures(onDragStart = { dy = 0f }) { _, d -> dy += d; if (dy < -120f) TopViewIntro.active = false } }) {
         doc?.getString("video")?.let { url ->
             androidx.compose.ui.viewinterop.AndroidView(
                 factory = { c -> android.widget.VideoView(c).apply {
@@ -73,10 +75,11 @@ internal fun TopViewIntroOverlay() {
                     doc?.getString("link")?.let {
                         runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
                     }
-                }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp),
+                }, Modifier.fillMaxWidth(0.82f), shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFE2C55), contentColor = Color.White)) {
                     Text(doc?.getString("button") ?: "Learn more")
                 }
+                Text("︿  Swipe up to skip", color = Color.White, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp))
             }
         }
     }
