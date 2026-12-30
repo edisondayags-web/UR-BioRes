@@ -72,7 +72,19 @@ internal fun TopViewIntroOverlay() {
                     runCatching { java.net.URL(u).openStream().use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
                 } }
             }
-            Box(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 170.dp).size(48.dp)
+            Column(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 100.dp).width(48.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf("♥" to "likes", "💬" to "comments", "🔖" to "saves", "➦" to "shares").forEach { (icon, key) ->
+                    Column(Modifier.clickable {
+                        if (key == "shares") runCatching { ctx.startActivity(Intent.createChooser(
+                            Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, doc?.getString("link") ?: ""), "Share")) }
+                    }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(icon, color = Color.White, fontSize = 28.sp)
+                        Text("${doc?.getLong(key) ?: 0}", color = Color.White, fontSize = 12.sp)
+                    }
+                }
+            }
+            Box(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 360.dp).size(48.dp)
                 .background(Color.Black, CircleShape), contentAlignment = Alignment.Center) {
                 val img = logo
                 if (img != null) Image(img, brand, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
