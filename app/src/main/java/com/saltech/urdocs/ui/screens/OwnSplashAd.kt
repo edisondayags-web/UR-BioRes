@@ -29,26 +29,18 @@ internal fun TopViewIntroOverlay() {
     if (!TopViewIntro.active) return
     val ctx = LocalContext.current
     var doc by remember { mutableStateOf<DocumentSnapshot?>(null) }
-    var pic by remember { mutableStateOf<ImageBitmap?>(null) }
+    var ready by remember { mutableStateOf(false) }
     var ui by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         FirebaseFirestore.getInstance().collection("test_ads").limit(1).get()
             .addOnSuccessListener { doc = it.documents.firstOrNull() }
     }
-    LaunchedEffect(doc) {
-        val url = doc?.getString("image") ?: return@LaunchedEffect
-        pic = withContext(Dispatchers.IO) {
-            runCatching {
-                java.net.URL(url).openStream().use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
-            }.getOrNull()
-        }
-    }
     LaunchedEffect(TopViewIntro.splashDone) {
         if (!TopViewIntro.splashDone) return@LaunchedEffect
         var n = 0
-        while (pic == null && n++ < 30) delay(100)
-        if (pic == null) { TopViewIntro.active = false; return@LaunchedEffect }
+        while (!ready && n++ < 50) delay(100)
+        if (!ready) { TopViewIntro.active = false; return@LaunchedEffect }
         delay(3000)
         TopViewIntro.barOn = true
         ui = true
@@ -56,7 +48,16 @@ internal fun TopViewIntroOverlay() {
     BackHandler { TopViewIntro.active = false }
 
     Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { detectTapGestures { } }) {
-        pic?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+        doc?.getString("video")?.let { url ->
+            androidx.compose.ui.viewinterop.AndroidView(
+                factory = { c -> android.widget.VideoView(c).apply {
+                    setOnPreparedListener { it.isLooping = true; ready = true }
+                    setOnErrorListener { _, _, _ -> TopViewIntro.active = false; true }
+                    setVideoURI(Uri.parse(url))
+                } },
+                update = { if (ready && TopViewIntro.splashDone && !it.isPlaying) it.start() },
+                modifier = Modifier.align(Alignment.Center).fillMaxWidth())
+        }
         if (ui) {
             Text("Skip ad", color = Color.White,
                 modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp)
