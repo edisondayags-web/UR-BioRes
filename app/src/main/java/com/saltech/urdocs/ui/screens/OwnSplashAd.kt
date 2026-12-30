@@ -1,5 +1,8 @@
 package com.saltech.urdocs.ui.screens
 
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.Icons
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -72,17 +75,18 @@ internal fun TopViewIntroOverlay() {
                     runCatching { java.net.URL(u).openStream().use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
                 } }
             }
-            Column(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 100.dp).width(48.dp),
+            Column(Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 100.dp).width(64.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf("♥" to "likes", "💬" to "comments", "🔖" to "saves", "➦" to "shares").forEach { (icon, key) ->
-                    Column(Modifier.clickable {
-                        if (key == "shares") runCatching { ctx.startActivity(Intent.createChooser(
-                            Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, doc?.getString("link") ?: ""), "Share")) }
-                    }, horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(icon, color = Color.White, fontSize = 28.sp)
-                        Text("${doc?.getLong(key) ?: 0}", color = Color.White, fontSize = 12.sp)
-                    }
+                var liked by remember { mutableStateOf(false) }
+                var fav by remember { mutableStateOf(false) }
+                val likes = (doc?.getLong("likes") ?: 0) + if (liked) 1 else 0
+                FeedAction(Icons.Filled.Favorite, if (likes > 0) "$likes" else "Like", if (liked) Color(0xFFFF3040) else Color.White, index = 0) { liked = !liked }
+                FeedAction(TikBubble, "Comment", index = 1) { }
+                FeedAction(TikShare, "Share", index = 2) {
+                    runCatching { ctx.startActivity(Intent.createChooser(
+                        Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, doc?.getString("link") ?: ""), "Share")) }
                 }
+                FeedAction(Icons.Filled.Bookmark, "Favorite", if (fav) Color(0xFFFFC107) else Color.White, index = 3) { fav = !fav }
             }
             Box(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 360.dp).size(48.dp)
                 .background(Color.Black, CircleShape), contentAlignment = Alignment.Center) {
@@ -97,7 +101,10 @@ internal fun TopViewIntroOverlay() {
                     .padding(horizontal = 14.dp, vertical = 8.dp))
             Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()
                 .padding(start = 16.dp, end = 72.dp, bottom = 100.dp)) {
-                Text(brand + if (doc?.getBoolean("verified") == true) "  ✓" else "", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(brand + " ", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    if (doc?.getBoolean("verified") == true) VerifiedBadge(18.dp, gold = rememberIsGold(doc?.getString("ownerUid") ?: ""))
+                }
                 Text(doc?.getString("text") ?: "", color = Color.White)
                 Text("Sponsored", color = Color.LightGray, fontSize = 11.sp)
                 Button({

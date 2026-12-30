@@ -313,7 +313,7 @@ private fun JobCenterMsg(t: String) {
 }
 
 @Composable
-private fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.White, scale: Float = 1f, index: Int = 0, outlined: Boolean = false, mirror: Boolean = false, divider: Boolean = false, onClick: () -> Unit) {
+internal fun FeedAction(icon: ImageVector, label: String, tint: Color = Color.White, scale: Float = 1f, index: Int = 0, outlined: Boolean = false, mirror: Boolean = false, divider: Boolean = false, onClick: () -> Unit) {
     var taps by remember { mutableStateOf(0) }
     val color by androidx.compose.runtime.rememberUpdatedState(tint)
     val pop = remember { androidx.compose.animation.core.Animatable(1f) }
@@ -1103,6 +1103,6 @@ private fun tikIcon(d: String): ImageVector =
             fill = androidx.compose.ui.graphics.SolidColor(Color.Black)
         ).build()
 
-private val TikBubble = tikIcon("M12 3C6.5 3 2 6.6 2 11c0 4.2 4 7.6 9 8v3c6-2.5 11-6 11-11 0-4.4-4.5-8-10-8zM5.6 11a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM10.6 11a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM15.6 11a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0z")
+internal val TikBubble = tikIcon("M12 3C6.5 3 2 6.6 2 11c0 4.2 4 7.6 9 8v3c6-2.5 11-6 11-11 0-4.4-4.5-8-10-8zM5.6 11a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM10.6 11a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM15.6 11a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0z")
 
-private val TikShare = tikIcon("M13 3l10 8.5L13 20v-5c-6 0-9 2-11 6 0-7 3-12.5 11-13z")
+internal val TikShare = tikIcon("M13 3l10 8.5L13 20v-5c-6 0-9 2-11 6 0-7 3-12.5 11-13z")
