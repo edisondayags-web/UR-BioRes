@@ -21,7 +21,7 @@ fun showSplashIntro(act: ComponentActivity) {
     val root = act.window.decorView as ViewGroup
     val v = ComposeView(act)
     v.setOnTouchListener { _, _ -> true }
-    v.setContent { SplashIntro { v.post { root.removeView(v) } } }
+    v.setContent { SplashIntro { TopViewIntro.splashDone = true; v.post { root.removeView(v) } } }
     root.addView(v, ViewGroup.LayoutParams(-1, -1))
 }
 

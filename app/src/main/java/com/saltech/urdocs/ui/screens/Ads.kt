@@ -132,59 +132,7 @@ internal fun FeedNativeAd(onSkip: suspend () -> Unit = {}) {
 internal object TopViewIntro {
     var active by mutableStateOf(false)
     var barOn by mutableStateOf(false)
-}
-
-@Composable
-internal fun TopViewIntroOverlay() {
-    if (TopViewIntro.active) {
-        val ctx = LocalContext.current
-        var ad by remember { mutableStateOf<NativeAd?>(null) }
-        var showSkip by remember { mutableStateOf(false) }
-        DisposableEffect(Unit) {
-            AdLoader.Builder(ctx, Ads.NATIVE_ID)
-                .forNativeAd { a -> ad = a }
-                .withAdListener(object : AdListener() {
-                    override fun onAdFailedToLoad(e: LoadAdError) {
-                        android.util.Log.e("UR_ADS", "TopView failed: " + e.code + " " + e.message)
-                        TopViewIntro.active = false
-                    }
-                })
-                .withNativeAdOptions(NativeAdOptions.Builder().setVideoOptions(VideoOptions.Builder().setStartMuted(false).build()).build())
-                .build().loadAd(AdRequest.Builder().build())
-            onDispose { ad?.destroy() }
-        }
-        LaunchedEffect(Unit) {
-            kotlinx.coroutines.delay(3000)
-            if (ad == null) TopViewIntro.active = false
-        }
-        LaunchedEffect(ad) {
-            if (ad != null) {
-                kotlinx.coroutines.delay(3000)
-                TopViewIntro.barOn = true
-                showSkip = true
-            }
-        }
-        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black).pointerInput(Unit) { detectTapGestures { } }) {
-            val a = ad
-            if (a != null) AndroidView(factory = { buildFullNativeView(it, a, 40) }, modifier = Modifier.fillMaxSize())
-            androidx.compose.animation.AnimatedVisibility(
-                visible = showSkip,
-                modifier = Modifier.align(Alignment.TopEnd),
-                enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween<Float>(600))
-            ) {
-                androidx.compose.material3.Text(
-                    "Skip ad \u00b7 TEST",
-                    color = androidx.compose.ui.graphics.Color.White,
-                    fontSize = 14.sp,
-                    modifier = Modifier.statusBarsPadding().padding(12.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(androidx.compose.ui.graphics.Color(0x99000000))
-                        .clickable { TopViewIntro.active = false; TopViewIntro.barOn = true }
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                )
-            }
-        }
-    }
+    var splashDone by mutableStateOf(false)
 }
 
 internal object AdCache {
