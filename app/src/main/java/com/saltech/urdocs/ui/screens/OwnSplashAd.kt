@@ -38,6 +38,9 @@ internal fun TopViewIntroOverlay() {
     var ready by remember { mutableStateOf(false) }
     var ui by remember { mutableStateOf(false) }
 
+    var shownAt by remember { mutableStateOf(0L) }
+    fun bump(field: String, n: Long) { doc?.reference?.update(field, com.google.firebase.firestore.FieldValue.increment(n)) }
+    DisposableEffect(Unit) { onDispose { if (shownAt > 0) bump("seconds", (System.currentTimeMillis() - shownAt) / 1000) } }
     var slot by remember { mutableStateOf("") }
     val seen = remember { ctx.getSharedPreferences("topview", 0) }
     LaunchedEffect(Unit) {
@@ -67,6 +70,8 @@ internal fun TopViewIntroOverlay() {
         while (!ready && n++ < 50) delay(100)
         if (!ready) { TopViewIntro.active = false; return@LaunchedEffect }
         seen.edit().putBoolean(slot, true).apply()
+        shownAt = System.currentTimeMillis()
+        bump("views", 1)
         delay(3000)
         TopViewIntro.barOn = true
         ui = true
@@ -148,9 +153,9 @@ internal fun TopViewIntroOverlay() {
                     Text(brand + " ", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.clickable(enabled = owner.isNotBlank()) { showProfile = true })
                     if (doc?.getBoolean("verified") == true) VerifiedBadge(18.dp, gold = rememberIsGold(doc?.getString("ownerUid") ?: ""))
                 }
-                Text(doc?.getString("text") ?: "", color = Color.White, modifier = Modifier.clickable { doc?.getString("link")?.let { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) } } })
+                Text(doc?.getString("text") ?: "", color = Color.White, modifier = Modifier.clickable { bump("clicks", 1); doc?.getString("link")?.let { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) } } })
                 Text("Sponsored", color = Color.LightGray, fontSize = 11.sp)
-                Button({
+                Button({ bump("clicks", 1)
                     doc?.getString("link")?.let {
                         runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
                     }
