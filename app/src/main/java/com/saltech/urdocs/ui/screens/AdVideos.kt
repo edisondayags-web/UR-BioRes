@@ -30,7 +30,7 @@ internal fun AdVideosSection(uid: String) {
         FirebaseFirestore.getInstance().collection("test_ads").whereEqualTo("ownerUid", uid).get()
             .addOnSuccessListener { r ->
                 val min = System.currentTimeMillis() - 20L * 24 * 3600000
-                list = r.documents.filter { (it.getTimestamp("createdAt")?.toDate()?.time ?: Long.MAX_VALUE) > min }
+                list = r.documents.filter { (it.getTimestamp("createdAt")?.toDate()?.time ?: Long.MAX_VALUE) > min && (it.getString("status") ?: "approved") == "approved" }
             }
             .addOnFailureListener { list = emptyList() }
     }

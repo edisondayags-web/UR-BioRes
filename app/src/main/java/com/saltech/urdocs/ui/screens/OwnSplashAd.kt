@@ -50,7 +50,7 @@ internal fun TopViewIntroOverlay() {
                 val now = System.currentTimeMillis()
                 var end = 0L
                 var pick: DocumentSnapshot? = null
-                r.documents.filter { it.id != "ad1" && it.getTimestamp("createdAt") != null }
+                r.documents.filter { it.id != "ad1" && it.getTimestamp("createdAt") != null && (it.getString("status") ?: "approved") == "approved" }
                     .sortedBy { it.getTimestamp("createdAt")!!.toDate().time }
                     .forEach {
                         val start = maxOf(it.getTimestamp("createdAt")!!.toDate().time, end)
