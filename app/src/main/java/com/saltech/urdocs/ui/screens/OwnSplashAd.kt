@@ -59,7 +59,7 @@ internal fun TopViewIntroOverlay() {
                     }
                 val chosen = pick ?: r.documents.firstOrNull { it.id == "ad1" }
                 val key = pick?.id ?: ("house_" + now / len)
-                if (chosen == null || seen.getBoolean(key, false)) TopViewIntro.active = false
+                if (chosen == null) TopViewIntro.active = false
                 else { slot = key; doc = chosen }
             }
             .addOnFailureListener { TopViewIntro.active = false }
