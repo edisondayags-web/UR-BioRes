@@ -38,15 +38,35 @@ internal fun TopViewIntroOverlay() {
     var ready by remember { mutableStateOf(false) }
     var ui by remember { mutableStateOf(false) }
 
+    var slot by remember { mutableStateOf("") }
+    val seen = remember { ctx.getSharedPreferences("topview", 0) }
     LaunchedEffect(Unit) {
-        FirebaseFirestore.getInstance().collection("test_ads").limit(1).get()
-            .addOnSuccessListener { doc = it.documents.firstOrNull() }
+        FirebaseFirestore.getInstance().collection("test_ads").get()
+            .addOnSuccessListener { r ->
+                val len = 30 * 3600000L
+                val now = System.currentTimeMillis()
+                var end = 0L
+                var pick: DocumentSnapshot? = null
+                r.documents.filter { it.id != "ad1" && it.getTimestamp("createdAt") != null }
+                    .sortedBy { it.getTimestamp("createdAt")!!.toDate().time }
+                    .forEach {
+                        val start = maxOf(it.getTimestamp("createdAt")!!.toDate().time, end)
+                        end = start + len
+                        if (now >= start && now < end) pick = it
+                    }
+                val chosen = pick ?: r.documents.firstOrNull { it.id == "ad1" }
+                val key = pick?.id ?: ("house_" + now / len)
+                if (chosen == null || seen.getBoolean(key, false)) TopViewIntro.active = false
+                else { slot = key; doc = chosen }
+            }
+            .addOnFailureListener { TopViewIntro.active = false }
     }
     LaunchedEffect(TopViewIntro.splashDone) {
         if (!TopViewIntro.splashDone) return@LaunchedEffect
         var n = 0
         while (!ready && n++ < 50) delay(100)
         if (!ready) { TopViewIntro.active = false; return@LaunchedEffect }
+        seen.edit().putBoolean(slot, true).apply()
         delay(3000)
         TopViewIntro.barOn = true
         ui = true
