@@ -70,7 +70,8 @@ fun PendingScreen(
     var ask by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var declineUid by remember { mutableStateOf("") }
     var why by remember { mutableStateOf("") }
-    val total = badges.size + jobs.size
+    val ads = rememberPendingAds()
+    val total = badges.size + jobs.size + ads.size
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.fillMaxSize().background(PdBg).statusBarsPadding().padding(horizontal = 12.dp)) {
@@ -96,13 +97,15 @@ fun PendingScreen(
             Row(Modifier.fillMaxWidth().background(PdCard, RoundedCornerShape(14.dp)).border(1.dp, PdLine, RoundedCornerShape(14.dp)).padding(4.dp)) {
                 PdTab("Badge requests", badges.size, tab == 0) { tab = 0 }
                 PdTab("Pending jobs", jobs.size, tab == 1) { tab = 1 }
+                PdTab("Pending ads", ads.size, tab == 2) { tab = 2 }
             }
-            Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            if (tab != 2) Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(if (tab == 0) "BADGE REQUESTS" else "PENDING JOB POSTS", color = PdDim, fontSize = 12.sp, fontFamily = FontFamily.Monospace, letterSpacing = 2.sp)
                 Text("${if (tab == 0) badges.size else jobs.size} pending", color = PdDim, fontSize = 13.sp)
             }
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-                if (tab == 0) {
+                if (tab == 2) item { AdsPendingTab() }
+                else if (tab == 0) {
                     if (badges.isEmpty()) item { Text("No badge requests.", color = PdDim) }
                     items(badges, key = { "b" + it.first }) { (id, d) ->
                         var nick by remember(id) { mutableStateOf("") }
