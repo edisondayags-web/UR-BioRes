@@ -19,29 +19,37 @@ const save=()=>{try{localStorage.setItem(key(),JSON.stringify(ads))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const btn=(a,t,c)=>`<button data-a="${a}" class="${c||''}">${t}</button>`;
 function over(){return `<div class="two"><div class="c"><h1>Welcome to SALTECH Ads Manager</h1><h2 class="g">Create your first ad</h2>
-<p class="g">${ads.length?'You have '+ads.length+' test ads.':'You have no campaigns yet. Get started in just a few minutes.'}</p>${btn('new','+ Create Ad','w')}
+<p class="g">${ads.length?'You have '+ads.length+' ads.':'You have no campaigns yet. Get started in just a few minutes.'}</p>${btn('new','+ Create Ad','w')}
 <div class="row" style="justify-content:center;margin-top:30px">${[['Choose your goal','Select what you want to achieve.'],['Set budget and audience','Decide how much to spend and who to reach.'],['Publish your ad','Review and launch your ad.']].map((s,i)=>`<div style="width:180px"><h2>${i+1}</h2><b>${s[0]}</b><p class="g">${s[1]}</p></div>`).join('')}</div></div>
 <div class="card"><b>What your ad will look like</b><p class="g">This is a preview of how your ad will appear to your audience.</p><div class="card c"><div class="g" style="padding:90px 0;background:#1a1a1a;border-radius:10px">Your ad image or video will appear here.</div><p class="card">Your button &rarr;</p></div><p class="g">Preview updates as you create your ad.</p></div></div>`}
-function list(){const r=ads.map((a,i)=>[a,i]).filter(([a])=>(filter=='All'||a[2]==filter)&&a[0].toLowerCase().includes(q.toLowerCase()));
-return r.map(([a,i])=>`<div class="card ad"><div class="ph">TEST</div>
-<div class="info"><b>${esc(a[0])}</b><span class="badge ${a[2]}">${a[2]=='Pending'?'Pending review':a[2]}</span><div class="g">${esc(a[1])}</div></div>
-<div class="stats">${[['Views',a[3]?a[3].toLocaleString():'—'],['Clicks',a[4]?a[4].toLocaleString():'—'],['Spend','$'+a[5].toFixed(2)]].map(x=>`<div class="st"><b>${x[1]}</b><span class="g">${x[0]}</span></div>`).join('')}</div>
-<div class="act"><span class="gr">Budget $${a[6].toFixed(2)} / day</span>${a[2]=='Pending'?'':btn('t'+i,a[2]=='Active'?'ON':'OFF',a[2]=='Active'?'on':'')}${btn('x','View')}${btn('x','Edit')}${btn('x','···')}</div></div>`).join('')||'<p class="g">No ads here.</p>'}
-function camp(){return `<div class="row"><div class="gr"><h1>Your Ads</h1><p class="g">${ads.length} ads (TEST)</p></div>${btn('new','+ Create Ad','w')}</div>
+const ST={approved:'Active',pending:'Pending',paused:'Paused',changes:'Changes',rejected:'Rejected'};
+const stat=a=>ST[a.status]||'Active';
+function list(){const r=ads.map((a,i)=>[a,i]).filter(([a])=>(filter=='All'||stat(a)==filter)&&(a.text||'').toLowerCase().includes(q.toLowerCase()));
+return r.map(([a,i])=>{const v=a.views||0,c=a.clicks||0,s=stat(a);return `<div class="card ad"><div class="ph">AD</div>
+<div class="info"><b>${esc(a.text||'Untitled ad')}</b><span class="badge ${s}">${s=='Pending'?'Pending review':s=='Changes'?'Changes requested':s}</span><div class="g">${esc(a.objective||'')}</div>${s=='Changes'&&a.note?`<div style="color:#ffb300">${esc(a.note)}</div>`:''}</div>
+<div class="stats">${[['Views',v],['Clicks',c],['CTR',v?(c*100/v).toFixed(1)+'%':'—']].map(x=>`<div class="st"><b>${x[1]}</b><span class="g">${x[0]}</span></div>`).join('')}</div>
+<div class="act"><span class="gr">Budget ${esc(a.budget||'—')} (test)</span>${btn('v'+i,'View')}${btn('e'+i,'Edit')}</div></div>`}).join('')||'<p class="g">No ads here.</p>'}
+async function edit(a){const text=prompt('Caption',a.text||'');if(text===null)return;const button=prompt('Button text',a.button||'');if(button===null)return;const link=prompt('Link (https://...)',a.link||'');if(link===null)return;
+if(!/^https:\/\//.test(link))return alert('Link must start with https://');
+const d={text:text.trim(),button:button.trim()||'Learn more',link:link.trim()};
+try{try{await a.ref.update(d)}catch(e){if(e.code!=='permission-denied')throw e;await a.ref.update({...d,status:'pending'});alert('Saved. Your ad is waiting for review again.')}}catch(e){alert(e.message)}}
+function camp(){return `<div class="row"><div class="gr"><h1>Your Ads</h1><p class="g">${ads.length} ads</p></div>${btn('new','+ Create Ad','w')}</div>
 <div class="row"><input id="q" type="text" placeholder="Search your ads..." value="${esc(q)}">${['All','Active','Paused','Pending'].map(f=>btn('f'+f,f,f==filter?'on':'')).join('')}</div><div id="list">${list()}</div>
-<p>${btn('clear','Delete test ads')}</p>`}
+`}
 function draw(){const n=user.displayName||user.email,i=n.slice(0,2).toUpperCase();
 el.innerHTML=`<div id="top"><span>&#9776;</span><b style="letter-spacing:4px">ST SALTECH</b><span class="gr"></span><span class="g">Help</span><span>${esc(i)} ${esc(n)}<br><span class="g">Advertiser</span></span>${btn('out','Log out')}</div>
 <div id="body"><div id="side">${btn('over','Overview',view=='over'?'on':'')}${btn('camp','Campaigns',view=='camp'?'on':'')}${btn('x','Billing')}${btn('x','Settings')}</div><div id="main">${view=='over'?over():camp()}</div></div>`}
 el.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
 if(a=='x')return;if(a=='out')return firebase.auth().signOut();
-if(a=='new'){ads.push([...S[ads.length%3]]);view='camp';filter='All';q=''}
-else if(a=='clear'){ads=[];view='over'}
-else if(a[0]=='t'){const x=ads[a.slice(1)];x[2]=x[2]=='Active'?'Paused':'Active'}
-else if(a[0]=='f')filter=a.slice(1);else view=a;
-save();draw()};
+if(/^v\d+$/.test(a))return window.open(ads[a.slice(1)].video,'_blank');
+if(/^e\d+$/.test(a))return edit(ads[a.slice(1)]);
+if(a[0]=='f')filter=a.slice(1);else view=a;
+draw()};
 el.oninput=e=>{if(e.target.id=='q'){q=e.target.value;document.getElementById('list').innerHTML=list()}};
-firebase.auth().onAuthStateChanged(u=>{user=u;el.hidden=!u;if(!u)return;try{ads=JSON.parse(localStorage.getItem(key())||'[]')}catch(e){ads=[]}view=ads.length?'camp':'over';draw()});
+let stop;
+firebase.auth().onAuthStateChanged(u=>{user=u;el.hidden=!u;if(stop){stop();stop=null}ads=[];if(!u)return;view='over';draw();
+const go=()=>{if(user!==u)return;if(!firebase.firestore)return setTimeout(go,300);
+stop=firebase.firestore().collection('test_ads').where('ownerUid','==',u.uid).onSnapshot(r=>{ads=r.docs.map(d=>({...d.data(),ref:d.ref}));draw()},e=>alert(e.message))};go()});
 })();
 document.head.insertAdjacentHTML('beforeend',`<style>
 #app[hidden]{display:none}

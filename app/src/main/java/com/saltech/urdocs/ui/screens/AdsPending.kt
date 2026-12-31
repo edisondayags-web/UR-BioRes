@@ -217,7 +217,7 @@ private fun AdReview(d: DocumentSnapshot, onBack: () -> Unit) {
                 text = { if (s == "changes") OutlinedTextField(note, { note = it }, label = { Text("What should be changed?") }) },
                 confirmButton = { TextButton({
                     val data = mutableMapOf<String, Any>("status" to s)
-                    if (s == "approved") data["createdAt"] = FieldValue.serverTimestamp()
+                    if (s == "approved" && !d.contains("approvedAt")) { data["createdAt"] = FieldValue.serverTimestamp(); data["approvedAt"] = FieldValue.serverTimestamp() }
                     if (s == "changes") data["note"] = note
                     set(data)
                     ask = null

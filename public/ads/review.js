@@ -17,7 +17,7 @@ async function load(){
       card.append(v,el('p',(a.name||'No name')+(a.verified?' (verified badge)':'')),el('p',a.text),el('p','Button: '+a.button),el('p',a.link,'word-break:break-all;color:#8ab4ff'));
       const act=(label,color,data)=>{const b=el('button',label,btn+'color:#fff;background:'+color);
         b.onclick=async()=>{if(!confirm(label+' this ad?'))return;try{await d.ref.update(data());load()}catch(e){alert(e.message)}};card.append(b)};
-      act('Approve','#16a34a',()=>({status:'approved',createdAt:firebase.firestore.FieldValue.serverTimestamp()}));
+      act('Approve','#16a34a',()=>{const t=firebase.firestore.FieldValue.serverTimestamp();return a.approvedAt?{status:'approved'}:{status:'approved',createdAt:t,approvedAt:t}});
       act('Reject','#dc2626',()=>({status:'rejected'}));
       box.append(card);
     });
