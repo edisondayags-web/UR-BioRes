@@ -119,7 +119,8 @@ internal fun SearchResults(tab: Int, q: String, posts: List<JobPost>?, users: Li
         4 -> {
             if (place.isEmpty()) {
                 val places = res.filter { it.loc.isNotBlank() }.groupBy { it.loc.trim() }
-                places.forEach { (loc, l) -> row({ Icon(Icons.Filled.LocationOn, null, tint = Color(0xFF3B82F6)) }, loc, "${l.size} posts", true) { place = loc } }
+                val km = rememberKm(places.keys.toList())
+                places.entries.sortedBy { km[it.key] ?: Float.MAX_VALUE }.forEach { (loc, l) -> row({ Icon(Icons.Filled.LocationOn, null, tint = Color(0xFF3B82F6)) }, loc, "${l.size} posts" + (km[loc]?.let { " • " + String.format("%.1f km", it) } ?: ""), true) { place = loc } }
                 none(places.isEmpty())
             } else {
                 Text("← $place", color = Color(0xFF3B82F6), modifier = Modifier.clickable { place = "" }.padding(vertical = 8.dp))
@@ -193,4 +194,46 @@ private fun UserRow(u: DocumentSnapshot, count: Int, follow: Boolean, onUser: (S
             }
         }
     }
+}
+
+@android.annotation.SuppressLint("MissingPermission")
+@Composable
+private fun rememberKm(places: List<String>): Map<String, Float> {
+    val ctx = LocalContext.current
+    val perm = android.Manifest.permission.ACCESS_COARSE_LOCATION
+    var ok by remember { mutableStateOf(ctx.checkSelfPermission(perm) == android.content.pm.PackageManager.PERMISSION_GRANTED) }
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok = it }
+    var me by remember { mutableStateOf<android.location.Location?>(null) }
+    var km by remember { mutableStateOf(mapOf<String, Float>()) }
+    LaunchedEffect(Unit) { if (!ok) ask.launch(perm) }
+    DisposableEffect(ok) {
+        val lm = ctx.getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager
+        val listener = object : android.location.LocationListener {
+            override fun onLocationChanged(l: android.location.Location) { me = l }
+            override fun onStatusChanged(p: String?, st: Int, e: android.os.Bundle?) {}
+            override fun onProviderEnabled(p: String) {}
+            override fun onProviderDisabled(p: String) {}
+        }
+        if (ok) runCatching {
+            me = lm.getProviders(true).mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
+            lm.requestSingleUpdate(android.location.LocationManager.NETWORK_PROVIDER, listener, android.os.Looper.getMainLooper())
+        }
+        onDispose { runCatching { lm.removeUpdates(listener) } }
+    }
+    LaunchedEffect(me, places) {
+        val here = me ?: return@LaunchedEffect
+        km = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val g = android.location.Geocoder(ctx)
+            places.take(30).mapNotNull { p ->
+                runCatching {
+                    g.getFromLocationName("$p, Philippines", 1)?.firstOrNull()?.let { a ->
+                        val r = FloatArray(1)
+                        android.location.Location.distanceBetween(here.latitude, here.longitude, a.latitude, a.longitude, r)
+                        p to r[0] / 1000f
+                    }
+                }.getOrNull()
+            }.toMap()
+        }
+    }
+    return km
 }
