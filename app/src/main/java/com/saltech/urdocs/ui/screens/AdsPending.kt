@@ -191,7 +191,7 @@ private fun AdReview(d: DocumentSnapshot, onBack: () -> Unit) {
                 HorizontalDivider(color = Line)
                 Row {
                     Info(Icons.Outlined.CalendarToday, "Submitted", sent(d), Modifier.weight(1f))
-                    Info(Icons.Outlined.CheckCircle, "Payment", d.getString("payment") ?: "Test only (not paid)", Modifier.weight(1f))
+                    Info(Icons.Outlined.CheckCircle, "Payment", d.getString("payment") ?: "Not paid", Modifier.weight(1f))
                 }
             }
             val dark = Color(0xFF1E2430)

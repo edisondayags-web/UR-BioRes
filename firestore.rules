@@ -119,7 +119,7 @@ service cloud.firestore {
       allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clicks', 'seconds', 'views'])
         && step('clicks', 1) && step('seconds', 300) && step('views', 1);
       allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['ownerUid','name','verified','video','text','button','link','logo','status','createdAt','objective','budget','age','location','payment'])
+        && request.resource.data.keys().hasOnly(['ownerUid','name','verified','video','text','button','link','logo','status','createdAt','objective','budget','age','location','payment','tag','days'])
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.createdAt == request.time
@@ -128,6 +128,11 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','button','link','status'])
         && request.resource.data.status == 'pending'
         && request.resource.data.link.matches('https://.*');
+      allow update: if request.auth != null && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && ((resource.data.get('status','approved') == 'approved' && request.resource.data.status == 'off')
+          || (resource.data.get('status','approved') == 'off' && request.resource.data.status == 'approved'));
+      allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
       allow write: if isAdmin();
     }
 

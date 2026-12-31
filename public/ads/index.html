@@ -14,7 +14,7 @@ button.w{background:#f4f4f4;color:#000}a{color:#fff;cursor:pointer}
 @media(min-width:900px){#login{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}main{max-width:1000px}}
 </style></head><body>
 <svg id="bg" viewBox="0 0 100 90"><path id="st" fill="#fff" d="M14 30L26 20H56L50 29H28L25 33L52 46V62L40 72H4L12 63H38L41 59L14 46ZM54 20H94L86 29H76V66L65 76V29H47Z"/></svg>
-<header><span>&#9776;&nbsp;&nbsp; <span class="g">EN</span></span><span class="g">TEST &middot; Help</span></header>
+<header><span>&#9776;&nbsp;&nbsp; <span class="g">EN</span></span><span class="g">Help</span></header>
 <main>
 <div id="login">
 <section class="c">
@@ -35,7 +35,7 @@ button.w{background:#f4f4f4;color:#000}a{color:#fff;cursor:pointer}
 <p class="c g">Log in with a Managed Account &rsaquo;</p>
 <p class="c g">Don't have an account? <a id="su"><u>Sign up now</u></a></p>
 <p class="c" id="msg"></p>
-<p class="c g" style="font-size:12px">By continuing, you agree to SALTECH's Terms of Service and Privacy Policy<br><br>&copy; 2026 SALTECH SOFTWARE PUBLISHING &bull; v1.0.0</p>
+<p class="c g" style="font-size:12px">By continuing, you agree to SALTECH's Terms of Service and Privacy Policy</p>
 </section>
 </div>
 <div id="home" class="c" hidden><h2>You are logged in</h2><p class="g" id="who"></p><button id="out">Log out</button></div>
@@ -58,5 +58,6 @@ $('go').onclick=()=>a.signInWithPopup(new firebase.auth.GoogleAuthProvider()).ca
 $('out').onclick=()=>a.signOut();
 a.onAuthStateChanged(u=>{$('login').style.display=u?'none':'';$('home').hidden=!u;if(u)$('who').textContent=u.email});
 }catch(e){say('Firebase is not connected yet.')}
-</script><script src="/ads/home.js?v=11"></script><script src="/ads/login.js?v=5"></script><script src="/ads/account.js?v=1"></script><script src="/ads/ad.js?v=5"></script>
-<script src="/ads/review.js?v=5"></script></body></html>
+</script><script src="/ads/home.js?v=1798696955"></script><script src="/ads/login.js?v=5"></script><script src="/ads/account.js?v=1"></script><script src="/ads/ad.js?v=1798695577"></script>
+</body></html>
+<style id="allbg">html body,#app,#app #side,#app .dock{background:#050505 url(/ads/adbg2.webp) center/cover fixed no-repeat!important}</style>
