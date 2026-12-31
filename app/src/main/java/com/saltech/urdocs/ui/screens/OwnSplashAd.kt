@@ -85,7 +85,7 @@ internal fun TopViewIntroOverlay() {
                 factory = { c -> android.widget.VideoView(c).apply {
                     setOnPreparedListener { it.isLooping = true; ready = true }
                     setOnErrorListener { _, _, _ -> TopViewIntro.active = false; true }
-                    setVideoURI(Uri.parse(url))
+                    setVideoURI(adUri(c, url))
                 } },
                 update = { if (ready && TopViewIntro.splashDone && !it.isPlaying) it.start() },
                 modifier = Modifier.align(Alignment.Center).fillMaxWidth())
@@ -167,4 +167,19 @@ internal fun TopViewIntroOverlay() {
             }
         }
     }
+}
+
+private fun adUri(c: android.content.Context, url: String): Uri {
+    val dir = java.io.File(c.cacheDir, "ads").apply { mkdirs() }
+    dir.listFiles()?.forEach { if (System.currentTimeMillis() - it.lastModified() > 48L * 3600000) it.delete() }
+    val f = java.io.File(dir, url.hashCode().toString() + ".mp4")
+    if (f.exists()) return Uri.fromFile(f)
+    Thread {
+        try {
+            val t = java.io.File.createTempFile("ad", ".tmp", dir)
+            java.net.URL(url).openStream().use { i -> t.outputStream().use { o -> i.copyTo(o) } }
+            t.renameTo(f)
+        } catch (_: Exception) {}
+    }.start()
+    return Uri.parse(url)
 }
