@@ -42,6 +42,7 @@ internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit, on
     val prefs = remember { ctx.getSharedPreferences("ur_prefs", android.content.Context.MODE_PRIVATE) }
     var hist by remember { mutableStateOf((prefs.getString("feed_search_history", "") ?: "").split("\n").filter { it.isNotBlank() }) }
     var q by remember { mutableStateOf("") }
+    var tab by remember { mutableStateOf(0) }
     var asked by remember { mutableStateOf("") }
     var posts by remember { mutableStateOf<List<JobPost>?>(null) }
     var users by remember { mutableStateOf<List<DocumentSnapshot>>(emptyList()) }
@@ -81,7 +82,7 @@ internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit, on
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.ArrowBack, "Back", tint = Color.White, modifier = Modifier.clickable { onClose() }.padding(8.dp))
-                Box(Modifier.weight(1f).padding(horizontal = 6.dp).clip(RoundedCornerShape(21.dp)).background(Color(0xFF12171F)).border(1.dp, Color(0xFF2C333D), RoundedCornerShape(21.dp)).padding(horizontal = 14.dp, vertical = 11.dp)) {
+                Box(Modifier.weight(1f).padding(horizontal = 6.dp).clip(RoundedCornerShape(21.dp)).background(Color(0xFF0C1322)).border(1.dp, Color(0xFF2A3448), RoundedCornerShape(21.dp)).padding(horizontal = 14.dp, vertical = 11.dp)) {
                     BasicTextField(q, { q = it; asked = "" }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         textStyle = TextStyle(color = Color.White, fontSize = 15.sp), cursorBrush = SolidColor(Blue),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -90,31 +91,10 @@ internal fun JobSearchOverlay(onClose: () -> Unit, onPick: (JobPost) -> Unit, on
                 }
                 Text("Search", color = Blue, fontSize = 15.sp, modifier = Modifier.clickable { run(q.ifBlank { hint }) }.padding(6.dp))
             }
+            if (q.isNotBlank()) SearchTabRow(tab) { tab = it }
             Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 90.dp)) {
-                if (asked.isNotEmpty()) {
-                    val toks = asked.lowercase().split(" ").filter { it.isNotBlank() }
-                    fun match(s: String) = toks.all { s.lowercase().contains(it) }
-                    val acc = users.filter { match(it.getString("nick") ?: "") && it.getString("status") != "disabled" }.take(20)
-                    val res = all.filter { match(it.title + " " + it.nick + " " + it.loc + " " + it.body) }
-                    if (acc.isNotEmpty()) Head("Accounts")
-                    acc.forEach { u ->
-                        val name = u.getString("nick") ?: ""
-                        Row(Modifier.fillMaxWidth().clickable { profile = u.id to name }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Pic(u.getString("photo") ?: "", name)
-                            Spacer(Modifier.width(12.dp))
-                            Text(name, color = Color.White, fontSize = 16.sp)
-                            if (BadgeUtil.on(u)) { Spacer(Modifier.width(6.dp)); VerifiedBadge(16.dp, gold = rememberIsGold(u.id)) }
-                        }
-                    }
-                    if (res.isNotEmpty()) Head("Posts")
-                    res.forEach { p ->
-                        Column(Modifier.fillMaxWidth().clickable { onPick(p) }.padding(vertical = 10.dp)) {
-                            Text(if (p.loc.isBlank()) p.title else p.title + " • " + p.loc, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                            Text(p.nick + " • Expires in " + p.daysLeft + " days", color = Dim, fontSize = 12.sp)
-                        }
-                    }
-                    if (posts == null) Text("Searching...", color = Dim)
-                    else if (acc.isEmpty() && res.isEmpty()) Text("No results found", color = Dim)
+                if (q.isNotBlank()) {
+                    SearchResults(tab, q.trim(), posts, users, tick, { tick++ }, onPick, { u, n -> profile = u to n }, { run(it) })
                 } else {
                     hist.take(if (more) 8 else 3).forEach { h ->
                         Row(verticalAlignment = Alignment.CenterVertically) {

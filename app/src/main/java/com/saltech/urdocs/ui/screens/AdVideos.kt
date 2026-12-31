@@ -54,7 +54,7 @@ internal fun AdVideosSection(uid: String) {
 }
 
 @Composable
-private fun AdVideoPlayer(doc: DocumentSnapshot, onClose: () -> Unit) {
+internal fun AdVideoPlayer(doc: DocumentSnapshot, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val ctx = LocalContext.current
         val id = "ad_" + doc.id
