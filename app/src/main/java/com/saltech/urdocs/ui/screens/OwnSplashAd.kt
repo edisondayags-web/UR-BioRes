@@ -46,7 +46,7 @@ internal fun TopViewIntroOverlay() {
     LaunchedEffect(Unit) {
         FirebaseFirestore.getInstance().collection("test_ads").get()
             .addOnSuccessListener { r ->
-                val len = 30 * 3600000L
+                val len = 24 * 3600000L
                 val now = System.currentTimeMillis()
                 var end = 0L
                 var pick: DocumentSnapshot? = null

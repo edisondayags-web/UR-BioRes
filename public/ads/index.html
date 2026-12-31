@@ -38,7 +38,7 @@ button.w{background:#f4f4f4;color:#000}a{color:#fff;cursor:pointer}
 <p class="c g" style="font-size:12px">By continuing, you agree to SALTECH's Terms of Service and Privacy Policy<br><br>&copy; 2026 SALTECH SOFTWARE PUBLISHING &bull; v1.0.0</p>
 </section>
 </div>
-<div id="home" class="c" hidden><h2>Naka-login ka na</h2><p class="g" id="who"></p><button id="out">Log out</button></div>
+<div id="home" class="c" hidden><h2>You are logged in</h2><p class="g" id="who"></p><button id="out">Log out</button></div>
 </main>
 <button id="ai">Ask AI</button>
 <script src="/__/firebase/10.12.2/firebase-app-compat.js"></script>
@@ -50,12 +50,12 @@ $('eye').onchange=e=>$('pw').type=e.target.checked?'text':'password';
 try{
 const a=firebase.auth();
 const keep=()=>a.setPersistence($('rm').checked?'local':'session');
-const bad=e=>say('Hindi natuloy: '+e.code);
+const bad=e=>say('Failed: '+e.code);
 $('f').onsubmit=e=>{e.preventDefault();say('');keep().then(()=>a.signInWithEmailAndPassword($('em').value,$('pw').value)).catch(bad)};
 $('su').onclick=()=>{if(!$('f').reportValidity())return;a.createUserWithEmailAndPassword($('em').value,$('pw').value).catch(bad)};
-$('fp').onclick=()=>{if(!$('em').value)return say('Ilagay muna ang email.');a.sendPasswordResetEmail($('em').value).then(()=>say('Check your email.')).catch(bad)};
+$('fp').onclick=()=>{if(!$('em').value)return say('Enter your email first.');a.sendPasswordResetEmail($('em').value).then(()=>say('Check your email.')).catch(bad)};
 $('go').onclick=()=>a.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(bad);
 $('out').onclick=()=>a.signOut();
 a.onAuthStateChanged(u=>{$('login').style.display=u?'none':'';$('home').hidden=!u;if(u)$('who').textContent=u.email});
-}catch(e){say('Hindi pa konektado ang Firebase.')}
-</script><script src="/ads/home.js?v=10"></script><script src="/ads/login.js?v=5"></script></body></html>
+}catch(e){say('Firebase is not connected yet.')}
+</script><script src="/ads/home.js?v=11"></script><script src="/ads/login.js?v=5"></script><script src="/ads/account.js?v=1"></script><script src="/ads/ad.js?v=5"></script></body></html>

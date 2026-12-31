@@ -26,10 +26,10 @@ function list(){const r=ads.map((a,i)=>[a,i]).filter(([a])=>(filter=='All'||a[2]
 return r.map(([a,i])=>`<div class="card ad"><div class="ph">TEST</div>
 <div class="info"><b>${esc(a[0])}</b><span class="badge ${a[2]}">${a[2]=='Pending'?'Pending review':a[2]}</span><div class="g">${esc(a[1])}</div></div>
 <div class="stats">${[['Views',a[3]?a[3].toLocaleString():'—'],['Clicks',a[4]?a[4].toLocaleString():'—'],['Spend','$'+a[5].toFixed(2)]].map(x=>`<div class="st"><b>${x[1]}</b><span class="g">${x[0]}</span></div>`).join('')}</div>
-<div class="act"><span class="gr">Budget $${a[6].toFixed(2)} / day</span>${a[2]=='Pending'?'':btn('t'+i,a[2]=='Active'?'ON':'OFF',a[2]=='Active'?'on':'')}${btn('x','View')}${btn('x','Edit')}${btn('x','···')}</div></div>`).join('')||'<p class="g">Walang ad dito.</p>'}
+<div class="act"><span class="gr">Budget $${a[6].toFixed(2)} / day</span>${a[2]=='Pending'?'':btn('t'+i,a[2]=='Active'?'ON':'OFF',a[2]=='Active'?'on':'')}${btn('x','View')}${btn('x','Edit')}${btn('x','···')}</div></div>`).join('')||'<p class="g">No ads here.</p>'}
 function camp(){return `<div class="row"><div class="gr"><h1>Your Ads</h1><p class="g">${ads.length} ads (TEST)</p></div>${btn('new','+ Create Ad','w')}</div>
 <div class="row"><input id="q" type="text" placeholder="Search your ads..." value="${esc(q)}">${['All','Active','Paused','Pending'].map(f=>btn('f'+f,f,f==filter?'on':'')).join('')}</div><div id="list">${list()}</div>
-<p>${btn('clear','Burahin ang test ads')}</p>`}
+<p>${btn('clear','Delete test ads')}</p>`}
 function draw(){const n=user.displayName||user.email,i=n.slice(0,2).toUpperCase();
 el.innerHTML=`<div id="top"><span>&#9776;</span><b style="letter-spacing:4px">ST SALTECH</b><span class="gr"></span><span class="g">Help</span><span>${esc(i)} ${esc(n)}<br><span class="g">Advertiser</span></span>${btn('out','Log out')}</div>
 <div id="body"><div id="side">${btn('over','Overview',view=='over'?'on':'')}${btn('camp','Campaigns',view=='camp'?'on':'')}${btn('x','Billing')}${btn('x','Settings')}</div><div id="main">${view=='over'?over():camp()}</div></div>`}
