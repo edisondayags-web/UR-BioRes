@@ -14,7 +14,7 @@ async function load(){
     r.forEach(d=>{
       const a=d.data(),card=el('div','','max-width:420px;margin:20px 0;border-bottom:1px solid #333;padding-bottom:16px');
       const v=el('video','','width:100%;max-height:45vh');v.controls=true;v.playsInline=true;v.src=a.video;
-      card.append(v,el('p',(a.name||'No name')+(a.verified?' (verified badge)':'')),el('p',a.text),el('p','Button: '+a.button),el('p',a.link,'word-break:break-all;color:#8ab4ff'));
+      card.append(v,el('p',(a.name||'No name')+(a.verified?' (verified badge)':'')),el('p',a.text),el('p','Button: '+a.button),el('p','Payment: '+(a.payment||'Not paid')),el('p',a.link,'word-break:break-all;color:#8ab4ff'));
       const act=(label,color,data)=>{const b=el('button',label,btn+'color:#fff;background:'+color);
         b.onclick=async()=>{if(!confirm(label+' this ad?'))return;try{await d.ref.update(data());load()}catch(e){alert(e.message)}};card.append(b)};
       act('Approve','#16a34a',()=>{const t=firebase.firestore.FieldValue.serverTimestamp();return a.approvedAt?{status:'approved'}:{status:'approved',createdAt:t,approvedAt:t}});

@@ -12,6 +12,7 @@ box.innerHTML=`<div style="max-width:420px;margin:auto"><h2>Create Ad</h2>
 <p class="g">Budget (PHP)</p><input type="number" data-k="bud" min="1" value="499"><select data-k="per"><option value="day">Daily</option><option value="life">Lifetime</option></select>
 <p class="g">Audience age</p><input type="number" data-k="amin" min="13" value="18"><input type="number" data-k="amax" max="100" value="65">
 <p class="g">Location</p><input type="text" data-k="loc" value="Philippines">
+<p class="g">GoTyme payment reference number</p><input type="text" data-k="ref" maxlength="30">
 <button class="w pub">Publish</button><button class="no">Cancel</button><p class="c st1"></p></div>`;
 document.body.appendChild(box);
 const F=[...box.querySelectorAll('.tx,.bt,.ln,[data-k]')],K=e=>e.dataset.k||e.className,v=k=>box.querySelector('[data-k='+k+']').value.trim();
@@ -51,6 +52,7 @@ const video=await up('video',f,p=>say('Uploading '+p+'%'));
 const ad={ownerUid:u.uid,name:d.nick||u.displayName||'',verified:!!(d.badge||d.badgeType=='gold'),video,text:q('.tx').value.trim(),button:q('.bt').value.trim()||'Learn more',link};
 if(logo)ad.logo=logo;
 ad.objective=v('obj');ad.budget='₱'+v('bud')+(v('per')==='day'?' / day':' lifetime');ad.age=v('amin')+' - '+v('amax');ad.location=v('loc');
+if(v('ref'))ad.payment='GoTyme Ref: '+v('ref')+' (unverified)';
 ad.createdAt=firebase.firestore.FieldValue.serverTimestamp();ad.status='approved';let live=true;
 try{await db.collection('test_ads').add(ad)}catch(e){if(e.code!=='permission-denied')throw e;live=false;ad.status='pending';await db.collection('test_ads').add(ad)}
 say(live?'Your ad is live! Close and reopen the app.':'Submitted! Your ad is waiting for review.');
