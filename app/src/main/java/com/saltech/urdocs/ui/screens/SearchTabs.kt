@@ -45,8 +45,8 @@ internal fun SearchResults(tab: Int, q: String, posts: List<JobPost>?, users: Li
     var place by remember(q) { mutableStateOf("") }
     LaunchedEffect(tick) {
         FirebaseFirestore.getInstance().collection("test_ads").get().addOnSuccessListener { r ->
-            val min = System.currentTimeMillis() - 30L * 24 * 3600000
-            vids = r.documents.filter { (it.getTimestamp("createdAt")?.toDate()?.time ?: Long.MAX_VALUE) > min }
+            val min = System.currentTimeMillis() - 20L * 24 * 3600000
+            vids = r.documents.filter { (it.getTimestamp("createdAt")?.toDate()?.time ?: Long.MAX_VALUE) > min && (it.getString("status") ?: "approved") == "approved" }
         }
     }
     val toks = q.lowercase().split(" ").filter { it.isNotBlank() }
