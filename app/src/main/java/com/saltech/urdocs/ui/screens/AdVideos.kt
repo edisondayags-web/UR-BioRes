@@ -66,6 +66,7 @@ internal fun AdVideoPlayer(doc: DocumentSnapshot, onClose: () -> Unit) {
         var shares by remember { mutableStateOf(0) }
         var comments by remember { mutableStateOf(false) }
         val cs = remember { JobCommentsState() }
+        LaunchedEffect(doc.id) { if (owner != JobSocial.uid()) doc.reference.update("views", com.google.firebase.firestore.FieldValue.increment(1)) }
         LaunchedEffect(id) {
             JobSocial.loadLikes(id) { n, mine -> likes = n; liked = mine }
             JobSocial.loadShares(id) { shares = it }

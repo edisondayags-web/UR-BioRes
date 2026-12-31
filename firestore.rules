@@ -112,6 +112,12 @@ service cloud.firestore {
 
     match /test_ads/{adId} {
       allow read: if true;
+      function step(f, max) {
+        let n = request.resource.data.get(f, 0) - resource.data.get(f, 0);
+        return n >= 0 && n <= max;
+      }
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clicks', 'seconds', 'views'])
+        && step('clicks', 1) && step('seconds', 300) && step('views', 1);
       allow write: if isAdmin();
     }
 
