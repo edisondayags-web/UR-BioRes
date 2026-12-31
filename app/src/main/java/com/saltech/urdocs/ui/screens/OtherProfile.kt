@@ -276,12 +276,12 @@ private fun OtherProfileContent(uid: String, fallbackName: String, onBack: () ->
                         }
                     }
                     Spacer(Modifier.height(16.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) { listOf("Posts", "Photos").forEachIndexed { i, t -> Text(t, color = androidx.compose.animation.animateColorAsState(if (tab == i) Color(0xFF2563FF) else Color(0xFF8FA3CC)).value, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { tab = i }.padding(vertical = 6.dp)) } }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(0.dp)) { listOf("Posts", "Photos", "Videos").forEachIndexed { i, t -> Text(t, color = androidx.compose.animation.animateColorAsState(if (tab == i) Color.Black else Color(0xFF8FA3CC)).value, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(end = 8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(if (tab == i) Color.White else Color.Transparent).clickable { tab = i }.padding(horizontal = 14.dp, vertical = 6.dp)) } }
                     Spacer(Modifier.height(6.dp))
                 }
             }
             val pl = posts
-            if (pl == null) {
+            if (tab == 2) { item { AdVideosSection("$uid") } } else if (pl == null) {
                 item { Text("Loading...", color = Color(0xFF8FA3CC), fontSize = 12.sp, modifier = Modifier.padding(20.dp)) }
             } else if (pl.isEmpty()) {
                 item { Text("No posts yet.", color = Color(0xFF8FA3CC), fontSize = 12.sp, modifier = Modifier.padding(20.dp)) }

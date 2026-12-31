@@ -512,13 +512,13 @@ Box(
                         Spacer(Modifier.height(14.dp))
                         PfStag(5) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                listOf("Posts", "Photos").forEachIndexed { i, t -> Text(t, color = androidx.compose.animation.animateColorAsState(if (tab == i) Color(0xFF2563FF) else PfMuted).value, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { tab = i }.padding(end = 20.dp, top = 6.dp, bottom = 6.dp)) }
+                                listOf("Posts", "Photos", "Videos").forEachIndexed { i, t -> Text(t, color = androidx.compose.animation.animateColorAsState(if (tab == i) Color.Black else PfMuted).value, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(end = 8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(if (tab == i) Color.White else Color.Transparent).clickable { tab = i }.padding(horizontal = 14.dp, vertical = 6.dp)) }
                             }
                         }
                         Spacer(Modifier.height(2.dp))
                     }
                 }
-                if (posts == null) {
+                if (tab == 2) { item(span = { GridItemSpan(maxLineSpan) }) { AdVideosSection("$uid") } } else if (posts == null) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Text("Loading...", color = PfMuted, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(20.dp))
                     }
