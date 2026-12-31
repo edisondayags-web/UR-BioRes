@@ -29,7 +29,7 @@ internal fun AdVideosSection(uid: String) {
     LaunchedEffect(uid) {
         FirebaseFirestore.getInstance().collection("test_ads").whereEqualTo("ownerUid", uid).get()
             .addOnSuccessListener { r ->
-                val min = System.currentTimeMillis() - 30L * 24 * 3600000
+                val min = System.currentTimeMillis() - 20L * 24 * 3600000
                 list = r.documents.filter { (it.getTimestamp("createdAt")?.toDate()?.time ?: Long.MAX_VALUE) > min }
             }
             .addOnFailureListener { list = emptyList() }
@@ -111,6 +111,19 @@ internal fun AdVideoPlayer(doc: DocumentSnapshot, onClose: () -> Unit) {
                     if (doc.getBoolean("verified") == true) VerifiedBadge(18.dp, gold = rememberIsGold(owner))
                 }
                 Text(doc.getString("text") ?: "", color = Color.White)
+                var founder by remember { mutableStateOf(false) }
+                LaunchedEffect(owner) {
+                    FirebaseFirestore.getInstance().collection("test_ads").document("ad1").get()
+                        .addOnSuccessListener { founder = owner.isNotBlank() && it.getString("ownerUid") == owner }
+                }
+                if (founder) androidx.compose.material3.Button({
+                    doc.reference.update("clicks", com.google.firebase.firestore.FieldValue.increment(1))
+                    doc.getString("link")?.let { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) } }
+                }, Modifier.fillMaxWidth().padding(top = 8.dp),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFFFE2C55), contentColor = Color.White)) {
+                    Text(doc.getString("button") ?: "Learn more")
+                }
             }
         }
     }
