@@ -69,6 +69,10 @@ internal fun TopViewIntroOverlay() {
             modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp))
         if (ui) {
             val brand = doc?.getString("name") ?: ""
+            val owner = doc?.getString("ownerUid") ?: ""
+            val adId = doc?.let { "ad_" + it.id } ?: ""
+            var showProfile by remember { mutableStateOf(false) }
+            if (showProfile) UserProfileFullDialog(owner, brand, onClose = { showProfile = false })
             var logo by remember { mutableStateOf<ImageBitmap?>(null) }
             LaunchedEffect(doc) {
                 doc?.getString("logo")?.let { u -> logo = withContext(Dispatchers.IO) {
@@ -79,20 +83,39 @@ internal fun TopViewIntroOverlay() {
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 var liked by remember { mutableStateOf(false) }
                 var fav by remember { mutableStateOf(false) }
-                val likes = (doc?.getLong("likes") ?: 0) + if (liked) 1 else 0
-                FeedAction(Icons.Filled.Favorite, if (likes > 0) "$likes" else "Like", if (liked) Color(0xFFFF3040) else Color.White, index = 0) { liked = !liked }
-                FeedAction(TikBubble, "Comment", index = 1) { }
-                FeedAction(TikShare, "Share", index = 2) {
+                var likes by remember { mutableStateOf(0) }
+                var shares by remember { mutableStateOf(0) }
+                var showComments by remember { mutableStateOf(false) }
+                val cs = remember { JobCommentsState() }
+                LaunchedEffect(adId) {
+                    JobSocial.loadLikes(adId) { n, mine -> likes = n; liked = mine }
+                    JobSocial.loadShares(adId) { shares = it }
+                    JobSocial.loadComments(adId) { cs.setAll(it) }
+                    UserActivity.has("favorites", adId) { fav = it }
+                }
+                fun login() = android.widget.Toast.makeText(ctx, "Please log in with Google first", android.widget.Toast.LENGTH_SHORT).show()
+                if (owner.isNotBlank()) FeedOwnerAvatar(owner, brand)
+                FeedAction(Icons.Filled.Favorite, if (likes > 0) "$likes" else "Like", if (liked) Color(0xFFFF3040) else Color.White, index = 0) {
+                    if (JobSocial.uid() == null) login() else {
+                        liked = !liked
+                        likes = (likes + if (liked) 1 else -1).coerceAtLeast(0)
+                        JobSocial.setLike(adId, owner, brand, liked)
+                        if (liked) UserActivity.add("liked", adId, brand, brand) else UserActivity.remove("liked", adId)
+                    }
+                }
+                FeedAction(TikBubble, if (cs.total() > 0) "${cs.total()}" else "Comment", index = 1) { showComments = true; JobSocial.loadComments(adId) { cs.setAll(it) } }
+                if (showComments) JobCommentSheet(cs, adId, owner, brand) { showComments = false }
+                FeedAction(TikShare, if (shares > 0) "$shares" else "Share", index = 2) {
                     runCatching { ctx.startActivity(Intent.createChooser(
                         Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, doc?.getString("link") ?: ""), "Share")) }
+                    if (JobSocial.uid() != null) JobSocial.addShare(adId) { JobSocial.loadShares(adId) { shares = it } }
                 }
-                FeedAction(Icons.Filled.Bookmark, "Favorite", if (fav) Color(0xFFFFC107) else Color.White, index = 3) { fav = !fav }
-            }
-            Box(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 360.dp).size(48.dp)
-                .background(Color.Black, CircleShape), contentAlignment = Alignment.Center) {
-                val img = logo
-                if (img != null) Image(img, brand, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
-                else Text(brand.take(1), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                FeedAction(Icons.Filled.Bookmark, "Favorite", if (fav) Color(0xFFFFC107) else Color.White, index = 3) {
+                    if (JobSocial.uid() == null) login() else {
+                        fav = !fav
+                        if (fav) UserActivity.add("favorites", adId, brand, brand) else UserActivity.remove("favorites", adId)
+                    }
+                }
             }
             Text("Skip ad", color = Color.White,
                 modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp)
@@ -102,10 +125,10 @@ internal fun TopViewIntroOverlay() {
             Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()
                 .padding(start = 16.dp, end = 72.dp, bottom = 100.dp)) {
                 androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(brand + " ", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(brand + " ", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.clickable(enabled = owner.isNotBlank()) { showProfile = true })
                     if (doc?.getBoolean("verified") == true) VerifiedBadge(18.dp, gold = rememberIsGold(doc?.getString("ownerUid") ?: ""))
                 }
-                Text(doc?.getString("text") ?: "", color = Color.White)
+                Text(doc?.getString("text") ?: "", color = Color.White, modifier = Modifier.clickable { doc?.getString("link")?.let { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) } } })
                 Text("Sponsored", color = Color.LightGray, fontSize = 11.sp)
                 Button({
                     doc?.getString("link")?.let {
