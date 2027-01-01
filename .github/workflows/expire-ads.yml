@@ -12,7 +12,7 @@ jobs:
       - run: node scripts/expire-ads.js
         env:
           NODE_PATH: /tmp/x/node_modules
-          DRY: '1'
+          DRY: '0'
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
