@@ -1,0 +1,18 @@
+name: expire-ads
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --prefix /tmp/x firebase-admin@13
+      - run: node scripts/expire-ads.js
+        env:
+          NODE_PATH: /tmp/x/node_modules
+          DRY: '1'
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
