@@ -48,7 +48,7 @@ box.innerHTML=`<style>
 <button class="pub"><svg viewBox="0 0 24 24"><path d="M5 15c-1 1-2 5-2 6 1 0 5-1 6-2M9 15l-3-3c3-6 8-9 15-9 0 7-3 12-9 15zM15 8v1"/></svg> Publish</button><button class="no">Cancel</button><p class="c st1"></p>
 <p style="text-align:center"><small><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg> By publishing, you agree to the <b style="color:#fff">Ads Terms &amp; Policies</b>.</small></p></div>`;
 document.body.appendChild(box);
-box.style.background='#050505 url(/ads/adbg2.webp) center/cover no-repeat';
+box.style.background='#050505 url(/ads/adbg4.webp) center/cover no-repeat';
 const F=[...box.querySelectorAll('.tx,.bt,.ln,[data-k]')],K=e=>e.dataset.k||e.className,v=k=>box.querySelector('[data-k='+k+']').value.trim();
 try{const s=JSON.parse(localStorage.getItem('ad_draft')||'{}');F.forEach(e=>{if(s[K(e)]!=null)e.value=s[K(e)]})}catch(e){}
 box.addEventListener('input',()=>{try{localStorage.setItem('ad_draft',JSON.stringify(Object.fromEntries(F.map(e=>[K(e),e.value]))))}catch(e){}});

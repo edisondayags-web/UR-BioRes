@@ -41,10 +41,15 @@ function rep(){const sum=k=>ads.reduce((t,a)=>t+(a[k]||0),0),v=sum('views'),c=su
 function help(){return `<h1>Help</h1><div class="card"><b>How to create an ad</b><p class="g">Tap Create Ad, upload an MP4 (max 30 secs, 10MB), fill in the details, then Publish.</p></div><div class="card"><b>Review</b><p class="g">Ads are checked before they run. See the status in Campaigns.</p></div>`}
 function bill(){return `<h1>Billing</h1>`+(ads.map(a=>`<div class="card"><b>${esc(a.text||'Untitled ad')}</b><p class="g">Budget: ${esc(a.budget||'—')}</p><p class="g">${esc(a.payment||'No payment reference')}</p></div>`).join('')||'<p class="g">No billing records yet.</p>')}
 function sett(){return `<h1>Settings</h1><div class="card"><b>${esc(user.displayName||'No name')}</b><p class="g">${esc(user.email||'')}</p>${btn('pwreset','Change password')}${btn('out','Log out')}</div>`}
+const none='<p class="g">No ads yet.</p>';
+const nm=a=>esc(a.text||'Untitled ad');
+function aud(){return '<h1>Audiences</h1>'+(ads.map(a=>`<div class="card"><b>${nm(a)}</b><p class="g">Age: ${esc(a.age||'—')}<br>Location: ${esc(a.location||'—')}<br>Tag: ${esc(a.tag||'—')}</p></div>`).join('')||none)}
+function abt(){const c=a=>a.views?(a.clicks||0)*100/a.views:0;return '<h1>A/B Test</h1><p class="g">Compare your ads by CTR.</p>'+([...ads].sort((x,y)=>c(y)-c(x)).map((a,i)=>`<div class="card"><b>${nm(a)}</b>${i==0&&ads.length>1&&c(a)>0?' <span class="badge Active">Highest CTR</span>':''}<p class="g">Views: ${a.views||0} · Clicks: ${a.clicks||0} · CTR: ${c(a).toFixed(1)}%</p></div>`).join('')||none)}
+function pay(){return '<h1>Payment</h1><p class="g">A submitted reference number is not yet a verified payment.</p>'+(ads.map(a=>`<div class="card"><b>${nm(a)}</b><p class="g">Budget: ${esc(a.budget||'—')}<br>Reference: ${esc(a.payment||'None')}</p></div>`).join('')||none)}
 function notif(){const m={approved:'Your ad was approved.',pending:'Waiting for review.',rejected:'Your ad was rejected.',changes:'Changes requested.',paused:'Your ad was paused by admin.',off:'You turned this ad off.'};return `<h1>Notifications</h1>`+(ads.map(a=>`<div class="card"><b>${esc(a.text||'Untitled ad')}</b><p class="g">${m[a.status]||m.approved}${a.status=='changes'&&a.note?' '+esc(a.note):''}</p></div>`).join('')||'<p class="g">No notifications yet.</p>')}
 function draw(){const n=user.displayName||user.email,i=n.slice(0,2).toUpperCase();
 el.innerHTML=`<div id="top"><span>&#9776;</span><b style="letter-spacing:4px">ST SALTECH</b><span class="gr"></span><span class="g" data-a="help">Help</span><span>${esc(i)} ${esc(n)}<br><span class="g">Advertiser</span></span>${btn('out','Log out')}</div>
-<div id="body"><div id="side">${btn('over','Overview',view=='over'?'on':'')}${btn('camp','Campaigns',view=='camp'?'on':'')}${btn('vid','Videos',view=='vid'?'on':'')}${btn('rep','Reports',view=='rep'?'on':'')}${btn('bill','Billing',view=='bill'?'on':'')}${btn('sett','Settings',view=='sett'?'on':'')}${btn('help','Help',view=='help'?'on':'')}<span style="display:block;padding:14px 20px;opacity:.4">Audiences · Soon</span><span style="display:block;padding:14px 20px;opacity:.4">Events · Soon</span><span style="display:block;padding:14px 20px;opacity:.4">Comments · Soon</span><span style="display:block;padding:14px 20px;opacity:.4">Automated rules · Soon</span><span style="display:block;padding:14px 20px;opacity:.4">A/B Test · Soon</span>${btn('notif','<svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 002-2h-4a2 2 0 002 2zm7-6v-5a7 7 0 00-5-6.700V3h-4v1.300A7 7 0 005 11v5l-2 2v1h18v-1z"/></svg>Notifications',view=='notif'?'on':'')}<span style="display:block;padding:14px 20px;opacity:.4">Payment · Soon</span></div><div id="main">${({over,camp,vid,rep,help,bill,sett,notif}[view]||over)()}</div></div>`}
+<div id="body"><div id="side">${btn('over','Overview',view=='over'?'on':'')}${btn('camp','Campaigns',view=='camp'?'on':'')}${btn('vid','Videos',view=='vid'?'on':'')}${btn('rep','Reports',view=='rep'?'on':'')}${btn('bill','Billing',view=='bill'?'on':'')}${btn('sett','Settings',view=='sett'?'on':'')}${btn('help','Help',view=='help'?'on':'')}${btn('aud','<svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4a4 4 0 110 8 4 4 0 010-8zM4 20c0-8 16-8 16 0z"/></svg>Audiences',view=='aud'?'on':'')}<span style="display:block;padding:14px 20px;opacity:.4">Events · Soon</span><span style="display:block;padding:14px 20px;opacity:.4">Comments · Soon</span><span style="display:block;padding:14px 20px;opacity:.4">Automated rules · Soon</span>${btn('abt','<svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h7v16H4zM13 9h7v11h-7z"/></svg>A/B Test',view=='abt'?'on':'')}${btn('notif','<svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 002-2h-4a2 2 0 002 2zm7-6v-5a7 7 0 00-5-6.700V3h-4v1.300A7 7 0 005 11v5l-2 2v1h18v-1z"/></svg>Notifications',view=='notif'?'on':'')}${btn('pay','<svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="currentColor"><path d="M2 5h20v14H2zM4 9v2h16V9z"/></svg>Payment',view=='pay'?'on':'')}</div><div id="main">${({over,camp,vid,rep,help,bill,sett,notif,aud,abt,pay}[view]||over)()}</div></div>`}
 el.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
 if(a=='x')return;if(a=='csv'){const rows=[['Ad','Status','Views','Clicks']].concat(ads.map(x=>[x.text||'Untitled',stat(x),x.views||0,x.clicks||0]));const t=rows.map(r=>r.map(c=>'"'+String(c).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n');const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));l.download='ads-report.csv';l.click();return}if(a=='pwreset')return firebase.auth().sendPasswordResetEmail(user.email).then(()=>alert('Check your email.')).catch(e=>alert(e.message));if(a=='out')return firebase.auth().signOut();
 if(/^v\d+$/.test(a))return window.open(ads[a.slice(1)].video,'_blank');
@@ -256,3 +261,72 @@ a.addEventListener('click',e=>{const t=e.target;
 if(t.closest('#top>span:first-child'))a.classList.toggle('nav-open');
 else if(t.closest('button')||!t.closest('#side,.dock'))a.classList.remove('nav-open')},true);
 })();
+
+;(function(){
+const el=document.getElementById('app');
+document.head.insertAdjacentHTML('beforeend',`<style>
+#app .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+#app .kpi .card{margin:0;min-width:0}
+#app .kpi b{display:block;font-size:2em;margin:8px 0}
+#app .up{color:#22c55e}
+#app .tb{overflow-x:auto}
+#app .tb table{width:100%;border-collapse:collapse;font-size:.8em;white-space:nowrap}
+#app .tb th,#app .tb td{padding:14px 10px;border-bottom:1px solid #262626;text-align:left}
+@media(max-width:600px){#app .kpi{grid-template-columns:1fr 1fr}}
+#app #side [data-a=aud]{margin-top:auto}
+#app.wide #side{padding-bottom:280px}
+</style>`);
+const P=n=>'₱'+n.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const S=[["Maya's Bakeshop",'Traffic • Website','Active',24318,18742,1126,4.20,4729.20,'312 link clicks'],
+['Sunrise Digital','Engagement • Facebook Page','Pending review',8954,6210,287,5.60,1607.20,'—'],
+['UR JobRes Hiring','Leads • Website','Paused',12607,9341,643,3.85,2475.55,'98 leads']];
+const sum=i=>S.reduce((t,a)=>t+a[i],0),total=sum(7),imp=sum(3),clk=sum(5);
+const stats=`<div id="sstat"><p class="g">Sample data • Last 30 days</p><div class="kpi">${[['Total Spend',P(total),'12.4%'],['Impressions',imp.toLocaleString(),'8.1%'],['Clicks',clk.toLocaleString(),'6.7%'],['CTR',(clk*100/imp).toFixed(2)+'%','0.32%']].map(k=>`<div class="card"><span>${k[0]}</span><b>${k[1]}</b><span class="up">▲ ${k[2]}</span><div class="g">vs previous period</div></div>`).join('')}</div></div>`;
+const table=`<h1 class="sec">Sample Campaigns</h1><div class="card tb"><table><tr>${['Campaign','Status','Impressions','Reach','Clicks','CTR','CPC','Amount Spent','Results'].map(t=>`<th>${t}</th>`).join('')}</tr>
+${S.map(a=>`<tr><td><b>${a[0]}</b><div class="g">${a[1]}</div></td><td><span class="badge ${a[2]=='Active'?'Active':''}">${a[2]}</span></td><td>${a[3].toLocaleString()}</td><td>${a[4].toLocaleString()}</td><td>${a[5].toLocaleString()}</td><td>${(a[5]*100/a[3]).toFixed(2)}%</td><td>${P(a[6])}</td><td>${P(a[7])}</td><td>${a[8]}</td></tr>`).join('')}</table>
+<p>Showing 3 of 3 campaigns • Total Spent: <b>${P(total)}</b></p></div>`;
+const V=[250,305,385,355,395,338,340,282,365,330,335,440,485,468,385,355,415,445];
+const tv=V.reduce((a,b)=>a+b,0),D=V.map(v=>v/tv*total);
+const X=i=>55+i*530/(D.length-1),Y=v=>190-v/800*170;
+const line=D.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+const chart=`<h1 class="sec">Spend per Day</h1><div class="card"><p class="g">Sample data • Last 30 days</p>
+<svg viewBox="0 0 600 220" style="display:block;width:100%;height:auto;font-size:12px">
+${[0,200,400,600,800].map(v=>`<line x1="55" x2="585" y1="${Y(v)}" y2="${Y(v)}" stroke="#333" stroke-dasharray="3 4"/><text x="45" y="${Y(v)+4}" text-anchor="end" fill="#888">₱${v}</text>`).join('')}
+<polygon points="55,190 ${line} 585,190" fill="#ffffff10"/><polyline points="${line}" fill="none" stroke="#fff" stroke-width="2"/>
+${D.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="#fff"/>`).join('')}
+${['May 1','May 10','May 20','May 30'].map((t,i)=>`<text x="${55+i*530/3}" y="212" text-anchor="${i==0?'start':i==3?'end':'middle'}" fill="#888">${t}</text>`).join('')}</svg></div>`;
+function add(){
+const list=el.querySelector('#list');
+if(list&&!el.querySelector('#sbox')){list.insertAdjacentHTML('beforebegin',stats);list.insertAdjacentHTML('afterend',`<div id="sbox">${table}${chart}</div>`)}
+}
+new MutationObserver(add).observe(el,{childList:true,subtree:true});
+add();
+})();
+
+;(function(){
+const el=document.getElementById('app');
+document.head.insertAdjacentHTML('beforeend',`<style>
+#app .dg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+#app .dg .card{margin:0;min-width:0}
+#app .dg button{width:100%;margin-top:10px}
+#app .th{height:110px;border-radius:10px;background:#1d1d1d;display:grid;place-items:center;font-size:48px;margin-bottom:10px}
+#app .nums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:12px}
+</style>`);
+const ad=(i,n,s,c,v,k,m)=>`<div class="card"><div class="th">${i}</div><b>${n}</b><br><span class="badge ${s=='Active'?'Active':''}">${s}</span> <span class="badge">Sample</span><div class="g">${c}</div>
+<div class="nums">${[[v,'Views'],[k,'Clicks'],[m,'Spent']].map(x=>`<div><b>${x[0]}</b><div class="g">${x[1]}</div></div>`).join('')}</div><button data-a="camp">View</button></div>`;
+const html=`<div id="dbox"><div class="row sec"><h1 class="gr">Your Ads</h1><span data-a="camp">View all &rarr;</span></div><div class="dg">
+${ad('🧁',"Maya's Bakeshop",'Active','Bakery • Food & Drinks','12.4K','1,238','₱4,729.20')}
+${ad('💼','UR JobRes Hiring','Pending review','Jobs • Recruitment','3.1K','286','₱1,607.20')}
+</div><h1 class="sec">Account Balance</h1><div class="card"> <span class="badge">Sample</span><p class="g">Balance</p><h1>₱10,000.00</h1><p class="g">Spent this month: ₱8,811.95</p>
+<button data-a="fund">Add Funds (Test)</button><button data-a="bill">View Billing</button></div>
+<h1 class="sec">Tips</h1><div class="card"><b>Tips to improve your ad</b>${[['Add a clear photo','Ads with quality images get more clicks.'],['Set location targeting','Reach people near your business.'],['Use a short headline','Keep it clear and to the point.']].map(t=>`<p><b>${t[0]}</b><br><span class="g">${t[1]}</span></p>`).join('')}</div>
+</div>`;
+function add(){
+const two=el.querySelector('#main .two');
+if(two&&!el.querySelector('#dbox'))two.insertAdjacentHTML('afterend',html);
+}
+new MutationObserver(add).observe(el,{childList:true,subtree:true});
+add();
+})();
+
+document.head.insertAdjacentHTML('beforeend','<style>#app .sec{margin:48px 0 12px;padding-top:24px;border-top:2px solid #333}#app .row.sec h1{margin:0}</style>');
