@@ -256,6 +256,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #app.nav-open #side{display:flex!important;flex-direction:column;position:fixed!important;top:0;left:0;bottom:0;width:250px!important;padding-top:60px!important;overflow:auto;z-index:14}
 #app.nav-open .dock,#app.nav-open .am{display:flex!important}
 #app #top{position:relative;z-index:30}
+#app.nav-open{padding-left:250px!important;box-sizing:border-box}
 </style>`);
 a.addEventListener('click',e=>{const t=e.target;
 if(t.closest('#top>span:first-child'))a.classList.toggle('nav-open');
