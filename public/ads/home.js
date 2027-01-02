@@ -18,7 +18,7 @@ const key=()=>'ads_'+user.uid;
 const save=()=>{try{localStorage.setItem(key(),JSON.stringify(ads))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const btn=(a,t,c)=>`<button data-a="${a}" class="${c||''}">${t}</button>`;
-function over(){return `<div class="two"><div class="c"><h1>Welcome to SALTECH Ads Manager</h1><h2 class="g">Create your first ad</h2>
+function over(){return `<div class="two"><div class="c"><h1>Welcome to SALTECH Ads Manager</h1><h2 class="g">${ads.length?'Manage your ads or create a new one.':'Create your first ad'}</h2>
 <p class="g">${ads.length?'You have '+ads.length+' ads.':'You have no campaigns yet. Get started in just a few minutes.'}</p>${btn('new','+ Create Ad','w')}
 <div class="row" style="justify-content:center;margin-top:30px">${[['Choose your goal','Select what you want to achieve.'],['Set budget and audience','Decide how much to spend and who to reach.'],['Publish your ad','Review and launch your ad.']].map((s,i)=>`<div style="width:180px"><h2>${i+1}</h2><b>${s[0]}</b><p class="g">${s[1]}</p></div>`).join('')}</div></div>
 <div class="card"><b>What your ad will look like</b><p class="g">This is a preview of how your ad will appear to your audience.</p><div class="card c"><div class="g" style="padding:90px 0;background:#1a1a1a;border-radius:10px">Your ad image or video will appear here.</div><p class="card">Your button &rarr;</p></div><p class="g">Preview updates as you create your ad.</p></div></div>`}
